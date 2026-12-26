@@ -10,7 +10,7 @@
   },
   "seed": 2134
  },
- "seconds": 9.7,
+ "seconds": 3.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "8c16c3e2744dc12e",
  "walk": {
@@ -46,13 +46,13 @@
    "liquid_lake_water.txt": "b9e287488c226f5c",
    "rail_clear.dds": "87a1bae81b4e74e0",
    "liquid_lake_water.dds": "2bd1644f240ff9fa",
-   "ter_dungeon_vaulted.ter": "94f1fd2526431500",
+   "ter_dungeon_vaulted.ter": "05b31de281813e09",
    "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
    "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "lizardman_temple_floor.dds": "1a1d82960a0d6372",
-   "(the archive)": "fd7c9d832e3de300"
+   "(the archive)": "4a2ac1528a15b358"
   },
-  "dungeon_vaulted.glb": "8f16fff06cb5556a",
+  "dungeon_vaulted.glb": "bfa75a067d742df8",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
@@ -68,7 +68,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "fa286f032084e669",
-   "materials": "a60437fa454b7c8b",
+   "materials": "8df30cbee1a018e0",
    "rooms": "a226aa231b5723bd",
    "corridors": "d56946b1cfdca717",
    "lights": "67308bf485194a1f",

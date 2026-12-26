@@ -11,6 +11,7 @@ import pytest
 
 from generators.textures.sheet import (SheetError, frame_rules, load_sheet, matched_rules,
                                        parse_sheet, slot_of)
+from generators.textures.sheet import liquid_rules
 
 #: Plans across zone types, rule sets, themes and races, a few seeds each: the materials
 #: their specs name are what the sheet must cover.
@@ -90,6 +91,9 @@ def test_the_generator_reads_its_numbers_from_the_sheet():
     assert matched.SIZE == load_sheet()["tile_px"]
     from generators.textures.sheet import vault_panels
     assert [vault_panels(layout) for layout in ("rib", "coffered", "barrel")] == [2, 4, 1]
+    assert liquid_rules()["dungeon_repeat"] == 40
+    with pytest.raises(SheetError, match="liquid.dungeon_repeat"):
+        parse_sheet({**load_sheet(), "liquid": {"about": "no number"}})
     from generators.textures.painters import crafted
     bones = load_sheet()["ossuary"]
     assert crafted.SILL == bones["sill"] and crafted.SHELVES == bones["shelves"] and crafted.SKULL_COURSE == tuple(bones["skull_course"].values())

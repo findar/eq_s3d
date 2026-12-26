@@ -14,7 +14,7 @@
   "seed": 476,
   "export": "arena"
  },
- "seconds": 1.6,
+ "seconds": 1.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "1f9f262dd82b01b6",
  "walk": {
@@ -77,13 +77,13 @@
    "liquid_acid.txt": "cb855cf2d934888e",
    "liquid_lava.txt": "e5777a2103322c2e",
    "obj_ladder_default_0166.mod": "73042e4c29552a26",
-   "ter_cp_dungeon.ter": "1fa9aa75c70544a1",
+   "ter_cp_dungeon.ter": "3dbc4c938e4b22f7",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "5a0b5421ac7613a5",
-   "(the archive)": "a6dd12b8964f1bfa"
+   "(the archive)": "15d798284e61200e"
   },
-  "cp_dungeon.glb": "ca9894714fac40ca",
+  "cp_dungeon.glb": "96ff449ebc710866",
   "cp_dungeon.rooms.json": {
    "recipe": "daa6fb385c70829c",
    "rooms": "4f53cda18c2baa0c",
@@ -99,7 +99,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "ddb24975e07757a2",
-   "materials": "dedf7207b0f03a9c",
+   "materials": "d386bf5ef3154ce9",
    "rooms": "bbc4044375601845",
    "corridors": "f4d3adacac561582",
    "lights": "565116469e1ccac7",
@@ -156,7 +156,7 @@
    "liquid_acid_f03.dds": "520976f0f38a70de",
    "liquid_lava_f14.dds": "103753cd7b155fa2",
    "liquid_lava_f03.dds": "95226423af01c4e3",
-   "ter_arena.ter": "1fa9aa75c70544a1",
+   "ter_arena.ter": "3dbc4c938e4b22f7",
    "liquid_lava.dds": "8d9abd6492c3b7d5",
    "liquid_lava_f02.dds": "07cf0ae4febda233",
    "mine_delve_floor.dds": "71769551c5baf078",
@@ -171,7 +171,7 @@
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "ladder_slab.dds": "87a1bae81b4e74e0",
    "ladder_mine_delve.dds": "5a0b5421ac7613a5",
-   "(the archive)": "9f2590486e434f7b"
+   "(the archive)": "5d9f374953c0b637"
   },
   "export/arena/arena.sql": "1790d9643cddc63d",
   "export/arena/arena.zone.json": {

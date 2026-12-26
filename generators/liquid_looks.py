@@ -80,14 +80,22 @@ def name_for_packs(name: str, texture: str = "") -> str:
     return drawn
 
 
-def liquid_repeat(name: str, texture: str) -> Optional[float]:
-    """The world units one repeat of liquid material *name*'s picture covers, as the pack
-    that draws it in this build says (``repeat``, step 503). ``None``, the mesh's 100 u,
-    where no pack draws it or the pack gives no size. Nothing is drawn to find out."""
-    from .textures.factory import pack_found
+def liquid_repeat(name: str, texture: str, zone_type: str) -> Optional[float]:
+    """The world units one repeat of liquid material *name*'s picture covers in a zone of
+    *zone_type*: what the pack that draws it in this build says (``repeat``, step 503). Where
+    no pack draws it or the pack gives no size, a dungeon's is laid at the painted liquids'
+    size (the texture sheet's ``liquid.dungeon_repeat``, S-500-Req-12); any other zone's, and
+    a placeholder's, is ``None``, the mesh's 100 u. Nothing is drawn to find out."""
+    from .textures.factory import get_provider, pack_found
+    from .textures.sheet import liquid_rules
 
     found = pack_found(name_for_packs(name, texture))
-    return None if found is None else found.named.repeat
+    if found is not None and found.named.repeat is not None:
+        return found.named.repeat
+    drawn = get_provider(surface_class="liquid", name=paint_name(name, texture))
+    if zone_type != "dungeon" or drawn.name == "placeholder":
+        return None
+    return liquid_rules()["dungeon_repeat"]
 
 
 def apply_liquid_looks(spec: ZoneSpec) -> None:
@@ -125,6 +133,6 @@ def fall_material(spec: ZoneSpec) -> Optional[MaterialSpec]:
         return None
     fall = MaterialSpec(name=FALL_MATERIAL, texture=f"{stem}.dds", shader=water.shader,
                         description=f"{water.description} falling".strip(), color=water.color,
-                        texel_density=liquid_repeat(FALL_MATERIAL, f"{stem}.dds"))
+                        texel_density=liquid_repeat(FALL_MATERIAL, f"{stem}.dds", spec.zone_type))
     spec.materials[FALL_MATERIAL] = fall
     return fall

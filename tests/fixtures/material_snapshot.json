@@ -1672,6 +1672,16 @@
    "pack",
    "d61add20075d7b92"
   ],
+  "ice_keep_ruined_floor": [
+   "ice_keep_ruined_floor.dds",
+   [
+    113,
+    115,
+    118
+   ],
+   "pack",
+   "0881159c2de64d27"
+  ],
   "ice_keep_ruined_rock_floor": [
    "ice_keep_ruined_rock_floor.dds",
    [
@@ -1723,6 +1733,16 @@
    ],
    "pack",
    "d61add20075d7b92"
+  ],
+  "giant_ice_floor": [
+   "giant_ice_floor.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "0881159c2de64d27"
   ],
   "giant_ice_rock_floor": [
    "giant_ice_rock_floor.dds",
@@ -2313,6 +2333,16 @@
    ],
    "pack",
    "d61add20075d7b92"
+  ],
+  "ice_floor": [
+   "ice_floor.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "0881159c2de64d27"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -2947,6 +2977,16 @@
    ],
    "pack",
    "d61add20075d7b92"
+  ],
+  "ice_floor": [
+   "ice_floor.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "0881159c2de64d27"
   ],
   "ice_rock_floor": [
    "ice_rock_floor.dds",
@@ -4002,16 +4042,6 @@
    "pack",
    "492c61a770f47ef1"
   ],
-  "tomb_rock_floor": [
-   "tomb_rock_floor.dds",
-   [
-    85,
-    82,
-    78
-   ],
-   "pack",
-   "492c61a770f47ef1"
-  ],
   "tomb_rock_wall": [
    "tomb_rock_wall.dds",
    [
@@ -4195,16 +4225,6 @@
    ],
    "pack",
    "0881159c2de64d27"
-  ],
-  "ice_rock_floor": [
-   "ice_rock_floor.dds",
-   [
-    150,
-    165,
-    180
-   ],
-   "procedural",
-   "3048b9595df2f9ab"
   ],
   "ice_wall": [
    "ice_wall.dds",
@@ -4472,16 +4492,6 @@
    "pack",
    "492c61a770f47ef1"
   ],
-  "tomb_abandoned_rock_floor": [
-   "tomb_abandoned_rock_floor.dds",
-   [
-    71,
-    70,
-    68
-   ],
-   "pack",
-   "492c61a770f47ef1"
-  ],
   "tomb_abandoned_rock_wall": [
    "tomb_abandoned_rock_wall.dds",
    [
@@ -4528,16 +4538,6 @@
     100,
     96,
     92
-   ],
-   "pack",
-   "492c61a770f47ef1"
-  ],
-  "tomb_rock_floor": [
-   "tomb_rock_floor.dds",
-   [
-    85,
-    82,
-    78
    ],
    "pack",
    "492c61a770f47ef1"
@@ -4700,16 +4700,6 @@
     100,
     96,
     92
-   ],
-   "pack",
-   "492c61a770f47ef1"
-  ],
-  "giant_tomb_rock_floor": [
-   "giant_tomb_rock_floor.dds",
-   [
-    85,
-    82,
-    78
    ],
    "pack",
    "492c61a770f47ef1"

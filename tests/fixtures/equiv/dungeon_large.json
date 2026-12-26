@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 21.6,
+ "seconds": 23.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "0330421a5d27c1c9",
  "walk": {
@@ -41,16 +41,16 @@
    "liquid_bog_mud.txt": "006aa8d8ddd716b1",
    "liquid_bog_mud_f07.dds": "53060220095af3f5",
    "liquid_bog_mud_f05.dds": "99b4b7b761aefc6c",
-   "ter_dungeon_large.ter": "63e92463912a1591",
+   "ter_dungeon_large.ter": "f40b2b706c979a4f",
    "liquid_bog_mud_f04.dds": "aac5335d088915ba",
    "liquid_bog_mud_f01.dds": "74887d95c641a065",
    "liquid_bog_mud_f02.dds": "438a0b4bcf1666f2",
    "eqs_door_warren.dds": "4df92090323f663d",
    "dungeon_large.zon": "e16d9ffd05bc68e7",
    "liquid_bog_mud_f03.dds": "51ec786de7ef572b",
-   "(the archive)": "e6916dd23cb14ed2"
+   "(the archive)": "2230efef79037ad6"
   },
-  "dungeon_large.glb": "4ba92141fb789a68",
+  "dungeon_large.glb": "0191e83b36807932",
   "dungeon_large.rooms.json": {
    "recipe": "d44b2d4cc1774de3",
    "rooms": "4f53cda18c2baa0c",
@@ -66,7 +66,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "d39a6986247cc985",
-   "materials": "13a0645e7e329672",
+   "materials": "28f6e15de8687ca6",
    "rooms": "9342fff39144b259",
    "corridors": "c141c2eb44dd7caf",
    "lights": "8ea042845ef2f879",

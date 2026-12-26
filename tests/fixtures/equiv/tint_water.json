@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 6.0,
+ "seconds": 5.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2976d79ed54ee7ef",
  "walk": {
@@ -44,12 +44,12 @@
    "liquid_sea_water_f03.dds": "a73906ccb68b572e",
    "liquid_sea_water.txt": "1d48957694560e7d",
    "liquid_sea_water_f02.dds": "bc3ddb2debe49fe3",
-   "ter_tint_water.ter": "6199670dfa45f14e",
+   "ter_tint_water.ter": "41efa7f5ec039679",
    "liquid_sea_water.dds": "460f31b4d50ebdea",
    "tint_water.zon": "ac4c4e8c6c0de3ce",
-   "(the archive)": "78a5c1bd844900ad"
+   "(the archive)": "b75a9eb2e30cc97d"
   },
-  "tint_water.glb": "ae87d8e7d19d403c",
+  "tint_water.glb": "1548c89443070983",
   "tint_water.rooms.json": {
    "recipe": "519269425bc62bba",
    "rooms": "4f53cda18c2baa0c",
@@ -65,7 +65,7 @@
    "elemental_tint": "052fdc28470c05f0",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "018a74b11354a19d",
-   "materials": "95823d2b0f1b8a18",
+   "materials": "57abe27d6103d737",
    "rooms": "deeea4adead59aac",
    "corridors": "c66855db1d39586a",
    "lights": "3c0dfe0e0f6db7e7",
