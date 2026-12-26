@@ -93,11 +93,11 @@ Every texture set's floor, wall and ceiling in the Textures mode 'library': the 
 | <img src="rooms/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | Kenney picture wall_stone, tinted rgb(121, 123, 127) |
 | <img src="rooms/ice_keep_wall.webp" width="96" alt="ice_keep_wall"> | `ice_keep_wall` | ice_keep (dungeon theme) | Kenney picture wall_stone, tinted rgb(160, 175, 195) |
 | <img src="rooms/ice_wall.webp" width="96" alt="ice_wall"> | `ice_wall` | ice (elemental tint) | Kenney picture wall_stone, tinted rgb(160, 175, 195) |
-| <img src="rooms/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64) |
-| <img src="rooms/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | Kenney picture floor_stone_pattern_depth, tinted rgb(69, 62, 59) |
+| <img src="rooms/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42) |
+| <img src="rooms/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | Kenney picture floor_stone_pattern_depth, tinted rgb(48, 42, 40) |
 | <img src="rooms/lava_forge_abandoned_wall.webp" width="96" alt="lava_forge_abandoned_wall"> | `lava_forge_abandoned_wall` | lava_forge_abandoned (abandoned District of lava_forge) | Kenney picture wall_rock, tinted rgb(81, 71, 67) |
-| <img src="rooms/lava_forge_floor.webp" width="96" alt="lava_forge_floor"> | `lava_forge_floor` | lava_forge (dungeon theme) | Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64) |
-| <img src="rooms/lava_forge_ruined_floor.webp" width="96" alt="lava_forge_ruined_floor"> | `lava_forge_ruined_floor` | lava_forge_ruined (ruined District of lava_forge) | Kenney picture floor_stone_pattern_depth, tinted rgb(55, 52, 50) |
+| <img src="rooms/lava_forge_floor.webp" width="96" alt="lava_forge_floor"> | `lava_forge_floor` | lava_forge (dungeon theme) | Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42) |
+| <img src="rooms/lava_forge_ruined_floor.webp" width="96" alt="lava_forge_ruined_floor"> | `lava_forge_ruined_floor` | lava_forge_ruined (ruined District of lava_forge) | Kenney picture floor_stone_pattern_depth, tinted rgb(38, 35, 34) |
 | <img src="rooms/lava_forge_ruined_wall.webp" width="96" alt="lava_forge_ruined_wall"> | `lava_forge_ruined_wall` | lava_forge_ruined (ruined District of lava_forge) | Kenney picture wall_rock, tinted rgb(63, 59, 58) |
 | <img src="rooms/lava_forge_wall.webp" width="96" alt="lava_forge_wall"> | `lava_forge_wall` | lava_forge (dungeon theme) | Kenney picture wall_rock, tinted rgb(104, 82, 72) |
 | <img src="rooms/lava_wall.webp" width="96" alt="lava_wall"> | `lava_wall` | lava (elemental tint) | Kenney picture wall_rock, tinted rgb(104, 82, 72) |
@@ -240,11 +240,11 @@ The same surfaces in the Textures mode 'procedural': painted by their recipe (st
 | <img src="rooms-painted/ice_keep_ruined_wall.webp" width="96" alt="ice_keep_ruined_wall"> | `ice_keep_ruined_wall` | ice_keep_ruined (ruined District of ice_keep) | recipe ice (by theme), in rgb(121, 123, 127) |
 | <img src="rooms-painted/ice_keep_wall.webp" width="96" alt="ice_keep_wall"> | `ice_keep_wall` | ice_keep (dungeon theme) | recipe ice (by theme), in rgb(160, 175, 195) |
 | <img src="rooms-painted/ice_wall.webp" width="96" alt="ice_wall"> | `ice_wall` | ice (elemental tint) | recipe ice (by theme), in rgb(160, 175, 195) |
-| <img src="rooms-painted/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | recipe flagstone (by theme), in rgb(88, 72, 64) |
-| <img src="rooms-painted/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | recipe flagstone (by theme), in rgb(69, 62, 59) |
+| <img src="rooms-painted/lava_floor.webp" width="96" alt="lava_floor"> | `lava_floor` | lava (elemental tint) | recipe earth (by theme), in rgb(62, 49, 42) |
+| <img src="rooms-painted/lava_forge_abandoned_floor.webp" width="96" alt="lava_forge_abandoned_floor"> | `lava_forge_abandoned_floor` | lava_forge_abandoned (abandoned District of lava_forge) | recipe earth (by theme), in rgb(48, 42, 40) |
 | <img src="rooms-painted/lava_forge_abandoned_wall.webp" width="96" alt="lava_forge_abandoned_wall"> | `lava_forge_abandoned_wall` | lava_forge_abandoned (abandoned District of lava_forge) | recipe cave_rock (by theme), in rgb(81, 71, 67) |
-| <img src="rooms-painted/lava_forge_floor.webp" width="96" alt="lava_forge_floor"> | `lava_forge_floor` | lava_forge (dungeon theme) | recipe flagstone (by theme), in rgb(88, 72, 64) |
-| <img src="rooms-painted/lava_forge_ruined_floor.webp" width="96" alt="lava_forge_ruined_floor"> | `lava_forge_ruined_floor` | lava_forge_ruined (ruined District of lava_forge) | recipe flagstone (by theme), in rgb(55, 52, 50) |
+| <img src="rooms-painted/lava_forge_floor.webp" width="96" alt="lava_forge_floor"> | `lava_forge_floor` | lava_forge (dungeon theme) | recipe earth (by theme), in rgb(62, 49, 42) |
+| <img src="rooms-painted/lava_forge_ruined_floor.webp" width="96" alt="lava_forge_ruined_floor"> | `lava_forge_ruined_floor` | lava_forge_ruined (ruined District of lava_forge) | recipe earth (by theme), in rgb(38, 35, 34) |
 | <img src="rooms-painted/lava_forge_ruined_wall.webp" width="96" alt="lava_forge_ruined_wall"> | `lava_forge_ruined_wall` | lava_forge_ruined (ruined District of lava_forge) | recipe cave_rock (by theme), in rgb(63, 59, 58) |
 | <img src="rooms-painted/lava_forge_wall.webp" width="96" alt="lava_forge_wall"> | `lava_forge_wall` | lava_forge (dungeon theme) | recipe cave_rock (by theme), in rgb(104, 82, 72) |
 | <img src="rooms-painted/lava_wall.webp" width="96" alt="lava_wall"> | `lava_wall` | lava (elemental tint) | recipe cave_rock (by theme), in rgb(104, 82, 72) |

@@ -33,7 +33,7 @@
     {"theme": "ice",         "surface": "floor",   "family": "flagstone",     "params": {"layout": "stack", "slab": [64, 64], "grain": 0.15}},
 
     {"theme": "lava",        "surface": "wall",    "family": "cave_rock",     "params": {"strata": 0.1, "crack": 0.6}},
-    {"theme": "lava",        "surface": "floor",   "family": "flagstone",     "params": {"slab": [80, 52], "grain": 0.55}},
+    {"theme": "lava",        "surface": "floor",   "family": "earth",         "params": {"mottle": 0.3, "grain": 0.7, "pebbles": 0.05, "mean": [62, 49, 42]}},
 
     {"set": "city",          "surface": "wall",    "family": "plaster"},
     {"set": "city",          "surface": "floor",   "family": "cobble",        "params": {"sett": [28, 18]}},

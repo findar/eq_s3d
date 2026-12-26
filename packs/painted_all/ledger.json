@@ -252,24 +252,6 @@
    "sha256": "5bac34d2b60203819a6373e3084a5fdcb7c53c75188ae8fa4e3a6a3681e7ce2e",
    "style": "2a4210c035b53b9b"
   },
-  "lava_floor.png": {
-   "accepted": "2026-12-25",
-   "candidate": 2,
-   "fingerprint": "b5cace7c26f866db291ce75e4d229294b241fcae59643c1c41659fea995cd86a",
-   "method": "slab, mended: joints tinted (10 to 0 from the stone), quieted from 11.2 and 4.0 to 7.4 and 2.9, mended: 18 blue specks cleared",
-   "seed": 1,
-   "sha256": "1a167ee20b680ac671c7c2a1301f123221ef5fa96238643e2af2008f7806949e",
-   "style": "5dc861e82eba3de0"
-  },
-  "lava_rock_floor.png": {
-   "accepted": "2026-12-25",
-   "candidate": 3,
-   "fingerprint": "b0ea61f0ca82d14b61366f7457e4236e3f6dda03c19a14b4a7af11636fe1f044",
-   "method": "whole",
-   "seed": 1,
-   "sha256": "6967a0a748a508904f19336ce616571647d4bdb21d3d5f70b2fa5511843f26d3",
-   "style": "199c88774876d551"
-  },
   "lava_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 0,

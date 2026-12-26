@@ -30,7 +30,7 @@ from generators.zone_spec import RoomSpec, ZoneSpec
 
 #: Floors and roofs laid in slabs or panels, which should lie flat.
 LAID_FLOORS = frozenset((
-    "dungeon_floor", "lava_floor", "water_floor", "ice_floor", "fortress_floor", "temple_floor",
+    "dungeon_floor", "water_floor", "ice_floor", "fortress_floor", "temple_floor",
     "tomb_floor", "wizard_lair_floor", "dungeon_floor_covered_rubble", "tomb_floor_covered_rubble"))
 LAID_ROOFS = frozenset((
     "water_ceiling", "fortress_ceiling", "temple_ceiling", "tomb_ceiling", "wizard_lair_ceiling"))

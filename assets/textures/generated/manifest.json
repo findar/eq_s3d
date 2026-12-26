@@ -713,7 +713,7 @@
      "name": "lava_floor",
      "file": "rooms/lava_floor.webp",
      "uses": "lava (elemental tint)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -722,7 +722,7 @@
      "name": "lava_forge_abandoned_floor",
      "file": "rooms/lava_forge_abandoned_floor.webp",
      "uses": "lava_forge_abandoned (abandoned District of lava_forge)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(69, 62, 59)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(48, 42, 40)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -740,7 +740,7 @@
      "name": "lava_forge_floor",
      "file": "rooms/lava_forge_floor.webp",
      "uses": "lava_forge (dungeon theme)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -749,7 +749,7 @@
      "name": "lava_forge_ruined_floor",
      "file": "rooms/lava_forge_ruined_floor.webp",
      "uses": "lava_forge_ruined (ruined District of lava_forge)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(55, 52, 50)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(38, 35, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1980,7 +1980,7 @@
      "name": "lava_floor",
      "file": "rooms-painted/lava_floor.webp",
      "uses": "lava (elemental tint)",
-     "detail": "recipe flagstone (by theme), in rgb(88, 72, 64)",
+     "detail": "recipe earth (by theme), in rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1989,7 +1989,7 @@
      "name": "lava_forge_abandoned_floor",
      "file": "rooms-painted/lava_forge_abandoned_floor.webp",
      "uses": "lava_forge_abandoned (abandoned District of lava_forge)",
-     "detail": "recipe flagstone (by theme), in rgb(69, 62, 59)",
+     "detail": "recipe earth (by theme), in rgb(48, 42, 40)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2007,7 +2007,7 @@
      "name": "lava_forge_floor",
      "file": "rooms-painted/lava_forge_floor.webp",
      "uses": "lava_forge (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(88, 72, 64)",
+     "detail": "recipe earth (by theme), in rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2016,7 +2016,7 @@
      "name": "lava_forge_ruined_floor",
      "file": "rooms-painted/lava_forge_ruined_floor.webp",
      "uses": "lava_forge_ruined (ruined District of lava_forge)",
-     "detail": "recipe flagstone (by theme), in rgb(55, 52, 50)",
+     "detail": "recipe earth (by theme), in rgb(38, 35, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false

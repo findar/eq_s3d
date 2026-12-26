@@ -207,7 +207,7 @@ def test_one_part_of_a_tinted_theme_draws_the_tints_pictures(plain, theme, tint)
     surfaces = [m[len(tint) + 1:] for m in _painted_materials() if m.startswith(f"{tint}_")]
     assert "wall" in surfaces
     # The water and lava floors are picked colours, drawn by their recipes (S-500).
-    assert ("floor" in surfaces) == (tint != "water")
+    assert ("floor" in surfaces) == (tint == "ice")
     for surface in surfaces:
         for race in ("", "goblin_", "giant_"):
             for wear in ("", "_abandoned", "_ruined"):

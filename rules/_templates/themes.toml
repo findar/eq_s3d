@@ -243,6 +243,20 @@ help = "How wide the joints between stones or slabs are, in pixels"
 min = 0
 marks = [[3, "the family's own"], [4, "a wide joint"]]
 
+[fields."surfaces[].params.mottle"]
+type = "number"
+help = "How strong the broad damp and dry patches on packed earth are"
+min = 0
+max = 1
+marks = [[0.3, "trodden even"], [0.5, "the family's own"]]
+
+[fields."surfaces[].params.pebbles"]
+type = "number"
+help = "The share of places that hold a small stone in packed earth"
+min = 0
+max = 1
+marks = [[0.05, "nearly none"], [0.35, "the family's own"]]
+
 [fields."surfaces[].params.bare"]
 type = "number"
 help = "How strongly rock shows through ice or snow in patches"

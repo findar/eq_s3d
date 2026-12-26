@@ -226,15 +226,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -703,22 +703,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1177,12 +1167,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1528,15 +1518,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1746,15 +1736,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1788,15 +1778,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1872,15 +1862,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -1969,12 +1959,12 @@
   "lava_forge_abandoned_floor": [
    "lava_forge_abandoned_floor.dds",
    [
-    69,
-    62,
-    59
+    48,
+    42,
+    40
    ],
-   "pack",
-   "bc3bab10f17e6617"
+   "procedural",
+   "b939481e6bab79c3"
   ],
   "lava_forge_abandoned_wall": [
    "lava_forge_abandoned_wall.dds",
@@ -1996,15 +1986,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_forge_rock_floor": [
-   "lava_forge_rock_floor.dds",
+  "lava_forge_floor": [
+   "lava_forge_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "62d653c80e2d7374"
   ],
   "lava_forge_ruined_ceiling": [
    "lava_forge_ruined_ceiling.dds",
@@ -2016,15 +2006,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_forge_ruined_rock_floor": [
-   "lava_forge_ruined_rock_floor.dds",
+  "lava_forge_ruined_floor": [
+   "lava_forge_ruined_floor.dds",
    [
-    55,
-    52,
-    50
+    38,
+    35,
+    34
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "e24ad4bdd6edb18c"
   ],
   "lava_forge_ruined_wall": [
    "lava_forge_ruined_wall.dds",
@@ -2081,22 +2071,12 @@
   "giant_lava_floor": [
    "giant_lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "giant_lava_rock_floor": [
-   "giant_lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "626b0c54d25698e8"
   ],
   "giant_lava_wall": [
    "giant_lava_wall.dds",
@@ -2429,22 +2409,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -3073,22 +3043,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -3627,22 +3587,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -4341,12 +4291,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -4975,22 +4925,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -5426,15 +5366,15 @@
    "pack",
    "de6f0d58da7e5412"
   ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
+  "lava_floor": [
+   "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",
@@ -5833,22 +5773,12 @@
   "lava_floor": [
    "lava_floor.dds",
    [
-    88,
-    72,
-    64
+    62,
+    49,
+    42
    ],
-   "pack",
-   "bc3bab10f17e6617"
-  ],
-  "lava_rock_floor": [
-   "lava_rock_floor.dds",
-   [
-    88,
-    72,
-    64
-   ],
-   "pack",
-   "173a0aaeb2e8c366"
+   "procedural",
+   "b312093a29241106"
   ],
   "lava_wall": [
    "lava_wall.dds",

@@ -209,10 +209,10 @@ def test_a_build_packs_the_pictures_the_loop_and_names_the_pack(tmp_path, no_api
         assert np.array_equal(dds_to_rgb(arc.get(file)), pictures[picture][..., :3]), file
     texture = result.scene.textures[stem]
     assert texture.frames == (stem, f"{stem}_f01") and texture.frame_ms == 120
-    floor = side["lava_floor"]          # the setting's pack paints none: the default one does
-    assert (floor["texture_mode"], floor["pack"]) == ("pack", "painted_all")
+    floor = side["lava_floor"]          # no pack paints a forge's floor: it is our own (S-500)
+    assert floor["texture_mode"] == "procedural" and "pack" not in floor
     packs = {e.get("pack") for e in side.values() if e["texture_mode"] == "pack"}
-    assert packs == {"forge", "painted_all"}
+    assert packs == {"forge"}
 
 
 def test_a_covered_floor_of_a_pack_floor_is_that_floor_under_its_ground(tmp_path, no_api_keys):
