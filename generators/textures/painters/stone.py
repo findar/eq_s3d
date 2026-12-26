@@ -164,7 +164,17 @@ def flagstone(params, base_color, seed):
     tone = tone - np.clip(1 - gap / 7.0, 0, 1) * 0.08
     tone = tone + (fbm(rng, base_period=8, octaves=3) - 0.5) * 0.2
     tone = np.where(gap < float(params["joint"]) / 2, 0.24, tone)
-    return _finish(tone, rng, params["grain"], base_color, grit=0.12)
+    rgb = _finish(tone, rng, params["grain"], base_color, grit=0.12)
+    damp = float(params.get("damp", 0))
+    return _damp_patches(rgb, damp, seed) if damp else rgb
+
+
+def _damp_patches(rgb, damp, seed):
+    """Paving *rgb* with broad wet patches, up to *damp* darker (S-500). Their noise has a
+    generator of its own, so the stones are the same with them and without."""
+    wet = np.clip((fbm(np.random.default_rng(seed + 1), base_period=3, octaves=4) - 0.5) * 4,
+                  0, 1)[..., None]
+    return np.rint(rgb * (1 - damp * wet)).astype(np.uint8)
 
 
 @register("cobble")

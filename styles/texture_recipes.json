@@ -1,14 +1,14 @@
 {
-  "_comment": "Texture recipes (interesting textures spec task 3, Requirement 3). Each dungeon or city Material_Name (<set>_<surface>) resolves to a Texture_Family and its parameters: an entry with 'set' matches that set exactly; one with 'theme' matches a set equal to it or ending in '_<theme>' (so 'temple' covers 'temple', 'gnoll_temple' and 'city_temple'); otherwise the surface's fallback applies. A dungeon theme's own rows are not here: they are the [[surfaces]] rows of its theme file, rules/themes/<name>.toml, which the reader adds as 'theme' entries (generators/textures/recipes.py, load_recipes). Family parameters are defaults that an entry's 'params' override. Wilderness and tree materials are not resolved here (they keep step 3's path).",
+  "_comment": "Texture recipes (interesting textures spec task 3, Requirement 3). Each dungeon or city Material_Name (<set>_<surface>) resolves to a Texture_Family and its parameters: an entry with 'set' matches that set exactly; one with 'theme' matches a set equal to it or ending in '_<theme>' (so 'temple' covers 'temple', 'gnoll_temple' and 'city_temple'); otherwise the surface's fallback applies. A dungeon theme's own rows are not here: they are the [[surfaces]] rows of its theme file, rules/themes/<name>.toml, which the reader adds as 'theme' entries (generators/textures/recipes.py, load_recipes). Family parameters are defaults that an entry's 'params' override; any entry may also give 'mean', the mean colour of what is drawn (a picked colour, kept through the grading). Wilderness and tree materials are not resolved here (they keep step 3's path).",
   "families": {
     "dressed_stone": {"block": [64, 32], "bond": "running", "relief": 0.2, "joint": 3, "bevel": 2, "jitter": 0.12, "grain": 0.35, "frieze": null, "panel": null},
     "brick":         {"block": [32, 16], "bond": "running", "relief": 0.15, "joint": 2, "bevel": 1, "jitter": 0.15, "grain": 0.25, "color": null, "frieze": null, "panel": null},
-    "flagstone":     {"layout": "running", "slab": [72, 48], "relief": 0.15, "cells": 9, "joint": 3, "jitter": 0.15, "grain": 0.3},
+    "flagstone":     {"layout": "running", "slab": [72, 48], "relief": 0.15, "cells": 9, "joint": 3, "jitter": 0.15, "grain": 0.3, "damp": 0},
     "cobble":        {"layout": "running", "sett": [32, 20], "cells": 40, "joint": 3, "jitter": 0.2, "bulge": 0.6},
     "cave_rock":     {"scale": 4, "strata": 0.3, "grain": 0.5, "crack": 0.4},
     "planks":        {"width": 32, "stagger": 3, "seam": 2, "grain": 0.6, "knots": 3},
     "plaster":       {"stains": 0.3, "cracks": 0.2, "grain": 0.2},
-    "ice":           {"fractures": 0.5, "sheen": 0.3},
+    "ice":           {"fractures": 0.5, "sheen": 0.3, "bare": 0},
     "sky":           {"cloud": 0.6},
     "earth":         {"mottle": 0.5, "grain": 0.5, "pebbles": 0.35},
     "bones":         {"layout": "stack", "bands": 2, "color": null},

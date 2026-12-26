@@ -216,6 +216,27 @@ min = 0
 max = 255
 marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
 
+[fields."surfaces[].params.mean"]
+type = "numbers"
+help = "The mean colour of the surface as drawn, as red, green and blue: a picked colour, which is not dulled toward the classic look"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."surfaces[].params.damp"]
+type = "number"
+help = "How much darker the damp patches on a paved floor are"
+min = 0
+max = 1
+marks = [[0, "no damp patches"], [0.35, "a wet floor"]]
+
+[fields."surfaces[].params.bare"]
+type = "number"
+help = "How strongly rock shows through ice or snow in patches"
+min = 0
+max = 1
+marks = [[0, "no rock shows"], [0.7, "trodden snow over rock"]]
+
 [fields."surfaces[].params.accent"]
 type = "numbers"
 help = "The colour of a polished stone's veins, bands or flecks, as red, green and blue"

@@ -127,7 +127,9 @@ def recipe_rgb(name: str, base_color, seed_name: str = "",
                tex_set: Optional[str] = None) -> Optional[np.ndarray]:
     """Material *name*'s recipe painted in *base_color* (seeded by *seed_name*,
     default *name*) and graded toward its theme's classic look (judged as
-    *tex_set*, default *name*'s own set), or ``None`` when it has no recipe."""
+    *tex_set*, default *name*'s own set), or ``None`` when it has no recipe.
+    A recipe with a ``mean`` (``recipes.MEAN``) is painted in that colour instead,
+    and keeps it as its picture's mean through the grading."""
     from .conformance import grade, theme_for
     from .painters import paint, seed_for
     from . import painters  # noqa: F401  (stone families)
@@ -137,12 +139,26 @@ def recipe_rgb(name: str, base_color, seed_name: str = "",
     recipe = resolve(name)
     if recipe is None:
         return None
-    rgb = paint(recipe.family, recipe.params, base_color, seed_for(seed_name or name))
+    mean = recipe.params.get("mean")
+    rgb = paint(recipe.family, recipe.params, mean or base_color,
+                seed_for(seed_name or name))
     if tex_set is None:
         tex_set = name.rpartition("_")[0]
     # A doorway frame of the wall's own brick or plaster (S-453) has no colour of its own and
     # is painted in the wall's; graded as the wall is, it comes out the wall's own hue.
-    return grade(rgb, theme_for(tex_set), recipe.family)
+    graded = grade(rgb, theme_for(tex_set), recipe.family)
+    return graded if mean is None else with_mean(graded, mean)
+
+
+def with_mean(rgb: np.ndarray, colour) -> np.ndarray:
+    """Picture *rgb* with each channel scaled until its mean is *colour* (0 to 255): a
+    picked colour as drawn (S-500). A few rounds, because a pixel scaled past white is
+    held there and the rest have to make it up."""
+    out = rgb.astype(np.float64)
+    for _ in range(4):
+        have = np.maximum(out.reshape(-1, 3).mean(axis=0), 1e-3)
+        out = np.clip(out * (np.asarray(colour, np.float64) / have), 0, 255)
+    return np.rint(out).astype(np.uint8)
 
 
 def covered_recipe_rgb(name: str, base_color, seed: int) -> np.ndarray:
