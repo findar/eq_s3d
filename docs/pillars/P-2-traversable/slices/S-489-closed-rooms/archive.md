@@ -9,8 +9,9 @@
 | 6 | `168bcd33` | A doorway is never half walled up |
 | 3 | `a1ff101d`, `97bfe1a8` | The last ten kinds of gap, but one left on purpose (decision 5) |
 | 4 | `9ed4bbeb` | A dungeon a player can see out of is refused: about 1 in 40 of 199 |
+| 8 | `9805099a` | The page says why a seed was refused, and what to press |
 
-Merged in `31639312`, `c050a9fa` and `131e0c07`.
+Merged in `31639312`, `c050a9fa`, `131e0c07` and `c3c36e4b`.
 
 ## Decisions
 
