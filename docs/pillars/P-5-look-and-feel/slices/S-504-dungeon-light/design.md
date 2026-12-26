@@ -59,3 +59,14 @@ Seven views, one a dungeon, drawn by the page's formula and by the client's. Mea
 What is left is mostly the big flat faces, which take light only at their corners. In the wizard's lair and the tomb the client comes out 5 to 10 levels darker than the page.
 
 [Step 499](../../../P-9-engineering/slices/S-499-opens-in-both/tasks.md)'s look asks whether the client shows it so.
+
+## How bright
+
+As bright as today. Measured on 2026-12-26: twenty of the client's newer dungeons, and one of ours in each theme (16 rooms, today's lamps, all light stored). Each was drawn from five places a player can stand in, by the client's own sum. The mean level of the picture, of 255:
+
+| | One zone in ten is under | The middle half | The middle zone | One zone in ten is over |
+|---|---|---|---|---|
+| The client's own | 2 | 13 to 26 | 18 | 38 |
+| Ours | 29 | 30 to 38 | 34 | 65 |
+
+Each of ours is brighter than at least 15 of the 20, so nothing speaks for brighter lamps, and a player still sees the way. Placed objects and flames are left out of both, and a person's own gamma setting would lift both alike.

@@ -19,7 +19,7 @@ Expected merges into master: 1, both tasks on one branch.
   - Type: agent · Size: M · Depends: 1
   - Owns: `web/index.html`, `web/src/`, `server/app.py`, `main.py`, `generators/pack_baseline.py`, `scripts/blind_look.py` (the `--pack` default), `scripts/pages_smoke.py`, `scripts/build_pages.py` (`write_licence_page` only), `server/licence_page.py` (new), `scripts/parts.toml`, `tests/test_pages_bundle.py`, `packs/painted_all/SOURCE.md` (the line on what reads it), `docs/GUIDE.md`, `docs/ARCHITECTURE.md`, `README.md` (the sentence on pictures), `tests/test_pack_request.py`, `tests/test_pack_baseline.py`, `tests/test_pack_control.py`
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

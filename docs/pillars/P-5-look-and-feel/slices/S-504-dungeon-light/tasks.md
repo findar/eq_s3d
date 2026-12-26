@@ -14,7 +14,7 @@ Expected merges into master: 2.
   - Type: agent · Size: M · Depends: —
   - Owns: `exporters/eq/`, `exporters/gltf/__init__.py` (`lights`, `LIGHT_PER_METRE`), `generators/to_scene.py`, `scene/__init__.py` (its table), `scene/types.py` (`Light`'s words), `core/zon.py` (its words), `analyzer/rof2check.py`, `generators/export.py` (the renaming), `scripts/parts.toml`, `tests/test_file_light.py` (new), docs/LESSONS.md ("File formats"); the tests that read a lamp or count an archive's files; the corpus, re-recorded
 
-- [ ] 2. Pick: which light, and how bright
+- [ ] 2. Pick: which light
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: —
 
