@@ -566,3 +566,14 @@ def test_a_raced_dungeon_is_closed(theme, race, seed, tmp_path):
     build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     report = _checked(build.scene, spec)
     assert report.closed, [*map(str, report.gaps + report.see_out)]
+
+
+def test_a_dungeon_with_a_one_way_drop_is_closed(tmp_path):
+    """S-489-Req-7: a temple whose drop into ``room_2`` hung a strip of floor over it."""
+    plan = ZonePlan.from_controls(dict(zone_type="dungeon", rooms=10, layout="graph",
+                                       decor="none", dungeon_theme="temple"))
+    spec = plan_to_spec(plan, seed=7)
+    assert any(cor.drop for cor in spec.corridors)
+    build = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = _checked(build.scene, spec)
+    assert report.closed, [*map(str, report.gaps + report.see_out)]

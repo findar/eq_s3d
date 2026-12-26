@@ -46,7 +46,7 @@ def outline_edges(polys: Sequence[Polygon]) -> Set[Tuple[int, int]]:
     return {edge for edge, count in uses.items() if count == 1}
 
 
-def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
+def _trim_door_ends(mb, doors, start: int, flared=None, ledge: Optional[float] = None) -> None:
     """End the corridor's floor, walls and ceiling at each room's wall plane (step 252,
     S-252-Req-1; step 256, S-256-Req-1).
 
@@ -58,8 +58,9 @@ def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
     ``DOOR_TRIM_REACH`` of it is cut at the plane and keeps the part outside the room:
     a wall or ceiling face always, there meeting the room wall's jamb or lintel; an
     up-facing face only when those corners lie on the room's floor, which reaches the
-    plane and holds the rest. A drop's ledge (not on the room's floor) keeps its floor.
-    No route decision or draw moves. ``doors`` is ``_door_planes``'s list; ``flared``
+    plane and holds the rest, or at ``ledge``, the height at which a drop corridor enters
+    its lower room (S-489-Req-7): its floor ends on the wall plane too, since a strip past
+    it would hang over the room with no underside. No route decision or draw moves. ``doors`` is ``_door_planes``'s list; ``flared``
     ``(axis, plane)`` -> ``(lo, hi)``, a raced door's splay (``door_flares``), whose jambs
     are trimmed across its whole cut."""
     if not doors:
@@ -76,16 +77,18 @@ def _trim_door_ends(mb, doors, start: int, flared=None) -> None:
         for axis, plane, inward, c0, c1, floor, fits in doors:
             lo, hi = (flared or {}).get((axis, plane), (0.0, 0.0))
             pieces = [q for p in pieces for q in mb._trim_at_door(p, axis, plane, inward,
-                                                                 c0 - lo, c1 + hi, floor, cut, fits)]
+                                                                 c0 - lo, c1 + hi, floor, cut,
+                                                                 fits, ledge)]
         kept.extend(pieces)
     mb.polygons[start:] = kept
 
 
 def _trim_at_door(mb, poly: Polygon, axis: int, plane: float, inward: float, c0: float,
-                  c1: float, floor: float, cut, fits: bool = True) -> List[Polygon]:
+                  c1: float, floor: float, cut, fits: bool = True,
+                  ledge: Optional[float] = None) -> List[Polygon]:
     """``poly`` less its part past one door's plane (``_trim_door_ends``): its pieces
     outside when it is a wall or ceiling face there, or an up-facing face lying on the
-    room's `floor` there; else itself."""
+    room's `floor` there or on a drop's ``ledge``; else itself."""
     from ...geometry import DOOR_TRIM_EPS, DOOR_TRIM_REACH, DOOR_TRIM_TOL, _fan_cut
     ids = (poly.v1, poly.v2, poly.v3)
     vs = [mb.vertices[i] for i in ids]
@@ -103,7 +106,9 @@ def _trim_at_door(mb, poly: Polygon, axis: int, plane: float, inward: float, c0:
     across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
     if across < c0 - slack or across > c1 + slack:
         return [poly]
-    if any(dk > DOOR_TRIM_EPS and (dk > DOOR_TRIM_REACH or (up and abs(v.z - floor) > DOOR_TRIM_TOL))
+    floors = (floor,) if ledge is None else (floor, ledge)
+    if any(dk > DOOR_TRIM_EPS
+           and (dk > DOOR_TRIM_REACH or (up and all(abs(v.z - z) > DOOR_TRIM_TOL for z in floors)))
            for dk, v in zip(d, vs)):
         return [poly]
     out = []
