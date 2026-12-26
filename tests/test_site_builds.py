@@ -70,6 +70,7 @@ import generators.wilderness.build as wb
 # (GroundBlend.shown None), the old bytes.
 # Every wild entry and od 3 recaptured by S-358 task 1 (a quad's corners never show three layers
 # it can't fade between; the wall's dirt band wanders): the TER alone; every other entry identical.
+# od-3 recaptured by S-494 task 2: its doors' sills are thresholds of the frames' stone, or gone.
 STEP9 = {
     ("wild", 1955208177): "62ac6fad8f44e09bbe6072c4c0278f3074764aff347c158897c6e5ff19964a34",
     ("wild", 31337): "69ae44ca98b350c4ff54cf868d120580273f419f902133ead700efb488e31d33",
@@ -96,7 +97,7 @@ STEP9 = {
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
-    ("od", 3): "112f137af4712644d1eb53718e53133b17c8be5e143b5928bc7dc8d577e322a6",
+    ("od", 3): "5563695b7eb577b9d1a83bdc804844e96ee4140deac714bd77b1e7b1b0eb5d6a",
 }
 
 
