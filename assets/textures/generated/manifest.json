@@ -647,6 +647,15 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_abandoned_rock_floor",
+     "file": "rooms/ice_keep_abandoned_rock_floor.webp",
+     "uses": "ice_keep_abandoned_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_abandoned_wall",
      "file": "rooms/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
@@ -674,10 +683,28 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_rock_floor",
+     "file": "rooms/ice_keep_rock_floor.webp",
+     "uses": "ice_keep_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_ruined_floor",
      "file": "rooms/ice_keep_ruined_floor.webp",
      "uses": "ice_keep_ruined (ruined District of ice_keep)",
      "detail": "Kenney picture floor_tiles_blue_large, tinted rgb(113, 115, 118)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ruined_rock_floor",
+     "file": "rooms/ice_keep_ruined_rock_floor.webp",
+     "uses": "ice_keep_ruined_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -701,6 +728,15 @@
      "alpha": false
     },
     {
+     "name": "ice_rock_floor",
+     "file": "rooms/ice_rock_floor.webp",
+     "uses": "ice_rock (set)",
+     "detail": "Kenney picture floor_ground_dirt, tinted rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_wall",
      "file": "rooms/ice_wall.webp",
      "uses": "ice (elemental tint)",
@@ -713,7 +749,7 @@
      "name": "lava_floor",
      "file": "rooms/lava_floor.webp",
      "uses": "lava (elemental tint)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -722,7 +758,7 @@
      "name": "lava_forge_abandoned_floor",
      "file": "rooms/lava_forge_abandoned_floor.webp",
      "uses": "lava_forge_abandoned (abandoned District of lava_forge)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(69, 62, 59)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(48, 42, 40)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -740,7 +776,7 @@
      "name": "lava_forge_floor",
      "file": "rooms/lava_forge_floor.webp",
      "uses": "lava_forge (dungeon theme)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(88, 72, 64)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -749,7 +785,7 @@
      "name": "lava_forge_ruined_floor",
      "file": "rooms/lava_forge_ruined_floor.webp",
      "uses": "lava_forge_ruined (ruined District of lava_forge)",
-     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(55, 52, 50)",
+     "detail": "Kenney picture floor_stone_pattern_depth, tinted rgb(38, 35, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -866,7 +902,7 @@
      "name": "sunken_ruin_abandoned_floor",
      "file": "rooms/sunken_ruin_abandoned_floor.webp",
      "uses": "sunken_ruin_abandoned (abandoned District of sunken_ruin)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(65, 68, 66)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(38, 43, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -893,7 +929,7 @@
      "name": "sunken_ruin_floor",
      "file": "rooms/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -902,7 +938,7 @@
      "name": "sunken_ruin_ruined_floor",
      "file": "rooms/sunken_ruin_ruined_floor.webp",
      "uses": "sunken_ruin_ruined (ruined District of sunken_ruin)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(54, 55, 55)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(33, 34, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -929,7 +965,7 @@
      "name": "temple_abandoned_floor",
      "file": "rooms/temple_abandoned_floor.webp",
      "uses": "temple_abandoned (abandoned District of temple)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(97, 93, 86)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(86, 79, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -956,7 +992,7 @@
      "name": "temple_floor",
      "file": "rooms/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(120, 110, 95)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(112, 94, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -965,7 +1001,7 @@
      "name": "temple_ruined_floor",
      "file": "rooms/temple_ruined_floor.webp",
      "uses": "temple_ruined (ruined District of temple)",
-     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(78, 76, 74)",
+     "detail": "Kenney picture floor_tiles_tan_large, tinted rgb(68, 64, 60)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1172,7 +1208,7 @@
      "name": "water_floor",
      "file": "rooms/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(74, 82, 78)",
+     "detail": "Kenney picture floor_stone_sand_random_depth, tinted rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1914,6 +1950,15 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_abandoned_rock_floor",
+     "file": "rooms-painted/ice_keep_abandoned_rock_floor.webp",
+     "uses": "ice_keep_abandoned_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_abandoned_wall",
      "file": "rooms-painted/ice_keep_abandoned_wall.webp",
      "uses": "ice_keep_abandoned (abandoned District of ice_keep)",
@@ -1941,10 +1986,28 @@
      "alpha": false
     },
     {
+     "name": "ice_keep_rock_floor",
+     "file": "rooms-painted/ice_keep_rock_floor.webp",
+     "uses": "ice_keep_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_keep_ruined_floor",
      "file": "rooms-painted/ice_keep_ruined_floor.webp",
      "uses": "ice_keep_ruined (ruined District of ice_keep)",
      "detail": "recipe flagstone (by theme), in rgb(113, 115, 118)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
+     "name": "ice_keep_ruined_rock_floor",
+     "file": "rooms-painted/ice_keep_ruined_rock_floor.webp",
+     "uses": "ice_keep_ruined_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1968,6 +2031,15 @@
      "alpha": false
     },
     {
+     "name": "ice_rock_floor",
+     "file": "rooms-painted/ice_rock_floor.webp",
+     "uses": "ice_rock (set)",
+     "detail": "recipe ice (by theme), in rgb(95, 88, 80)",
+     "frames": 1,
+     "ms": 0,
+     "alpha": false
+    },
+    {
      "name": "ice_wall",
      "file": "rooms-painted/ice_wall.webp",
      "uses": "ice (elemental tint)",
@@ -1980,7 +2052,7 @@
      "name": "lava_floor",
      "file": "rooms-painted/lava_floor.webp",
      "uses": "lava (elemental tint)",
-     "detail": "recipe flagstone (by theme), in rgb(88, 72, 64)",
+     "detail": "recipe earth (by theme), in rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -1989,7 +2061,7 @@
      "name": "lava_forge_abandoned_floor",
      "file": "rooms-painted/lava_forge_abandoned_floor.webp",
      "uses": "lava_forge_abandoned (abandoned District of lava_forge)",
-     "detail": "recipe flagstone (by theme), in rgb(69, 62, 59)",
+     "detail": "recipe earth (by theme), in rgb(48, 42, 40)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2007,7 +2079,7 @@
      "name": "lava_forge_floor",
      "file": "rooms-painted/lava_forge_floor.webp",
      "uses": "lava_forge (dungeon theme)",
-     "detail": "recipe flagstone (by theme), in rgb(88, 72, 64)",
+     "detail": "recipe earth (by theme), in rgb(62, 49, 42)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2016,7 +2088,7 @@
      "name": "lava_forge_ruined_floor",
      "file": "rooms-painted/lava_forge_ruined_floor.webp",
      "uses": "lava_forge_ruined (ruined District of lava_forge)",
-     "detail": "recipe flagstone (by theme), in rgb(55, 52, 50)",
+     "detail": "recipe earth (by theme), in rgb(38, 35, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2133,7 +2205,7 @@
      "name": "sunken_ruin_abandoned_floor",
      "file": "rooms-painted/sunken_ruin_abandoned_floor.webp",
      "uses": "sunken_ruin_abandoned (abandoned District of sunken_ruin)",
-     "detail": "recipe polished (by theme), in rgb(65, 68, 66)",
+     "detail": "recipe flagstone (by theme), in rgb(38, 43, 41)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2160,7 +2232,7 @@
      "name": "sunken_ruin_floor",
      "file": "rooms-painted/sunken_ruin_floor.webp",
      "uses": "sunken_ruin (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe flagstone (by theme), in rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2169,7 +2241,7 @@
      "name": "sunken_ruin_ruined_floor",
      "file": "rooms-painted/sunken_ruin_ruined_floor.webp",
      "uses": "sunken_ruin_ruined (ruined District of sunken_ruin)",
-     "detail": "recipe polished (by theme), in rgb(54, 55, 55)",
+     "detail": "recipe flagstone (by theme), in rgb(33, 34, 34)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2196,7 +2268,7 @@
      "name": "temple_abandoned_floor",
      "file": "rooms-painted/temple_abandoned_floor.webp",
      "uses": "temple_abandoned (abandoned District of temple)",
-     "detail": "recipe polished (by theme), in rgb(97, 93, 86)",
+     "detail": "recipe polished (by theme), in rgb(86, 79, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2223,7 +2295,7 @@
      "name": "temple_floor",
      "file": "rooms-painted/temple_floor.webp",
      "uses": "temple (dungeon theme)",
-     "detail": "recipe polished (by theme), in rgb(120, 110, 95)",
+     "detail": "recipe polished (by theme), in rgb(112, 94, 68)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2232,7 +2304,7 @@
      "name": "temple_ruined_floor",
      "file": "rooms-painted/temple_ruined_floor.webp",
      "uses": "temple_ruined (ruined District of temple)",
-     "detail": "recipe polished (by theme), in rgb(78, 76, 74)",
+     "detail": "recipe polished (by theme), in rgb(68, 64, 60)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2439,7 +2511,7 @@
      "name": "water_floor",
      "file": "rooms-painted/water_floor.webp",
      "uses": "water (elemental tint)",
-     "detail": "recipe polished (by theme), in rgb(74, 82, 78)",
+     "detail": "recipe flagstone (by theme), in rgb(42, 53, 49)",
      "frames": 1,
      "ms": 0,
      "alpha": false
@@ -2740,7 +2812,7 @@
     {
      "name": "liquid_holy_water",
      "file": "liquids/liquid_holy_water.webp",
-     "uses": "temple water",
+     "uses": "painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, pool, 8 frames at 200 ms, see-through",
      "frames": 8,
      "ms": 200,
@@ -2749,7 +2821,7 @@
     {
      "name": "liquid_holy_water_fall",
      "file": "liquids/liquid_holy_water_fall.webp",
-     "uses": "falls (water columns) of: temple water",
+     "uses": "falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, fall, 8 frames at 120 ms, see-through",
      "frames": 8,
      "ms": 120,
@@ -2794,7 +2866,7 @@
     {
      "name": "liquid_lake_water",
      "file": "liquids/liquid_lake_water.webp",
-     "uses": "wilderness and outdoor dungeon water",
+     "uses": "temple water, wilderness and outdoor dungeon water",
      "detail": "liquid painter, pool, 8 frames at 180 ms, see-through",
      "frames": 8,
      "ms": 180,
@@ -2803,7 +2875,7 @@
     {
      "name": "liquid_lake_water_fall",
      "file": "liquids/liquid_lake_water_fall.webp",
-     "uses": "falls (water columns) of: wilderness and outdoor dungeon water",
+     "uses": "falls (water columns) of: temple water, wilderness and outdoor dungeon water",
      "detail": "liquid painter, fall, 8 frames at 90 ms, see-through",
      "frames": 8,
      "ms": 90,

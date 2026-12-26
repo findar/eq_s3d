@@ -32,7 +32,7 @@ from generators.textures.dds import dds_to_rgb
 from generators.textures.painters import paint, seed_for
 from generators.textures.library import pick as library_pick
 from generators.textures.placeholder import placeholder_dds
-from generators.textures.procedural import ProceduralProvider, RecipeProvider
+from generators.textures.procedural import ProceduralProvider, RecipeProvider, with_mean
 from generators.textures.recipes import load_recipes, painted, resolve
 from tests.pbt_helpers import scaled
 
@@ -166,8 +166,11 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
         matched = matched_of(e["material"])
         # A wall's matched tile (its frieze or panel, Dec 19) is its wall's picture, carved.
         name = matched[0] if matched else e["material"]
-        want = grade(paint(recipe.family, recipe.params, colour, seed_for(name)),
+        mean = recipe.params.get("mean")     # a picked colour (S-500) is painted and kept
+        want = grade(paint(recipe.family, recipe.params, mean or colour, seed_for(name)),
                      theme_for(name.rpartition("_")[0]), recipe.family)
+        if mean:
+            want = with_mean(want, mean)
         if matched:
             want = carve(want, matched[1], recipe.params[matched[1]], layout(want))
         assert np.array_equal(rgb, want)

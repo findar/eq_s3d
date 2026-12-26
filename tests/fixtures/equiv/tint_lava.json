@@ -12,14 +12,14 @@
  },
  "seconds": 10.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "253e587a16d796f5",
+ "planned": "bc8e95786678d170",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3508/3661/12423",
+  "faces": "3501/3654/12408",
   "failed": [],
-  "detail": "29cb0f51d84fecd6"
+  "detail": "99ce9d4b484a9743"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "tint_lava.attach.json": {
-   "attachments": "08c730c5d32d83f3",
+   "attachments": "35deb11d07f8b452",
    "version": "d4735e3a265e16ee"
   },
   "tint_lava.eqg": {
@@ -47,18 +47,17 @@
    "liquid_lava.dds": "8d9abd6492c3b7d5",
    "liquid_lava_f02.dds": "07cf0ae4febda233",
    "liquid_lava_f15.dds": "c18205758a3ca8cb",
-   "lava_rock_floor.dds": "20feaf6269371c5b",
    "liquid_lava_f09.dds": "0e2dfaf146d661be",
    "lava_wall.dds": "3cdea26c7b415bf5",
    "tint_lava.zon": "349a12c03d6373ba",
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "liquid_lava.txt": "e5777a2103322c2e",
    "doorway_floor_stone_trimsheet_wall.dds": "5c67145f85a706ba",
-   "ter_tint_lava.ter": "a505e87a511f2683",
-   "lava_floor.dds": "f461e77c4c6d0402",
-   "(the archive)": "942a9255cc71607c"
+   "ter_tint_lava.ter": "66d9a06255009bc2",
+   "lava_floor.dds": "a1e7e682f7785908",
+   "(the archive)": "6ed595227a6410e9"
   },
-  "tint_lava.glb": "9b2f805bcff20e9f",
+  "tint_lava.glb": "c0b89e65b46a4031",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
@@ -74,9 +73,9 @@
    "elemental_tint": "0ed5636a32087d55",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "e19bb84e88641237",
-   "materials": "7606cd20312f3ffc",
-   "rooms": "70b807ee8fc30421",
-   "corridors": "8c8150c1da77088b",
+   "materials": "28227c02de6f8930",
+   "rooms": "3d78f3538bebb31b",
+   "corridors": "920b7d60e96f8d2f",
    "lights": "4dc79a3e2af52f73",
    "regions": "058357d266be7d9d",
    "gates": "4f53cda18c2baa0c",
@@ -98,14 +97,14 @@
   "tint_lava.zone.json": {
    "name": "e3fc178aa0702f04",
    "bounds": "fa982a4facf32e75",
-   "metrics": "eccab1a3251950c6",
+   "metrics": "8b53504a32d8ed65",
    "lights": "22748dd644100b67",
    "regions": "b4d718c13b90c33e",
    "rooms": "3844b1787f0010b8",
    "gates": "4f53cda18c2baa0c",
    "content": "0639900042a7030a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "65a9aac9b904e606",
+   "textures": "e3a7046677571063",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "ee28566ce3677027"

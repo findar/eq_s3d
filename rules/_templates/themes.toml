@@ -216,6 +216,54 @@ min = 0
 max = 255
 marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
 
+[fields."surfaces[].params.mean"]
+type = "numbers"
+help = "The mean colour of the surface as drawn, as red, green and blue: a picked colour, which is not dulled toward the classic look"
+min = 0
+max = 255
+marks = [[0, "none of that colour"], [128, "half"], [255, "all of it"]]
+
+[fields."surfaces[].params.damp"]
+type = "number"
+help = "How much darker the damp patches on a paved floor are"
+min = 0
+max = 1
+marks = [[0, "no damp patches"], [0.35, "a wet floor"]]
+
+[fields."surfaces[].params.relief"]
+type = "number"
+help = "The share of stones or slabs that stand proud or sit back, shaded so"
+min = 0
+max = 1
+marks = [[0.1, "nearly flat"], [0.2, "dressed stone's own"]]
+
+[fields."surfaces[].params.joint"]
+type = "number"
+help = "How wide the joints between stones or slabs are, in pixels"
+min = 0
+marks = [[3, "the family's own"], [4, "a wide joint"]]
+
+[fields."surfaces[].params.mottle"]
+type = "number"
+help = "How strong the broad damp and dry patches on packed earth are"
+min = 0
+max = 1
+marks = [[0.3, "trodden even"], [0.5, "the family's own"]]
+
+[fields."surfaces[].params.pebbles"]
+type = "number"
+help = "The share of places that hold a small stone in packed earth"
+min = 0
+max = 1
+marks = [[0.05, "nearly none"], [0.35, "the family's own"]]
+
+[fields."surfaces[].params.bare"]
+type = "number"
+help = "How strongly rock shows through ice or snow in patches"
+min = 0
+max = 1
+marks = [[0, "no rock shows"], [0.7, "trodden snow over rock"]]
+
 [fields."surfaces[].params.accent"]
 type = "numbers"
 help = "The colour of a polished stone's veins, bands or flecks, as red, green and blue"
