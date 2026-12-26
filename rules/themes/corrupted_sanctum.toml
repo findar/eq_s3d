@@ -4,17 +4,17 @@
 # what each field is.
 
 place = 70
-colours_hold = "multi-District zones"
+colours_hold = "every zone"
 beside = ["tomb", "sunken_ruin"]
 against = ["fortress", "warren", "temple", "wizard_lair", "mine_delve"]
 
 [colours.floor]
-rgb = [84, 66, 76]
+rgb = [63, 58, 56]
 words = "defiled temple flagstone, dark stains"
 
 [colours.wall]
-rgb = [98, 74, 88]
-words = "blighted shrine stone, profane sigils"
+rgb = [112, 107, 103]
+words = "ash-grey shrine stone, old dark blood seeping from its joints"
 
 [liquids]
 water = "void"
@@ -33,3 +33,18 @@ chance = 0.3
 room = "ossuary"
 form = "slime"
 chance = 0.15
+
+[[surfaces]]
+surface = "wall"
+family = "dressed_stone"
+params = { block = [48, 24], bevel = 1, grain = 0.35, frieze = "meander", panel = "wreath" }
+
+[[surfaces]]
+surface = "floor"
+family = "polished"
+params = { look = "veined", accent = [96, 88, 84], color = [42, 38, 37], veins = 0.3, layout = "pinwheel", block = [120, 40] }
+
+[[surfaces]]
+surface = "ceiling"
+family = "vault"
+params = { bond = "running", color = [76, 70, 65] }

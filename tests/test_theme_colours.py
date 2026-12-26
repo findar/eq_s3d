@@ -41,7 +41,8 @@ PICKED = {"temple_floor": (112, 94, 68), "water_floor": (42, 53, 49),
           # S-496: the mean of the picture the pack lays on a theme's picked floor.
           "mine_delve_floor": (46, 43, 41),
           "warren_floor": (74, 57, 43),
-          "war_city_floor": (62, 59, 56)}
+          "war_city_floor": (62, 59, 56),
+          "corrupted_sanctum_floor": (50, 46, 45)}
 #: A worn part's floor, and the picked floor it takes its colour from.
 WORN = {"temple_ruined_floor": "temple_floor", "lava_forge_abandoned_floor": "lava_floor",
         "ice_keep_abandoned_rock_floor": "ice_rock_floor"}
