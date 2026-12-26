@@ -1110,7 +1110,11 @@ def _raster_walls(mesh: MeshBuilder, names: set, cell: float):
     a face's material index times 8 plus the eighth its normal faces (0 +x, 2 +y, 4 -x,
     6 -y)."""
     import numpy as np
-    wanted = {i for i, m in enumerate(mesh.materials) if m.name in names}
+    from .textures.recipes import plain_rock
+    # A rock passage's dark copy (S-502) is its rock's own picture: no change of wall.
+    first: Dict[str, int] = {}
+    wanted = {i: first.setdefault(plain_rock(m.name), i)
+              for i, m in enumerate(mesh.materials) if m.name in names}
     step = cell / 2
     keys, labels = [], []
     for p in mesh.polygons:
@@ -1134,7 +1138,7 @@ def _raster_walls(mesh: MeshBuilder, names: set, cell: float):
         pts = np.vstack([pts, b + np.outer(np.arange(n3 + 1) / n3, c - b)])
         k = np.unique(_cell_key(np.floor(pts / cell).astype(np.int64)))
         keys.append(k)
-        labels.append(np.full(len(k), p.material * 8 + eighth, dtype=np.int64))
+        labels.append(np.full(len(k), wanted[p.material] * 8 + eighth, dtype=np.int64))
     if not keys:
         return np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64)
     return np.concatenate(keys), np.concatenate(labels)

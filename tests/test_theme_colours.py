@@ -18,7 +18,7 @@ from generators.textures.base import TextureSpec
 from generators.textures.factory import (CUT_BLOCKS, dds_rgb, generate_with_mode, pack_found,
                                          pack_source, texture_packs)
 from generators.textures.procedural import recipe_rgb
-from generators.textures.recipes import resolve
+from generators.textures.recipes import plain_rock, resolve
 from generators.transitions import DOORWAY_CUT, doorway_material, load_doorways
 
 THEMES = sorted(theme.name for theme in themes())
@@ -162,7 +162,7 @@ def test_a_cut_frame_is_the_colour_of_its_wall(theme, painted):
     with nullcontext() if painted else texture_packs(()):
         for spec in plans(theme):
             for part in [*spec.rooms, *spec.corridors]:
-                wall = part.wall_material
+                wall = plain_rock(part.wall_material)    # a frame is of the light rock
                 if wall in seen:
                     continue
                 seen.add(wall)

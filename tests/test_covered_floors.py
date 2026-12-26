@@ -16,6 +16,7 @@ from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, COLLAPSED, D
 from core.ter import Vertex
 from generators.geometry import MeshBuilder, Polygon, _split_convex, build_mesh
 from generators.textures.library import kind
+from generators.textures.recipes import plain_rock
 from generators.transitions import breach_hosts
 from generators.outline import Outline
 from generators.zone_spec import RoomSpec, ZoneSpec
@@ -620,7 +621,7 @@ def test_a_breach_passage_is_the_intruders_all_the_way(seed):
     rooms = {r.id: r for r in spec.rooms}
 
     def set_of(name):
-        return name.replace("_rock_", "_").rsplit("_", 1)[0]
+        return plain_rock(name).replace("_rock_", "_").rsplit("_", 1)[0]
 
     hosts = breach_hosts(spec)
     assert hosts

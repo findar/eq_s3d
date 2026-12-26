@@ -33,7 +33,8 @@ from generators.textures.painters import paint, seed_for
 from generators.textures.library import pick as library_pick
 from generators.textures.placeholder import placeholder_dds
 from generators.textures.procedural import ProceduralProvider, RecipeProvider, with_mean
-from generators.textures.recipes import load_recipes, painted, resolve
+from generators.textures.recipes import load_recipes, painted, plain_rock, resolve
+from generators.textures.sheet import inside_shade
 from tests.pbt_helpers import scaled
 
 FAMILIES = sorted(load_recipes().families)
@@ -161,6 +162,10 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
         rgb = dds_to_rgb(arc.get(e["texture"]))
         stats = look_stats(rgb)
         assert e["look_stats"] == {k: round(v, 4) for k, v in stats.items()}
+        if plain_rock(e["material"]) != e["material"]:      # a rock passage's dark copy
+            light = dds_to_rgb(arc.get(spec.materials[plain_rock(e["material"])].texture))
+            assert np.array_equal(rgb, np.rint(light * np.asarray(inside_shade(recipe.family))))
+            continue
         assert list(out_of_band(stats, theme_for(e["texture_set"]), recipe.family)) == []
         colour = spec.materials[e["material"]].color
         matched = matched_of(e["material"])

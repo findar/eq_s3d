@@ -15,9 +15,10 @@ from ai.themes import themes
 from analyzer.traverse import AgentModel, build_walk_surface
 from generators.geometry import (RAIL_CLEAR, RAIL_END_GAP, RAIL_H, MeshBuilder, _well_spans,
                                  bridge_layout, build_mesh, corridor_body_h, stair_layout)
+from generators.mesh.bridges import _rail_look
 from generators.stonework import (DRESSED, HEWN, TIMBER, add_rail_materials, dressed_of,
                                   has_rail, rail_material, stone_of)
-from generators.textures.recipes import resolve
+from generators.textures.recipes import INSIDE_PREFIX, plain_rock, resolve
 from generators.textures.sheet import load_sheet
 from tests.test_bridges import bridge_spec, rooms_of
 from tests.test_stair_geometry import stair_spec
@@ -202,6 +203,23 @@ def test_a_zone_that_names_no_rail_material_wears_its_walls():
     del spec.materials[TOMB]
     built = Built(spec)
     assert not built.of(TOMB).any() and not built.of(TIMBER).any()
+
+
+def test_a_dark_copy_has_its_rocks_rail():
+    """A passage's dark copy of a rock (S-502) is rock to the rails: the same stone under the
+    same name, and a saved zone that names no rail wears the light rock."""
+    for floor, wall, frame, stone, dressed in TABLE:
+        dark = INSIDE_PREFIX + wall
+        assert stone_of(floor, dark, frame) == stone
+        assert dressed_of(floor, dark, frame) == dressed
+        assert rail_material(floor, dark) == rail_material(floor, wall)
+    spec = _on_ground(bridge_spec(), "laid")
+    del spec.materials[TOMB]
+    cor = spec.corridors[0]
+    cor.wall_material = INSIDE_PREFIX + cor.wall_material
+    mb = MeshBuilder()
+    mat, _timber = _rail_look(mb, cor, spec, rooms_of(spec))
+    assert mb.materials[mat].name == plain_rock(cor.wall_material)
 
 
 def test_a_zone_with_no_rail_names_nothing():

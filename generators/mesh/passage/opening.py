@@ -238,8 +238,13 @@ def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     def world(u, a, z):
         return (line + u, middle + a, z) if t.along_x else (middle + a, line + u, z)
 
+    # The broken rock across a dark passage is dark with it (S-502); the rim round the hole, in
+    # the room's wall, keeps the light rock.
+    from ...textures.recipes import plain_rock
+    across = mat if plain_rock(cor.wall_material) == cor.wall_material \
+        else mb.material_id(spec.materials[cor.wall_material])
     mb._add_broken_piece(world, along, t.depth, -t.depth, (-back, back, foot, head), front, rear, m,
-                         mat)
+                         across)
     mb._add_breach_rim(cor, spec, dict(reaches), breach_drop(cor, spec, sloped=False), mat, rng)
 
 

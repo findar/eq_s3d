@@ -20,6 +20,7 @@ from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of, texel_density
 from generators.zone_spec import MaterialSpec, ZoneSpec
 from generators.layout import room_links
+from generators.textures.recipes import plain_rock
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(ZonePlan(
@@ -181,7 +182,7 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     assert breaches
     for c in breaches:
         assert semantics.corridor_race(spec, c, rooms) == "goblin"
-        for name, surface in ((c.floor_material, "floor"), (c.wall_material, "wall")):
+        for name, surface in ((c.floor_material, "floor"), (plain_rock(c.wall_material), "wall")):
             assert not name.startswith("giant_"), (c.id, name)
             assert scale(name) == pytest.approx(1.0), (c.id, name)
             bare = name[len(semantics.set_race(name)):].lstrip("_")
