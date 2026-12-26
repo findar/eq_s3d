@@ -21,9 +21,10 @@ Merged in `31639312`, `c050a9fa` and `131e0c07`.
 5. Task 3: one gap is left open on purpose, the drop's ledge (a floor 2 u into the lower room with nothing under it). Cutting it at the wall contradicts `test_wind_route_mesh` (the ledge keeps its floor), an underside fails the walk gate. Task 4 refuses such a dungeon: 7 of the sweep's 199.
 6. Task 4: the check looks round only from a place a player fits at (a post inside a dais reported a closed room open).
 
+7. 2026-12-25: the drop's ledge is closed after all (task 7). Refusing the dungeon doesn't do it: the check looks round from one place a room and meets a ledge's underside by luck, about one time in three. 6 of 50 plans (seeds 900 on, over the twelve themes) have a drop, so about one dungeon in twelve passed with the hole in it. And on the page a refused seed is an error to whoever typed it.
+
 ## Follow-ups
 
 ## Notes
 
 - Hairline cracks don't count as gaps, and a dungeon has about eight (narrower than 0.3 u, seen from no more than a step away). One look in 160 can still slip through one: a goblin's tomb (seed 724) is refused for a slit of 0.06 u.
-- To close the drop's ledge: end the floor at the lower room's wall and change what `test_path_strip_pieces_and_ends` holds of a drop. It was tried on 2026-12-25 and closes all seven; worth it only if refusals turn out to be a nuisance (7 of 199).

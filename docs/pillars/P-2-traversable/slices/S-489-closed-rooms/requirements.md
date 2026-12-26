@@ -22,6 +22,8 @@ Two faults make the doorway gaps, and both are traced ([`design.md`](design.md#t
 | <a id="s-489-req-4"></a>S-489-Req-4 | A dungeon with a gap is refused as one that can't be walked is: its seed is logged with the reason and another is drawn. The check adds at most 2 s to a 16-room dungeon | [P-2-Req-1](../../PLAN.md#p-2-req-1) |
 | <a id="s-489-req-5"></a>S-489-Req-5 | The four kinds of gap that are left are closed: the open undersides of stair-rail posts, a wall whose foot lifts off its floor, the holes at the top of a goblin's pit, and the side of a pit's ramp that faces the wrong way | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
 | <a id="s-489-req-6"></a>S-489-Req-6 | A doorway is open over its passage's whole width: no piece of the room's own wall stands in it | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
+| <a id="s-489-req-7"></a>S-489-Req-7 | A one-way drop's floor ends at the wall it comes through: no strip of it hangs in the room below with its underside open | [P-2-Req-2](../../PLAN.md#p-2-req-2) |
+| <a id="s-489-req-8"></a>S-489-Req-8 | Whoever asks for a seed that is refused is told on the page, in plain words, what is wrong with it and what to do next | [P-2-Req-1](../../PLAN.md#p-2-req-1) |
 
 ## Not in this step
 

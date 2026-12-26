@@ -12,7 +12,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2. Same branch as task 1, in a commi
 - [x] **The baseline page** still says how many of a theme's surfaces are painted, and calls the rest our own generated ones.
 - [x] **The licence page.** The header's "Licence and credits" button opens its page on a local server too. Today only `scripts/build_pages.py` writes `licence.html`, so there the button answers "not found". One function makes the page's text, for the site and for the server, in a file of its own under `server/`; a test asks the server for `/licence.html` and finds our licence, our credits and three.js's notice (or, where `web/node_modules` is missing, a line that says so).
 - [x] **The blind look.** `scripts/blind_look.py build` names no pack: it judges what a person gets.
-- [ ] **The installed copy.** `python scripts/check_install.py` passes, online (without the network it needs a newer setuptools wheel than Python brings: its docstring says so), its small dungeon draws the painted pictures (say how you saw it), and the wheel is under its limit.
+- [x] **The installed copy.** `python scripts/check_install.py` passes, online (without the network it needs a newer setuptools wheel than Python brings: its docstring says so), its small dungeon draws the painted pictures (say how you saw it), and the wheel is under its limit.
 - [x] [`packs/painted_all/SOURCE.md`](../../../../../../packs/painted_all/SOURCE.md) no longer says that no build reads it. [`docs/GUIDE.md`](../../../../../GUIDE.md), [`docs/ARCHITECTURE.md`](../../../../../ARCHITECTURE.md) and [`README.md`](../../../../../../README.md) say what a build draws by default, in a sentence each.
 - [x] `cd web; npx vite build` passes, and the page is opened: a default temple, looked at, with the console clean.
 - [x] Lint exits 0; `python scripts/check_links.py` is clean. The branch's one quick tier, under the lock.
@@ -23,4 +23,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2. Same branch as task 1, in a commi
 
 ## Result
 
-Open: c85c013e, 8724de7c, a0ddad40 · quick 6402 passed; `check_install.py` not run (no setuptools 77 wheel on the machine, and its online run downloads).
+✔ c85c013e, 8724de7c, a0ddad40 · quick 6402 passed; `check_install.py` and the site's smoke test passed on GitHub on `9a1c75fd`, the first on Python 3.12 and 3.13: the installed copy builds the checkout's own dungeon, and that one draws the painted pictures. Gate and full: lead batch

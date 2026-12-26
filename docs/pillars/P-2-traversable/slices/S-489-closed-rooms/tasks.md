@@ -3,9 +3,9 @@
 Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards", "Tests" and "The re-architecture". Trailer
 `Task: S-489-closed-rooms/<n>`.
 
-Task 1 changes no build. Tasks 2 and 3 are `Behaviour:` changes in files phase 5 holds, allowed here in the gap before its step 5 ([`requirements.md`](requirements.md#held-files)); task 6 is one in a file it doesn't hold. Task 4 changes which seeds are taken, never what a seed builds. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch. No look: what this step does is provable.
+Task 1 changes no build. Tasks 2 and 3 are `Behaviour:` changes in files phase 5 holds, allowed here in the gap before its step 5 ([`requirements.md`](requirements.md#held-files)); task 6 is one in a file it doesn't hold. Task 4 changes which seeds are taken, never what a seed builds; task 8 changes words only. Each branch stops at the quick tier, under `python scripts/heavy.py run`; the gate and full runs are the lead's batch. No look: what this step does is provable.
 
-Expected merges into master: 3: tasks 1 and 2 one each, then tasks 6, 3 and 4 on one branch.
+Expected merges into master: 5: tasks 1 and 2 one each, then tasks 6, 3 and 4 on one branch, then task 7 on [step 500](../../../P-5-look-and-feel/slices/S-500-misfits/tasks.md)'s and task 8 alone.
 
 ## Tasks
 
@@ -36,8 +36,19 @@ Expected merges into master: 3: tasks 1 and 2 one each, then tasks 6, 3 and 4 on
   - Type: agent · Size: S · Depends: 2
   - Owns: `generators/outline.py` (`_snap_to_doors` and `_wall_notches` only), `tests/test_outline.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
 
+- [ ] 7. A drop's floor ends at the wall
+  - Card: [cards/07-ledge.md](cards/07-ledge.md)
+  - Type: agent · Size: S · Depends: 3, 4
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/passage/door_ends.py` (`_trim_door_ends`, `_trim_at_door`), `generators/mesh/passage/route.py` (the call), `generators/shapes/doors.py` (`_door_planes`, only if the call can't tell it), `tests/test_wind_route_mesh.py` (`_at_wall_plane` and what uses it), `tests/test_drops.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
+
+- [ ] 8. The page says why a seed was refused
+  - Card: [cards/08-refused.md](cards/08-refused.md)
+  - Type: agent · Size: M · Depends: 4
+  - Owns: `server/app.py` (the refusal's words), `web/src/main.ts` (`failed` and what calls it), `web/src/api.ts` (`generateZone`), `web/index.html`, `web/src/style.css` (one new element), `scripts/pages_smoke.py` (`wait_built` and its twin loop), `tests/test_server.py`
+
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/ARCHITECTURE.md, this slice
   - Where: MAIN checkout
