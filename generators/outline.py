@@ -1833,12 +1833,17 @@ def _inside_any(p, rects: Sequence[Rect], inset: float = 0.05) -> bool:
     return any(r[0] + inset < p[0] < r[2] - inset and r[1] + inset < p[1] < r[3] - inset for r in rects)
 
 
+#: A notch's mouth under this wide is closed however shallow it is: the wall beside it stands as
+#: a post as thin as a hair, open at the back, and in a doorway the player sees past it.
+NOTCH_HAIR = 0.2
+
+
 def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Rect],
              keep_still: Sequence[Rect]) -> Dict[int, int]:
     """The merges that close each notch in the outer wall ``outer``: a wall vertex whose two
-    neighbours along it lie closer to each other than half the nearer one's run to it, with
-    under a pinhole's area between, and no Cell holding both (a thin tip of floor does). The
-    mouth's two vertices merge onto ``_pinhole_target``'s pick, never one inside ``keep_still``
+    neighbours along it lie closer to each other than half the nearer one's run to it, or than
+    ``NOTCH_HAIR``, with under a pinhole's area between, and no Cell holding both (a thin tip of
+    floor does). The mouth's two vertices merge onto ``_pinhole_target``'s pick, never one inside ``keep_still``
     (the outer wall would move into a Throat). A notch's sides read as a wall into the floor:
     the bone template's corner cut, 0.022 u off the part's line where it met the W wall, left
     a 0.0058 u2 sliver the weld dropped and a fin 0.52 u into a corner door's Throat ("wall
@@ -1860,7 +1865,7 @@ def _wall_notches(verts: list, cells: list, outer: List[int], rects: Sequence[Re
         if len({a, s, b}) < 3 or {a, s, b} & set(merge):
             continue
         pa, ps, pb = verts[a], verts[s], verts[b]
-        if math.dist(pa, pb) >= 0.5 * min(math.dist(pa, ps), math.dist(pb, ps)):
+        if math.dist(pa, pb) >= max(0.5 * min(math.dist(pa, ps), math.dist(pb, ps)), NOTCH_HAIR):
             continue
         if _area([pa, ps, pb]) >= 0.5 or holding.get(a, set()) & holding.get(b, set()):
             continue
