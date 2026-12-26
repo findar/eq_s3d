@@ -9,14 +9,14 @@
   },
   "seed": 955
  },
- "seconds": 4.2,
+ "seconds": 6.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "eee46e6bb95d93e4",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "4018/4018/16369",
+  "faces": "4018/4018/16383",
   "failed": [],
   "detail": "b4a1166044380c4b"
  },
@@ -52,7 +52,7 @@
    "liquid_mana_f01.dds": "1f496f0794885a0e",
    "wizard_lair_doorframe_wall.dds": "07b470f52c7ff033",
    "liquid_mana_fall_f06.dds": "8ca443ba822fc76c",
-   "ter_dungeon_shaft.ter": "42be71e5fe2aa535",
+   "ter_dungeon_shaft.ter": "1991d282d02fc5a4",
    "liquid_mana_fall.dds": "dd838d381ab33370",
    "liquid_mana_fall_f07.dds": "cc30d9609d997a78",
    "liquid_mana_fall_f05.dds": "d5dc9be3014ae10e",
@@ -60,9 +60,9 @@
    "liquid_mana_f03.dds": "bd9bf2ecd9d40b54",
    "wizard_lair_rock_ceiling.dds": "27c766d3f7f9b2cb",
    "liquid_mana_fall_f04.dds": "c9ca79b425b88655",
-   "(the archive)": "4545b4de632a6d9f"
+   "(the archive)": "299b02002dd867fd"
   },
-  "dungeon_shaft.glb": "d4be47918ee126ed",
+  "dungeon_shaft.glb": "95052694f81280da",
   "dungeon_shaft.rooms.json": {
    "recipe": "c285a38ea2075385",
    "rooms": "4f53cda18c2baa0c",
@@ -102,14 +102,14 @@
   "dungeon_shaft.zone.json": {
    "name": "fa63e284d8c9ef46",
    "bounds": "3ac00aac558bf602",
-   "metrics": "0482d36af54637a8",
+   "metrics": "8869d4ae974cd715",
    "lights": "21c69e05119ae9e0",
    "regions": "3dada246b8e59a66",
    "rooms": "41b67a66419a414d",
    "gates": "4f53cda18c2baa0c",
    "content": "d0dc70acd999fd5b",
    "zone_type": "fa91629af8d2220d",
-   "textures": "59b4990776dcabba",
+   "textures": "2abb9b9731d7003b",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "4797bf5eeaddbd41",
    "layout": "650acec8ac66a04b"

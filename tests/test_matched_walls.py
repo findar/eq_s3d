@@ -215,6 +215,82 @@ def test_a_built_piece_shows_the_carving_the_painter_was_asked_for(folder, paint
         assert (low[0], high[0]) == pytest.approx((x0, x1), abs=PIXEL)
 
 
+def _panels_in(mb, materials):
+    """Each carved panel of the mesh *mb*, one of the panel tiles named in *materials*:
+    (its wall's material, the two places along the wall its sides stand at, its foot and top
+    heights, and how the wall's own picture runs there: ``u`` and ``v`` as ``c[0] * along +
+    c[1] * z + c[2]``), read from the faces of the panel and of the wall beside it (each
+    stretch of a wall may start its ``u`` elsewhere, so it is that stretch's own)."""
+    faces = {}                          # (material, axis, plane) -> the faces' corners
+    for p in mb.polygons:
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        for axis in (0, 1):
+            at = [v.x if axis == 0 else v.y for v in vs]
+            if max(at) - min(at) < 1e-3 and max(v.z for v in vs) - min(v.z for v in vs) > 1e-3:
+                faces.setdefault((mb.materials[p.material].name, axis, round(at[0], 2)), []).append(vs)
+    for (name, axis, at), pieces in faces.items():
+        if name not in materials:
+            continue
+        along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)
+        wall = matched_of(name)[0]
+        runs = []                       # [from, to, foot, top] of each panel on this plane
+        for f in sorted(pieces, key=lambda f: min(along(v) for v in f)):
+            lo, hi = min(along(v) for v in f), max(along(v) for v in f)
+            z0, z1 = min(v.z for v in f), max(v.z for v in f)
+            if runs and lo <= runs[-1][1] + 1e-3:
+                runs[-1] = [runs[-1][0], max(runs[-1][1], hi), min(runs[-1][2], z0), max(runs[-1][3], z1)]
+            else:
+                runs.append([lo, hi, z0, z1])
+        for run in runs:
+            def apart(f, a0=run[0], a1=run[1]):
+                """How far face *f* stands from the panel along the wall; of the nearest, the largest first."""
+                lo, hi = min(map(along, f)), max(map(along, f))
+                return round(max(lo - a1, a0 - hi, 0.0), 2), -np.ptp([along(v) for v in f]) * np.ptp([v.z for v in f])
+
+            vs = min(faces[(wall, axis, at)], key=apart)
+            rows = np.array([[along(v), v.z, 1.0] for v in vs])
+            cu, cv = (np.linalg.solve(rows, np.array([getattr(v, k) for v in vs])) for k in ("u", "v"))
+            yield wall, run, cu, cv
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("theme", ["wizard_lair", "fortress", "temple"])
+def test_no_upright_joint_runs_on_from_a_panels_side(theme):
+    """S-494-Req-4: in a built zone no side of a panel lies near an upright joint of the
+    wall's course over it or under it."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import build_mesh
+    from generators.textures.matched import perpends
+
+    plan = ZonePlan(name="bond", zone_type="dungeon", dungeon_theme=theme, room_count=12,
+                    layout="graph").validate()
+    with texture_mode("procedural"):
+        spec = plan_to_spec(plan, seed=1)
+        assign_texel_densities(spec)
+        mb = build_mesh(spec)
+        tiles = {r.wall_panel for r in spec.rooms if r.wall_panel}
+        pictures = {matched_of(t)[0]: wall_picture(matched_of(t)[0], spec.materials[matched_of(t)[0]].color)[0]
+                    for t in tiles}
+    near, panels = [], 0
+    for wall, (a0, a1, z0, z1), cu, cv in _panels_in(mb, tiles):
+        rgb = pictures[wall]
+        pitch = courses(rgb)[0]
+        middle = (a0 + a1) / 2
+        foot, top = ((cv[0] * middle + cv[1] * z + cv[2]) * 256 for z in (z0, z1))
+        top, foot = top % 256, top % 256 + (foot - top)
+        joints = np.concatenate([perpends(rgb, top - pitch, top), perpends(rgb, foot, foot + pitch)])
+        if not len(joints):
+            continue
+        panels += 1
+        sides = np.array([(cu[0] * a + cu[2]) * 256 for a in (a0, a1)])
+        clear = np.abs((sides[:, None] - joints[None, :] + 128) % 256 - 128).min()
+        if clear <= 4.0:
+            near.append((wall, round(float(middle), 1), round(float(clear), 1)))
+    assert panels, "the zone lays no panel"
+    assert not near, f"{len(near)} of {panels} panels: {near}"
+
+
 @pytest.mark.slow
 def test_every_panel_of_a_built_tomb_shows_its_carving_and_nothing_beside_it():
     """S-494-Req-4: the stretches of one wall between its openings may each start their

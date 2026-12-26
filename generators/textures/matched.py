@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple
 
 import numpy as np
 
@@ -198,13 +198,19 @@ def perpends(rgb: np.ndarray, y0: float, y1: float) -> np.ndarray:
     return np.array([np.mean(r) % SIZE for r in runs])
 
 
-def _off_the_perpends(rgb: np.ndarray, p0: float, p1: float, side: float, pitch: float) -> float:
-    """How far to move a panel sideways from the tile's middle so that it sits in the bond
-    as a mason sets it. Neither side carries on an upright joint of the course over it or
+def off_the_perpends(rgb: np.ndarray, p0: float, p1: float, side: float, pitch: float,
+                     middle: float = SIZE / 2, on_wall: bool = False,
+                     allowed: Callable[[float], bool] = lambda move: True) -> float:
+    """How far (px) to move a panel sideways from the column *middle* so that it sits in the
+    bond as a mason sets it. Neither side carries on an upright joint of the course over it or
     the course under it (a joint running on through three courses reads as a crack), and a
     stone the panel cuts is not left as a sliver: a side falls on that course's own joint
-    or well away from it. The move within a course's height either way that does both
-    best; the smallest such move, and none where the courses show no upright joints."""
+    or well away from it. The panel takes rows *p0* to *p1* and is *side* px wide.
+
+    In a tile, the move within a course's height either way that does both best. On a wall
+    (*on_wall*), the move within half a stone either way, taking the joints over and under
+    first and the slivers second. Either way the smallest such move, of those *allowed*, and
+    none where the courses show no upright joints or no move is allowed."""
     def near(sides, at):
         if not len(at):
             return np.full(len(sides), float(SIZE))
@@ -213,18 +219,25 @@ def _off_the_perpends(rgb: np.ndarray, p0: float, p1: float, side: float, pitch:
     beside = np.concatenate([perpends(rgb, p0 - pitch, p0), perpends(rgb, p1, p1 + pitch)])
     n = max(1, round((p1 - p0) / pitch))
     cut = [perpends(rgb, p0 + k * pitch, p0 + (k + 1) * pitch) for k in range(n)]
-    if not len(beside) and not any(len(c) for c in cut):
+    if not len(beside) and (on_wall or not any(len(c) for c in cut)):
         return 0.0
-    best = (-1.0, 0.0)
-    for move in sorted(np.arange(-pitch, pitch + 0.5, 1.0), key=abs):
-        sides = np.array([SIZE / 2 - side / 2 + move, SIZE / 2 + side / 2 + move])
-        score = float(near(sides, beside).min())
+    # Half a stone: the two courses beside the panel hold ``len(beside)`` stones between them.
+    reach = SIZE / len(beside) if on_wall else pitch
+    best, best_move = None, 0.0
+    for move in sorted(np.arange(-math.floor(reach), math.floor(reach) + 0.5, 1.0) if on_wall
+                       else np.arange(-pitch, pitch + 0.5, 1.0), key=abs):
+        if not allowed(float(move)):
+            continue
+        sides = np.array([middle - side / 2 + move, middle + side / 2 + move])
+        clear = float(near(sides, beside).min())
+        sliver = float(SIZE)
         for at in cut:
             d = near(sides, at)
-            score = min(score, float(np.where(d <= 1.5, float(SIZE), d).min()))   # on the joint: no sliver
-        if score > best[0] + 1e-9:
-            best = (score, float(move))
-    return best[1]
+            sliver = min(sliver, float(np.where(d <= 1.5, float(SIZE), d).min()))   # on the joint: no sliver
+        score = (round(clear, 6), round(sliver, 6)) if on_wall else (round(min(clear, sliver), 6),)
+        if best is None or score > best:
+            best, best_move = score, float(move)
+    return best_move
 
 
 def layout(rgb: np.ndarray) -> Optional[Dict[str, Tuple[float, ...]]]:
@@ -246,7 +259,7 @@ def layout(rgb: np.ndarray) -> Optional[Dict[str, Tuple[float, ...]]]:
     f0, f1 = on_joints(n_f)
     p0, p1 = on_joints(n_p)
     side = p1 - p0
-    mid = SIZE / 2 + _off_the_perpends(rgb, p0, p1, side, pitch)
+    mid = SIZE / 2 + off_the_perpends(rgb, p0, p1, side, pitch)
     return {"pitch": (pitch,), "offset": (off,), "frieze": (f0, f1),
             "panel": (p0, p1, mid - side / 2, mid + side / 2)}
 

@@ -521,13 +521,17 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     edges fall on the wall's bed joints and the wall's texel density is kept; the wall's
     faces of the room's own material from polygon ``start`` on are cut round them. A piece's
     corners take the corners of its tile's carving (``factory.carving_shown``), so it shows
-    the whole carving, stretched by the little the two sizes differ."""
+    the whole carving, stretched by the little the two sizes differ. A panel is set in the
+    bond: moved along its stretch of wall, by half a stone at most, to where neither side
+    carries on an upright joint of the wall (``matched.off_the_perpends``)."""
     from ..geometry import Polygon, SURROUND_HEAD, SURROUND_MAX, _clip_keep, _corridor_openings
     frieze_n = getattr(room, "wall_frieze", "") or ""
     panel_n = getattr(room, "wall_panel", "") or ""
     if frieze_n not in spec.materials and panel_n not in spec.materials:
         return
-    from generators.textures.factory import carving_shown, matched_layout
+    from generators.textures.factory import carving_shown, matched_layout, wall_picture
+    from generators.textures.matched import off_the_perpends
+    from generators.textures.procedural import recipe_rgb
     wall = spec.materials[room.wall_material]
     lay = matched_layout(room.wall_material, wall.color)
     if lay is None:
@@ -627,7 +631,48 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         side's run of it. The stretches between a wall's openings may each start elsewhere."""
         return vs[0].u - cu[0] * along(vs[0]) - cu[1] * vs[0].z
 
+    def clear_of_edges(faces, along, rect):
+        """Whether no corner of *rect* lies a hair (under 0.01 u) beside an edge of the wall's
+        own *faces*: the cut there would leave a seam the walk gate reads as open."""
+        a0, a1, z0, z1 = rect
+        for vs in faces:
+            pts = [(along(v), v.z) for v in vs]
+            for (px, py), (qx, qy) in zip(pts, pts[1:] + pts[:1]):
+                dx, dy = qx - px, qy - py
+                long = dx * dx + dy * dy
+                for x, y in ((a0, z0), (a1, z0), (a0, z1), (a1, z1)):
+                    t = max(0.0, min(1.0, ((x - px) * dx + (y - py) * dy) / long)) if long > 0 else 0.0
+                    if 1e-6 < math.hypot(x - px - t * dx, y - py - t * dy) < 0.01:
+                        return False
+        return True
+
+    def in_the_bond(rect, faces, along, cu, cv, fits):
+        """*rect* (a panel's) moved along the wall to where neither side carries on an upright
+        joint of the wall as drawn, among the places it *fits*; *rect* itself where none is better."""
+        a0, a1, z0, z1 = rect
+        a_c, z_c = (a0 + a1) / 2, (z0 + z1) / 2
+        # The wall's face under the panel's middle says where this stretch starts its picture.
+        under = next(vs for vs in faces
+                     if min(map(along, vs)) - 1e-6 <= a_c <= max(map(along, vs)) + 1e-6
+                     and min(v.z for v in vs) - 1e-6 <= z_c <= max(v.z for v in vs) + 1e-6)
+        start_u = u_start(under, along, cu)
+        per_u = cu[0] * 256.0                      # picture columns a world unit along the wall
+        top, foot = sorted((cv[0] * a_c + cv[1] * z + cv[2]) * 256.0 for z in (z0, z1))
+        top, foot = top % 256.0, top % 256.0 + foot - top
+
+        def moved(move):
+            shift = move / per_u
+            return (a0 + shift, a1 + shift, z0, z1)
+
+        move = off_the_perpends(drawn, top, foot, abs(per_u) * (a1 - a0), pitch * 256.0,
+                                middle=((cu[0] * a_c + cu[1] * z_c + start_u) * 256.0) % 256.0, on_wall=True,
+                                allowed=lambda m: fits(moved(m)) and clear_of_edges(faces, along, moved(m)))
+        return moved(move)
+
     if pz0 is not None:
+        # The wall's picture as this build draws it, which the panels are set against.
+        got = wall_picture(room.wall_material, wall.color)
+        drawn = got[0] if got is not None else recipe_rgb(room.wall_material, tuple(int(c) for c in wall.color))
         for side, (axis, at, along, cu, cv) in maps.items():
             lo_e, hi_e = (bx0, bx1) if axis == 1 else (by0, by1)
             cuts = sorted((c0 - 1.6 * fw, c1 + 1.6 * fw) for sd, c0, c1, _t in openings if sd == side)
@@ -654,14 +699,19 @@ def _set_walls(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                 for k in range(n):
                     c = a + step * (k + 0.5)
                     r_ = (c - pw / 2, c + pw / 2, pz0, pz0 + ph)
-                    if any(lo_f < r_[1] and hi_f > r_[0] for lo_f, hi_f in near_f):
-                        continue
-                    if not mb._wall_covers(plane_faces.setdefault(side, [
-                            [mb.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in mb.polygons[start:]
-                            if p.material == wall_mat and all(abs(((mb.vertices[j].x if axis == 0 else mb.vertices[j].y)) - at) <= tol
-                                                              for j in (p.v1, p.v2, p.v3))]), along, r_):
-                        continue
-                    rects.setdefault(side, []).append(r_)
+                    faces = plane_faces.setdefault(side, [
+                        [mb.vertices[j] for j in (p.v1, p.v2, p.v3)] for p in mb.polygons[start:]
+                        if p.material == wall_mat and all(abs(((mb.vertices[j].x if axis == 0 else mb.vertices[j].y)) - at) <= tol
+                                                          for j in (p.v1, p.v2, p.v3))])
+
+                    def fits(rect, a=a, b=b, faces=faces, along=along):
+                        """Within its stretch, clear of what stands near the wall, on whole wall."""
+                        return (a <= rect[0] and rect[1] <= b
+                                and not any(lo_f < rect[1] and hi_f > rect[0] for lo_f, hi_f in near_f)
+                                and mb._wall_covers(faces, along, rect))
+
+                    if fits(r_):
+                        rects.setdefault(side, []).append(in_the_bond(r_, faces, along, cu, cv, fits))
     if band is None and not rects:
         return
     fr_mat = mb.material_id(spec.materials[frieze_n]) if band else None
