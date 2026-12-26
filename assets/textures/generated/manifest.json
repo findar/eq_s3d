@@ -2785,7 +2785,7 @@
     {
      "name": "liquid_dark_water",
      "file": "liquids/liquid_dark_water.webp",
-     "uses": "water in any other dungeon",
+     "uses": "war_city water, water in any other dungeon",
      "detail": "liquid painter, pool, 8 frames at 260 ms",
      "frames": 8,
      "ms": 260,
@@ -2794,7 +2794,7 @@
     {
      "name": "liquid_dark_water_fall",
      "file": "liquids/liquid_dark_water_fall.webp",
-     "uses": "falls (water columns) of: water in any other dungeon",
+     "uses": "falls (water columns) of: war_city water, water in any other dungeon",
      "detail": "liquid painter, fall, 8 frames at 120 ms",
      "frames": 8,
      "ms": 120,
@@ -2875,7 +2875,7 @@
     {
      "name": "liquid_fountain_water",
      "file": "liquids/liquid_fountain_water.webp",
-     "uses": "war_city water",
+     "uses": "painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, pool, 8 frames at 180 ms, see-through",
      "frames": 8,
      "ms": 180,
@@ -2884,7 +2884,7 @@
     {
      "name": "liquid_fountain_water_fall",
      "file": "liquids/liquid_fountain_water_fall.webp",
-     "uses": "falls (water columns) of: war_city water",
+     "uses": "falls (water columns) of: painted, no zone picks it yet (generators/liquid_looks.py)",
      "detail": "liquid painter, fall, 8 frames at 110 ms, see-through",
      "frames": 8,
      "ms": 110,

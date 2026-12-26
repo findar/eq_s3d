@@ -1042,6 +1042,19 @@ def rail_footprints(spec) -> list:
             for along_x, a0, a1, c0, c1 in out]
 
 
+def frame_footprints(spec) -> list:
+    """Where the frames along the passages of ``spec`` stand, as (x0, y0, x1, y1): the whole
+    width of the passage, for as far as a frame reaches along it."""
+    from generators.shapes.passage_frames import passage_frames
+
+    out = []
+    for cor in spec.corridors:
+        for f in passage_frames(spec, cor):
+            dx, dy = (f.reach, f.half) if f.along_x else (f.half, f.reach)
+            out.append((f.x - dx, f.y - dy, f.x + dx, f.y + dy))
+    return out
+
+
 def face_inside(P, footprints) -> bool:
     """Whether the face with corners ``P`` lies wholly in one of ``footprints``."""
     return any((P[:, 0] >= x0 - 0.01).all() and (P[:, 0] <= x1 + 0.01).all()

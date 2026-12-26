@@ -506,7 +506,8 @@ def _drop_unused(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec, re
     used |= {getattr(h, k, "") or "" for h, _ in holders for k in ("wall_base", "wall_trim", "wall_cap")}
     for name in [n for n in dict.fromkeys(replaced) if n not in used and n in spec.materials]:
         del spec.materials[name]
-    frames = {getattr(r, "door_surround", "") for r in spec.rooms} - {""}
+    frames = ({getattr(r, "door_surround", "") for r in spec.rooms}
+              | {c.frames for c in spec.corridors}) - {""}
     for name in [n for n in spec.materials if _is_frame(n) and n not in frames]:
         del spec.materials[name]
 
@@ -627,6 +628,8 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     its corridor's line crosses the wall (``geometry._corridor_openings``), so a room's
     Throats are drawn on the doors as built. Neither reads an Outline."""
     records = spec.layout["rooms"]
+    # A saved zone dressed again keeps its passages without frames, if it had none (step 497).
+    undressed = "walls" in spec.layout and not any(c.frames for c in spec.corridors)
     corridors = draw_transitions(spec, styles, seed)
     race_roofed = set()
     for room in spec.rooms:
@@ -674,6 +677,9 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     _roof_walls(holders, spec)
     _lay_flat(spec.rooms, race_roofed)
     finish_transitions(spec, styles)
+    if not undressed:
+        from .materials import apply_passage_frames
+        apply_passage_frames(spec)
     # The walls' matched tiles, on the walls as they finally are (a rock wall takes none).
     from .materials import apply_wall_sets
     apply_wall_sets(spec)

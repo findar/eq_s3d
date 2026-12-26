@@ -12,12 +12,12 @@
  },
  "seconds": 5.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "a80e1a18b5adcb7f",
+ "planned": "b150c8f1bc174aa0",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3465/3539/13359",
+  "faces": "3465/3539/13899",
   "failed": [],
   "detail": "6060b0d810ee50ef"
  },
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "tint_water.attach.json": {
-   "attachments": "eb897ae4dccb8716",
+   "attachments": "605ab8cb14e1c854",
    "version": "d4735e3a265e16ee"
   },
   "tint_water.eqg": {
@@ -37,20 +37,21 @@
    "water_rock_floor.dds": "035bfdab6f19a161",
    "liquid_sea_water_f06.dds": "54061e4587b7be18",
    "liquid_sea_water_f04.dds": "b265a51c09ce7808",
+   "doorway_water_rock_wall.dds": "2f6076a04019acf6",
    "liquid_sea_water_f05.dds": "ccbeadcd0d0b2c48",
    "water_rock_wall.dds": "035bfdab6f19a161",
    "water_floor.dds": "c111ab6b657f735e",
    "liquid_sea_water_f01.dds": "e756b0d78206bcd5",
    "liquid_sea_water_f03.dds": "a73906ccb68b572e",
-   "ter_tint_water.lit": "5f489d9cf67c1182",
+   "ter_tint_water.lit": "1e682e6f9a5cbd1f",
    "liquid_sea_water.txt": "1d48957694560e7d",
    "liquid_sea_water_f02.dds": "bc3ddb2debe49fe3",
-   "ter_tint_water.ter": "2c1fee0bb241f077",
+   "ter_tint_water.ter": "c03e6c5047aa6108",
    "liquid_sea_water.dds": "460f31b4d50ebdea",
    "tint_water.zon": "565d3178a22397da",
-   "(the archive)": "1faf0b89ae59ba47"
+   "(the archive)": "eeecbcc188a7baa4"
   },
-  "tint_water.glb": "9c65c6d9507ef093",
+  "tint_water.glb": "21c2baab730cd5a2",
   "tint_water.rooms.json": {
    "recipe": "519269425bc62bba",
    "rooms": "4f53cda18c2baa0c",
@@ -66,9 +67,9 @@
    "elemental_tint": "052fdc28470c05f0",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "018a74b11354a19d",
-   "materials": "57abe27d6103d737",
+   "materials": "8b55d26680592c56",
    "rooms": "12ea109a8b0cbaed",
-   "corridors": "c66855db1d39586a",
+   "corridors": "be6a1e0386570b91",
    "lights": "dd637b9618e17592",
    "regions": "793faab5b6f1a058",
    "gates": "4f53cda18c2baa0c",
@@ -90,14 +91,14 @@
   "tint_water.zone.json": {
    "name": "338a76e4f0be9de8",
    "bounds": "850d7ab6b3362064",
-   "metrics": "a49e620b0d42651c",
+   "metrics": "d1bb935084298f2c",
    "lights": "53f835686f008d15",
    "regions": "9c99bb269d7050cd",
    "rooms": "dc558fa05e9671e9",
    "gates": "4f53cda18c2baa0c",
    "content": "0296b61304cc67f6",
    "zone_type": "fa91629af8d2220d",
-   "textures": "0a04637b3f4643ed",
+   "textures": "0cbdd918fc1f5682",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "1833ae11a9b48f92",
    "layout": "c784f7ff7fa491eb"

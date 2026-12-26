@@ -26,6 +26,7 @@ Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b
 11. **A pillar is brick between a stone foot and a stone cap, style a** (the owner's pick, 2026-12-26; first d, an eight-sided column, changed to a the same day after a second look at [the sheet](cards/16-pillar-passage-sheets.md)). In rock and ice it is a natural column, wider at both ends. Judges had taken the plain square block for a piece of wall left standing; the foot and the cap show where a pillar begins and ends, and it stays closest to what the walls are built of.
 12. **A long level passage has frames across it, way a** (the owner's pick, 2026-12-26): stone at even steps, like the frames at the doors, and wooden pit props where a tunnel is dug. It breaks the length up the most of the five.
 13. **What a shape is cut from is `generators/stonework.py`** (`stone_of`, `dressed_of`; task 11). A rail's flat tops lie under a clear ridge and are no floor: a check that reads up-facing faces as floor leaves them out.
+14. **Where a passage's frames stand is worked out from the plan** (`generators/shapes/passage_frames.py`, task 20), never stored. A check that measures walls or floors leaves them out by where they stand, not by material: doorways wear the same ones.
 
 ## Follow-ups
 

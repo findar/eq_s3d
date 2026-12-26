@@ -18,14 +18,14 @@
   },
   "seed": 1877
  },
- "seconds": 10.8,
+ "seconds": 10.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "6be85b33e82c40e8",
+ "planned": "afdbb8946de88c46",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "4975/5103/19782",
+  "faces": "4975/5107/20146",
   "failed": [],
   "detail": "13f18399ef3db0d3"
  },
@@ -36,7 +36,7 @@
  "warnings": [],
  "files": {
   "districts_breach.attach.json": {
-   "attachments": "870641820d20fc10",
+   "attachments": "a91580d92405f741",
    "version": "d4735e3a265e16ee"
   },
   "districts_breach.eqg": {
@@ -45,7 +45,7 @@
    "liquid_dark_water_fall_f06.dds": "23b7f367eeb093e1",
    "liquid_dark_water_fall_f07.dds": "24e8f25da2b66be5",
    "temple_rock_ceiling.dds": "95717dcb972142db",
-   "ter_districts_breach.lit": "eb318c886e1a5745",
+   "ter_districts_breach.lit": "2e9df7c9ea727dbd",
    "liquid_dark_water_fall_f10.dds": "9976231ac5fe1fcc",
    "liquid_dark_water_f07.dds": "008fbd93b84d591a",
    "liquid_dark_water_fall_f05.dds": "a5362c3f993c255a",
@@ -85,10 +85,10 @@
    "liquid_dark_water_fall.dds": "2afee4c7c9f2ac0f",
    "craft_door_iron_wall.dds": "e8528c9ecc5d51c1",
    "temple_rock_floor.dds": "95717dcb972142db",
-   "ter_districts_breach.ter": "8e46fa67f1b94d6d",
-   "(the archive)": "ef0b4e6b7170e340"
+   "ter_districts_breach.ter": "9c4dce8deebf6a3e",
+   "(the archive)": "c76c764d9ffad3a6"
   },
-  "districts_breach.glb": "50b0b904171853cb",
+  "districts_breach.glb": "43bfc52f30d589d0",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -106,7 +106,7 @@
    "safe_point": "dc537ca2febf135d",
    "materials": "a1ffc84a57ede492",
    "rooms": "5d2962ebc0fd7ba4",
-   "corridors": "beff337b278cfab3",
+   "corridors": "9f9799fa1bd491e5",
    "lights": "97cc3fdc513f6068",
    "regions": "cb099af600a7e56e",
    "gates": "4f53cda18c2baa0c",
@@ -129,14 +129,14 @@
   "districts_breach.zone.json": {
    "name": "90a34129c7a94320",
    "bounds": "fe35763c19054a5c",
-   "metrics": "417a3eb8869b042b",
+   "metrics": "7485565c09d29f36",
    "lights": "efc63c27f90ed9c5",
    "regions": "727cb6edc12562cc",
    "rooms": "a76fff8c31b4171e",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "5727b7a1df2fcfcb",
+   "textures": "7b13847016fa2965",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

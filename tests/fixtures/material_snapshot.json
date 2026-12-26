@@ -454,6 +454,16 @@
    "pack",
    "6aadd87caa6c8b02"
   ],
+  "doorway_corrupted_sanctum_rock_wall": [
+   "doorway_corrupted_sanctum_rock_wall.dds",
+   [
+    112,
+    107,
+    103
+   ],
+   "pack",
+   "17a7f645ac3bcbe2"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -506,6 +516,16 @@
    "pack",
    "c9027269ef16d888"
   ],
+  "doorway_corrupted_sanctum_rock_wall": [
+   "doorway_corrupted_sanctum_rock_wall.dds",
+   [
+    112,
+    107,
+    103
+   ],
+   "pack",
+   "17a7f645ac3bcbe2"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -528,6 +548,16 @@
   ]
  },
  "corrupted_sanctum+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -590,6 +620,16 @@
   ]
  },
  "corrupted_sanctum+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -651,6 +691,16 @@
    ],
    "pack",
    "70ece3b7b4032c7d"
+  ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
   ],
   "liquid_water": [
    "liquid_water.dds",
@@ -864,6 +914,26 @@
    "pack",
    "5be145009a3780fe"
   ],
+  "doorway_corrupted_sanctum_rock_wall": [
+   "doorway_corrupted_sanctum_rock_wall.dds",
+   [
+    112,
+    107,
+    103
+   ],
+   "pack",
+   "17a7f645ac3bcbe2"
+  ],
+  "doorway_corrupted_sanctum_ruined_rock_wall": [
+   "doorway_corrupted_sanctum_ruined_rock_wall.dds",
+   [
+    76,
+    75,
+    74
+   ],
+   "pack",
+   "17a7f645ac3bcbe2"
+  ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
    [
@@ -1040,6 +1110,16 @@
   ]
  },
  "fortress#rough": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "fortress_rock_ceiling": [
    "fortress_rock_ceiling.dds",
    [
@@ -1072,6 +1152,16 @@
   ]
  },
  "fortress+ice": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "ice_ceiling": [
    "ice_ceiling.dds",
    [
@@ -1104,6 +1194,16 @@
   ]
  },
  "fortress+lava": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -1362,6 +1462,16 @@
   ]
  },
  "ice_keep": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -1404,6 +1514,16 @@
   ]
  },
  "ice_keep#rough": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -1446,6 +1566,16 @@
   ]
  },
  "ice_keep+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -1488,6 +1618,16 @@
   ]
  },
  "ice_keep+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -1540,6 +1680,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
    [
@@ -1572,6 +1722,36 @@
   ]
  },
  "ice_keep/abandoned": {
+  "doorway_ice_keep_abandoned_wall": [
+   "doorway_ice_keep_abandoned_wall.dds",
+   [
+    143,
+    149,
+    158
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
+  "doorway_ice_keep_ruined_wall": [
+   "doorway_ice_keep_ruined_wall.dds",
+   [
+    121,
+    123,
+    127
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
+  "doorway_ice_keep_wall": [
+   "doorway_ice_keep_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -1716,6 +1896,16 @@
   ]
  },
  "lava_forge": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -1758,6 +1948,16 @@
   ]
  },
  "lava_forge#rough": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -1800,6 +2000,16 @@
   ]
  },
  "lava_forge+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "ice_ceiling": [
    "ice_ceiling.dds",
    [
@@ -1842,6 +2052,16 @@
   ]
  },
  "lava_forge+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -1884,6 +2104,16 @@
   ]
  },
  "lava_forge+water": {
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "liquid_lava": [
    "liquid_lava.dds",
    [
@@ -1932,6 +2162,26 @@
     81,
     71,
     67
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
+  "doorway_lava_forge_ruined_wall": [
+   "doorway_lava_forge_ruined_wall.dds",
+   [
+    63,
+    59,
+    58
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
+  "doorway_lava_forge_wall": [
+   "doorway_lava_forge_wall.dds",
+   [
+    104,
+    82,
+    72
    ],
    "pack",
    "ec661f5a07d15d81"
@@ -2100,6 +2350,16 @@
   ]
  },
  "mine_delve": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "liquid_lava": [
    "liquid_lava.dds",
    [
@@ -2162,6 +2422,16 @@
   ]
  },
  "mine_delve#rough": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "liquid_lava": [
    "liquid_lava.dds",
    [
@@ -2224,6 +2494,16 @@
   ]
  },
  "mine_delve+ice": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "ice_ceiling": [
    "ice_ceiling.dds",
    [
@@ -2286,6 +2566,16 @@
   ]
  },
  "mine_delve+lava": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -2348,6 +2638,16 @@
   ]
  },
  "mine_delve+water": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "liquid_lava": [
    "liquid_lava.dds",
    [
@@ -2624,6 +2924,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "liquid_slime": [
    "liquid_slime.dds",
    [
@@ -2696,6 +3006,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "liquid_slime": [
    "liquid_slime.dds",
    [
@@ -2748,6 +3068,16 @@
   ]
  },
  "sunken_ruin+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -2810,6 +3140,16 @@
   ]
  },
  "sunken_ruin+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -2882,6 +3222,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "liquid_slime": [
    "liquid_slime.dds",
    [
@@ -2944,6 +3294,26 @@
   ]
  },
  "sunken_ruin/abandoned": {
+  "doorway_sunken_ruin_rock_wall": [
+   "doorway_sunken_ruin_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
+  "doorway_sunken_ruin_ruined_rock_wall": [
+   "doorway_sunken_ruin_ruined_rock_wall.dds",
+   [
+    63,
+    65,
+    64
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -3290,6 +3660,16 @@
   ]
  },
  "temple#rough": {
+  "doorway_temple_rock_wall": [
+   "doorway_temple_rock_wall.dds",
+   [
+    135,
+    122,
+    100
+   ],
+   "pack",
+   "ed04f414b659e072"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -3342,6 +3722,16 @@
   ]
  },
  "temple+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "fortress_doorframe_wall": [
    "fortress_doorframe_wall.dds",
    [
@@ -3404,6 +3794,16 @@
   ]
  },
  "temple+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -3944,6 +4344,16 @@
    "pack",
    "1b4c1803e4585517"
   ],
+  "doorway_tomb_rock_wall": [
+   "doorway_tomb_rock_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "pack",
+   "e0f187a95d9d2083"
+  ],
   "tomb_ceiling": [
    "tomb_ceiling.dds",
    [
@@ -4046,6 +4456,16 @@
    "pack",
    "1b4c1803e4585517"
   ],
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
    [
@@ -4127,6 +4547,16 @@
    ],
    "pack",
    "1b4c1803e4585517"
+  ],
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4311,6 +4741,26 @@
    ],
    "pack",
    "1b4c1803e4585517"
+  ],
+  "doorway_tomb_abandoned_rock_wall": [
+   "doorway_tomb_abandoned_rock_wall.dds",
+   [
+    83,
+    82,
+    80
+   ],
+   "pack",
+   "e0f187a95d9d2083"
+  ],
+  "doorway_tomb_rock_wall": [
+   "doorway_tomb_rock_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "pack",
+   "e0f187a95d9d2083"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -4523,6 +4973,16 @@
    ],
    "pack",
    "1b4c1803e4585517"
+  ],
+  "doorway_giant_tomb_rock_wall": [
+   "doorway_giant_tomb_rock_wall.dds",
+   [
+    100,
+    96,
+    92
+   ],
+   "pack",
+   "e0f187a95d9d2083"
   ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
@@ -5160,6 +5620,16 @@
   ]
  },
  "warren": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "warren_ceiling": [
    "warren_ceiling.dds",
    [
@@ -5192,6 +5662,16 @@
   ]
  },
  "warren#rough": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "warren_ceiling": [
    "warren_ceiling.dds",
    [
@@ -5224,6 +5704,16 @@
   ]
  },
  "warren+ice": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "ice_ceiling": [
    "ice_ceiling.dds",
    [
@@ -5256,6 +5746,16 @@
   ]
  },
  "warren+lava": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -5298,6 +5798,16 @@
   ]
  },
  "warren+water": {
+  "doorway_wall_wood_trimsheet_wall": [
+   "doorway_wall_wood_trimsheet_wall.dds",
+   [
+    90,
+    72,
+    61
+   ],
+   "pack",
+   "70ece3b7b4032c7d"
+  ],
   "water_rock_ceiling": [
    "water_rock_ceiling.dds",
    [
@@ -5484,6 +5994,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_wizard_lair_rock_wall": [
+   "doorway_wizard_lair_rock_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "b5e9019aa49f1006"
+  ],
   "liquid_water": [
    "liquid_water.dds",
    [
@@ -5596,6 +6116,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_wizard_lair_rock_wall": [
+   "doorway_wizard_lair_rock_wall.dds",
+   [
+    92,
+    86,
+    100
+   ],
+   "pack",
+   "b5e9019aa49f1006"
+  ],
   "liquid_water": [
    "liquid_water.dds",
    [
@@ -5638,6 +6168,16 @@
   ]
  },
  "wizard_lair+ice": {
+  "doorway_ice_wall": [
+   "doorway_ice_wall.dds",
+   [
+    160,
+    175,
+    195
+   ],
+   "pack",
+   "bff38ca61d4edc4d"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -5710,6 +6250,16 @@
   ]
  },
  "wizard_lair+lava": {
+  "doorway_lava_wall": [
+   "doorway_lava_wall.dds",
+   [
+    104,
+    82,
+    72
+   ],
+   "pack",
+   "ec661f5a07d15d81"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -5771,6 +6321,16 @@
    ],
    "pack",
    "70ece3b7b4032c7d"
+  ],
+  "doorway_water_rock_wall": [
+   "doorway_water_rock_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "1d1a1c9a4f019f74"
   ],
   "liquid_water": [
    "liquid_water.dds",
