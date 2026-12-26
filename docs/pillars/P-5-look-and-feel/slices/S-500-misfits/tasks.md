@@ -76,13 +76,13 @@ Expected merges into master: 7: tasks 1 to 3; the sheets; the picked floors; the
   - Owns: `packs/painted_all/`, `styles/texture_sheet.json` (the style guide's words only), `tests/test_pack_textures.py`, `tests/test_pack_ledger.py`; the corpus and pins, re-recorded
   - Where: the art pipeline's session; the lead merges
 
-- [ ] 15. Rock floors, pools and rubble that fit their rooms
+- [x] 15. Rock floors, pools and rubble that fit their rooms
   - Card: [cards/15-floors-pools-rubble.md](cards/15-floors-pools-rubble.md)
   - Type: agent · Size: M · Depends: 6, S-496/3
   - Held: allowed by the lead, in the gap before phase 5's step 5: `apply_features` in `generators/room_layouts.py`, `_add_features` in `generators/mesh/features.py`
   - Owns: `generators/wall_styles.py` (`_roof_walls` only), `generators/liquid_looks.py` (`liquid_repeat`, `fall_material` only), `generators/builder.py` (`assign_texel_densities` only), `generators/textures/sheet.py` (`parse_sheet` and what is new), `styles/texture_sheet.json`, `generators/room_layouts.py`, `generators/mesh/features.py`, `ai/themes.py` (the one setting), `rules/_templates/themes.toml`, `rules/themes/` (the tomb's, the ice keep's, the wizard's lair's and the war city's), `generators/textures/packed.py` (`_find_as` only), `packs/__init__.py` (the `repeat` line only), `tests/test_wall_textures.py`, `tests/test_theme_files.py`, `tests/test_pack_textures.py`, `tests/test_pack_liquids.py`, `tests/test_liquid_looks.py`, `tests/test_boulders.py`, `tests/test_texture_sheet.py`, `rules/materials/materials.toml`, `generators/materials.py` (two messages), docs/TOPOLOGY_RULES.md ("Material roles" only), `tests/test_tag_materials.py`, `tests/fixtures/material_snapshot.json`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 16. Lava that comes out of the rock
+- [x] 16. Lava that comes out of the rock
   - Card: [cards/16-lava-cause.md](cards/16-lava-cause.md)
   - Type: agent · Size: M · Depends: S-493/7
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_lavafall` and a crack's sheet in `generators/mesh/liquids.py`, the `LAVAFALL_*` numbers in `generators/geometry.py`, and what is new

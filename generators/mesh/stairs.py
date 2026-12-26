@@ -261,7 +261,9 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     from the newel to the stairwell's square, its ceiling a corridor
     height over it, walled at the square (but where the entry and exit
     wedges open onto the leg) and at the newel; a riser and a ceiling
-    step between wedges at two heights, and the dividing wall."""
+    step between wedges at two heights, and the dividing wall. The wedges' ceilings, the
+    underside of the turn above, wear the wall's stone, their picture relaxed as one piece
+    from the foot to the top (S-493-Req-7)."""
     from ..geometry import (_spiral_axis, _spiral_opening, _uv_to_xy, spiral_lid, spiral_outer,
                             spiral_point, spiral_steps)
     along_x = lay.along_x
@@ -316,6 +318,7 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
         n_run.append(n_run[-1] + math.dist(spiral_point(lay, a, lay.newel),
                                            spiral_point(lay, b, lay.newel)))
         o_run.append(o_run[-1] + math.dist(spiral_outer(lay, a), spiral_outer(lay, b)))
+    first_face, lid_faces = len(mb.polygons), []
     for k, (a, b, z) in enumerate(wedges):
         na, nb = spiral_point(lay, a, lay.newel), spiral_point(lay, b, lay.newel)
         oa, ob = spiral_outer(lay, a), spiral_outer(lay, b)
@@ -330,7 +333,8 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
         mb.add_quad(*[(x, y, z) for (x, y), _ in ring], normal=(0, 0, 1),
                     material=floor_mat)
         mb.add_quad(*[(x, y, ceil[p]) for (x, y), p in reversed(ring)],
-                    normal=(0, 0, -1), material=ceiling_mat)
+                    normal=(0, 0, -1), material=wall_mat)
+        lid_faces += [len(mb.polygons) - 2, len(mb.polygons) - 1]
         if stair:
             mb._vwall_sloped(oa, ob, z, ca, cb, facing(oa, ob, centre), wall_mat,
                              run=(o_run[k], o_run[k + 1]))
@@ -359,3 +363,5 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     t = tangent(0.0)
     mb._vwall(p, q, z0, z0 + height, t, wall_mat)
     mb._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
+    chosen = set(lid_faces)
+    mb._relax_pictures(first_face, [k in chosen for k in range(first_face, len(mb.polygons))])

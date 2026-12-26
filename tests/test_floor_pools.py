@@ -18,6 +18,7 @@ from core.ter import FLAG_PASSABLE
 from generators.edits import apply_edits
 from generators.geometry import build_mesh
 from generators.pipeline import generate_validated
+from generators.semantics import _seg_dist_2d
 from generators.semantics import (FISSURE_BED, FISSURE_SHEET, FISSURE_WIDTH, FLUSH_BED_MAX, LAVA_MATERIAL,
                                   POOL_LEDGE, SLIME_MATERIAL, floor_pool_form, lava_pools)
 
@@ -129,15 +130,27 @@ def test_a_slime_pool_and_a_fissure_draw_their_own_sheets():
         sheets = [p for p in mb.polygons if p.material == mid]
         assert sheets and all(p.flags & FLAG_PASSABLE for p in sheets)
         if theme == "lava_forge":
+            # A crack's lava lies just under the brim (S-500-Req-15): at every corner of its
+            # sheet's rim, 0.05 to 0.3 u under the floor beside it.
             V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
-            rooms = {r.id: r for r in spec.rooms}
-            for pool in (p for p in lava_pools(spec) if p.form == "fissure"):
-                floor = rooms[pool.room].floor_z
-                xs, ys = [q[0] for q in pool.rim], [q[1] for q in pool.rim]
-                for poly in sheets:
-                    c = V[[poly.v1, poly.v2, poly.v3]].mean(axis=0)
-                    if min(xs) <= c[0] <= max(xs) and min(ys) <= c[1] <= max(ys):
-                        assert c[2] <= floor - FISSURE_SHEET + 1e-6, pool.stem
+            floor = V[[[p.v1, p.v2, p.v3] for p in mb.polygons if not p.flags & FLAG_PASSABLE]]
+            floor = floor.reshape(-1, 3)
+            cracks = [p for p in lava_pools(spec) if p.form == "fissure"]
+            assert cracks
+            drawn = np.unique(V[[i for p in sheets for i in (p.v1, p.v2, p.v3)]], axis=0)
+            for pool in cracks:
+                beside = 0
+                for a, b in zip(pool.rim, pool.rim[1:] + pool.rim[:1]):
+                    for x, y, z in drawn:
+                        if _seg_dist_2d(x, y, a, b) > 1e-4:
+                            continue
+                        # The floor's corners at this point of the rim (the sides start there).
+                        at = floor[(np.hypot(floor[:, 0] - x, floor[:, 1] - y) < 1e-3)
+                                   & (floor[:, 2] > z) & (floor[:, 2] < z + 1.5)]
+                        if len(at):
+                            beside += 1
+                            assert 0.05 <= at[:, 2].max() - z <= 0.3, (pool.stem, x, y)
+                assert beside >= len(pool.rim), pool.stem
 
 
 def test_the_features_control_none_cuts_no_feature_pool():

@@ -40,7 +40,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/covered.py`, `generators/mesh/floors.py`, `generators/mesh/rooms.py` (one call), `generators/geometry.py` (the method table's line for it), `styles/texture_sheet.json`, `generators/textures/sheet.py`, `generators/textures/painters/crafted.py` (the two panel sizes), `tests/test_covered_floors.py`, `tests/test_wall_uvs.py`, `tests/test_texture_sheet.py`; the corpus and pins, re-recorded
 
-- [ ] 7. A rock roof's picture keeps its size
+- [x] 7. A rock roof's picture keeps its size
   - Card: [cards/07-roof-picture.md](cards/07-roof-picture.md)
   - Type: agent · Size: M · Depends: 6
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_spiral_stair` in `generators/mesh/stairs.py`, one call in `add_room` in `generators/mesh/rooms.py`, and what is new

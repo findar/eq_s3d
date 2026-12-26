@@ -26,13 +26,13 @@ The owner's sheet was drawn by this rule, in seven rooms; four more levels were 
 Read on 2026-12-26. `semantics._apply_regions_and_lights` gives each room of a dungeon with a theme its lamp's colour. A dungeon with no theme keeps what `LayoutGenerator._room_light_rgb` gave it. The entryway's lamp and the fill lights copy the colour of their room's lamp (`builder.room_light_rgb`), so they follow by themselves.
 
 ## Done when
-- [ ] One small function in `generators/semantics.py` holds the rule, with the half as a named constant that says whose pick it is. Both places above use it, and nothing else does.
-- [ ] A test (`tests/test_room_light.py`, new, quick) checks the function on every colour of `ROOM_TYPES` and `_TINTS`: the hue stays within half a degree, the saturation halves, the brightness stays within a thousandth. It also plans one dungeon with a theme and one without, and finds each room's lamp at half the saturation its kind has.
-- [ ] A zone with Districts keeps its light, and so do a city and an outdoor zone: their tests pass unchanged (`test_district_light`, `test_district_purposes`), and their corpus cases don't move.
-- [ ] A Prop that burns keeps its own colour (`PROP_LIGHT_RGB`): a torch is a fire a player can see.
-- [ ] Before and after pictures by the page's own light (the brief names the kit): a warren, a mine and a sanctum, looked at and described in the commit body.
-- [ ] The light stored in the file still matches the page: no corner of two fresh dungeons is off by more than one level of 255 (the check is named in the brief).
-- [ ] One `Behaviour:` commit. The whole corpus is recorded again, and its body says what moved: lamps, and the light stored in the corners of a dungeon's file ([task 1](01-file.md)).
+- [x] One small function in `generators/semantics.py` holds the rule, with the half as a named constant that says whose pick it is. Both places above use it, and nothing else does.
+- [x] A test (`tests/test_room_light.py`, new, quick) checks the function on every colour of `ROOM_TYPES` and `_TINTS`: the hue stays within half a degree, the saturation halves, the brightness stays within a thousandth. It also plans one dungeon with a theme and one without, and finds each room's lamp at half the saturation its kind has.
+- [x] A zone with Districts keeps its light, and so do a city and a wilderness: their tests pass unchanged (`test_district_light`, `test_district_purposes`), and their corpus cases don't move. The rooms under the hill of an outdoor dungeon are laid out as a dungeon's, so their lamps change with them.
+- [x] A Prop that burns keeps its own colour (`PROP_LIGHT_RGB`): a torch is a fire a player can see.
+- [x] Before and after pictures by the page's own light (the brief names the kit): a warren, a mine and a sanctum, looked at and described in the commit body.
+- [x] The light stored in the file still matches the page: no corner of two fresh dungeons is off by more than one level of 255 (the check is named in the brief).
+- [x] One `Behaviour:` commit. The whole corpus is recorded again, and its body says what moved: lamps, and the light stored in the corners of a dungeon's file ([task 1](01-file.md)).
 
 ## Pitfalls
 - Leave `_WARM` and the other colours as they are. `_room_light` compares them by value, and a District's room takes its level from the brightest channel of its kind's colour (`_lean_to_purpose`): a softened table would darken every District.
@@ -40,3 +40,5 @@ Read on 2026-12-26. `semantics._apply_regions_and_lights` gives each room of a d
 - `test_deep_climax` compares a lamp with `_room_light_rgb` itself, so soften inside that function, for a dungeon only.
 
 ## Result
+
+✔ 15c3b479 · recorded 0d4f9185, 5c2f49b5 · quick ✔ 6878 passed; gate and full: lead batch

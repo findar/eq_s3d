@@ -1287,3 +1287,52 @@ def test_wells_drawn_at_stock_share():
         assert abs(draws.count(kind) / len(draws) - share) < 0.015, kind
     spirals = [d for d, r in zip(draws, routes) if spiral_pick(r)]
     assert abs(spirals.count("walled") / len(spirals) - WELL_SHARE["walled"]) < 0.1
+
+
+@pytest.mark.parametrize("spec", [SPIRALS[0], SPIRALS[1]], ids=["up", "down-y"])
+def test_the_underside_of_a_spiral_is_the_walls_stone_and_unbroken(spec):
+    """S-493-Req-7: the wedges' ceilings wear the wall's picture, relaxed from the foot to the
+    top: no triangle's picture is cut from its neighbour's, none drawn out by over a fifth."""
+    lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
+    mb = build_mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    lids = []
+    for p in mb.polygons:
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        c = np.array([(v.x, v.y, v.z) for v in vs])
+        n = np.cross(c[1] - c[0], c[2] - c[0])
+        mx, my = c[:, :2].mean(axis=0)
+        if x0 < mx < x1 and y0 < my < y1 and n[2] < -1e-6 * np.linalg.norm(n):
+            lids.append((p.material, c, np.array([(v.u, v.v) for v in vs])))
+    wall = mb.material_id(spec.materials[spec.corridors[0].wall_material])
+    assert lids and {m for m, _, _ in lids} == {wall}
+
+    edges, joined = {}, 0
+    for _, corners, places in lids:
+        keys = [tuple(np.round(c, 2)) for c in corners]
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            if keys[i] == keys[j]:
+                continue
+            ends = sorted([(keys[i], tuple(places[i])), (keys[j], tuple(places[j]))])
+            first = edges.setdefault((ends[0][0], ends[1][0]), ends)
+            if first is not ends:
+                joined += 1
+                assert np.allclose([p for _, p in first], [p for _, p in ends], atol=2e-4)
+    assert joined > len(lids) / 2
+
+    scale = mb._uv_scale[wall]
+    worst = 0.0
+    for _, corners, places in lids:
+        e1, e2 = (corners[1] - corners[0]) * scale, (corners[2] - corners[0]) * scale
+        n = np.cross(e1, e2)
+        # A needle narrower than 0.05 u shows no picture: where the newel's points all but meet.
+        longest = max(np.linalg.norm(e1), np.linalg.norm(e2), np.linalg.norm(e2 - e1))
+        if np.linalg.norm(n) < 0.05 * scale * longest:
+            continue
+        along = e1 / np.linalg.norm(e1)
+        across = np.cross(n / np.linalg.norm(n), along)
+        surface = np.array([[np.linalg.norm(e1), e2 @ along], [0.0, e2 @ across]])
+        picture = np.stack([places[1] - places[0], places[2] - places[0]], axis=1)
+        size = np.linalg.svd(picture @ np.linalg.inv(surface), compute_uv=False)
+        worst = max(worst, 1 / size.min())
+    assert worst <= 1.2

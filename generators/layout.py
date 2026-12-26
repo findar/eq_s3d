@@ -9922,7 +9922,8 @@ class LayoutGenerator:
         ))
 
     def _room_light_rgb(self, room: RoomSpec) -> Tuple[float, float, float]:
-        """A room's light colour by zone type, its depth and its role."""
+        """A room's light colour by zone type, its depth and its role. A dungeon's has less
+        colour (``semantics.soften_lamp``)."""
         # Theme-appropriate base light colour
         colors = {
             "dungeon": (1.0, 0.55, 0.15),   # torch orange
@@ -9947,7 +9948,10 @@ class LayoutGenerator:
                 # charged/eerie tint so it reads as "the place".
                 intensity = 0.9
                 r, g, b = (min(1.0, r * 1.1), g * 0.8, min(1.0, b * 1.3))
-        return r * intensity, g * intensity, b * intensity
+        lamp = (r * intensity, g * intensity, b * intensity)
+        if self.zone_type == "dungeon":
+            return semantics.soften_lamp(lamp)
+        return lamp
 
     def _detour_cor(self, a: RoomSpec, b: RoomSpec) -> Optional[CorridorSpec]:
         """The a-b corridor as a detour (step 150): a flat U-route out of another wall
