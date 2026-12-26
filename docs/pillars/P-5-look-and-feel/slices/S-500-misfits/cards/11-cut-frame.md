@@ -20,7 +20,7 @@ Index entry: [`tasks.md`](../tasks.md) task 11. Second on task 6's branch.
   - `doorway_floor_stone_sand_trimsheet_wall` is asked for by no theme any more: it comes out of `packs/painted_all/` (picture, `[textures]` line, ledger entry, SOURCE.md's count). `python scripts/pack_ledger.py packs/painted_all` finds nothing stale or unasked.
   - `material_zone.py`'s doorways show `cut` in the shared set's wall. `texture_gallery.py` says a cut frame has its wall's colour; run it again.
   - `styles/texture_sheet.json`: the doorway sheet's "what".
-- [ ] Before and after pictures of a frame in the forge, the sunken ruin, the tomb and the ice keep, from both sides, looked at beside `output/picks/colours_frames.png` (row c).
+- [x] Before and after pictures of a frame in the forge, the sunken ruin, the tomb and the ice keep, from both sides, looked at beside `output/picks/colours_frames.png` (row c). The lead looked: forge seed 3, ruin 6, tomb 5, ice keep 1 and wizard's lair 7.
 - [x] One `Behaviour:` commit: only pictures and material names move in the corpus, no triangle. `python scripts/check_commits.py master..HEAD` is clean. Quick tier under the lock: `python scripts/heavy.py run -- python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`. Gate and full: lead batch.
 
 ## Pitfalls

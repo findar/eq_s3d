@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 06:30, on master `30ea12d3` plus this commit. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 07:30, on master `7011ffea` plus this commit. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -17,16 +17,17 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 
 | Step | State | Left to do |
 |---|---|---|
-| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) task 1 and [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 11 | with a worker, together on `agent/s504file` (master and `agent/s500colours` merged in): being recorded, then one quick tier for both | lands first; read a built file's light with `leadcheck\lights\pick\check504.py`; `SOURCE.md` must say 72 pictures; 504 task 2 is the owner's |
-| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | with a worker, `agent/s500rooms` | merges master once the light is in, then records |
-| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 11 | with a worker, `agent/s497rail`, on top of `agent/s504file`: the picked rail | merges master once the light is in, then records; task 17 (a pillar, a way to break up a passage) is the owner's, then the lead writes task 19 |
+| [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | task 1 is in (`7011ffea`, with [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 11): the file holds its light, and a stone frame is cut from its wall | task 2 is the owner's pick of a light; task 3 is ready for letter a (`leadcheck\briefs\card504_3_a.py`, then `s504_3.full.md`); read a built file's light with `leadcheck\lights\pick\check504.py` |
+| 500 task 15, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) task 11, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) task 9 | with a worker, `agent/s500rooms`: four of its commits are in, the room rules are left | merges master `7011ffea` or later, then records; [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) task 16 is with the roofs |
+| [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) task 11 | with a worker, `agent/s497rail`: the picked rail | merges master `7011ffea` or later, then records; task 17 (a pillar, a way to break up a passage) is the owner's, then the lead writes task 19 |
+| [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) task 7, 500 task 16, 497 task 18, 494 task 12 | with a worker since 07:05, `agent/s493roof`, from `7011ffea`: rock roofs, lava out of cracks, blunter boulders, small slips at doors | merges master last, records once |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. As places come free (three workers at most, two of them testing), in this order: 493 task 7, 500 task 16, 497 task 18 and 494 task 12, in that order on one branch; 502 task 3 (no build changes), then 502 tasks 4 and 5 after the rail;
+1. As places come free (three workers at most, two of them testing), in this order: 502 task 3 (no build changes) once the rooms are in, then 502 tasks 4 and 5 after the rail;
    497 tasks 10 and 12 on one branch, 14 and 15 on the next; 504 task 3 once the light is picked;
    492 task 1 when no branch that changes builds is out. Doorways cut bare in rock are the fault seen at once most often, so 502 goes early.
    The first ready lands, the others merge master and record again. One branch at a time lands in `packs/painted_all/`.
