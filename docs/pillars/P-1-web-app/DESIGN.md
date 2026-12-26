@@ -67,6 +67,11 @@ a `condition` axis. None of these are in the code yet, so read the legacy names 
   types the plan's fields as the server sends them (`layout`, `rule_set`, `walls`, `features`,
   [step 70](slices/S-70-page-followups/tasks.md)) and the sidecar's `edit` block (`ZoneEditBlock`,
   [step 82](slices/S-82-page-words/tasks.md)), so no other file has to widen them.
+- A build the gate refuses is told in a player's words ([step 489](../P-2-traversable/slices/S-489-closed-rooms/cards/08-refused.md)):
+  `server/app.py` `REFUSAL_FAULTS` names each fault, and `main.ts` `showRefusal` puts the sentence in the middle of
+  an empty 3D view, or at its foot while a level is open, until the next request. The status line says what wasn't
+  done, and points to the console only when the server gave no words. An edit that is refused answers through its own
+  notes instead.
 - The server sends the page's scripts as JavaScript, whatever the Windows registry maps `.js` to
   (`serve_scripts_as_javascript`). Sent as `text/plain`, the browser ran none of them, which is why the page once hung
   in a hidden pane ([step 77](slices/S-77-page-readout/tasks.md)).

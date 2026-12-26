@@ -32,6 +32,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import server.app as app_mod
+from generators.pipeline import AttemptFailure, GenerationFailed
 from server.app import WEB_APP_ORIGINS, HOST, PORT
 
 
@@ -998,3 +999,75 @@ def test_page_scripts_are_served_as_javascript(tmp_path):
             assert web.get(f"/{name}").headers["content-type"].startswith("text/javascript"), name
     finally:
         app_mod.serve_scripts_as_javascript()
+
+# --- a refused seed is told in a player's words (S-489-Req-8) -----------------------------------
+
+#: Words that are ours and not a player's: none may reach the page.
+OUR_WORDS = ("gate", "traversability", "validat", "budget", "attempt", "corridor_continuity")
+
+
+def _refuse_every_build(monkeypatch, checks_of_attempts, *, pinned):
+    """The generate route's build raises ``GenerationFailed``, one attempt per list of checks."""
+    def fails(*_a, **k):
+        raise GenerationFailed(k["zone_id"], k["zone_type"], [
+            AttemptFailure(seed=n, attempt=n, reachable_rooms=2, total_rooms=5,
+                           reasons=["room_3: unreachable"], checks=checks)
+            for n, checks in enumerate(checks_of_attempts, 1)], pinned=pinned)
+
+    monkeypatch.setattr(app_mod, "generate_validated", fails)
+
+
+def _refusal(response) -> str:
+    """The words of a refused build, checked for our own jargon and the attempts' detail."""
+    assert response.status_code == 503, response.text
+    words = response.json()["detail"]
+    assert not [w for w in (*OUR_WORDS, "room_3") if w in words.lower()], words
+    return words
+
+
+@pytest.mark.parametrize("check, fault", [
+    ("closed", "a gap in a wall, floor or roof that you could see out through"),
+    ("traversability", "a room that you can't walk to"),
+    ("corridor_continuity", "a broken hallway"),
+    ("plan", "rooms that don't fit together"),
+    ("diffuse_textures", "a file that the game can't read"),
+])
+def test_a_refused_pinned_seed_names_the_seed_and_the_fault(client, monkeypatch, check, fault):
+    _refuse_every_build(monkeypatch, [[check]], pinned=True)
+    words = _refusal(client.post("/api/generate", json={"zone_type": "dungeon", "seed": 7}))
+    assert words.startswith("Seed 7 can't be used here: its level ")
+    assert fault in words
+    assert "Empty the Seed box" in words and "type a different number" in words
+
+
+def test_a_refused_unpinned_request_says_how_many_were_tried_and_the_commonest_fault(
+        client, monkeypatch):
+    _refuse_every_build(monkeypatch, [["traversability"], ["closed"], ["closed"]], pinned=False)
+    words = _refusal(client.post("/api/generate", json={"zone_type": "dungeon"}))
+    assert words == ("We tried 3 levels and none of them worked. The problem we saw most was a gap "
+                     "in a wall, floor or roof that you could see out through. "
+                     "Press Generate to try again.")
+
+
+@pytest.mark.parametrize("change, kept, button", [
+    ({"rooms_seed": 9}, "The rooms weren't changed", "Press reroll rooms"),
+    ({"decor_seed": 9}, "The decor wasn't changed", "Press reroll decor"),
+    ({"room_decor": {"room": "room_0", "decor_seed": 9}}, "The room wasn't changed",
+     "Press reroll to"),
+])
+def test_a_refused_rebuild_says_what_was_kept_and_what_to_press(
+        client, monkeypatch, change, kept, button):
+    """A saved version written by hand: the rebuild reaches the refusal with no zone built (a
+    change that would be built from saved stages takes the full path when there are none)."""
+    version = app_mod.OUTPUT_DIR / "gen_t" / "v1"
+    version.mkdir(parents=True)
+    saved = {"mode": "controls", "seed": 7, "controls": {"zone_type": "dungeon"},
+             "seeds": {"seed": 7, "rooms_seed": 1, "decor_seed": 1}, "plan": {}}
+    (version / "gen_t.request.json").write_text(json.dumps(saved), encoding="utf-8")
+    (version / "gen_t.spec.json").write_text(json.dumps({"rooms": [{"id": "room_0"}]}),
+                                             encoding="utf-8")
+    _refuse_every_build(monkeypatch, [["closed"]], pinned=True)
+    words = _refusal(client.post("/api/rebuild",
+                                 json={"zone": "gen_t", "version": 1, **change}))
+    assert words.startswith(f"{kept}: the new level would have a gap")
+    assert button in words and "Seed box" not in words

@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import threading
+from collections import Counter
 from datetime import datetime, timezone
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
@@ -1056,6 +1057,57 @@ def _warm_keep(key: str, answer: "GenerateResponse") -> None:
     (d / f"{key}.json").write_text(answer.model_dump_json(), encoding="utf-8")
 
 
+#: What a player reads of each check a refused build failed (S-489-Req-8), in gate order: what is
+#: wrong with one level, then the same fault named as the commonest of many levels. ``plan`` is a
+#: level that couldn't be laid out; ``file`` stands for every check not named here (the Format_Checker's).
+REFUSAL_FAULTS = {
+    "traversability": ("its level has a room that you can't walk to",
+                       "a room that you can't walk to"),
+    "corridor_continuity": ("its level has a broken hallway", "a broken hallway"),
+    "closed": ("its level has a gap in a wall, floor or roof that you could see out through",
+               "a gap in a wall, floor or roof that you could see out through"),
+    "plan": ("its level has rooms that don't fit together", "rooms that don't fit together"),
+    "file": ("its level makes a file that the game can't read", "a file that the game can't read"),
+}
+
+
+def _commonest_fault(failures) -> str:
+    """The ``REFUSAL_FAULTS`` key most attempts failed with, each attempt counting a fault once.
+    A tie goes to gate order."""
+    counts = Counter(
+        fault for failure in failures
+        for fault in {check if check in REFUSAL_FAULTS else "file" for check in failure.checks})
+    return max(REFUSAL_FAULTS, key=lambda fault: counts[fault]) if counts else "file"
+
+
+def _rebuild_refusal_words(changed: list[str], fault: str) -> str:
+    """A refused rebuild's words: what stays as it was, and the button that draws another seed
+    for the thing that was rebuilt (``changed``: the version's changed seeds)."""
+    if "rooms_seed" in changed:
+        kept, again = "The rooms weren't changed", "Press reroll rooms to try again."
+    elif "decor_seed" in changed:
+        kept, again = "The decor wasn't changed", "Press reroll decor to try again."
+    else:
+        kept, again = "The room wasn't changed", "Press reroll to try another one."
+    return f"{kept}: the new level would have {REFUSAL_FAULTS[fault][1]}. {again}"
+
+
+def _refusal_words(failed: GenerationFailed, seed: Optional[int],
+                   changed: Optional[list[str]]) -> str:
+    """The sentences the page shows for a refused build. ``seed``: the request's pinned seed,
+    None when it drew its own. ``changed``: what a rebuild changed, None for a Generate."""
+    fault = _commonest_fault(failed.failures)
+    if changed is not None:
+        return _rebuild_refusal_words(changed, fault)
+    if failed.pinned:
+        return (f"Seed {seed} can't be used here: {REFUSAL_FAULTS[fault][0]}. Empty the Seed box "
+                "to get another one, or type a different number. Then press Generate.")
+    tried = ("We tried 1 level and it didn't work" if failed.attempts == 1 else
+             f"We tried {failed.attempts} levels and none of them worked")
+    return (f"{tried}. The problem we saw most was {REFUSAL_FAULTS[fault][1]}. "
+            "Press Generate to try again.")
+
+
 def _generate(req: GenerateRequest, zone_id: str, version: int, *,
               saved: Optional[dict] = None,
               version_meta: Optional[dict] = None,
@@ -1255,17 +1307,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     except GenerationFailed as e:
         if raise_failed:
             raise
-        # Exhaustion / pinned-seed failure -> clean error, never a broken GLB.
-        raise HTTPException(
-            503,
-            detail=(
-                "Couldn't produce a valid zone (every room reachable on foot) "
-                f"within budget after {e.attempts} attempt(s). Please try again"
-                + ("." if not e.pinned else
-                   " with a different seed, or omit the seed to let the "
-                   "generator find a valid one.")
-            ),
-        )
+        # Exhaustion / pinned-seed failure -> clean error, never a broken GLB. The answer is in
+        # a player's words; the attempts' detail is already logged by the pipeline.
+        changed = None if saved is None else (version_meta or {}).get("changed", [])
+        raise HTTPException(503, detail=_refusal_words(e, req.seed, changed))
 
     result = vb.result
     if result.glb_path is None:

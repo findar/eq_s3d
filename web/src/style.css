@@ -372,6 +372,30 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 #quality-list li { padding: 2px 0; font-variant-numeric: tabular-nums; }
 #quality-list li.out { color: var(--warn); }
 
+/* ---- Why a request failed (main.ts showRefusal) ---- */
+#refusal {
+  position: fixed;
+  left: var(--controls-w); right: var(--panel-w); bottom: 0;
+  padding: 10px 18px;
+  background: rgba(120, 50, 10, 0.95);
+  border-top: 1px solid var(--warn);
+  color: #ffe2cc;
+  font-size: 15px;
+  line-height: 1.5;
+  z-index: 23;            /* as the quality banner (22), over it where they meet */
+}
+/* No zone open: a box in the middle of the empty 3D view, and no hint about moving in it. */
+#refusal.alone {
+  left: calc(var(--controls-w) + (100vw - var(--controls-w) - var(--panel-w)) / 2);
+  right: auto; bottom: auto; top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - var(--controls-w) - var(--panel-w) - 32px));
+  padding: 18px 20px;
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+}
+#refusal.alone:not([hidden]) ~ #hint-overlay { display: none; }
+
 /* ---- Hint overlay ---- */
 #hint-overlay {
   position: fixed;

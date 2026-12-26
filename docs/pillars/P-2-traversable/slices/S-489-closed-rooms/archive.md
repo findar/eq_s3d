@@ -9,8 +9,9 @@
 | 6 | `168bcd33` | A doorway is never half walled up |
 | 3 | `a1ff101d`, `97bfe1a8` | The last ten kinds of gap, but one left on purpose (decision 5) |
 | 4 | `9ed4bbeb` | A dungeon a player can see out of is refused: about 1 in 40 of 199 |
+| 8 | `9805099a` | The page says why a seed was refused, and what to press |
 
-Merged in `31639312`, `c050a9fa` and `131e0c07`.
+Merged in `31639312`, `c050a9fa`, `131e0c07` and `c3c36e4b`.
 
 ## Decisions
 
@@ -22,6 +23,8 @@ Merged in `31639312`, `c050a9fa` and `131e0c07`.
 6. Task 4: the check looks round only from a place a player fits at (a post inside a dais reported a closed room open).
 
 7. 2026-12-25: the drop's ledge is closed after all (task 7). Refusing the dungeon doesn't do it: the check looks round from one place a room and meets a ledge's underside by luck, about one time in three. 6 of 50 plans (seeds 900 on, over the twelve themes) have a drop, so about one dungeon in twelve passed with the hole in it. And on the page a refused seed is an error to whoever typed it.
+
+8. Task 8: the page's words for a refusal come from `server/app.py` `REFUSAL_FAULTS`. A new gate check in `_failed_checks` needs its entry there, or the page calls it a bad file.
 
 ## Follow-ups
 
