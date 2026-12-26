@@ -38,6 +38,7 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 20. 2026-12-26 (task 15): nobody has painted a tomb's rock floor, so when its rock rooms lose their marble, the picture of their rock wall stands in, until the owner picks a floor from five.
 21. 2026-12-26 ([task 16](cards/16-lava-cause.md)): a lava fall stays where it was, and changes its shape: out of a crack in the rock, down in a widening flow, over the ledge. A lip of rock over it was tried and dropped: solid, it left a gap the walk check finds, and drawn it was not to be seen.
 22. 2026-12-26 (task 15): the iron city's tanks hold dark water. The blue fountain water was the generator's own choice for a city, made before the city was iron.
+23. 2026-12-26 (task 15): whether a theme's floor is too fine to lie under raw rock or ice is said by its file (`rock_ground`), not read from the recipe's family: the picked sanctum and temple floors are `polished` and are rough slabs.
 
 ## Follow-ups
 
