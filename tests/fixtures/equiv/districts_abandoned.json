@@ -19,9 +19,9 @@
   },
   "seed": 2851
  },
- "seconds": 9.5,
+ "seconds": 12.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "0e6fa763fba6639f",
+ "planned": "19c231c75da4f6e9",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -37,7 +37,7 @@
  "warnings": [],
  "files": {
   "districts_abandoned.attach.json": {
-   "attachments": "08c900c2d391fef0",
+   "attachments": "8569d2d175a9cdfd",
    "version": "d4735e3a265e16ee"
   },
   "districts_abandoned.eqg": {
@@ -52,7 +52,7 @@
    "liquid_lava_f05.dds": "f7801a36cff98e37",
    "liquid_lava_f12.dds": "40883113badf78ba",
    "mine_delve_rock_ceiling.dds": "d1815cd0ef625793",
-   "ter_districts_abandoned.ter": "237e2ae9f01e1c21",
+   "ter_districts_abandoned.ter": "ac5b5a56f9628757",
    "temple_ruined_wall.dds": "480259cb8504cd87",
    "liquid_lava_f01.dds": "76988f19cac1a5ab",
    "liquid_lava_f14.dds": "01b0af42eea1bdb5",
@@ -75,9 +75,9 @@
    "doorway_wall_wood_trimsheet_wall.dds": "d68414a8a5ad3730",
    "temple_ruined_doorframe_wall.dds": "5dffd4f682929921",
    "mine_delve_abandoned_rock_ceiling.dds": "28e2ed8c18f697ee",
-   "(the archive)": "839f941bb07bcf95"
+   "(the archive)": "813a113234b9e37b"
   },
-  "districts_abandoned.glb": "29032972812d22de",
+  "districts_abandoned.glb": "83970f38445bc846",
   "districts_abandoned.rooms.json": {
    "recipe": "99aba68df673068e",
    "rooms": "4f53cda18c2baa0c",
@@ -94,12 +94,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "a1bab596644eaf20",
    "materials": "ff219ed43d2d9cb5",
-   "rooms": "aa2b503832afb908",
-   "corridors": "8db4428ea088865a",
+   "rooms": "1cb77027579ab671",
+   "corridors": "b3fe2c94b18e61d1",
    "lights": "f896b27926d278da",
    "regions": "59328b0ef70778ea",
    "gates": "4f53cda18c2baa0c",
-   "layout": "6cd24e7896699def",
+   "layout": "7fb3511a046c2a5c",
    "decor": "30a0924a3360be68",
    "decor_seed": "9532f197bbc85d99",
    "rooms_seed": "bf6d6530622f4e69",
@@ -130,7 +130,7 @@
    "corridors": "08bc07bbdb627c9e",
    "sockets": "70725cac22ca7562",
    "seeds": "cda809252085e246",
-   "layout": "85c8b23d992a63b6"
+   "layout": "211909db25c38882"
   }
  }
 }

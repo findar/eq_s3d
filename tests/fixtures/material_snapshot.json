@@ -4002,15 +4002,15 @@
   ]
  },
  "tomb": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4114,15 +4114,15 @@
   ]
  },
  "tomb#rough": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4216,15 +4216,15 @@
   ]
  },
  "tomb+ice": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4288,15 +4288,15 @@
   ]
  },
  "tomb+lava": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4370,15 +4370,15 @@
   ]
  },
  "tomb+water": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4481,16 +4481,6 @@
    ],
    "pack",
    "d2e4d2ea9f5fd96e"
-  ],
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
-   [
-    112,
-    102,
-    88
-   ],
-   "pack",
-   "86ccd7b50330415f"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
@@ -4674,15 +4664,15 @@
   ]
  },
  "tomb@giant": {
-  "craft_skull_wall_wall": [
-   "craft_skull_wall_wall.dds",
+  "craft_ossuary_shelves_wall": [
+   "craft_ossuary_shelves_wall.dds",
    [
-    112,
-    102,
-    88
+    114,
+    104,
+    90
    ],
    "pack",
-   "86ccd7b50330415f"
+   "d2e4d2ea9f5fd96e"
   ],
   "craft_trim_sill_wall": [
    "craft_trim_sill_wall.dds",
