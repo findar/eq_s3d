@@ -36,7 +36,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);
-   `python -B base.py <brief>` puts in master's hash. A branch that changes a build runs the byte pins before it is
+   `python -B base.py <brief>` puts in master's hash. An agent that writes code, a trial's draft too, runs on Sonnet or Haiku. A branch that changes a build runs the byte pins before it is
    merged, and has a quick tier behind it: step 500 task 6 went in without one, and GitHub's run found five.
 
 ## Waiting on the owner
