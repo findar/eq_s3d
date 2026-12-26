@@ -20,8 +20,8 @@ from generators.quality import (METRICS, OutOfBand, QualityReport, UNBOUNDED, ba
 from generators.zone_spec import CorridorSpec, DistrictSpec, GateSpec, RoomSpec, ZoneSpec
 
 # sha256 of the k = 1 rows (step 19's table, with step 432's ``climax_depth`` on the graph
-# rows from 16 rooms), first 16 hex digits.
-_K1_DIGEST = "99e4046e134b7e03"
+# rows from 16 rooms, and the graph's 6-9 rows split into 6 and 7-9), first 16 hex digits.
+_K1_DIGEST = "e43920265487aacf"
 
 
 # ---------------------------------------------------------------------------
@@ -193,6 +193,16 @@ def test_one_district_rows_did_not_move():
                  for k, rows in quality.BAND_TABLE.items() if k[3] == 1)
     digest = hashlib.sha256(repr(one).encode()).hexdigest()[:16]
     assert digest == _K1_DIGEST
+
+
+def test_a_six_room_mine_can_pass():
+    # Its grammar lays three roles at 6 rooms, so a 6-room graph row must not ask for four.
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "layout": "graph", "room_count": 6,
+                                   "verticality": "moderate", "dungeon_theme": "mine_delve"}, [])
+    assert any(measure(plan_to_spec(plan, seed=seed, warnings=[]), verticality="moderate").passed
+               for seed in (1, 2, 3))
 
 
 def test_every_key_bounds_a_sixty_room_zone():

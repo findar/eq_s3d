@@ -90,9 +90,11 @@ _CLASSIC: List[BandRow] = [
     (31, 60, {"role_diversity": (5.0, None), "size_cv": (0.4, None),
               "dead_end_ratio": (None, 0.35), "critical_path_ratio": (None, 0.55)}),
 ]
+# 6 rooms stand alone with no role bound: mine_delve's grammar lays only three roles at that size.
 _GRAPH: List[BandRow] = [
     (4, 5, {"size_cv": (0.15, None)}),
-    (6, 9, {"role_diversity": (4.0, None), "size_cv": (0.2, None)}),
+    (6, 6, {"size_cv": (0.2, None)}),
+    (7, 9, {"role_diversity": (4.0, None), "size_cv": (0.2, None)}),
     (10, 15, {"size_cv": (0.3, None), "max_degree": (None, 5.0),
               "dead_end_ratio": (None, 0.65)}),
     (16, 22, {"size_cv": (0.3, None), "dead_end_ratio": (None, 0.55),
@@ -139,7 +141,8 @@ _GRAPH_ELEVATION: Dict[str, Dict[Tuple[int, int], Dict[str, Band]]] = {
         (31, 60): {"elevation_range": (115.0, None)},
     },
     "dramatic": {
-        (6, 9): {"elevation_range": (18.0, None), "elevation_levels": (2.0, None)},
+        (6, 6): {"elevation_range": (18.0, None), "elevation_levels": (2.0, None)},
+        (7, 9): {"elevation_range": (18.0, None), "elevation_levels": (2.0, None)},
         (10, 15): {"elevation_range": (101.0, None), "elevation_levels": (3.0, None)},
         (16, 22): {"elevation_range": (102.0, None)},
         (23, 30): {"elevation_range": (116.0, None)},
