@@ -82,7 +82,7 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
 
 def _as_a_build_draws(spec: Any) -> Dict[str, Any]:
     """*spec*'s materials by the name the brief asks for: each under its own, but a liquid
-    under the liquid it is drawn as (step 503: a temple's water is ``liquid_holy_water``), and
+    under the liquid it is drawn as (step 503: a tomb's water is ``liquid_ectoplasm``), and
     with its falling water where a corridor is a water column. A liquid gets no tile size:
     the pack that paints it says one. A copy is worked on, so *spec* is not touched."""
     from ..liquid_looks import apply_liquid_looks, fall_material, paint_name

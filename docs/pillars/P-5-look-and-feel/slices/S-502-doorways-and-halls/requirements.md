@@ -14,22 +14,26 @@
 
 Real dungeons have stretches as wide. By floor area there are as many as in ours. So the reason for the second is what the judges saw in our rooms, not a measure of theirs.
 
+Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-2026-12-26-faults.md) in twelve dungeons built since task 1. Nineteen pictures of rooms were still marked empty, twelve of them at once, most in rooms whose widest bare circle is just under task 1's limit; one hall 140 units square stood wholly bare, because a bridge's hole in its roof was counted as something on its floor. And two faults nobody had named: a pillar or a block stands straight ahead of a doorway (seven pictures), and a pillar in a raw cave is a square box (every one in the forge, four of five in the tomb).
+
 ## Requirements
 
 | ID | Requirement | Parent |
 |---|---|---|
-| <a id="s-502-req-1"></a>S-502-Req-1 | No large room of a dungeon stands as one bare box: where no Feature breaks its floor up, pillars do | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-502-req-1"></a>S-502-Req-1 | No large room of a dungeon stands as one bare box: where no Feature breaks its floor up, pillars do, and in raw rock fallen rocks as often | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-2"></a>S-502-Req-2 | A doorway cut in rock reads as an opening from anywhere in the room: the passage behind it is darker than the wall round it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-3"></a>S-502-Req-3 | A doorway cut in rock, and a long level passage behind it, looks dug: not square, in a shape the owner picks from five | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-502-req-4"></a>S-502-Req-4 | Neither costs a walk, a gap or a place that sees out | [P-2-Req-1](../../../P-2-traversable/PLAN.md#p-2-req-1) |
+| <a id="s-502-req-5"></a>S-502-Req-5 | Nothing that stands in a room hides a doorway from a player straight ahead of it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-502-req-6"></a>S-502-Req-6 | A pillar in a room of raw rock, earth or ice is an uneven column, never a square box | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
 - An opening that runs up to the room's roof, as most real ones do. It was tried by lifting the opening's top: the dark underside only grows. Doing it well changes the layout.
-- A room under the limit that a judge called bare (three pictures). A second, lower limit was tried: it reaches one of them, changes 18 more rooms in 1,152, and rests on one judge's mark.
+- A limit on bare floor so low that every room gets something. At 4.5 body heights everywhere three rooms of four would have a solid in them; task 9 sets 5.0 in built halls and 4.5 in raw rock.
 - Dungeons of the classic layout, which take no Features at all.
-- The rooms with a laid floor under raw rock walls in the mine, the ruin, the ice keep, the tomb and the sanctum: noted while [the forge's floor](../S-500-misfits/tasks.md) was traced, and not judged yet.
+- Rooms with a laid floor under raw rock walls: judged since. The tomb's and the ice keep's go with [S-500 task 15](../S-500-misfits/tasks.md), the mine's with [step 496](../S-496-theme-materials/tasks.md); the ruin's and the sanctum's stay.
 
 ## Held files
 
-Tasks 1, 4 and 5 edit files phase 5 holds ([`generators/room_layouts.py`](../../../../../generators/room_layouts.py), [`generators/mesh/`](../../../../../generators/mesh)), by name, in the gap before its step 5.
+Tasks 1, 4, 5 and 9 edit files phase 5 holds ([`generators/room_layouts.py`](../../../../../generators/room_layouts.py), [`generators/mesh/`](../../../../../generators/mesh)), by name, in the gap before its step 5.

@@ -18,6 +18,12 @@ Five shapes give our dungeons away, and none has one right answer, so each is dr
 
 **Rails.** The rail over a stairwell is thin posts and a bar cut out of the wall's brick, and a bridge's is a sheet of the wall's own rock, which reads as the lower half of the wall behind it. Judges noticed the stairwell's at once.
 
+Added on 2026-12-26, from [a look for faults](../../../../acceptance/RESULTS-2026-12-26-faults.md) in twelve fresh dungeons:
+
+- **The edge of a drop.** A sunken floor's bed wears the paving of the floor above it, on the same grid, so from across the room the slabs seem to run straight on over a drop as deep as a man; and a pool's edge cuts the slabs wherever it falls. Ten pictures.
+- **Step fronts.** Those of stairs and of the steps into a sunken floor are 2 u slices of the wall's picture: brick cut at another height on every step, and in rock and ice the stair melts into the wall behind it. Ten pictures. A timber doorway's posts are drawn as stacks of short plank ends: four.
+- **Built pillars and long passages.** A hall's pillar is a box of wall brick with no foot or head, its bricks cut to slivers at the corners; a built passage is one brick and one floor from end to end. Eleven pictures, three at once. There is no one right answer to these, so the owner picks.
+
 ## Requirements
 
 | ID | Requirement | Parent |
@@ -29,13 +35,16 @@ Five shapes give our dungeons away, and none has one right answer, so each is dr
 | <a id="s-497-req-5"></a>S-497-Req-5 | A block that stands in a room looks made for its use: it has a top and a foot of its own, and no side shows a wall's picture cut off | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-6"></a>S-497-Req-6 | A rail, over a stairwell or on a bridge, wears a picture sized for it and can be told from the wall behind it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 | <a id="s-497-req-7"></a>S-497-Req-7 | A platform and its steps can be told from the wall behind them, seen from below, and from the floor under them, seen from on top; on paving they are cut stone, and on rock they are hewn from it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-8"></a>S-497-Req-8 | The edge of every drop in a laid floor can be seen from anywhere in the room | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-497-req-9"></a>S-497-Req-9 | The front of a step can be told from the wall behind it and shows whole stones where the floor is laid, and a timber post's grain runs along it | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
 
 ## Not in this step
 
-- Sunken courts, and rock columns wider at the foot: recorded with P-5-32, not asked for.
+- Sunken courts: recorded with P-5-32, not asked for. Rock columns wider at the foot are drawn with [task 16](cards/16-pillar-passage-sheets.md)'s pillars.
 - A trim over corners: the owner saw five and wants none. The carved band under the ceiling keeps its joint in the corner.
-- The steps down into a sunken floor: they go with the pit's sides ([step 494](../S-494-stone-edges/requirements.md)).
+- The sides of a sunken floor: they stay in the wall's picture ([step 494](../S-494-stone-edges/requirements.md)). Its steps' fronts are task 15's.
+- Building the picked pillar and passage: its card is written once the owner has picked.
 
 ## Held files
 
-Tasks 3, 10, 11 and 12 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
+Tasks 3, 10, 11, 12, 14 and 15 edit files phase 5 holds ([`generators/room_features.py`](../../../../../generators/room_features.py), [`generators/mesh/`](../../../../../generators/mesh), [`generators/shapes/`](../../../../../generators/shapes)), by name, in the gap before its step 5.
