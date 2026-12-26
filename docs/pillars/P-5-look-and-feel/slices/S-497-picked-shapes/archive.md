@@ -18,7 +18,7 @@ Task 3 merged in `bb65f66e`.
 5. **Blocks and platforms are style c, leaning sides under a moulded cap** (the owner's pick, 2026-12-25): it reads best as a mason's work, and a block hewn from bare rock looks natural too. A platform's steps keep flat fronts, as on row b: the folded ones on the sheet looked wrong.
 6. **Rails are the low stone wall (c) where the floor is laid, and timber (b) where it is natural ground** (the owner's pick, 2026-12-25): cut stone looks out of place in a cave.
 7. What a shape is cut from (the lead, 2026-12-25). 67 of the 113 blocks and platforms in the twelve random zones stand on a laid floor in a room with no door frame, so "the door frame's stone" alone is no rule. One function answers it for rooms and passages, from the recipes of the floor and the wall; [task 11](cards/11-rail.md) makes it, tasks 10 and 12 use it.
-8. A boulder has no level top (task 3). `feature_top_faces` is `lid_faces` (level tops, which the walk gate also takes out of its walls) or `boulder_faces` (the up-facing faces of a rock, which stay walls).
+8. A boulder has no level top (task 3). `feature_top_faces` is `lid_faces` (level tops, which the walk gate also takes out of its walls) or `boulder_faces` (the up-facing faces of a rock, which stay walls). A tall one keeps a blunt top.
 
 ## Follow-ups
 

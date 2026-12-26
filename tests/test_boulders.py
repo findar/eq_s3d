@@ -1,10 +1,13 @@
 """Step 497 task 3 (S-497-Req-1, S-497-Req-2): a boulder is two rocks grown together. It keeps
 the floor outline the layout gave it, its sides lean in, its top is not one level face, and it
-is closed by an underside on its own foot. Its up-facing faces are no floor and stay walls.
+is closed by an underside on its own foot. Its up-facing faces are no floor and stay walls. A
+rock that is tall for its foot keeps a blunt top; a low one is as it was before that.
 
 The shape is read from the built mesh, on rooms of a cave, a warren and a mine.
 """
 
+import hashlib
+import math
 import random
 from collections import Counter
 
@@ -17,7 +20,7 @@ from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
 from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import BOULDER, Feature, solid_plan
-from generators.shapes.boulder import grown_rock
+from generators.shapes.boulder import _edge_hit, _one_rock, grown_rock
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -176,3 +179,29 @@ def test_the_rock_is_the_same_from_the_same_seed_and_another_from_another(form):
     assert grown_rock(plan, 7.0, random.Random("a")) == rock
     assert grown_rock(plan, 7.0, random.Random("b")) != rock
     assert max(z for face in rock.sides for _x, _y, z in face) == 7.0, "the big rock's peak"
+
+
+@pytest.mark.parametrize("form, faces", (("square", "2e9353b24c178c23"), ("rough", "8e248aced040f1a6")))
+def test_a_low_boulder_keeps_the_faces_it_had(form, faces):
+    """Recorded at bb65f66e, before tall rocks were blunted."""
+    rock = grown_rock(solid_plan(form, 3.0, -4.0, 11.0, random.Random(5)), 4.0, random.Random("a"))
+    text = " ".join(f"{v:.4f}" for part in rock for face in part for point in face for v in point)
+    assert hashlib.sha256(text.encode()).hexdigest()[:16] == faces
+
+
+@pytest.mark.parametrize("seed", range(20))
+@pytest.mark.parametrize("height", (12.0, 20.0))
+def test_a_tall_rock_has_a_blunt_top(height, seed):
+    """A half foot 4 by 8 is 6.4 across as a round one: 12 tall is past the line where the
+    crown is at its widest."""
+    half = [(0.0, 0.0), (4.0, 0.0), (4.0, 8.0), (0.0, 8.0)]
+    saddle = (0.0, 4.0, 2.0)
+    faces = _one_rock(half, saddle, height, 4, random.Random(seed))
+    peak = max((p for face in faces for p in face), key=lambda p: p[2])
+    crown = {p for face in faces for p in face if p[2] > 0 and p not in (saddle, peak)}
+    assert len(crown) == 4 and peak[2] == height
+    middle = (2.0, 4.0)
+    for x, y, z in crown:
+        edge = _edge_hit(half, middle, math.atan2(y - middle[1], x - middle[0]))
+        assert 0.76 - 1e-6 <= math.dist(middle, (x, y)) / math.dist(middle, edge) <= 0.86 + 1e-6
+        assert 0.80 - 1e-6 <= z / height <= 0.92 + 1e-6
