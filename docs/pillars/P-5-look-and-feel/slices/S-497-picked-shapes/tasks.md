@@ -98,8 +98,8 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Card: [cards/17-pick-pillar-passage.md](cards/17-pick-pillar-passage.md)
   - Type: human · Size: S · Depends: 16
 
-- [ ] 18. A boulder with a blunt top
+- [ ] 18. A boulder with a blunt top, and one picture over it
   - Card: [cards/18-blunt-boulder.md](cards/18-blunt-boulder.md)
   - Type: agent · Size: S · Depends: 3, S-493/7, S-500/16
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/shapes/boulder.py`, `tests/test_boulders.py`; the corpus and pins, re-recorded
+  - Owns: `generators/shapes/boulder.py`, `generators/mesh/features.py` (`_add_boulder`, `_picture_place` only), `tests/test_boulders.py`; the corpus and pins, re-recorded

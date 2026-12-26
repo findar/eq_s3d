@@ -56,10 +56,17 @@ boulders and the lava were built into 36 dungeons of all twelve themes, and ever
   floor 5 u under it: from on top its edge can't be seen. [S-497 task 12](../pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/12-platform.md)
   gives it one.
 - **A red plank under a drop's doorway.** The strip of wall between the two jambs, under the door, is
-  painted with one stretched row of the frame's picture. About one dungeon in five has such a door. It is a
-  small change: the strip stays wall.
+  painted with one stretched row of the frame's picture. About one dungeon in five has such a door. The strip
+  stays wall: [S-494 task 12](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/cards/12-door-slips.md), with three more small slips at doors and corners: a
+  slanted doorway with no room to slant in, a frame's post cut thin, and a rock picture that breaks where the way round a room closes.
+- **A boulder's picture breaks at nearly every edge** (five pictures, when looking): the boulder gets one
+  picture with its new shape ([S-497 task 18](../pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/18-blunt-boulder.md)).
 - **One dark hollow comes round again and again** in the new coal wall (four pictures, when looking), as in
   the other painted rocks: it goes to the art pipeline with them.
+
+Every mark was then traced to its cause by six checkers who read the code and rebuilt the places: 51 kinds of
+fault, 40 of them real, 13 with no task. The table and the list above hold what they found. The kinds with the most
+pictures are blocks and platforms (28) and doorways cut bare in rock (19), and both were planned already.
 
 ## What isn't taken up
 
