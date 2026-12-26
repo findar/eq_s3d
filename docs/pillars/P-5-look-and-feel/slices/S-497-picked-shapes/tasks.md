@@ -89,7 +89,7 @@ Expected merges into master: 9: the candidates three times, the boulder twice (t
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_stair_riser`, `_stair_flight`, `_tower_lanes`, `_switchback_lanes` and `_add_spiral_stair` in `generators/mesh/stairs.py`, the calls in `_add_planned_stair` in `generators/mesh/passage/stair.py`, the steps in `generators/mesh/passage/straight.py`, `_add_sunken_steps` in `generators/mesh/features.py`, `_add_opening` in `generators/mesh/passage/opening.py`
   - Owns: those five files, `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/shapes/courses.py`, `generators/stonework.py`, `generators/transitions.py` (`doorway_material`, `_doorways_file` only), `rules/doors/themes.toml` (`[doorways]` only), `styles/texture_sheet.json`, `tests/test_step_fronts.py` (new), `tests/test_transition_rules.py`, `tests/test_floor_cuts.py`, `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`; the corpus and pins, re-recorded
 
-- [ ] 16. Five pillars, and five ways to break up a long passage
+- [x] 16. Five pillars, and five ways to break up a long passage
   - Card: [cards/16-pillar-passage-sheets.md](cards/16-pillar-passage-sheets.md)
   - Type: agent · Size: M · Depends: 8, S-500/11
   - Owns: this slice's `candidates/`
