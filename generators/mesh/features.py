@@ -47,19 +47,9 @@ def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
         mb._add_face(list(face), [_picture_place(c, middle, normal, scale) for c in face], normal, material)
 
 
-def _cross(a, b):
-    """The cross product of two vectors."""
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def _unit(a):
-    """A vector at length 1."""
-    length = math.sqrt(sum(v * v for v in a))
-    return tuple(v / length for v in a)
-
-
 def _facing(face):
     """The way a triangle faces: out of the side its corners run counter-clockwise on."""
+    from .passage.opening import _cross, _unit
     a, b, c = face
     return _unit(_cross([b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]))
 
@@ -68,6 +58,7 @@ def _picture_place(corner, middle, normal, scale):
     """Where ``corner`` of a face turned to ``normal`` sits on its picture, laid in the face's
     own plane from ``middle``: ``u`` to a viewer's right and ``v`` down the face, so a sloped
     face keeps the picture's size."""
+    from .passage.opening import _cross, _unit
     across = _cross((0.0, 0.0, 1.0), normal)
     if math.hypot(*across) < 0.25:          # nearly level: up is no guide, so take north
         across = _cross((0.0, 1.0, 0.0), normal)
