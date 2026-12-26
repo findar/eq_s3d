@@ -12,12 +12,12 @@
  },
  "seconds": 1.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "e602c27e50b63f5e",
+ "planned": "9a547f25d25019de",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2534/2536/9182",
+  "faces": "2534/2536/9344",
   "failed": [],
   "detail": "28466c18bfa4c160"
  },
@@ -28,21 +28,21 @@
  "warnings": [],
  "files": {
   "dungeon_flat.attach.json": {
-   "attachments": "5ad6584e97b7d128",
+   "attachments": "a2e0e86b31e930e3",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_flat.eqg": {
    "war_city_floor.dds": "a6eb5894c0c0ce2c",
-   "ter_dungeon_flat.lit": "8415a42e8f269f2c",
+   "ter_dungeon_flat.lit": "120a3f3b56dfe576",
    "war_city_wall.dds": "049572935210c325",
    "dungeon_flat.zon": "da5d8ad44c0042cc",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
-   "ter_dungeon_flat.ter": "dcb24283d5c6450e",
+   "ter_dungeon_flat.ter": "58d4c4b53773d4e5",
    "war_city_ceiling.dds": "18fef82dfa785205",
    "craft_door_iron_wall.dds": "e8528c9ecc5d51c1",
-   "(the archive)": "c2041525065f70a1"
+   "(the archive)": "d1f02e33e933eba0"
   },
-  "dungeon_flat.glb": "368b5f145f198b5a",
+  "dungeon_flat.glb": "f784e7bc449edcf9",
   "dungeon_flat.rooms.json": {
    "recipe": "a5797bb0f2fdd826",
    "rooms": "4f53cda18c2baa0c",
@@ -60,7 +60,7 @@
    "safe_point": "205a51a466c5c5d1",
    "materials": "10b628f3af1739aa",
    "rooms": "cf97714d4634bbaa",
-   "corridors": "e487996343705480",
+   "corridors": "c31a0641661c2aba",
    "lights": "cfc5e0513ba752fd",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
@@ -82,14 +82,14 @@
   "dungeon_flat.zone.json": {
    "name": "ebe0843225c4788a",
    "bounds": "6971aa3a60420b85",
-   "metrics": "8e824472b9d6a3da",
+   "metrics": "b1040b3e13c5adf8",
    "lights": "69ccfccfcd8f7a60",
    "regions": "4f53cda18c2baa0c",
    "rooms": "e812a87d8ffcf9ac",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "6876820186f5dc6e",
+   "textures": "a32daf0263d7210a",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "567a93bd541c8497",
    "layout": "de3b439e3c9b4ae2"
