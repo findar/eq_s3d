@@ -195,10 +195,11 @@ def _spec_hash(spec) -> str:
 # classic_eq recaptured by S-501 task 1 (the painted pack has a frieze and a panel picture for
 # its built rooms, which now name them: `wall_frieze`, `wall_panel`), and by S-494 task 1: its
 # brick rooms take dungeon_doorframe_wall and the spec that material. Nothing moves in plan.
+# All three recaptured by S-500 task 3 (no lone peak in a rock floor or roof).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "07067ddab20ee1ee41656990b86b8718eac9f0708b20f43b5e02ac2f6bb257e6"),
+                   "40813855cea1bcb5ec9424c92d93ed226e60badd1eb13a781989e8f13be71281"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -206,7 +207,7 @@ GOLDENS = {
     # builds flush, as with no tag.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "a9c5f9739a4f1e6485a3d92b68ed19d4ef095575fcdb5b995c90530c22fb8140"),
+               "9dc7f921211df047193bdb69f7afaa34f5dca57b9f09c7d4dff4cfc9be5cf9bf"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
@@ -267,7 +268,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "5b43f9b76c0f400d0e4342ee21f5c0fb1ffb149cec30d7819e8de98c007a049e"),
+             "03343cba119cddc45d109fcbdd49b9f9e0a9257422d63a45873dfe496e68e98c"),
 }
 
 
