@@ -24,7 +24,7 @@ Expected merges into master: 2: the stage, then the four themes with their pictu
   - Card: [cards/02-pick.md](cards/02-pick.md)
   - Type: human · Size: S · Depends: 5
 
-- [ ] 6. The picked sets, in the pack
+- [x] 6. The picked sets, in the pack
   - Card: [cards/06-picked-sets.md](cards/06-picked-sets.md)
   - Type: agent · Size: M · Depends: 2, S-500/14
   - Owns: `packs/painted_all/`
