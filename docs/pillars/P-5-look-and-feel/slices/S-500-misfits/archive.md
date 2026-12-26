@@ -42,6 +42,9 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 22. 2026-12-26 (task 15): the iron city's tanks hold dark water. The blue fountain water was the generator's own choice for a city, made before the city was iron.
 23. 2026-12-26 (task 15): whether a theme's floor is too fine to lie under raw rock or ice is said by its file (`rock_ground`), not read from the recipe's family: the picked sanctum and temple floors are `polished` and are rough slabs.
 24. 2026-12-26: the four floors our own code draws are painted after all, against decision 10, and with them a rock floor for the tomb and the ruin's water ([task 17](cards/17-last-pictures.md)). The owner wants the dungeons' textures right before anything new is begun, and new dungeon art made in their own pipeline.
+25. Picked by the owner, 2026-12-26: temple floor d (rust-stained slabs), ruin floor c (slate under silt), forge floor b (ash and soot), ice keep floor a (snow over thin rock), tomb rock floor b (worn bedrock), blue water a, which the temple shares, and ice wall b (short soft folds); the thirteen mended pictures are taken.
+26. 2026-12-26: the black crack cut square at the edge of `lava_wall` stays, by the owner's choice, though it could be mended. A later look for faults sets it aside.
+27. 2026-12-26: the sunken ruin gets a new roof, which decision by default had left brown because nobody had picked one.
 
 ## Follow-ups
 
