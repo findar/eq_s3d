@@ -41,7 +41,7 @@ from generators.topology.embed import SLAB
 from ai.schema import ZonePlan
 from generators import mapgeom
 from generators.backends import backend_for
-from generators.geometry import build_mesh, _ensure_materials, tower_stairwells
+from generators.geometry import build_mesh, _ensure_materials, feature_top_faces, tower_stairwells
 from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -167,6 +167,9 @@ def _bands(spec):
     ter = _ter(spec)
     V, F = mapgeom._arrays(ter)
     tris = V[F[mapgeom.floor_faces(ter)]]
+    # A Feature's up-facing sides (a block's top, a pillar's ledges, step 497) draw but aren't
+    # floor: the build's own bands are read without them too (``extract_outline(spec=)``).
+    tris = tris[~feature_top_faces(tris, np.ones(len(tris), bool), spec)]
     return mapgeom.depth_bands(mapgeom.FloorSet(tris), spec.safe_point[2],
                                stairwells=tower_stairwells(spec))
 

@@ -16,7 +16,7 @@ from analyzer.traverse import AgentModel, build_walk_surface
 from generators.geometry import (RAIL_CLEAR, RAIL_END_GAP, RAIL_H, MeshBuilder, _well_spans,
                                  bridge_layout, build_mesh, corridor_body_h, stair_layout)
 from generators.mesh.bridges import _rail_look
-from generators.stonework import (DRESSED, HEWN, TIMBER, add_rail_materials, dressed_of,
+from generators.stonework import (DRESSED, HEWN, TIMBER, add_stone_materials, dressed_of,
                                   has_rail, rail_material, stone_of)
 from generators.textures.recipes import INSIDE_PREFIX, plain_rock, resolve
 from generators.textures.sheet import load_sheet
@@ -34,8 +34,9 @@ WIZARD = "wizard_lair_doorframe_wall"
 TABLE = [
     ("fortress_floor", "fortress_wall", FORTRESS, (DRESSED, FORTRESS), FORTRESS),
     ("fortress_floor", "fortress_wall", "", (DRESSED, FORTRESS), FORTRESS),
-    # an iron frame is not stone, and iron walls have none of their own
-    ("war_city_floor", "war_city_wall", "craft_door_iron_wall", (DRESSED, FORTRESS), FORTRESS),
+    # an iron frame is not stone, and iron walls have none of their own: blocks cut from the floor
+    ("war_city_floor", "war_city_wall", "craft_door_iron_wall",
+     (DRESSED, "doorway_war_city_floor_wall"), "doorway_war_city_floor_wall"),
     ("war_city_rock_floor", "war_city_wall", "", (HEWN, "war_city_rock_floor"), ""),
     ("warren_floor", "warren_wall", "", (HEWN, "warren_wall"), ""),
     ("goblin_warren_floor", "goblin_warren_wall", "", (HEWN, "goblin_warren_wall"), ""),
@@ -57,8 +58,8 @@ TABLE = [
     ("water_rock_floor", "water_rock_wall", "", (HEWN, "water_rock_floor"), ""),
     ("lava_floor", "lava_wall", "", (HEWN, "lava_wall"), ""),
     ("ice_rock_floor", "ice_wall", "", (HEWN, "ice_rock_floor"), ""),
-    # a laid floor between walls of ice: the shape is the ice's, what is laid is the fortress's
-    ("ice_floor", "ice_wall", "", (HEWN, "ice_wall"), FORTRESS),
+    # a laid floor between walls of ice: the shape is the ice's, what is laid is cut from the floor
+    ("ice_floor", "ice_wall", "", (HEWN, "ice_wall"), "doorway_ice_floor_wall"),
     ("cave_floor", "cave_wall", "", (HEWN, "cave_floor"), ""),
     # a clay floor under a wall somebody built: laid
     ("warren_floor", "fortress_wall", "", (DRESSED, FORTRESS), FORTRESS),
@@ -89,7 +90,7 @@ def _on_ground(spec, ground):
     for corridor in spec.corridors:
         corridor.floor_material, corridor.wall_material = floor, wall
         corridor.ceiling_material = wall
-    add_rail_materials(spec)
+    add_stone_materials(spec)
     return spec
 
 
@@ -225,7 +226,7 @@ def test_a_dark_copy_has_its_rocks_rail():
 def test_a_zone_with_no_rail_names_nothing():
     spec = bridge_spec(bridge="")
     before = set(spec.materials)
-    add_rail_materials(spec)
+    add_stone_materials(spec)
     assert set(spec.materials) == before
 
 

@@ -178,6 +178,56 @@ class Outline:
         return self.lift[min(range(len(self.verts)),
                              key=lambda i: (self.verts[i][0] - x) ** 2 + (self.verts[i][1] - y) ** 2)]
 
+    def relief_at(self, values: Sequence[float], x: float, y: float) -> float:
+        """What a per-vertex relief (``lift`` or ``drop``) is at a point, as the mesh's fans have
+        it (``rise_at``, for any of the two)."""
+        if not values:
+            return 0.0
+        return replace(self, lift=list(values)).rise_at(x, y)
+
+    def relief_over(self, values: Sequence[float], ring: Sequence[Tuple[float, float]]) -> Tuple[float, float]:
+        """The least and the most a per-vertex relief is over the plan polygon ``ring``, on the
+        mesh's fans: it is linear over each fan triangle, so both lie on a corner of a triangle
+        clipped to the ring."""
+        if not values:
+            return 0.0, 0.0
+        lo = (min(p[0] for p in ring), min(p[1] for p in ring))
+        hi = (max(p[0] for p in ring), max(p[1] for p in ring))
+        got: List[float] = []
+        for cell in self.cells:
+            pts = [self.verts[i] for i in cell]
+            if (max(p[0] for p in pts) < lo[0] or min(p[0] for p in pts) > hi[0]
+                    or max(p[1] for p in pts) < lo[1] or min(p[1] for p in pts) > hi[1]):
+                continue
+            c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+            mid = sum(values[i] for i in cell) / len(cell)
+            for k, a in enumerate(pts):
+                b = pts[(k + 1) % len(pts)]
+                det = (a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1])
+                if abs(det) < 1e-9:
+                    continue
+                tri = (c, a, b) if det > 0 else (c, b, a)
+                poly = [(float(p[0]), float(p[1])) for p in ring]
+                for p, q in zip(tri, tri[1:] + tri[:1]):
+                    cut = []
+                    for u, v in zip(poly, poly[1:] + poly[:1]):
+                        fu = (q[0] - p[0]) * (u[1] - p[1]) - (q[1] - p[1]) * (u[0] - p[0])
+                        fv = (q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])
+                        if fu >= 0:
+                            cut.append(u)
+                        if (fu > 0 and fv < 0) or (fu < 0 and fv > 0):
+                            t = fu / (fu - fv)
+                            cut.append((u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t))
+                    poly = cut
+                    if not poly:
+                        break
+                va, vb = values[cell[k]], values[cell[(k + 1) % len(cell)]]
+                for x, y in poly:
+                    s = ((x - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (y - c[1])) / det
+                    t = ((a[0] - c[0]) * (y - c[1]) - (x - c[0]) * (a[1] - c[1])) / det
+                    got.append(mid + s * (va - mid) + t * (vb - mid))
+        return (min(got), max(got)) if got else (0.0, 0.0)
+
     def fill(self, box: Rect) -> float:
         """The room's floor over its Box."""
         area = sum(_area([self.verts[i] for i in c]) for c in self.cells)

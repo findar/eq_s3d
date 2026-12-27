@@ -1,4 +1,4 @@
-"""Feature solids: a room's features built as solids, sunken steps, cut ramps and dais steps."""
+"""Feature solids: a room's features built as solids and as cut stone, sunken steps and cut ramps."""
 
 from __future__ import annotations
 
@@ -11,8 +11,9 @@ if TYPE_CHECKING:
 
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
-    from ..room_features import BOULDER, PIT, SUNKEN
+    from ..room_features import BOULDER, DAIS, PIT, PLINTH, SUNKEN
     from ..room_layouts import rubble_material
+    from ..shapes.pillars import reaches_roof
     from ..textures.recipes import NATURAL, resolve as resolve_recipe
     from .liquids import _stone_name
     if not room.features:
@@ -22,6 +23,8 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     wall = resolve_recipe(room.wall_material)
     raw = wall is not None and wall.family in NATURAL     # its picture runs on round what stands here
     for feat in room.features:
+        if reaches_roof(feat) and _add_pillar(mb, feat, room, spec):
+            continue
         if feat.kind == SUNKEN:
             mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
             continue
@@ -33,12 +36,119 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
             rock = spec.materials.get(rubble_material(room))
             _add_boulder(mb, feat, room, mb.material_id(rock) if rock else wall_mat)
             continue
+        if feat.kind == PLINTH and _shows_top(feat, room):
+            _add_plinth(mb, feat, room, spec)
+            continue
+        if feat.kind == DAIS:
+            _add_platform(mb, feat, room, spec, floor_mat)
+            continue
         top = feat.height if feat.height > 0 else room.height
-        mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
-                      floor_mat if feat.kind == "dais" else wall_mat,
-                      walkable=feat.kind == "dais", shown_top=_shows_top(feat, room), runs_on=raw)
-        if feat.kind == "dais":
-            mb._add_dais_steps(feat, room, wall_mat, floor_mat)
+        mb._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat, wall_mat,
+                      shown_top=_shows_top(feat, room), runs_on=raw)
+
+
+def _add_plinth(mb, feat, room: RoomSpec, spec: ZoneSpec) -> None:
+    """A block (step 497): its shape is ``shapes.plinth``'s, from the floor or the platform it
+    stands on."""
+    from ..shapes.plinth import plinth, room_rng, stands_on
+    stone, material = _stone_for(mb, room, spec)
+    faces = plinth(feat.plan, room.floor_z + stands_on(room, feat), room.floor_z + feat.height,
+                   stone, room_rng(room, feat.plan))
+    _add_stone_faces(mb, faces, material)
+
+
+def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> None:
+    """A platform and its steps (step 497): their shape is ``shapes.platform``'s."""
+    from ..semantics import room_race, texture_scale
+    from ..shapes.courses import corners_of
+    from ..shapes.platform import Top, platform
+    from ..shapes.plinth import room_rng
+    from ..textures.sheet import load_sheet
+    stone, material = _stone_for(mb, room, spec)
+    numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
+    points = corners_of(feat.plan)
+    seen = [_side_seen(room, a, b) for a, b in zip(points, points[1:] + points[:1])]
+    top = Top(mb._uv_scale[floor_mat], numbers["border"] * scale, numbers["nosing"] * scale,
+              numbers["edge_stone"] * scale, seen)
+    flight = _flight_of(feat, room)
+    riser = flight.riser if flight else feat.height / 3
+    faces = platform(feat.plan, room.floor_z, feat.height, riser, stone, top, room_rng(room, feat.plan))
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    walls = ((x0, x1), (y0, y1))
+    _add_stone_faces(mb, faces, material, floor_mat, walls)
+    if flight:
+        mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat, walls)
+
+
+#: A side with no floor this far out from it, anywhere along it, stands against a wall.
+_BESIDE = 0.5
+
+
+def _side_seen(room: RoomSpec, a, b) -> bool:
+    """Whether the side from ``a`` to ``b`` (counter-clockwise) has room floor in front of it, and
+    so can be seen."""
+    length = math.hypot(b[0] - a[0], b[1] - a[1])
+    out = ((b[1] - a[1]) / length * _BESIDE, -(b[0] - a[0]) / length * _BESIDE)
+    probes = [(a[0] + (b[0] - a[0]) * share + out[0], a[1] + (b[1] - a[1]) * share + out[1])
+              for share in (0.25, 0.5, 0.75)]
+    if room.outline is not None:
+        return bool(room.outline.contains(probes).any())
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return any(x0 < x < x1 and y0 < y < y1 for x, y in probes)
+
+
+def _flight_of(feat, room: RoomSpec):
+    """The flight of steps up a platform, or None: a platform within one step-up needs none."""
+    from ..geometry import dais_steps, spans_walls, step_plans
+    from ..shapes.platform import flight_of
+    count = dais_steps(feat.height)
+    if not count or not feat.steps_side:
+        return None
+    plans = step_plans(feat, count, across=spans_walls(feat, room))
+    return flight_of(plans, feat.steps_side, feat.height / (count + 1))
+
+
+def _stone_for(mb, room: RoomSpec, spec: ZoneSpec):
+    """What a shape of ``room`` is cut from (``stonework.stone_of``), as the shape reads it, and
+    its material. A zone saved before blocks had a stone keeps them in its wall's picture."""
+    from ..shapes.courses import Plain
+    from ..stonework import HEWN, stone_of
+    kind, name = stone_of(room.floor_material, room.wall_material, room.door_surround)
+    named = name in spec.materials
+    material = mb.material_id(spec.materials[name if named else room.wall_material])
+    if kind == HEWN or not named:
+        return Plain(mb._uv_scale[material], hewn=kind == HEWN), material
+    return _cut_stone(name, room, spec), material
+
+
+def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
+    """The dressed stone ``name`` draws: its picture's stones, laid at the size the room's builders
+    lay them (the numbers are the texture sheet's)."""
+    from ..semantics import room_race, texture_scale
+    from ..shapes.courses import CutStone
+    from ..textures.factory import cut_frame_wall
+    from ..textures.recipes import frame_params, resolve
+    from ..textures.sheet import load_sheet
+    recipe = resolve(name)
+    frame = recipe.params.get("frame") or frame_params(recipe.family, recipe.params)
+    if cut_frame_wall(name) is not None:
+        # Blocks cut from a floor show the whole picture of blocks, not a frame's strips.
+        frame = {"along": recipe.params["block"][0], "band": recipe.params["block"][1]}
+    numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
+    return CutStone(frame["band"], frame["along"], numbers["course"] * scale, numbers["stretch"],
+                    numbers["shortest"] * scale, numbers["stone_across"] * scale,
+                    numbers["stone_back"] * scale)
+
+
+def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=()) -> None:
+    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those that
+    lie in one of ``walls`` (the room's Box, its two x planes and its two y planes): nobody sees
+    them, and in the stone of a door's frame they would read as part of the frame."""
+    for face in faces:
+        hidden = face.on_floor or any(all(abs(c[axis] - at) < 0.05 for c in face.corners)
+                                      for axis, planes in enumerate(walls) for at in planes)
+        mb._add_face(list(face.corners), list(face.uv), _facing(face.corners),
+                     floor if hidden else material)
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
@@ -244,13 +354,178 @@ def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor
         mb._add_face(corners[::way], uvs[::way], (nx, ny, 0.0), wall_mat)
 
 
-def _add_dais_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
-    """Steps up the dais's ``steps_side``: each a closed block, the lowest furthest out. A
-    dais within one step-up needs none."""
-    from ..geometry import dais_steps, spans_walls, step_plans
-    n = dais_steps(feat.height)
-    if n == 0 or not feat.steps_side:
-        return
-    for k, plan in enumerate(step_plans(feat, n, across=spans_walls(feat, room))):
-        mb._add_solid(plan, room.floor_z, room.floor_z + feat.height * (k + 1) / (n + 1),
-                      wall_mat, floor_mat, walkable=True)
+def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_mat: int, walls=()) -> None:
+    """A platform's flight of steps up from the floor at ``base`` (step 497), cut as the platform
+    is (``shapes.platform.steps``)."""
+    from ..shapes.platform import steps
+    _add_stone_faces(mb, steps(flight, base, stone, top), material, floor_mat, walls)
+
+
+def _add_pillar(mb, feat, room: RoomSpec, spec: ZoneSpec) -> bool:
+    """A pillar that reaches the roof (step 497): its shape is ``shapes.pillars``'. False, and
+    nothing built, in a zone saved before pillars had a stone, which keeps them plain."""
+    from ..semantics import flood_level
+    from ..shapes.pillars import pillar_of
+    from ..stonework import DRESSED, pillar_stone
+    kind, body_name, stone_name = pillar_stone(room.wall_material, room.wall_base, room.door_surround)
+    if body_name not in spec.materials or stone_name not in spec.materials:
+        return False
+    body = mb.material_id(spec.materials[body_name])
+    stone = mb.material_id(spec.materials[stone_name])
+    water = flood_level(room, spec)
+    sides = pillar_of(room, feat, kind == DRESSED, -math.inf if water is None else water)
+    if kind == DRESSED:
+        _add_laid_pillar(mb, feat, spec, sides, (body_name, body), (stone_name, stone))
+    else:
+        _add_rock_pillar(mb, sides, body)
+    return True
+
+
+def _add_laid_pillar(mb, feat, spec: ZoneSpec, sides, body, stone) -> None:
+    """Lay a laid pillar's sides: its body in the wall's brick, the rest in the cut stone (or the
+    casing) of its foot and cap. ``body`` and ``stone`` are (material name, id)."""
+    from ..shapes.courses import corners_of
+    from ..shapes.pillars import BODY, scale_of
+    from ..textures.factory import masonry_joints
+    name, material = body
+    found = masonry_joints(name, spec.materials[name].color)
+    brick = _brick_layer(mb._uv_scale[material], found, sides)
+    dressed = _stone_layer(mb, stone, scale_of(corners_of(feat.plan)))
+    for number, side in enumerate(sides):
+        is_body = side.part == BODY
+        mb._add_face(list(side.corners), brick(side) if is_body else dressed(number, side),
+                     _facing(side.corners[:3]), material if is_body else stone[1])
+
+
+def _brick_layer(per_unit: float, found, sides):
+    """How the body's sides wear the wall's brick (``found``: its joints, ``factory
+    .masonry_joints``): each begins at the picture's left edge and ends on the upright joint
+    nearest its own width, with whole courses up. Where that would change the picture's size by
+    more than the sheet allows, the last brick is cut instead. A picture with no courses keeps its
+    own size."""
+    from ..shapes.pillars import BODY, SPREAD
+    from ..textures.sheet import load_sheet
+    give = load_sheet()["pillar"]["brick_give"]
+    shaft = []
+    for side in sides:                                  # the body below the cap, row on row
+        if side.part == SPREAD:
+            break
+        if side.part == BODY:
+            shaft += [corner[2] for corner in side.corners]
+    bottom, top = min(shaft), max(shaft)
+
+    def lay(side):
+        left, right = side.corners[0], side.corners[1]
+        width = math.dist(left[:2], right[:2])
+        px = per_unit * 256                             # picture dots to a unit, at its own size
+        span, offset, course = width * px, 0.0, px
+        if found is not None:
+            pitch, offset, columns = found
+            ends = [column + k * 256 for k in range(int(span // 256) + 2) for column in (0.0,) + columns]
+            joint = min((e for e in ends if e > 0), key=lambda e: abs(e - span), default=span)
+            if abs(joint / span - 1) <= give:
+                span = joint
+            courses = max(1, round((top - bottom) * px / pitch))
+            course = courses * pitch / (top - bottom)
+
+        def place(corner):
+            along = math.dist(corner[:2], left[:2]) / width
+            down = (top - corner[2]) * course
+            return along * span / 256, (offset + down) / 256
+        return [place(c) for c in side.corners]
+    return lay
+
+
+def _stone_layer(mb, stone, scale: float):
+    """How a laid pillar's foot and cap wear their stone (``stone``: material name, id): a course of
+    whole stones round a block and a slab, one stone over a sloping side, the plain middle of one
+    on a ledge. An iron casing is laid the same, its rivets round."""
+    from ..shapes.pillars import FOOT, SLAB, HIDDEN, LEDGE
+    from .passage.frames import _strip_of
+    from ..textures.recipes import frame_params, resolve
+    from ..textures.sheet import load_sheet
+    name, material = stone
+    numbers = load_sheet()["pillar"]
+    recipe = resolve(name)
+    frame = None if recipe is None else recipe.params.get("frame")
+    casing = recipe is not None and recipe.family == "trim"
+    if casing:                          # laid as a passage's frames lay it (task 20)
+        strip = _strip_of(name)
+        band, along = (strip.high - strip.low) / 256, strip.along / 256
+    else:
+        frame = frame or (frame_params(recipe.family, recipe.params) if recipe else None)
+        band = frame["band"] / 256 if frame else 0.25
+        along = frame["along"] / 256 if frame else 0.5
+    long = numbers["stone_length"] * scale
+
+    def level(corners):
+        xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+        wide, deep = max(max(xs) - min(xs), 1e-6), max(max(ys) - min(ys), 1e-6)
+        return [((0.2 + 0.6 * (x - min(xs)) / wide) * along, (0.2 + 0.6 * (y - min(ys)) / deep) * band)
+                for x, y, _z in corners]
+
+    def pieces(width, height):
+        """How many stones go along ``width``; a casing's piece keeps its shape."""
+        if casing:
+            each = max(height, 1e-6) * strip.widths * strip.along / 256
+            return max(1, round(width / each))
+        return max(1, round(width / long))
+
+    def lay(number, side):
+        c = side.corners
+        if side.part in (LEDGE, HIDDEN):
+            return level(c)
+        low, high = min(p[2] for p in c), max(p[2] for p in c)
+        if side.part not in (FOOT, SLAB):               # sloping: one stone, its wider edge whole
+            lower = [p for p in c if p[2] < (low + high) / 2]
+            upper = [p for p in c if p[2] >= (low + high) / 2]
+            pair = max((lower, upper), key=lambda q: math.dist(q[0], q[-1]))
+            a, b = (pair[0], pair[-1]) if pair is lower else (pair[-1], pair[0])
+            size = math.dist(a, b)
+            across = [(b[k] - a[k]) / size for k in range(3)]
+            middle = [(a[k] + b[k]) / 2 for k in range(3)]
+            stones = pieces(size, high - low)
+            return [((sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5) * stones * along,
+                     band if p[2] < (low + high) / 2 else 0.0) for p in c]
+        size = math.dist(c[0][:2], c[1][:2])
+        stones = pieces(size, high - low)
+        return [(math.dist(p[:2], c[0][:2]) / size * stones * along,
+                 0.0 if p[2] > (low + high) / 2 else band) for p in c]
+    return lay
+
+
+def _share_run(side) -> float:
+    """How fast the share of the way round runs across a side's face, a unit of the face; 0 for
+    a sliver, which shows no picture to speak of."""
+    a, b, c = side.corners[:3]
+    e, f = [q - p for p, q in zip(a, b)], [q - p for p, q in zip(a, c)]
+    ee, ef, ff = (sum(p * q for p, q in zip(x, y)) for x, y in ((e, e), (e, f), (f, f)))
+    gram = ee * ff - ef * ef        # four times the area, squared
+    if gram < 0.01 * max(ee, ff, ee + ff - 2 * ef):
+        return 0.0
+    du, dv = side.share[1] - side.share[0], side.share[2] - side.share[0]
+    return math.sqrt(max(0.0, ff * du * du - 2 * ef * du * dv + ee * dv * dv) / gram)
+
+
+def _add_rock_pillar(mb, sides, material: int) -> None:
+    """Lay a natural column in the wall's rock: the picture runs on round it, a whole number of
+    times where that stretches it little enough, else at its own size and broken once; up it at
+    the world's height. A level end takes it from above. A column is narrower at its waist than
+    at its ends, and a face splayed into the roof loses more, so its size round is the one that
+    leaves the most stretched face and the most squeezed one equally far off."""
+    from ..textures.sheet import load_sheet
+    give = load_sheet()["pillar"]["rock_give"]
+    scale = mb._uv_scale[material]
+    runs = [run for side in sides if side.share for run in [_share_run(side)] if run]
+    rounds = scale / math.sqrt(min(runs) * max(runs)) if runs else 0.0
+    whole = max(1, round(rounds))
+    # A whole number closes the picture on itself, where it leaves every face near its size.
+    fits = 1 / (1 + give) <= rounds / whole <= 1 + give and all(
+        0.7 <= whole * run / scale <= 1.43 for run in runs)
+    times = whole if fits else rounds
+    for side in sides:
+        if side.share:
+            uvs = [(share * times, -p[2] * scale) for share, p in zip(side.share, side.corners)]
+        else:
+            uvs = [(x * scale, -y * scale) for x, y, _z in side.corners]
+        mb._add_face(list(side.corners), uvs, _facing(side.corners[:3]), material)

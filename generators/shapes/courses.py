@@ -1,0 +1,259 @@
+"""Cut stone laid in courses (step 497): what a block and a platform share, and later a rim
+round a drop and a step's front.
+
+A shape is a list of faces. A face has its corners counter-clockwise from the front, where each
+sits on its picture (in tiles, ``v`` down the picture) and whether it wears the floor's picture
+in place of the stone's. Heights and places are the caller's.
+
+What the stone looks like is handed in: :class:`CutStone` (dressed stone, whole stones in whole
+courses) or :class:`Plain` (a picture at its own size, for rock and for a zone that names no
+stone). ``hewn`` says which of the two shapes to build: even and coursed, or rough.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import List, NamedTuple, Sequence, Tuple
+
+Flat = Tuple[float, float]
+Point = Tuple[float, float, float]
+
+#: A picture is this many pixels square, as every tile of the texture sheet is.
+TILE = 256
+
+
+class Face(NamedTuple):
+    """One flat triangle."""
+
+    corners: Tuple[Point, ...]
+    uv: Tuple[Flat, ...]
+    on_floor: bool = False      # it wears the floor's picture, not the shape's stone
+
+
+class CutStone(NamedTuple):
+    """Dressed stone, a strip of a door frame's picture: stones ``band`` pixels high and ``along``
+    pixels wide. A course is about ``course`` u high and a stone ``stretch`` courses long, no
+    shorter than ``shortest``; a level face's stones are about ``across`` by ``deep`` u."""
+
+    band: float
+    along: float
+    course: float
+    stretch: float
+    shortest: float
+    across: float
+    deep: float
+    hewn: bool = False
+
+    def courses(self, height: float) -> int:
+        """How many whole courses a face ``height`` high shows."""
+        return max(1, round(height / self.course))
+
+    def length(self, height: float) -> float:
+        """How long a stone of a face ``height`` high is."""
+        return max(self.stretch * height / self.courses(height), self.shortest)
+
+    def on_side(self, run: float, high: float, height: float, stone: float) -> Flat:
+        """The place of a point ``run`` u along a face ``height`` high, ``high`` of the way down
+        it, in stones ``stone`` u long."""
+        return run / stone * self.along / TILE, high * self.courses(height) * self.band / TILE
+
+    def on_level(self, corners: Sequence[Point], ring: Sequence[Flat]) -> Tuple[Flat, ...]:
+        """The places of a level face's corners: whole stones across and back over ``ring``."""
+        xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+        wide, deep = max(xs) - min(xs), max(ys) - min(ys)
+        across = max(1, round(wide / self.across)) * self.along / TILE
+        back = max(1, round(deep / self.deep)) * self.band / TILE
+        return tuple(((p[0] - min(xs)) / wide * across, (p[1] - min(ys)) / deep * back)
+                     for p in corners)
+
+
+class Plain(NamedTuple):
+    """A picture at its own size, ``per_unit`` repeats to a unit: the rock a shape is hewn from,
+    or a wall's own picture where a zone names no cut stone."""
+
+    per_unit: float
+    hewn: bool = True
+
+
+def in_the_plane(corners: Sequence[Point], per_unit: float) -> Tuple[Flat, ...]:
+    """The places of a triangle's corners on a picture laid flat in the triangle's own plane, ``u``
+    to a viewer's right and ``v`` down the face, so a sloped face keeps the picture's size."""
+    a, b, c = corners
+    normal = _unit(_cross(_minus(b, a), _minus(c, a)))
+    across = _cross((0.0, 0.0, 1.0), normal)
+    if math.hypot(*across) < 0.25:          # nearly level: up is no guide, so take north
+        across = _cross((0.0, 1.0, 0.0), normal)
+    across = _unit(across)
+    up = _cross(normal, across)
+    return tuple((_dot(p, across) * per_unit, -_dot(p, up) * per_unit) for p in (a, b, c))
+
+
+def _minus(a, b):
+    return tuple(p - q for p, q in zip(a, b))
+
+
+def _dot(a, b):
+    return sum(p * q for p, q in zip(a, b))
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _unit(a):
+    size = math.sqrt(_dot(a, a)) or 1.0
+    return tuple(p / size for p in a)
+
+
+# Outlines
+# ---------------------------------------------------------------------------
+
+def turn(a: Flat, b: Flat, p: Flat) -> float:
+    """Above zero where ``p`` lies left of the line from ``a`` to ``b``, below zero right of it."""
+    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+
+def corners_of(outline: Sequence[Flat]) -> List[Flat]:
+    """The outline's corners counter-clockwise: a point given twice, or in the middle of a straight
+    side, is no corner and is left out."""
+    points = [(float(p[0]), float(p[1])) for p in outline]
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1]))
+    points = points if area > 0 else points[::-1]
+    points = [p for i, p in enumerate(points) if math.dist(p, points[i - 1]) > 0.05]
+    return [p for i, p in enumerate(points)
+            if abs(turn(points[i - 1], p, points[(i + 1) % len(points)])) > 1e-4]
+
+
+def _mitred(points: Sequence[Flat], out: float) -> List[Flat]:
+    """The outline with every side moved ``out`` outward (inward when negative)."""
+    moved = []
+    for i in range(len(points)):
+        a, b, c = points[i - 1], points[i], points[(i + 1) % len(points)]
+        normals = []
+        for p, q in ((a, b), (b, c)):
+            size = math.dist(p, q)
+            normals.append(((q[1] - p[1]) / size, -(q[0] - p[0]) / size))
+        (ax, ay), (bx, by) = normals
+        scale = out / max(1 + ax * bx + ay * by, 0.2)
+        moved.append((b[0] + (ax + bx) * scale, b[1] + (ay + by) * scale))
+    return moved
+
+
+def _sound(ring: Sequence[Flat], points: Sequence[Flat]) -> bool:
+    """Whether a moved outline is still one: every side runs the way it did and no two cross."""
+    count = len(ring)
+    for i in range(count):
+        a, b = ring[i], ring[(i + 1) % count]
+        p, q = points[i], points[(i + 1) % count]
+        if (b[0] - a[0]) * (q[0] - p[0]) + (b[1] - a[1]) * (q[1] - p[1]) <= 0.05:
+            return False
+        for j in range(i + 2, count if i else count - 1):
+            c, d = ring[j], ring[(j + 1) % count]
+            if turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0:
+                return False
+    return True
+
+
+def moved(points: Sequence[Flat], out: float) -> List[Flat]:
+    """The outline's corners with every side moved ``out``, or as much of ``out`` as it can take
+    where it has sides too short for all of it."""
+    for share in (1.0, 0.7, 0.45, 0.25, 0.1):
+        ring = _mitred(points, out * share)
+        if not out or _sound(ring, points):
+            return ring
+    return list(points)
+
+
+def narrowest(points: Sequence[Flat]) -> float:
+    """The shortest way across the outline, a side to its farthest corner."""
+    widths = []
+    for i, a in enumerate(points):
+        b = points[(i + 1) % len(points)]
+        widths.append(max(abs(turn(a, b, p)) / math.dist(a, b) for p in points))
+    return min(widths)
+
+
+def at_height(ring: Sequence[Flat], z: float) -> List[Point]:
+    """A ring of floor points lifted to height ``z``."""
+    return [(x, y, z) for x, y in ring]
+
+
+def triangles(ring: Sequence[Point]) -> List[Tuple[Point, ...]]:
+    """A ring of points going counter-clockwise, cut into triangles by its ears. A point in the
+    middle of a straight side stays a corner of a triangle, so no edge is left unmatched."""
+    ring, out = list(ring), []
+
+    def is_ear(i):
+        a, b, c = ring[i - 1], ring[i], ring[(i + 1) % len(ring)]
+        return turn(a, b, c) > 1e-6 and not any(
+            turn(a, b, p) > -1e-6 and turn(b, c, p) > -1e-6 and turn(c, a, p) > -1e-6
+            for p in ring if p not in (a, b, c))
+
+    while len(ring) > 3:
+        ears = [i for i in range(len(ring)) if is_ear(i)]
+        if not ears:
+            raise ValueError("a ring that crosses itself")
+        i = min(ears, key=lambda i: math.dist(ring[i - 1], ring[(i + 1) % len(ring)]))
+        out.append((ring[i - 1], ring[i], ring[(i + 1) % len(ring)]))
+        del ring[i]
+    out.append(tuple(ring))
+    return out
+
+
+# Faces
+# ---------------------------------------------------------------------------
+
+def band(low: Sequence[Point], high: Sequence[Point], stone, long_stone: float = 0.0) -> List[Face]:
+    """The faces between two rings with a point each, two to a side: a wall, a slope or a ledge.
+    Cut stone: the picture's top is at ``high`` and each side shows whole stones, each about
+    ``long_stone`` long where that is given. Rock and a plain picture run on round, level with the
+    world."""
+    out, begun, count = [], 0.0, len(low)
+    for i in range(count):
+        a, b = low[i], low[(i + 1) % count]
+        c, d = high[(i + 1) % count], high[i]
+        size = math.dist(a[:2], b[:2]) or 1.0
+        way = ((b[0] - a[0]) / size, (b[1] - a[1]) / size)
+        height = max(math.dist(a, d), math.dist(b, c))
+        start = 0.0 if isinstance(stone, CutStone) else begun
+        run = {a: start, b: start + size}
+        for point in (c, d):
+            run[point] = start + (point[0] - a[0]) * way[0] + (point[1] - a[1]) * way[1]
+        begun += size
+        if isinstance(stone, CutStone):
+            length = size / max(1, round(size / (long_stone or stone.length(height))))
+            down = {a: 1.0, b: 1.0, c: 0.0, d: 0.0}
+        for corners in ((a, b, c), (a, c, d)):
+            if isinstance(stone, CutStone):
+                uv = tuple(stone.on_side(run[p], down[p], height, length) for p in corners)
+            else:
+                uv = tuple((run[p] * stone.per_unit, -p[2] * stone.per_unit) for p in corners)
+            out.append(Face(corners, uv))
+    return out
+
+
+def level(ring: Sequence[Flat], z: float, up: bool, stone) -> List[Face]:
+    """A level face over a ring at height ``z``, seen from above (``up``) or below."""
+    out = []
+    for triangle in triangles(at_height(ring, z)):
+        corners = triangle if up else triangle[::-1]
+        uv = (stone.on_level(corners, ring) if isinstance(stone, CutStone)
+              else in_the_plane(corners, stone.per_unit))
+        out.append(Face(corners, uv))
+    return out
+
+
+def rough_ring(points: Sequence[Flat], out: float, z: float, rng, wobble: float,
+               most_out: float = 0.45) -> List[Point]:
+    """A ring at height ``z``: the outline moved ``out``, each corner then pushed toward or away
+    from the middle unevenly, at most ``wobble`` inward. No corner stands further than
+    ``most_out`` out of the outline."""
+    middle = (sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points))
+    ring = []
+    for (ox, oy), (x, y) in zip(points, moved(points, out)):
+        pull = rng.uniform(-wobble, 0.08)
+        reach = math.dist((x, y), middle) or 1.0
+        if out > 0:
+            pull = min(pull, most_out - math.dist((ox, oy), (x, y)))
+        ring.append((x + (x - middle[0]) / reach * pull, y + (y - middle[1]) / reach * pull, z))
+    return ring

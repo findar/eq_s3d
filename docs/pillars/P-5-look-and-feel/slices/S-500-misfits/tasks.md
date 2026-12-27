@@ -88,13 +88,13 @@ Expected merges into master: 8: tasks 1 to 3; the sheets; the picked floors; the
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_lavafall` and a crack's sheet in `generators/mesh/liquids.py`, the `LAVAFALL_*` numbers in `generators/geometry.py`, and what is new
   - Owns: `generators/shapes/lavafall.py` (new), `generators/mesh/liquids.py`, `generators/geometry.py` (the `LAVAFALL_*` numbers), `generators/semantics.py` (the `LAVAFALL_*` numbers), `scripts/parts.toml`, `tests/test_lava_set.py`, `tests/test_floor_pools.py`; the corpus and pins, re-recorded
 
-- [-] 17. The last floors and the water, painted
+- [x] 17. The last floors and the water, painted
   - Card: [cards/17-last-pictures.md](cards/17-last-pictures.md)
   - Type: agent · Size: M · Depends: 14, 15
   - Owns: `packs/painted_all/`
   - Where: the art pipeline's session; the lead merges and records
 
-- [ ] 18. Pick the last floors, and accept what is mended
+- [x] 18. Pick the last floors, and accept what is mended
   - Card: [cards/18-last-picks.md](cards/18-last-picks.md)
   - Type: human · Size: S · Depends: —
 

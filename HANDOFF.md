@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 16:20, on master `8813fa8b` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 19:50, on master `fdff20fa` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -19,19 +19,17 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 |---|---|---|
 | [493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) 7, [494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) 11 and 12, [497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) 18, [500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) 15 and 16, [502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) 9, [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) 3 | merged together in `b07763cd`, one recording | in the next batch |
 | 497 task 20 | frames along a passage, merged in `2812d55c` | in the next batch |
-| 497 tasks 10, 12, 19 | blocks, platforms, pillars, built on `agent/s497stone`; the war city's get their floor's stone, not pale sandstone | records after the doorways: tell its worker when they are on master |
-| 502 tasks 3 to 5 | rock doorways, built on `agent/s502doors` | records now |
-| 500 task 17 | the painted floors, water and ice wall merged in `8813fa8b` | the ruin's roof and the special liquids come from the art session on `agent/s500roof`; the lead records |
+| 497 tasks 10, 12, 19 and 500 task 17 | blocks, platforms, pillars, the ruin's roof and nine liquids, merged in `fdff20fa` | in the next batch |
+| 493 task 8, 494 task 13 | roof strips, stair undersides, sills, stair rails, twin doorways on `agent/s493edges` | builds now, records next |
+| 497 tasks 14 and 15 | stone round every drop, step fronts, timber posts, iron frames on `agent/s497rim` | builds now, records after the row above |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
-| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is held until the rock doorways (step 502) are in: they change its halls |
+| [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is re-pointed by 502 task 6: the rock doorways are in |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The branches above land one at a time, in that order; the art session's goes in when its final hash comes.
-   Four workers ran at once on 26 December, over the limit of three: start none until fewer than three run.
-2. Then 497 tasks 14 and 15 (`s497_1415`); 493 task 8 and 494 task 13, the new faults of twelve fresh dungeons
-   (33 of 144 pictures with a fault seen at once, 59 the same morning); 492 task 1 when no branch that changes builds is out.
+1. The branches above land one at a time, in that order. Two workers run; the art session's work is handed in.
+2. 492 task 1 when no branch that changes builds is out.
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);

@@ -11,16 +11,16 @@
   },
   "seed": 7
  },
- "seconds": 5.1,
+ "seconds": 5.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5964e269e21254bf",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "6060/6087/20280",
+  "faces": "6572/6599/20986",
   "failed": [],
-  "detail": "efbd4d027a7cd200"
+  "detail": "30160240b0c9b430"
  },
  "format": {
   "passed": true,
@@ -43,16 +43,16 @@
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "inside_cave_ceiling.dds": "631605d89fa58758",
    "liquid_dark_water_f03.dds": "008fbd93b84d591a",
-   "ter_dungeon_winding.lit": "fcd892a03ca75d1c",
+   "ter_dungeon_winding.lit": "f28aa4e665427bb1",
    "liquid_dark_water.dds": "6d535f2d714746da",
    "cave_ceiling.dds": "e71abddb29725768",
    "cave_wall.dds": "e71abddb29725768",
    "inside_cave_wall.dds": "631605d89fa58758",
-   "ter_dungeon_winding.ter": "0271105c8f82f6fb",
+   "ter_dungeon_winding.ter": "a3f1a6bf53cb2785",
    "liquid_dark_water.txt": "0757c9f601c552f1",
-   "(the archive)": "91406445cd12320d"
+   "(the archive)": "3098825dde2d99e7"
   },
-  "dungeon_winding.glb": "62e1fc27b1da2ee7",
+  "dungeon_winding.glb": "7e93c70297b52051",
   "dungeon_winding.rooms.json": {
    "recipe": "feb76a8adeb78a01",
    "rooms": "4f53cda18c2baa0c",
@@ -93,14 +93,14 @@
   "dungeon_winding.zone.json": {
    "name": "e9c0b0bcd23ab01d",
    "bounds": "3bf0fa1f05f2c7ae",
-   "metrics": "885a2e10b7bc07ce",
+   "metrics": "96c3b708c1d5578b",
    "lights": "c79bffdbf7ab6da3",
    "regions": "7d402c503c881b80",
    "rooms": "5e94c44a417c50d7",
    "gates": "4f53cda18c2baa0c",
    "content": "5fe01b58c4b59977",
    "zone_type": "fa91629af8d2220d",
-   "textures": "26c7162e8fbc5a63",
+   "textures": "5850be0142f127b7",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "e87d6135f79efdda",
    "layout": "d812e86ce9e7e2cc"

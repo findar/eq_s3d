@@ -19,16 +19,16 @@
   },
   "seed": 2851
  },
- "seconds": 5.7,
+ "seconds": 5.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "d8a6b4844d5f342b",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "7139/7300/17376",
+  "faces": "7284/7448/18034",
   "failed": [],
-  "detail": "cab24ea17463637b"
+  "detail": "fe0a60a5125d5cf1"
  },
  "format": {
   "passed": true,
@@ -53,7 +53,7 @@
    "mine_delve_wall.dds": "555bdd7ca6bf8ad9",
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
    "liquid_lava_f12.dds": "8db1de76470f0a3d",
-   "ter_districts_abandoned.ter": "c47f9fd06c3c7a7b",
+   "ter_districts_abandoned.ter": "d4a3e59660adf5dc",
    "inside_mine_delve_abandoned_wall.dds": "4f283e56cb656126",
    "temple_ruined_wall.dds": "8af4de02f98d2a74",
    "liquid_lava_f01.dds": "0e2dfaf146d661be",
@@ -73,14 +73,14 @@
    "liquid_lava_f08.dds": "8d9abd6492c3b7d5",
    "districts_abandoned.zon": "3883d5788ccebf2e",
    "liquid_lava.txt": "e5777a2103322c2e",
-   "ter_districts_abandoned.lit": "872f9d486691e806",
+   "ter_districts_abandoned.lit": "a9a176060c84090c",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "mine_delve_abandoned_wall.dds": "555bdd7ca6bf8ad9",
    "temple_ruined_doorframe_wall.dds": "eed1c557b4673e3e",
-   "(the archive)": "b7b06f54dc27c4f4"
+   "(the archive)": "0194d41fbb400c32"
   },
-  "districts_abandoned.glb": "7dba308a086eab17",
+  "districts_abandoned.glb": "9d242aa32b86729f",
   "districts_abandoned.rooms.json": {
    "recipe": "99aba68df673068e",
    "rooms": "4f53cda18c2baa0c",
@@ -121,14 +121,14 @@
   "districts_abandoned.zone.json": {
    "name": "3ec9601babfe9ede",
    "bounds": "7f737d3dcf9068c3",
-   "metrics": "d93f0bbd6f4b81fc",
+   "metrics": "fddbb1aa9d37ef2e",
    "lights": "d76b5fec9bf3cc94",
    "regions": "e7a4260ec413343a",
    "rooms": "f8dd2f6936ff498f",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "dbc9272e8ef7db7d",
+   "textures": "e68dcf32e70f152f",
    "districts": "0e5e48a9fbd4f855",
    "corridors": "08bc07bbdb627c9e",
    "sockets": "70725cac22ca7562",

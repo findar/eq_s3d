@@ -119,13 +119,14 @@ class FloorSet:
 def with_solids(outline: OutlineSet, spec) -> OutlineSet:
     """The outline plus a wall loop round each free-standing solid (step 9). A solid stands on
     unbroken floor, so the floor's edge never finds it; a dais's edge is found already."""
+    from .shapes.pillars import foot_of
     extra = []
     for room in spec.rooms:
         band = next((b.index for b in outline.bands if b.contains(room.floor_z)), outline.bands[0].index)
         for feat in room.features:
             if feat.kind == "dais":
                 continue
-            pts = tuple((float(x), float(y), room.floor_z) for x, y in feat.plan)
+            pts = tuple((float(x), float(y), room.floor_z) for x, y in foot_of(feat))
             extra.append(Polyline(pts + pts[:1], "wall", band))
     if not extra:
         return outline

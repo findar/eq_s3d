@@ -54,7 +54,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Card: [cards/09-pick-block-rail.md](cards/09-pick-block-rail.md)
   - Type: human · Size: S · Depends: 8
 
-- [ ] 10. The picked block
+- [x] 10. The picked block
   - Card: [cards/10-block.md](cards/10-block.md)
   - Type: agent · Size: M · Depends: 3, 9, 11, S-494/3, S-494/11, S-500/6
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -66,7 +66,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/stonework.py` (new), `generators/mesh/bridges.py`, `generators/mesh/pits.py` (`_well_walls` only), `generators/mesh/passage/bridge.py` (the rail in `_add_bridge_span` only), `generators/mesh/passage/stair.py` (the call of `_well_walls`), `ai/expand.py`, `generators/edits.py` and `generators/resize.py` (one call each), `generators/mesh/context.py` (a field of `PassageContext`), `generators/mesh/passage/route.py` (`add_corridor` fills it), `generators/geometry.py` (the `RAIL_*` numbers, and the rail functions' lines on `MeshBuilder`), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` (its `bridges` line), `tests/test_bridges.py`, `tests/test_rails.py` (new), `tests/test_stair_geometry.py`, `tests/test_closed.py` (the rail post's test only), `tests/test_wall_texel.py` (which faces it measures), `tests/fixtures/material_snapshot.json`, `tests/fixtures/brief/tomb/`, `analyzer/floor_seams.py`, `tests/test_pack_textures.py`, `tests/pbt_helpers.py` and `tests/test_properties_build.py` (what the rails change there); the corpus and pins, re-recorded
 
-- [ ] 12. The picked platform
+- [x] 12. The picked platform
   - Card: [cards/12-platform.md](cards/12-platform.md)
   - Type: agent · Size: M · Depends: 10, S-494/3
   - Held: allowed by the lead, in the gap before phase 5's step 5
@@ -104,7 +104,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/boulder.py`, `generators/mesh/features.py` (`_add_boulder`, `_picture_place` only), `tests/test_boulders.py`; the corpus and pins, re-recorded
 
-- [ ] 19. The picked pillar
+- [x] 19. The picked pillar
   - Card: [cards/19-pillar.md](cards/19-pillar.md)
   - Type: agent · Size: M · Depends: 10, 12, 17
   - Held: allowed by the lead, in the gap before phase 5's step 5
