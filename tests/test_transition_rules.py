@@ -14,7 +14,7 @@ from generators.mapview import render_map_svg
 from generators.topology.ruleset import RuleSetError
 from generators.transitions import (DOORWAY_CUT, TRANSITIONS_FILE, draw_transition,
                                     finish_transitions, load_doorways, load_transitions)
-from generators.wall_styles import load_styles
+from generators.wall_styles import load_styles, style_for_finish
 from generators.zone_spec import CorridorSpec, RoomSpec, Transition, ZoneSpec
 from generators.layout import room_links
 
@@ -197,9 +197,9 @@ def test_a_zone_of_mixed_styles_takes_every_form():
 
 
 def _break(records, room_id):
-    """A room's corridor break, tuned to its finish."""
-    record = records[room_id]
-    return load_styles()[record["style"]].at_finish(record["scales"]["finish"]).corridor_break
+    """A room's corridor break: that of the style of the finish it drew, which its corridors
+    go by even where the room is shaped as another (S-505, ``wall_styles.geometry_style``)."""
+    return style_for_finish(records[room_id]["scales"]["finish"]).corridor_break
 
 
 def test_a_seam_looks_like_each_end():
