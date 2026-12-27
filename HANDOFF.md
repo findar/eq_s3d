@@ -31,12 +31,12 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The batch over `368d9ed3` had 6 failures, all mended and merged; a new one runs over the commit after this line (`leadcheck\batch.sh <hash>`, started 2026-12-27 about 08:00). Read `eq_s3d-scratch\lead-batch-<hash>\exit.txt`.
+1. The batch over `00a9568c` (2026-12-27): corpus 47 of 47 and gate 889 clean; full 9610 passed, 1 failed: two old faults of small `facet` clover rooms with a pit, met by a random draw, the same on `368d9ed3`. [492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/cards/05-draws.md) is on them (`agent/s492draws`); then rerun that file, and the corpus if `outline.py` changed.
 2. 40 stock textures stay in `assets/textures/kenney-retro-fantasy/`.
    They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
    both throne looks (426.2, 427.3) don't draw the eye to the throne, which stands off the middle. That goes with the throne fixes 426.2 and 427.1.
-3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
+3. The second blind look (498 task 4) runs under the name `look2`, built from `00a9568c`, the ten themes that have not passed; then the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);
    `python -B base.py <brief>` puts in master's hash. An agent that writes code, a trial's draft too, runs on Sonnet or Haiku. A branch that changes a build runs the byte pins before it is
