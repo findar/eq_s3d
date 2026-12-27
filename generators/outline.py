@@ -261,6 +261,11 @@ EDGE_MAX = 14.0     # the era's edge: longer Cell edges split (design finding 1)
 PLACES = 3          # vertices keep this many decimals
 SNAP = 0.01         # points closer than this are one vertex
 SLIVER = 0.05       # a Throat's side this near the Box's lies on it
+SLOT_HAIR = 1e-3    # a slot's own piece of floor is kept down to this area (u2, ``_weld``)
+#: The area (u2) the slit and door passes must fill of a hewn room's piece off its parts for
+#: the rest of the piece to join with it. A Throat's line cut 0.013 u2 off the tip of a
+#: clover's pinch, the slit pass filled it, and the whole pinch went with it (S-433).
+FILLED_HAIR = 0.5
 WOBBLE_SHARE = 0.08 # a wall wanders at most this share of the Box's short side
 FILL_FLOOR = 0.65   # a room's floor never goes under this share of its Box
 READ_HAIR = 0.01    # a shape that must read (S-433) wanders to no less than the floor and this
@@ -1715,9 +1720,11 @@ def _owners(polys, pts: np.ndarray) -> np.ndarray:
     return out
 
 
-def _weld(polys, keep: Sequence[Tuple[float, float]] = ()) -> Tuple[list, list]:
+def _weld(polys, keep: Sequence[Tuple[float, float]] = (),
+          slots: Sequence[Rect] = ()) -> Tuple[list, list]:
     """Polygons to shared vertices: ids per polygon, no T-junctions. A cluster of points
-    holding one of ``keep`` (each door's ends on its wall) takes that point's place."""
+    holding one of ``keep`` (each door's ends on its wall) takes that point's place. A piece
+    of next to no area goes, but for a corner of one of the ``slots`` (``SLOT_HAIR``)."""
     # Points this close are one point. Rounding alone isn't enough: the same corner
     # worked out from two Cells can round to either side of a thousandth, and the two
     # copies leave a sliver whose edges read as walls.
@@ -1764,8 +1771,12 @@ def _weld(polys, keep: Sequence[Tuple[float, float]] = ()) -> Tuple[list, list]:
         # A cut through a corner can leave a piece with no area; its edges lie on
         # its neighbours' and would read as walls.
         cell = _no_spikes(cell)
-        if len(cell) >= 3 and _area([by_id[v] for v in cell]) >= 1e-2:
-            cells.append(cell)
+        if len(cell) >= 3:
+            area = _area([by_id[v] for v in cell])
+            # A slot lies wholly on the floor: a clover's pinch met a slot's corner and left
+            # 0.005 u2 of the slot between them, dropped here as a hair (S-396-Req-1).
+            if area >= 1e-2 or area >= SLOT_HAIR and _inside_slot([by_id[v] for v in cell], slots):
+                cells.append(cell)
     verts = list(ids)
     pts = np.array(verts)
 
@@ -1795,6 +1806,12 @@ def _weld(polys, keep: Sequence[Tuple[float, float]] = ()) -> Tuple[list, list]:
                 cell = bare
         out.append(cell)
     return verts, out
+
+
+def _inside_slot(poly, slots: Sequence[Rect]) -> bool:
+    """Does the whole of ``poly`` lie in one of ``slots``, to a vertex's rounding (``SNAP``)?"""
+    return any(all(r[0] - SNAP <= x <= r[2] + SNAP and r[1] - SNAP <= y <= r[3] + SNAP for x, y in poly)
+               for r in slots)
 
 
 def _split_long_edges(verts: list, cells: list) -> Tuple[list, list]:
@@ -3062,7 +3079,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         else:
             x = x1 if side == "E" else x0
             ends += [(x, c) for c in (c0, c1) if y0 <= c <= y1]
-    verts, cells = _weld(polys, ends)
+    # A link's hole, clear of the Box's sides; a Bridge's ceiling slot runs wall to wall.
+    holes = [s for s in slots if x0 < s[0] and s[2] < x1 and y0 < s[1] and s[3] < y1]
+    verts, cells = _weld(polys, ends, holes)
     pts = np.array(verts)
     cen = np.array([pts[c].mean(axis=0) for c in cells])
     areas = np.array([_area([verts[i] for i in c]) for c in cells])
@@ -3130,7 +3149,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # The template's field orders the Cells: 0 on its parts' cores, about 1 at the Box's side.
     field_ = shape.field((cen[:, 0] - (x0 + x1) / 2) / hx, (cen[:, 1] - (y0 + y1) / 2) / hy,
                          laid or Placement.today(shape, wide, su, sv))
-    noise = np.array([rng.random() for _ in range(len(cells))])
+    # A slot's hair of floor (``_weld``) draws nothing, so it moves no other Cell's place in
+    # the order; it lies in a Throat, floor from the start.
+    noise = np.array([0.0 if a < 1e-2 and _inside_slot([verts[i] for i in c], holes) else rng.random()
+                      for a, c in zip(areas, cells)])
     scores = (np.minimum(field_, np.asarray(reach, dtype=np.float64)) + jitter * noise).tolist()
     # A shape that must read takes no more floor than its parts cover (S-433): the style's
     # fill (0.7 to 0.9) grew a clover's pinches and a T's shoulders full. Never under the floor
@@ -3227,8 +3249,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         # whole (S-402-Req-1): a Throat's line cuts a piece off the floor across, past the
         # Throat's end, and the strip it left between the line and the Box's side stood a wall
         # a step in from a door's plane, a lip (a dog bone's E door: 2.2 u in along 4.3 u).
-        # Fingers dropped above stay out.
-        chosen |= np.isin(owner, np.unique(owner[chosen & ~before & (owner >= 0)])) & ~banned
+        # Fingers dropped above stay out. A hair filled takes nothing with it (``FILLED_HAIR``).
+        filled = chosen & ~before & (owner >= 0)
+        got = np.bincount(owner[filled], weights=areas[filled], minlength=1)
+        chosen |= np.isin(owner, np.nonzero(got >= FILLED_HAIR)[0]) & ~banned
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
     def holes_filled(chosen: np.ndarray) -> np.ndarray:

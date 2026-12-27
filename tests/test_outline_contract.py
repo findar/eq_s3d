@@ -268,3 +268,23 @@ def test_a_door_step_reads_the_wall_back_on_the_box():
         slots=[(3.0, 3.0, 0.0, 0.5)], seed=692)
     assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                 if b.rule == "lip"]
+
+
+@pytest.mark.parametrize("depth", [3.0, 2.0])
+def test_a_hair_at_a_clovers_pinch_moves_no_floor(depth):
+    """S-433: a clover's two left leaves cross 0.2 u past a slot's side. At 3 H deep the slot's
+    corner holds 0.005 u2 of floor past the crossing, which the weld dropped ("off the floor").
+    At 2 H the slot's line cut 0.013 u2 off the pinch's tip, the slit pass filled it, and the
+    whole pinch went with it (a pinch 0.64 of the leaf's reach, a leaf 0.41 beyond the middle)."""
+    from generators.shape_templates import reading, template
+    shape = list(template("clover").corners())[20]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="facet", h=5.0, w_h=17.0, aspect=17.0 / 14.0, across=False,
+        height_h=3.0, finish_t=0.0, doors=[("E", 0.5)], slots=[(2.0, depth, 0.0, 0.0)], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule not in KNOWN]
+    w, d = box[2] - box[0], box[3] - box[1]
+    res = min(w, d) / 120
+    read = reading(shape, outline.contains_grid(np.arange(box[0] + res / 2, box[2], res),
+                                                np.arange(box[1] + res / 2, box[3], res)), w, d)
+    assert read.holds, read
