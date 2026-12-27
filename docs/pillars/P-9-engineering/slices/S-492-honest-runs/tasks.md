@@ -7,7 +7,7 @@ Expected merges into master: 6, one a task.
 
 ## Tasks
 
-- [ ] 1. Tests that read a clock have a mark
+- [x] 1. Tests that read a clock have a mark
   - Card: [cards/01-timed.md](cards/01-timed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `tests/conftest.py`, `pytest.ini`, `tests/pbt_helpers.py` (`floor_boundary_samples`, `_probe_uncovered`), and in any other file under `tests/`: the marker, splitting a test that checks a time and something else, and dropping a wider limit for parallel runs
@@ -33,10 +33,10 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: M · Depends: 6
   - Owns: `tests/conftest.py`, `tests/test_same_draws.py` (new), `tests/test_outline_contract.py`, `generators/outline.py`, and, to pin a fault this task finds, the test file that found it
 
-- [ ] 6. One command a tier
+- [x] 6. One command a tier
   - Card: [cards/06-tier.md](cards/06-tier.md)
   - Type: agent · Size: S · Depends: 1, 7
-  - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`
+  - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`, `.github/workflows/tests.yml` (the pytest line)
 
 - [x] 7. The machine's lock lets small runs share, in the order they came
   - Card: [cards/07-lock.md](cards/07-lock.md)

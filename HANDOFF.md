@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 23:40, on master `62cb4674` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-27, about 01:10, on master with `agent/oldstock` in. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -22,18 +22,18 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | 497 tasks 10, 12, 19 and 500 task 17 | blocks, platforms, pillars, the ruin's roof and nine liquids, merged in `fdff20fa` | in the next batch |
 | 493 task 8, 494 task 13 | roof strips, stair undersides, sills, stair rails, twin doorways, merged in `2d7c8286` | in the next batch |
 | 497 tasks 14 and 15 | stone round every drop, step fronts, timber posts, iron frames, merged in `62cb4674` | in the next batch |
-| [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) task 1 | a worker on `agent/s492timed` | merge it before the batch |
-| The unused stock textures | a worker on `agent/oldstock`; changes no build | merge it before the batch |
-| A look for faults | done on twelve fresh dungeons of `62cb4674`: 21 of 144 pictures show a proven fault seen at once, 30 the time before | [502 task 10](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/cards/10-mouths.md) (`agent/s502mouths`), then [497 task 21](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/21-platform-slips.md) (`agent/s497slips`, its cap waits for the owner's pick); its page is still to write |
+| [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) tasks 1 and 6 | timed tests are marked and run alone; `python scripts/tier.py quick`, `gate` or `full` runs a tier whole and takes the lock itself | in the next batch; tasks 2 and 5 are ready after it |
+| The unused stock textures | 77 of 117 gone | in the next batch |
+| [A look for faults](docs/acceptance/RESULTS-2026-12-27-faults.md) | done on twelve fresh dungeons of `62cb4674`: 21 of 144 pictures show a proven fault seen at once, 30 the time before | [502 task 10](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/cards/10-mouths.md) (`agent/s502mouths`), then [497 task 21](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/21-platform-slips.md) (`agent/s497slips`, its cap waits for the owner's pick) |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is re-pointed by 502 task 6: the rock doorways are in |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The two small branches go in, then 502 task 10 and 497 task 21, one recording after the other; then the batch runs over everything, at night.
-2. Of the stock textures in `assets/textures/kenney-retro-fantasy/` only those no build draws go now.
-   The rest go once cities and open country are painted: both still draw them, and some geometry reads them.
+1. 502 task 10 goes in, then 497 task 21, one recording after the other; then the batch runs over everything, at night (`leadcheck\batch.sh <hash>`).
+2. 40 stock textures stay in `assets/textures/kenney-retro-fantasy/`.
+   They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
    both throne looks (426.2, 427.3) don't draw the eye to the throne, which stands off the middle. That goes with the throne fixes 426.2 and 427.1.
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
@@ -43,7 +43,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    merged, and has a quick tier behind it: step 500 task 6 went in without one, and GitHub's run found five.
 
 ## Waiting on the owner
-No question is open.
+One question: the top edge of platforms, today's or version a (upright stones over a thin slant; sheet `eq_s3d-scratch\s497p\cap_sheet.png`). Version a is built meanwhile in a commit of its own on `agent/s497slips`: revert that commit if the answer is today's.
 Answered yes: the judges of the second blind look start from a session opened in `F:\pictures\look2`, a folder with only the pictures.
 One level is ready to load in the client, if the owner wants to: `output/client_light/`, its steps in `INSTALL.txt`.
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).

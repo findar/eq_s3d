@@ -109,26 +109,51 @@ def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
     assert warm_looks.look_links(files[0]) and all("generate=1" in u for u in warm_looks.look_links(files[0]))
 
 
-def test_a_warmed_build_answers_the_same_request(tmp_path, monkeypatch):
+#: The request the two warm-build tests below send.
+WARMED_BODY = {"mode": "controls", "seed": 7,
+               "controls": {"zone_type": "dungeon", "room_count": 3, "layout": "classic"}}
+
+
+def _warm_client(tmp_path, monkeypatch) -> TestClient:
+    """A client of a server that writes its builds under ``tmp_path``."""
     monkeypatch.setattr(app_mod, "OUTPUT_DIR", tmp_path / "web")
     monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
-    client = TestClient(app_mod.app)
-    body = {"mode": "controls", "seed": 7,
-            "controls": {"zone_type": "dungeon", "room_count": 3, "layout": "classic"}}
+    return TestClient(app_mod.app)
+
+
+def _as_the_page_sends(body: dict) -> dict:
+    """``body`` with a default spelled out (size ""), as the page's own body has it."""
+    return {**body, "controls": {**body["controls"], "size": ""}}
+
+
+@pytest.mark.timed
+def test_a_warmed_answer_comes_faster_than_the_build(tmp_path, monkeypatch):
+    client = _warm_client(tmp_path, monkeypatch)
 
     t = time.monotonic()
-    warmed = client.post("/api/generate", json={**body, "warm": True})
+    warmed = client.post("/api/generate", json={**WARMED_BODY, "warm": True})
     built = time.monotonic() - t
+    assert warmed.status_code == 200, warmed.text
+
+    t = time.monotonic()
+    again = client.post("/api/generate", json=_as_the_page_sends(WARMED_BODY))
+    assert again.status_code == 200
+    assert time.monotonic() - t < built
+
+
+def test_a_warmed_build_answers_the_same_request(tmp_path, monkeypatch):
+    client = _warm_client(tmp_path, monkeypatch)
+    body = WARMED_BODY
+
+    warmed = client.post("/api/generate", json={**body, "warm": True})
     assert warmed.status_code == 200, warmed.text
     w = warmed.json()
     assert len(list((tmp_path / "warm").glob("*.json"))) == 1
     assert "warm" not in (tmp_path / "web" / w["id"] / "v1" / f"{w['id']}.request.json").read_text()
 
     # The page's own body spells a default out (size ""): the resolved plan is the same.
-    t = time.monotonic()
-    again = client.post("/api/generate", json={**body, "controls": {**body["controls"], "size": ""}})
+    again = client.post("/api/generate", json=_as_the_page_sends(body))
     assert again.status_code == 200 and again.json() == w
-    assert time.monotonic() - t < built
 
     other = client.post("/api/generate", json={**body, "seed": 8}).json()
     assert other["id"] != w["id"]

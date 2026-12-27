@@ -30,6 +30,10 @@ Usage::
 ``run`` waits its turn (printing the holders once a minute), runs the command,
 and exits with the command's exit code. A small pytest run must say ``-n 0`` to
 ``-n 4``: without ``-n``, ``pytest.ini`` makes it ``-n auto``.
+
+``run`` tells its command that it holds the machine (``EQ_S3D_HEAVY_HELD``), so
+a ``run`` inside it on the same lock starts at once instead of waiting for
+itself (``scripts/tier.py`` takes the lock this way, wrapped or not).
 """
 
 from __future__ import annotations
@@ -51,6 +55,8 @@ REPORT_EVERY_S = 60.0
 GUARD_POLL_S = 0.01
 PLACES = (0, 1)
 SMALL_MAX_PROCESSES = 4
+#: Set for a run's command: ``<size>|<lock folder>``, size "small" or "whole".
+HELD_VARIABLE = "EQ_S3D_HEAVY_HELD"
 # Far past a ticket's text: Windows stops others reading a locked byte.
 TICKET_LOCK_BYTE = 1 << 20
 
@@ -329,6 +335,35 @@ def _wait_for_places(d: Path, me: dict) -> tuple[dict[int, Lock], float]:
     return places, time.monotonic() - came
 
 
+def _held_size(d: Path) -> str | None:
+    """"small" or "whole" if a run on the lock in ``d`` started this process, else None."""
+    size, _, folder = os.environ.get(HELD_VARIABLE, "").partition("|")
+    return size if size and folder == str(d) else None
+
+
+def _call(command: list[str], held: str) -> int:
+    """Run the command, telling it that the machine is held, and give its exit code."""
+    # Below normal priority (inherited by the run's children), so the
+    # user's look in the browser keeps its share of the CPU
+    # (the user, 2026-12-09: "at least 20% of the cpu").
+    flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    try:
+        return subprocess.call(command, creationflags=flags,
+                               env=dict(os.environ, **{HELD_VARIABLE: held}))
+    except KeyboardInterrupt:
+        return 130
+
+
+def _run_inside(command: list[str], small: bool, holder: str, d: Path) -> int:
+    """Run a command asked for from inside a run that already holds the machine."""
+    if holder == "small" and not small:
+        print("heavy: this is inside a --small run, which holds one of the two places; "
+              "a whole run here would go beside another run. Start it without --small.",
+              file=sys.stderr, flush=True)
+        return 2
+    return _call(command, f"{holder}|{d}")
+
+
 def run(command: list[str], small: bool = False) -> int:
     """Wait for the machine, run the command and give its exit code."""
     refusal = small_refusal(command) if small else None
@@ -336,6 +371,9 @@ def run(command: list[str], small: bool = False) -> int:
         print(f"heavy: {refusal}", file=sys.stderr, flush=True)
         return 2
     d = lock_dir()
+    holder = _held_size(d)
+    if holder:
+        return _run_inside(command, small, holder, d)
     me = {"pid": os.getpid(), "branch": _branch(), "worktree": str(ROOT),
           "command": " ".join(command), "small": small}
     places, waited = _wait_for_places(d, me)
@@ -345,14 +383,7 @@ def run(command: list[str], small: bool = False) -> int:
                 f"{int(waited)} s: {me['command']}")
         print(f"heavy: lock taken after {int(waited)} s; running {me['command']}", flush=True)
         t0 = time.monotonic()
-        try:
-            # Below normal priority (inherited by the run's children), so the
-            # user's look in the browser keeps its share of the CPU
-            # (the user, 2026-12-09: "at least 20% of the cpu").
-            flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
-            code = subprocess.call(command, creationflags=flags)
-        except KeyboardInterrupt:
-            code = 130
+        code = _call(command, f"{'small' if small else 'whole'}|{d}")
         _log(d, f"END pid {me['pid']} exit {code} after {int(time.monotonic() - t0)} s"
                 f"{' (small)' if small else ''}")
         return code

@@ -208,7 +208,7 @@ def test_the_new_shapes_hold_the_contract_and_read_at_their_band_corners():
     known: List[str] = []
     case = {k: v for k, v in CASE.items() if k not in ("shape", "w_h", "aspect", "across")}
 
-    @settings(max_examples=scaled(150), deadline=None, suppress_health_check=[HealthCheck.filter_too_much])
+    @settings(max_examples=scaled(150), deadline=None, suppress_health_check=[HealthCheck.filter_too_much, HealthCheck.too_slow])
     @given(shape=st.sampled_from(_band_draws()), data=st.data(), **case)
     def run(shape, data, **c):
         w_h, aspect, across = _sides(data, shape)
