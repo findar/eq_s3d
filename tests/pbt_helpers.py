@@ -782,6 +782,12 @@ def _region_edges(tris: np.ndarray):
 
 
 ORACLE_CELL = 32.0     # bucket size (u) for the oracle's spatial grid
+#: The oracle works over blocks, so that no working array is over about 32 MB
+#: whatever the size of the zone: this many sample points at a time (12 MB as
+#: (N, 3) floats) ...
+ORACLE_BLOCK_POINTS = 1 << 19
+#: ... and, within a grid cell, this many (point, triangle) pairs (16 MB of floats).
+ORACLE_BLOCK_PAIRS = 1 << 21
 
 
 def _cell_of(xy: np.ndarray) -> np.ndarray:
@@ -823,34 +829,51 @@ def _points_by_cell(xy: np.ndarray):
 
 def _probe_uncovered(tris: np.ndarray, pts: np.ndarray, outs: np.ndarray) -> np.ndarray:
     """For each edge point, is its outward probe covered by no region face
-    whose plane there is within the step-up of the point?"""
+    whose plane there is within the step-up of the point? Judges the points a
+    block at a time: each point's answer depends on no other point."""
     if len(pts) == 0:
         return np.zeros(0, bool)
-    probe = pts[:, :2] + ORACLE_PROBE * outs
     a, b, c = tris[:, 0], tris[:, 1], tris[:, 2]
     det = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
     good = np.nonzero(np.abs(det) > 1e-12)[0]
     by_cell = _boxes_by_cell(tris[good, :, :2].min(axis=1), tris[good, :, :2].max(axis=1))
     res = np.ones(len(pts), bool)
-    for cell, pi in _points_by_cell(probe):
-        ti = by_cell.get(cell)
-        if ti is None:
-            continue
-        ti = good[ti]
-        A, B, C, D = a[ti], b[ti], c[ti], det[ti]
-        for s in range(0, len(pi), 512):
-            ii = pi[s:s + 512]
-            p = probe[ii, None, :]
-            l1 = ((B[:, 1] - C[:, 1]) * (p[..., 0] - C[:, 0])
-                  + (C[:, 0] - B[:, 0]) * (p[..., 1] - C[:, 1])) / D
-            l2 = ((C[:, 1] - A[:, 1]) * (p[..., 0] - C[:, 0])
-                  + (A[:, 0] - C[:, 0]) * (p[..., 1] - C[:, 1])) / D
-            l3 = 1.0 - l1 - l2
-            inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
-            z = l1 * A[:, 2] + l2 * B[:, 2] + l3 * C[:, 2]
-            near = np.abs(z - pts[ii, None, 2]) <= ORACLE_STEP_UP + 1e-6
-            res[ii] = ~(inside & near).any(axis=1)
+    for start in range(0, len(pts), ORACLE_BLOCK_POINTS):
+        block = slice(start, start + ORACLE_BLOCK_POINTS)
+        probe = pts[block, :2] + ORACLE_PROBE * outs[block]
+        for cell, in_block in _points_by_cell(probe):
+            ti = by_cell.get(cell)
+            if ti is None:
+                continue
+            ti = good[ti]
+            A, B, C, D = a[ti], b[ti], c[ti], det[ti]
+            step = max(1, min(512, ORACLE_BLOCK_PAIRS // len(ti)))
+            for s in range(0, len(in_block), step):
+                jj = in_block[s:s + step]
+                ii = start + jj
+                p = probe[jj, None, :]
+                l1 = ((B[:, 1] - C[:, 1]) * (p[..., 0] - C[:, 0])
+                      + (C[:, 0] - B[:, 0]) * (p[..., 1] - C[:, 1])) / D
+                l2 = ((C[:, 1] - A[:, 1]) * (p[..., 0] - C[:, 0])
+                      + (A[:, 0] - C[:, 0]) * (p[..., 1] - C[:, 1])) / D
+                l3 = 1.0 - l1 - l2
+                inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+                z = l1 * A[:, 2] + l2 * B[:, 2] + l3 * C[:, 2]
+                near = np.abs(z - pts[ii, None, 2]) <= ORACLE_STEP_UP + 1e-6
+                res[ii] = ~(inside & near).any(axis=1)
     return res
+
+
+def _edge_samples(counts: np.ndarray, block: int):
+    """Walk the samples of edges that have ``counts`` samples each, ``block``
+    samples at a time: ``(where, edge, k)`` gives the slice of all samples, the
+    edge each sample of the slice lies on, and its number along that edge."""
+    firsts = np.cumsum(counts) - counts
+    total = int(counts.sum())
+    for start in range(0, total, block):
+        index = np.arange(start, min(start + block, total))
+        edge = np.searchsorted(firsts, index, side="right") - 1
+        yield slice(start, start + len(index)), edge, index - firsts[edge]
 
 
 def floor_boundary_samples(ter, region, step: float = 0.5):
@@ -865,12 +888,16 @@ def floor_boundary_samples(ter, region, step: float = 0.5):
     A, B, out = _region_edges(tris)
     L = np.linalg.norm(B - A, axis=1)
     n = np.maximum(1, np.ceil(L / step)).astype(np.int64)
-    e = np.repeat(np.arange(len(A)), n)
-    k = np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n)
-    t = (k + 0.5) / n[e]
-    pts = A[e] + t[:, None] * (B[e] - A[e])
-    w = L[e] / n[e]
-    return pts, w, _probe_uncovered(tris, pts, out[e])
+    total = int(n.sum())
+    pts = np.empty((total, 3))
+    w = np.empty(total)
+    boundary = np.zeros(total, bool)
+    for where, e, k in _edge_samples(n, ORACLE_BLOCK_POINTS):
+        t = (k + 0.5) / n[e]
+        pts[where] = A[e] + t[:, None] * (B[e] - A[e])
+        w[where] = L[e] / n[e]
+        boundary[where] = _probe_uncovered(tris, pts[where], out[e])
+    return pts, w, boundary
 
 
 def on_floor_boundary(ter, region, points, tol: float = 0.05) -> np.ndarray:

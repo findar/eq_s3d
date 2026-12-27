@@ -13,6 +13,8 @@ import sys
 import threading
 import time
 
+import pytest
+
 import server.app as app_module
 
 
@@ -46,6 +48,7 @@ def test_a_warm_waits_for_a_draw_then_goes_on():
     assert app_module._DRAWS == 0
 
 
+@pytest.mark.timed
 def test_no_draw_no_wait_and_a_stuck_draw_holds_a_warm_once(monkeypatch):
     t0 = time.perf_counter()
     app_module._give_way()

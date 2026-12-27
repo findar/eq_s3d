@@ -15,6 +15,7 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder
+from generators.textures.recipes import NATURAL, plain_rock, resolve
 
 DEFAULT_UV_SCALE = 0.01   # 100 u per repeat, for a material with no texel_density
 
@@ -119,13 +120,30 @@ def test_room_walls_face_into_their_room(built):
     assert checked > 0
 
 
+def _natural(name):
+    """Whether material *name* is raw rock, earth or ice."""
+    recipe = resolve(plain_rock(name))
+    return recipe is not None and recipe.family in NATURAL
+
+
+def _reads_as_a_roof(ter, polygon):
+    """Whether *polygon* looks down and shows its picture the way round a roof does: it turns
+    in the picture as it does in plan."""
+    (a, b, c) = [ter.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3)]
+    plan = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+    picture = (b.u - a.u) * (c.v - a.v) - (b.v - a.v) * (c.u - a.u)
+    return a.nz < -0.5 and plan < 0 and picture < 0
+
+
 def test_floor_and_ceiling_uvs_read_unmirrored(built):
     """Floors (seen from above) map v to -Y and ceilings (seen from below) to
     +Y, so a label reads unmirrored on both (task 6's finding, fixed in 7). A floor's grid
     starts at the world's origin, or a built room's at its wall corner (S-292,
     ``covered.floor_grids``): ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``. A roof's
     is the world's, or a laid roof's own (S-493-Req-5, ``covered.roof_grids``):
-    ``u = (x - ox) * scale``, ``v = (y - oy) * scale``."""
+    ``u = (x - ox) * scale``, ``v = (y - oy) * scale``. A rock passage's roof is relaxed
+    over its surface where it slopes (S-502), so it lies on no grid; it still reads
+    unmirrored."""
     from generators.covered import WORLD, floor_grids, roof_grids
 
     spec, ter = built
@@ -136,6 +154,8 @@ def test_floor_and_ceiling_uvs_read_unmirrored(built):
         if scale is None:
             continue                     # a door frame's soffit maps to its head's strip
         ats, unders = [], []
+        if _natural(ter.materials[p.material].name) and _reads_as_a_roof(ter, p):
+            continue
         for i in (p.v1, p.v2, p.v3):
             v = ter.vertices[i]
             if v.nz > 0.5:

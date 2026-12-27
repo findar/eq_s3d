@@ -88,10 +88,16 @@ def full(tmp_path_factory):
 
 
 @pytest.mark.slow
-def test_full_zone_builds_walks_and_exports(full):
-    res, took = full
-    entries = mz.catalogue()
+@pytest.mark.timed
+def test_full_zone_builds_in_time(full):
+    _res, took = full
     assert took < BUILD_LIMIT_S
+
+
+@pytest.mark.slow
+def test_full_zone_builds_walks_and_exports(full):
+    res, _took = full
+    entries = mz.catalogue()
     assert res.validated and res.reachable == f"{len(entries)}/{len(entries)}"
     assert res.materials == mz.expected_materials(entries)     # each one, and no other
     name = res.name
@@ -137,7 +143,7 @@ def test_swatches_face_the_camera_at_real_scale():
 
 def test_a_set_added_to_the_library_shows_up(tmp_path, monkeypatch):
     monkeypatch.setitem(library.THEMES, "zz_fake",
-                        {"floor": "floor_wood_planks", "wall": "timber_square_planks"})
+                        {"floor": "floor_wood_planks", "wall": "wall_stone_depth"})
     entries = mz.select(mz.catalogue(), theme="zz_fake")
     assert [e.key for e in entries] == ["zz_fake"]
     res = mtz.write(tmp_path / "out", theme="zz_fake", gallery_dir=None,
@@ -147,4 +153,4 @@ def test_a_set_added_to_the_library_shows_up(tmp_path, monkeypatch):
     side = json.loads((res.build_dir / f"{res.name}.zone.json").read_text(encoding="utf-8"))
     pngs = {t["material"]: t.get("library_png", "") for t in side["textures"]}
     assert pngs["zz_fake_floor"].endswith("floor_wood_planks.png")
-    assert pngs["zz_fake_wall"].endswith("timber_square_planks.png")
+    assert pngs["zz_fake_wall"].endswith("wall_stone_depth.png")

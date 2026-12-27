@@ -52,7 +52,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead, in the gap before phase 5's step 5: in `generators/room_layouts.py` `RoomGrid`, `place`, `_bare_floor` to `_break_up`, `apply_features` and what is new
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml` (one comment), docs/TOPOLOGY_RULES.md ("Room layouts" only), `tests/test_bare_floors.py`, `tests/test_features_sweep.py`, `tests/test_door_width_ceiling.py`, `tests/test_pillar_height.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 10. Water on a bridge, bare mouths and points of rock
+- [x] 10. Water on a bridge, bare mouths and points of rock
   - Card: [cards/10-mouths.md](cards/10-mouths.md)
   - Type: agent · Size: M · Depends: 5, S-493/8, S-494/13
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_corridor_flood` in `generators/mesh/liquids.py`, `corridor_water_line` in `generators/geometry.py`, `generators/mesh/passage/` and `_surround_doors` in `generators/mesh/rooms.py`

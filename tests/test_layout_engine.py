@@ -33,6 +33,8 @@ def _spec_hash(spec) -> str:
         json.dumps(spec.to_dict(), sort_keys=True).encode()).hexdigest()
 
 
+# S-502 task 10 recaptured three .eqg pins: a rock passage's roof picture relaxed (dungeon,
+# outdoor_dungeon), a framed doorway's stone lining across a sloping roof piece (temple_locks).
 # label -> (ZonePlan fields, seed, Zone_Spec sha256, .eqg[:-4] sha256).
 # The Zone_Spec is hashed as the layout leaves it: the build adds to it.
 # The room-graph cases name ``layout="classic"`` since task 21 made graph the
@@ -98,7 +100,7 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "130cec3e9044db7a04ce06e7921e88b6c6f7c163f0d471b9f8fc2458a5a19f0d",
-        "a2cff69dffb608f95753e33215a026491f7127ae5316dc0c4a0e6ceeccaddc76"),
+        "210e14f5425daf5ee9aa26c7a4c1e98c17c8e31d4479707394a23fe4c6717673"),
     # Flat dungeon (no elevation pass).
     # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
     # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
@@ -115,7 +117,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "43dfe5a2f687db0267007fc58faead75427e06f02c063d095fedb4be7073b10a",
-        "0cadd14c68a2a3e8b6e5deca49bdb944160acb2492ed0b5c86dd5d0387797ed3"),
+        "4b5166b8ea38829e8fa2754b9b1b6e7a00eca1198488c4bda224b514ea3c8f4d"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -206,7 +208,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "5485c5c8cdbe4e107b7514cf8a0fe4dcea296d9ffb1c843d7c21493cb5fc03c2",
-        "d524d29918df737d29c92b1d8c268c9983ae316081939125a7d85e96c491edc9"),
+        "420b5711e898f28069c6179ad0eeb7dcd1755ead1ff5ca6c0bdfc6f8f5b813dc"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a

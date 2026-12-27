@@ -501,13 +501,13 @@ def _timed(seed: int, sites: str, out: Path) -> float:
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_p10_sites_cost_at_most_5_s(tmp_path):
-    """Req 9.4: Normal against none on the same seed, best of three each in CPU time. The bar
-    doubles under the parallel suite, as in test_features_sweep."""
+    """Req 9.4: Normal against none on the same seed, best of three each in CPU time."""
     runs = {"none": [], "normal": []}
     for k in range(3):
         for s in runs:
             runs[s].append(_timed(1955208177, s, tmp_path / f"{s}{k}"))
     none, normal = min(runs["none"]), min(runs["normal"])
     print(f"\nwilderness 1955208177: none {none:.2f} s, normal {normal:.2f} s")
-    assert normal <= none + (10.0 if os.environ.get("PYTEST_XDIST_WORKER") else 5.0), runs
+    assert normal <= none + 5.0, runs

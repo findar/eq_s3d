@@ -95,6 +95,22 @@ def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> N
             _run_out_behind(mb, cor, faces, corner, corners, wall)
 
 
+def keep_roof_picture(mb, cor: CorridorSpec, start: int) -> None:
+    """A rock passage's roof keeps its picture's size where it slopes, by the rule a room's
+    roof has (S-493-Req-6): the faces laid from ``start`` that look down and wear a natural
+    ceiling are relaxed over their surface, each joined piece as one."""
+    from ...textures.recipes import plain_rock
+    from ..floors import _faces_down
+    ceilings = [cor.ceiling_material]
+    if cor.transition is not None and cor.transition.ceiling_material:
+        ceilings.append(cor.transition.ceiling_material)
+    roofs = {mb._material_index[name] for name in ceilings
+             if name in mb._material_index and _natural(plain_rock(name))}
+    if roofs:
+        mb._relax_pictures(start, [p.material in roofs and _faces_down(mb, p)
+                                   for p in mb.polygons[start:]])
+
+
 # What is read from the passage as laid
 # ---------------------------------------------------------------------------
 
@@ -160,13 +176,65 @@ def _cut_doorways(mb, cor: CorridorSpec, spec: ZoneSpec, faces: List[Face], pass
             splay_low, splay_high, splay_up = _splay(passage, axis, plane)
             head = top + splay_up
             doorway = (axis, plane, inward, c0, c1, floor, head)
+            roof = _roof_line(mb, spec, room, axis, plane)
             rng = random.Random(f"corner {cor.id} {end} {plane:.2f} {c0:.2f}")
             for edge, towards in ((c0 - splay_low, 1), (c1 + splay_high, -1)):
                 corner = _door_corner(cor, faces, doorway, edge, towards, rng)
-                if corner is not None:
+                if corner is not None and not _roof_dips(roof, corner):
                     corners.append(corner)
                     _lay_in_wall_plane(mb, corner, corner.out, inward, rock)
     return corners
+
+
+def _roof_line(mb, spec: ZoneSpec, room, axis: int, plane: float) -> list:
+    """The edges of ``room``'s own roof that lie on the wall plane, each as two ``(across, z)``
+    points. Every room is built before the first passage."""
+    key = (id(spec), "room roof edges")
+    if key not in mb.ctx.mouth_cache:
+        mb.ctx.mouth_cache[key] = _roof_edges(mb, spec)
+    return [tuple((point[1 - axis], point[2]) for point in edge)
+            for edge in mb.ctx.mouth_cache[key].get(room.ceiling_material, ())
+            if abs(edge[0][axis] - plane) < 0.05 and abs(edge[1][axis] - plane) < 0.05
+            and all(_inside(room, point) for point in edge)]
+
+
+def _inside(room, point) -> bool:
+    """Whether ``point`` lies in ``room``'s box. Another room's roof may reach the same wall
+    plane, beside it or on another level, and says nothing about this doorway."""
+    low, high = room.bounds
+    return all(low[i] - 0.05 <= point[i] <= high[i] + 0.05 for i in range(3))
+
+
+def _roof_edges(mb, spec: ZoneSpec) -> dict:
+    """Every edge of a face that looks down and wears a room's ceiling, by that material."""
+    names = {mb._material_index.get(r.ceiling_material): r.ceiling_material for r in spec.rooms}
+    edges: dict = {}
+    for polygon in mb.polygons:
+        name = names.get(polygon.material)
+        if name is None:
+            continue
+        a, b, c = ((mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z)
+                   for i in (polygon.v1, polygon.v2, polygon.v3))
+        if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0:
+            edges.setdefault(name, []).extend(((a, b), (b, c), (c, a)))
+    return edges
+
+
+def _roof_dips(roof: list, corner: DoorCorner) -> bool:
+    """Whether the room's roof comes down below the doorway's head anywhere over the corner's
+    cut. A corner there is left square: its sloping piece would cross the roof and show a
+    thin point."""
+    axis = corner.doorway[0]
+    head = corner.doorway[6]
+    low, high = sorted((corner.corner[1 - axis], corner.roof_point[1 - axis]))
+    for (a, a_z), (b, b_z) in roof:
+        first, last = sorted((a, b))
+        if last < low or first > high or last - first < 1e-6:
+            continue
+        for across in (max(low, first), min(high, last)):
+            if a_z + (b_z - a_z) * (across - a) / (b - a) < head - 0.05:
+                return True
+    return False
 
 
 def _doorway_is_dressed(mb, cor: CorridorSpec, spec: ZoneSpec, end: str, axis: int,

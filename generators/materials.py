@@ -464,6 +464,53 @@ def apply_door_surrounds(spec) -> int:
     return n
 
 
+def _surfaces_at(cor, end: str) -> tuple:
+    """``(floor, wall)`` of passage *cor* at its *end* ("from" or "to"): past a seam the passage
+    wears the transition's."""
+    t = cor.transition
+    if end == "to" and t is not None and t.floor_material and cor.steps == 0 and not cor.bridge:
+        return t.floor_material, t.wall_material
+    return cor.floor_material, cor.wall_material
+
+
+def mouth_stone(spec, cor, end: str, room) -> str:
+    """The cut stone round the mouth of passage *cor* at its *end* in *room*, where a laid
+    passage opens out of a room of raw rock, earth or ice (step 502): the passage's own
+    (``stonework.dressed_of``). "" for any other mouth, and for one a breach broke or a hidden
+    wall fills."""
+    from generators.geometry import breach_rim_end, hidden_ends
+    from generators.stonework import dressed_of
+    from generators.textures.recipes import NATURAL, plain_rock, resolve
+
+    def natural(name: str):
+        recipe = resolve(plain_rock(name)) if name else None
+        return None if recipe is None else recipe.family in NATURAL
+
+    floor, wall = _surfaces_at(cor, end)
+    if natural(room.wall_material) is not True or natural(wall) is not False:
+        return ""
+    t = cor.transition
+    if end in hidden_ends(cor) or (t is not None and t.form == "breach"
+                                   and breach_rim_end(cor, spec) == end):
+        return ""
+    # A passage with natural ground underfoot takes the stone its walls are framed in.
+    return dressed_of(floor, wall) or dressed_of("", wall)
+
+
+def apply_mouth_frames(spec) -> None:
+    """Name in ``spec.materials`` the stone round each laid passage's mouth in a room of raw
+    rock (:func:`mouth_stone`), so that a build draws its picture. Called once every wall has
+    its final name."""
+    from generators.stonework import _add_frame_stone
+    rooms = {r.id: r for r in spec.rooms}
+    for cor in spec.corridors:
+        for end, room_id in (("from", cor.from_room), ("to", cor.to_room)):
+            room = rooms.get(room_id)
+            name = mouth_stone(spec, cor, end, room) if room is not None else ""
+            if name and name not in spec.materials:
+                _add_frame_stone(spec, name, _surfaces_at(cor, end)[1])
+
+
 def passage_frame(spec, cor, rooms) -> str:
     """What the frames of passage *cor* are made of, or "" for none: a laid wall's own door
     frame; in raw rock, ice or earth the doorway its theme builds; nothing in a natural cave."""
