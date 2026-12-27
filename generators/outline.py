@@ -1745,7 +1745,8 @@ def _weld(polys, keep: Sequence[Tuple[float, float]] = (),
           slots: Sequence[Rect] = ()) -> Tuple[list, list]:
     """Polygons to shared vertices: ids per polygon, no T-junctions. A cluster of points
     holding one of ``keep`` (each door's ends on its wall) takes that point's place. A piece
-    of next to no area goes, but for a corner of one of the ``slots`` (``SLOT_HAIR``)."""
+    of next to no area goes, but for one lying in one of the ``slots`` (``SLOT_HAIR``;
+    ``draw_outline`` passes those clear of the Box's sides)."""
     # Points this close are one point. Rounding alone isn't enough: the same corner
     # worked out from two Cells can round to either side of a thousandth, and the two
     # copies leave a sliver whose edges read as walls.
@@ -3100,7 +3101,8 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         else:
             x = x1 if side == "E" else x0
             ends += [(x, c) for c in (c0, c1) if y0 <= c <= y1]
-    # A link's hole, clear of the Box's sides; a Bridge's ceiling slot runs wall to wall.
+    # The slots clear of all four of the Box's sides: a link's hole, and a Bridge's ceiling
+    # slot where it stops short of the walls (not all run wall to wall).
     holes = [s for s in slots if x0 < s[0] and s[2] < x1 and y0 < s[1] and s[3] < y1]
     verts, cells = _weld(polys, ends, holes)
     pts = np.array(verts)
