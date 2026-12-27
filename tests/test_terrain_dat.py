@@ -210,7 +210,7 @@ def test_a_dat_read_short_of_its_end_is_an_error():
 EQ = Path(os.environ.get("EQ_PATH", r"F:\everquest_rof2"))
 
 
-@pytest.mark.skipif(not (EQ / "cryptofshade.eqg").exists(), reason="no EQ install")
+@pytest.mark.skipif(not (EQ / "cryptofshade.eqg").exists(), reason="EQ_PATH is not set (no EQ install to read)")
 def test_stock_cryptofshade():
     from core.pfs import PfsArchive
     arc = PfsArchive.from_file(EQ / "cryptofshade.eqg")
