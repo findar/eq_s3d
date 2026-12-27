@@ -100,6 +100,14 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
             p_lo, p_hi = knots[max(i - 1, 0)], knots[min(i + 1, len(knots) - 1)]
             if p_lo <= line + reach and p_hi >= line - reach:
                 s0[i], s1[i] = min(s0[i], jamb), min(s1[i], jamb)
+    for f in passage.frames:
+        if f.along_x != along_x or abs(f.middle - cross) > 0.01:
+            continue
+        for i in range(len(knots)):
+            p_lo, p_hi = knots[max(i - 1, 0)], knots[min(i + 1, len(knots) - 1)]
+            if p_lo <= f.line + f.reach and p_hi >= f.line - f.reach:
+                s0[i], s1[i] = min(s0[i], f.wall_in), min(s1[i], f.wall_in)
+                fall[i] = min(fall[i], f.roof_in)
 
     def z_at(i):
         if len(knots) == n + 1:

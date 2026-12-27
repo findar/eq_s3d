@@ -66,6 +66,8 @@ class PassageContext:
     cuts: Sequence[tuple]
     #: (material, timber) of the corridor's rails (step 497), None where it has none.
     rail: Optional[tuple] = None
+    #: The passage's frames (``shapes.passage_frames.PassageFrame``, step 497).
+    frames: Sequence[object] = ()
 
 
 #: No corridor in flight: the values a reader saw before the first corridor or after one.

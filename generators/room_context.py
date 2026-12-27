@@ -834,6 +834,8 @@ def contexts(spec, mesh) -> List[RoomContext]:
 #: A corridor's wall faces this far along it from a frame's or breach's line, past the
 #: solid's own depth, are left out: a wall Prop there would stand in the jamb (u).
 OPENING_CLEAR = 5.0
+#: The same beside one of a long passage's frames, for half a wall Prop's width (u).
+FRAME_CLEAR = 2.0
 
 
 def _in_rects(px, py, rects, grow: float = 0.0):
@@ -1022,8 +1024,9 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
     every Prop off its way through."""
     from generators.geometry import MeshBuilder
     from generators.room_layouts import CELL
-    from generators.routing import built_line, corridor_route, tunnel_for, winding_legs
+    from generators.routing import built_line, corridor_route, junctions, tunnel_for, winding_legs
     from generators.semantics import body_height, corridor_race
+    from generators.shapes.passage_frames import passage_frames
 
     m = (mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)).without_feature_tops(spec)
     rooms = {r.id: r for r in spec.rooms}
@@ -1033,6 +1036,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
     # -1, under room_1 on Level 0, had no floor left).
     spans = [((r.bounds[0][0], r.bounds[0][1], r.bounds[1][0], r.bounds[1][1]),
               r.bounds[0][2], r.bounds[1][2]) for r in spec.rooms]
+    crossings = junctions(spec)
     out = []
     for cor in spec.corridors:
         if _corridor_left_out(cor):
@@ -1167,6 +1171,15 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
                 solid |= _in_polygon(gx, gy, plan)
             walls = [w for w in walls
                      if abs((w.x if t.along_x else w.y) - line) > t.depth + OPENING_CLEAR]
+        # A long passage's frames (step 497): their jambs stand there too.
+        for frame in passage_frames(spec, cor, rooms, crossings):
+            for plan in frame.jamb_plans():
+                features.append(_clean({"kind": "opening", "plan": plan, "height": height,
+                                        "steps_side": ""}))
+                solid |= _in_polygon(gx, gy, plan)
+            walls = [w for w in walls
+                     if abs((w.x if frame.along_x else w.y) - frame.line) > frame.reach + FRAME_CLEAR
+                     or abs((w.y if frame.along_x else w.x) - frame.middle) > frame.half + 0.5]
 
         # The doorways: each end of the route, the room past it, its clear zone going in.
         doors, starts = [], np.zeros(gx.shape, bool)

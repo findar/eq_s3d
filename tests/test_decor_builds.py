@@ -186,8 +186,9 @@ DECORATED = {
 # light (.lit); with both turned off the old pin is built.
 # Re-pinned by step 497 task 11: the bridge's rails are low walls of the door frames' stone.
 # Recorded with S-504/3 (dungeon lamps at half colour), S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors) and S-500/15, S-494/11 and S-502/9 (what stands in rooms): room_4 takes two more pillars.
+# Recorded with step 497 task 20: frames along the long passages, the passage props beside them.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "3895e70e95738f357a024f1f2ee66e6373481def2146f18832d07fa288629f66")
+        "933226f125a49518ba0e0e81489589416108fc6fd34878ccfa3f839065c221f8")
 
 
 def _spec(fields, seed, decor, name="dec"):

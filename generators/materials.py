@@ -464,6 +464,57 @@ def apply_door_surrounds(spec) -> int:
     return n
 
 
+def passage_frame(spec, cor, rooms) -> str:
+    """What the frames of passage *cor* are made of, or "" for none: a laid wall's own door
+    frame; in raw rock, ice or earth the doorway its theme builds; nothing in a natural cave."""
+    from generators.textures.recipes import NATURAL, resolve
+    wall = cor.wall_material
+    recipe = resolve(wall)
+    if recipe is None or wall not in spec.materials:
+        return ""
+    if recipe.family in NATURAL:
+        return _rock_frame(spec, cor, rooms)
+    frame = door_frame(wall)
+    return _passage_door_frame(spec, frame, wall) if frame else ""
+
+
+def _rock_frame(spec, cor, rooms) -> str:
+    """The frame of a passage between walls of rock, ice or earth: the doorway its theme builds
+    across a passage, or "" where one of the rooms it joins is a natural cave's."""
+    from ai.themes import themes
+    from generators.transitions import doorway_material
+    ends = [rooms[i] for i in (cor.from_room, cor.to_room) if i in rooms]
+    caves = {t.name for t in themes() if t.profile == "cave"}
+    if any((r.room_theme or spec.dungeon_theme) in caves for r in ends):
+        return ""
+    wall = cor.wall_material
+    return doorway_material(spec, [r.wall_material for r in ends] + [wall], wall)
+
+
+def _passage_door_frame(spec, frame: str, wall: str) -> str:
+    """The material of door frame *frame* over *wall*, added to ``spec.materials``."""
+    from generators.semantics import SHADER_OPAQUE, material_name
+    if frame.startswith("craft_"):
+        return _set_material(spec, frame, "wall")
+    name = material_name(frame, "wall")
+    if name not in spec.materials:
+        own = spec.materials[wall]
+        spec.add_material(name, f"{name}.dds", shader=SHADER_OPAQUE, color=own.color,
+                          description=f"doorway frame of {own.description or wall}")
+    return name
+
+
+def apply_passage_frames(spec) -> None:
+    """Name the material of the frames of each passage that has a stretch long enough for one
+    (``CorridorSpec.frames``)."""
+    from generators.routing import junctions
+    from generators.shapes.passage_frames import has_long_stretch
+    rooms, crossings = {r.id: r for r in spec.rooms}, junctions(spec)
+    for cor in spec.corridors:
+        long_enough = has_long_stretch(spec, cor, rooms, crossings)
+        cor.frames = passage_frame(spec, cor, rooms) if long_enough else ""
+
+
 def apply_wall_sets(spec) -> int:
     """Give each room whose wall is laid masonry with a frieze or panel motif in its recipe
     its wall's matched tiles (the user, Dec 19; ``textures/matched.py``): ``wall_frieze`` and

@@ -76,6 +76,8 @@ def test_names_stay_readable_and_nothing_unused_is_packed():
              for p in lava_pools(spec)}
     # A finished room's doorway surround is used too (S-453).
     used |= {r.door_surround for r in spec.rooms if getattr(r, "door_surround", "")}
+    # So are the frames along a long passage (step 497).
+    used |= {c.frames for c in spec.corridors if c.frames}
     assert set(spec.materials) == used
     assert "gnoll_temple_rock_wall" in used
     for name, material in spec.materials.items():
