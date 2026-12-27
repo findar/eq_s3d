@@ -476,8 +476,9 @@ def _brick_layer(per_unit: float, found, sides):
 
 def _stone_layer(mb, stone, scale: float):
     """How a laid pillar's foot and cap wear their stone (``stone``: material name, id): a course of
-    whole stones round a block and a slab, one stone over a sloping side, the plain middle of one
-    on a ledge. An iron casing is laid the same, its rivets round."""
+    whole stones round a block, a slab and a sloping side, the plain middle of one on a ledge. A
+    sloping side takes the stones its width asks for at the picture's own shape, so wide and
+    narrow sides show one size. An iron casing is laid the same, its rivets round."""
     from ..shapes.pillars import FOOT, SLAB, HIDDEN, LEDGE
     from .passage.frames import _strip_of
     from ..textures.recipes import frame_params, resolve
@@ -509,12 +510,22 @@ def _stone_layer(mb, stone, scale: float):
             return max(1, round(width / each))
         return max(1, round(width / long))
 
+    def natural(lower, upper, a, b):
+        """How many stones of the picture's own shape go along a sloping side whose longer edge
+        runs from ``a`` to ``b``, by the width half way up it."""
+        middles = [[sum(p[k] for p in edge) / len(edge) for k in range(3)] for edge in (lower, upper)]
+        across = [(b[k] - a[k]) / math.dist(a, b) for k in range(3)]
+        widths = [abs(sum((edge[-1][k] - edge[0][k]) * across[k] for k in range(3)))
+                  for edge in (lower, upper)]
+        stone_long = math.dist(*middles) * along / band        # as the slope is high
+        return max(1, round(sum(widths) / 2 / max(stone_long, 1e-6)))
+
     def lay(number, side):
         c = side.corners
         if side.part in (LEDGE, HIDDEN):
             return level(c)
         low, high = min(p[2] for p in c), max(p[2] for p in c)
-        if side.part not in (FOOT, SLAB):               # sloping: one stone, its wider edge whole
+        if side.part not in (FOOT, SLAB):               # sloping: whole stones, a joint at each end
             lower = [p for p in c if p[2] < (low + high) / 2]
             upper = [p for p in c if p[2] >= (low + high) / 2]
             pair = max((lower, upper), key=lambda q: math.dist(q[0], q[-1]))
@@ -522,8 +533,14 @@ def _stone_layer(mb, stone, scale: float):
             size = math.dist(a, b)
             across = [(b[k] - a[k]) / size for k in range(3)]
             middle = [(a[k] + b[k]) / 2 for k in range(3)]
-            stones = pieces(size, high - low)
-            return [((sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5) * stones * along,
+            stones = pieces(size, high - low) if casing else natural(lower, upper, a, b)
+            clear = 0.0 if casing else numbers["joint_clear"] / 256
+
+            def run(p):
+                """Where ``p`` stands along the side, the longer edge running from 0 to 1."""
+                return sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5
+            # Laid by the world, so no joint bends; the ends stop inside the end stones' joints.
+            return [(clear + run(p) * (stones * along - 2 * clear),
                      band if p[2] < (low + high) / 2 else 0.0) for p in c]
         size = math.dist(c[0][:2], c[1][:2])
         stones = pieces(size, high - low)

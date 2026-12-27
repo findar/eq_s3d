@@ -15,8 +15,8 @@ from typing import List, Sequence, Tuple
 from .courses import plain_strip
 from ..room_features import DAIS
 from ..zone_spec import RoomSpec
-from .courses import (CutStone, Face, Flat, at_height, band, corners_of, level, moved, narrowest,
-                      rough_ring)
+from .courses import (CutStone, Face, Flat, Sliced, at_height, band, corners_of, level, moved,
+                      narrowest, rock_bands, rough_ring)
 
 #: The most triangles a block of fewer than ``ROUND`` corners has besides its underside.
 MOST_FACES = 44
@@ -55,6 +55,8 @@ def plinth(outline: Sequence[Flat], base: float, top: float, stone, rng: random.
     """The faces of a block on ``outline`` from height ``base`` to ``top``, in ``stone`` (a
     ``CutStone`` or a ``Plain``)."""
     points = corners_of(outline)
+    if isinstance(stone, CutStone):
+        stone = Sliced(*stone)                              # its lips are lower than a course
     faces = (_stump(points, base, top, stone, rng) if stone.hewn
              else _dressed(points, base, top, stone))
     return faces + level(points, base, False, stone)
@@ -118,7 +120,5 @@ def _stump(points: List[Flat], base: float, top: float, stone, rng: random.Rando
     rings = [at_height(points, base)]
     for z, out in levels[1:]:
         rings.append(rough_ring(points, out, base + z, rng, 0.0 if z == height else 0.2))
-    faces: List[Face] = []
-    for low, high in zip(rings, rings[1:]):
-        faces += band(low, high, stone)
+    faces = rock_bands(rings, stone.per_unit)
     return faces + level([(x, y) for x, y, _z in rings[-1]], top, True, stone)

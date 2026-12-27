@@ -18,7 +18,8 @@ from ai.themes import themes
 from analyzer.traverse import check_features, AgentModel, build_walk_surface
 from core.ter import TerFile
 from generators import mapgeom
-from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
+from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, feature_top_faces
+from generators.mesh.features import _add_pillar
 from generators.semantics import flood_level
 from generators.shapes.courses import corners_of, turn
 from generators.shapes.pillars import (BODY, HEADS_APART, HIDDEN, INSIDE, ROCK, ground_of, head_out,
@@ -219,3 +220,37 @@ def test_the_map_draws_no_line_round_a_ledge(built):
             near = [p for line in outline.polylines for p in line.points
                     if over <= p[2] < room.floor_z + room.height and _depth(ring, p[0], p[1]) >= 0]
             assert not near, (room.id, near[:3])
+
+
+def test_a_sloping_foot_shows_one_size_on_wide_and_narrow_sides():
+    """One stone over 5.3 u and over 3.2 u drew the wide sides out (task 21)."""
+    spec = _spec("wizard_lair", 1, "")
+    _ensure_materials(spec)
+    stretched = {}
+    for room in spec.rooms:
+        for feat in room.features:
+            if not reaches_roof(feat):
+                continue
+            mb = MeshBuilder()
+            assert _add_pillar(mb, feat, room, spec)
+            for p in mb.polygons:
+                v = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+                tri = np.array([(a.x, a.y, a.z) for a in v])
+                uv = np.array([(a.u, a.v) for a in v])
+                normal = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+                normal /= np.linalg.norm(normal)
+                if not 0.05 < abs(normal[2]) < 0.95 or tri[:, 2].max() > room.floor_z + 6:
+                    continue                                    # the foot's sloping faces only
+                across = np.cross((0.0, 0.0, 1.0), normal)
+                across /= np.linalg.norm(across)
+                climb = np.cross(normal, across)                    # up the slope
+                for a, b in ((0, 1), (1, 2), (2, 0)):               # each face has one level edge
+                    edge = tri[b] - tri[a]
+                    if abs(edge[2]) > 1e-6:
+                        continue
+                    apex = tri[3 - a - b]
+                    along = abs(uv[b][0] - uv[a][0]) / np.linalg.norm(edge)      # pictures a unit
+                    up = abs(uv[3 - a - b][1] - uv[a][1]) / abs((apex - tri[a]) @ climb)
+                    stretched[room.id] = max(stretched.get(room.id, 1.0), along / up, up / along)
+    assert stretched, "a pillar with a sloping foot"
+    assert max(stretched.values()) < 1.4, stretched

@@ -10,6 +10,7 @@ forge, a tomb and a warren.
 from collections import Counter
 
 import copy
+import random
 
 import numpy as np
 import pytest
@@ -17,6 +18,9 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
+from generators.shapes.courses import CutStone, Plain
+from generators.shapes.flights import TREAD_DEPTH
+from generators.shapes.platform import Top, flight_of, platform, steps
 from core.ter import TerFile
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, feature_top_faces
 from generators.room_context import contexts
@@ -181,3 +185,103 @@ def test_the_walk_gate_climbs_it_and_its_top_is_floor(zone):
         assert not feature_top_faces(tri, np.ones(len(tri), bool), spec).any() or any(
             f.kind != DAIS for f in room.features), (room.id, "a platform's face read as no floor")
         assert check_features(surface, room, spec, AGENT).reason == "", room.id
+
+
+# Small slips (task 21), each on one shape made by itself
+# ---------------------------------------------------------------------------
+
+#: A cap's own numbers, where the stone has them: these rules hold with or without them.
+_CAP = {name: value for name, value in (("slant", 0.2), ("margin", 7.0)) if name in CutStone._fields}
+_STONE = CutStone(85.0, 43.0, 2.6, 1.3, 1.8, 3.0, 5.0, **_CAP)
+_ROOM = [(0.0, 0.0), (20.0, 0.0), (20.0, 12.0), (0.0, 12.0)]
+_TOP = Top(0.05, 1.3, 0.7, 2.6, (True, True, True, True))
+
+
+def _tri(faces):
+    return np.array([f.corners for f in faces], float), np.array([f.uv for f in faces], float)
+
+
+def _closed(tri):
+    edges = Counter((_key(t[i]), _key(t[(i + 1) % 3])) for t in tri for i in range(3))
+    return all(edges[a, b] == edges[b, a] for a, b in list(edges))
+
+
+def test_a_side_against_a_wall_goes_straight_up_it():
+    """Leaning in there it left a groove along the wall and a tip at the cap's end."""
+    top = _TOP._replace(seen=(True, False, True, True))         # the side at x = 20
+    tri, _uv = _tri(platform(_ROOM, 0.0, 6.0, 2.0, _STONE, top, None))
+    short = 20.0 - tri[:, :, 0].ravel()
+    assert not ((short > 0.001) & (short < 0.95)).any(), "a groove along the wall"
+    assert np.isclose(tri[:, :, 0].min(), 0.0) and (np.abs(tri[:, :, 0] - 0.9) < 0.001).any(), "a seen side leans"
+    assert _closed(tri)
+
+
+def test_the_course_of_a_narrowed_top_keeps_its_scale():
+    """A short side leaves the course less than its border: it shows less of the stone."""
+    thin = [(0.0, 0.0), (20.0, 0.0), (20.0, 1.6), (0.0, 1.6)]
+    faces = platform(thin, 0.0, 6.0, 2.0, _STONE, _TOP, None)
+    course = [f for f in faces if not f.on_floor and all(abs(c[2] - 6.0) < 1e-6 for c in f.corners)]
+    tri, uv = _tri(course)
+    flat = np.concatenate([tri[:, 1:, :2] - tri[:, :1, :2]], axis=1)
+    down = np.linalg.solve(flat, (uv[:, 1:, 1] - uv[:, :1, 1])[..., None])[..., 0]
+    assert np.linalg.norm(down, axis=1) == pytest.approx(_STONE.band / 256 / _TOP.border, rel=0.01)
+
+
+def test_the_ends_of_a_flight_show_whole_stones():
+    """So a joint turns each outer corner with the front's, and none is doubled."""
+    flight = flight_of([[(4.0, 12.0), (12.0, 12.0), (12.0, 18.0)], [(4.0, 12.0), (12.0, 12.0), (12.0, 15.0)]],
+                       "N", 2.0)
+    tri, uv = _tri(steps(flight, 0.0, _STONE, _TOP))
+    ends = np.ptp(tri[:, :, 0], axis=1) < 1e-6                  # the faces across x are the ends
+    for corners, places in zip(tri[ends], uv[ends]):
+        away = corners[:, 1] - flight.start[1]
+        line = 2 * TREAD_DEPTH if corners[:, 2].max() <= 2.0 + 1e-6 else TREAD_DEPTH
+        outer = np.isclose(away, line) | np.isclose(away, -0.9)
+        stones = places[outer, 0] * 256 / _STONE.along
+        assert stones == pytest.approx(np.round(stones), abs=1e-6), "a stone cut off at an end"
+
+
+def test_raw_rock_runs_on_over_the_waist_up_the_slope():
+    """No line between the band under the waist and the one over it, and the rock keeps its size."""
+    rock = Plain(1 / 24)
+    faces = platform(_ROOM, 0.0, 6.0, 2.0, rock, _TOP, random.Random(3))
+    sides = [f for f in faces
+             if len({round(c[2], 3) for c in f.corners}) > 1]     # not the top or the underside
+    edges = {}
+    for face in sides:
+        for i in range(3):
+            a, b = (i, (i + 1) % 3)
+            ends = [(_key(face.corners[k]), np.array(face.uv[k])) for k in (a, b)]
+            if all(abs(key[2] - 4.0) < 0.01 for key, _ in ends):
+                edges.setdefault(frozenset(key for key, _ in ends), []).append(dict(ends))
+    assert edges, "a waist"
+    for ends, both in edges.items():
+        assert len(both) == 2
+        for key in ends:
+            assert np.abs(both[0][key] - both[1][key]).max() < 1e-6, (key, "the picture breaks")
+    for face in sides:
+        tri, uv = np.array(face.corners), np.array(face.uv)
+        slope = np.linalg.pinv(tri[1:] - tri[0]) @ (uv[1:] - uv[0])       # pictures a unit
+        assert np.linalg.norm(slope, axis=0) * 24 == pytest.approx(1.0, rel=0.25), "skewed or stretched"
+
+
+def test_a_hewn_side_against_a_wall_goes_straight_up_it():
+    """The warren's stage left a groove along its wall."""
+    top = _TOP._replace(seen=(True, False, True, True))
+    tri, _uv = _tri(platform(_ROOM, 0.0, 6.0, 2.0, Plain(1 / 24), top, random.Random(3)))
+    short = 20.0 - tri[:, :, 0].ravel()
+    assert not ((short > 0.001) & (short < 1.3)).any(), "a groove along the wall"
+    assert _closed(tri)
+
+
+def test_a_wall_side_at_a_slant_stays_on_its_walls_line():
+    """A room of many sides stands a platform against walls that don't meet square."""
+    six = [(0.0, 0.0), (20.0, 0.0), (26.0, 6.0), (20.0, 12.0), (0.0, 12.0)]
+    top = _TOP._replace(seen=(True, False, False, True, True))
+    for stone, rng in ((_STONE, None), (Plain(1 / 24), random.Random(3))):
+        tri, _uv = _tri(platform(six, 0.0, 6.0, 2.0, stone, top, rng))
+        x, y = tri[:, :, 0].ravel(), tri[:, :, 1].ravel()
+        assert (x - y).max() <= 20.0 + 1e-6 and (x + y).max() <= 32.0 + 1e-6, "past a wall"
+        waist = tri.reshape(-1, 3)[np.isclose(tri.reshape(-1, 3)[:, 2], 4.0)]
+        assert np.isclose(waist[:, :2], (26.0, 6.0)).all(axis=1).any(), "two walls meet at their own corner"
+        assert _closed(tri)

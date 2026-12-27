@@ -69,6 +69,18 @@ class CutStone(NamedTuple):
                      for p in corners)
 
 
+class Sliced(CutStone):
+    """Dressed stone for a face that may be lower than a course, as a block's lip is: such a face
+    shows a slice of a stone, from its top joint down, at the stone's own size, where
+    :class:`CutStone` would squash a whole course into it."""
+
+    __slots__ = ()
+
+    def courses(self, height: float) -> float:
+        """How many courses a face ``height`` high shows: under one, the share of it."""
+        return height / self.course if height < self.course else super().courses(height)
+
+
 class Plain(NamedTuple):
     """A picture at its own size, ``per_unit`` repeats to a unit: the rock a shape is hewn from,
     or a wall's own picture where a zone names no cut stone."""
@@ -167,6 +179,32 @@ def moved(points: Sequence[Flat], out: float) -> List[Flat]:
     return list(points)
 
 
+def _mitred_sides(points: Sequence[Flat], outs: Sequence[float]) -> List[Flat]:
+    """The outline with its side from corner ``i`` moved ``outs[i]`` outward, each side on its
+    own: the corners are where the moved lines meet."""
+    ring = []
+    for i, corner in enumerate(points):
+        (ax, ay), (bx, by) = _outward(points[i - 1], corner), _outward(corner, points[(i + 1) % len(points)])
+        before, after = outs[i - 1], outs[i]
+        across = ax * by - ay * bx
+        if abs(across) < 0.05:          # the two sides all but run on: move only as both do
+            both = after if before == after else 0.0
+            ring.append((corner[0] + bx * both, corner[1] + by * both))
+        else:
+            ring.append((corner[0] + (before * by - after * ay) / across,
+                         corner[1] + (ax * after - bx * before) / across))
+    return ring
+
+
+def moved_sides(points: Sequence[Flat], outs: Sequence[float]) -> List[Flat]:
+    """:func:`moved` with a distance for each side: ``outs[i]`` is the side from corner ``i``'s."""
+    for share in (1.0, 0.7, 0.45, 0.25, 0.1):
+        ring = _mitred_sides(points, [out * share for out in outs])
+        if _sound(ring, points):
+            return ring
+    return list(points)
+
+
 def narrowest(points: Sequence[Flat]) -> float:
     """The shortest way across the outline, a side to its farthest corner."""
     widths = []
@@ -232,6 +270,34 @@ def band(low: Sequence[Point], high: Sequence[Point], stone, long_stone: float =
             else:
                 uv = tuple((run[p] * stone.per_unit, -p[2] * stone.per_unit) for p in corners)
             out.append(Face(corners, uv))
+    return out
+
+
+def rock_bands(rings: Sequence[Sequence[Point]], per_unit: float) -> List[Face]:
+    """The sides of a shape hewn from the rock, through ``rings`` (the outline at its foot first, a
+    point for each corner): each side's picture runs up over every ring with no break, measured
+    up the slope. Along a side it is laid by the world, from where the side begins on the
+    outline, so it isn't skewed where a ring is drawn in."""
+    count = len(rings[0])
+    foot = [point[:2] for point in rings[0]]
+    begins = [0.0]
+    for i in range(count - 1):
+        begins.append(begins[-1] + math.dist(foot[i], foot[(i + 1) % count]))
+    up = [-rings[0][0][2]]                              # one height round each ring
+    for low, high in zip(rings, rings[1:]):
+        up.append(up[-1] - sum(math.dist(a, b) for a, b in zip(low, high)) / count)
+    out = []
+    for k, (low, high) in enumerate(zip(rings, rings[1:])):
+        for i in range(count):
+            j = (i + 1) % count
+            size = math.dist(foot[i], foot[j])
+            way = ((foot[j][0] - foot[i][0]) / size, (foot[j][1] - foot[i][1]) / size)
+            a, b, c, d = low[i], low[j], high[j], high[i]
+            places = {}
+            for point, ring in ((a, k), (b, k), (c, k + 1), (d, k + 1)):
+                run = begins[i] + (point[0] - foot[i][0]) * way[0] + (point[1] - foot[i][1]) * way[1]
+                places[point] = (run * per_unit, up[ring] * per_unit)
+            out += [Face(three, tuple(places[p] for p in three)) for three in ((a, b, c), (a, c, d))]
     return out
 
 

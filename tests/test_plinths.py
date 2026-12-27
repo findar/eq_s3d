@@ -217,3 +217,24 @@ def test_no_shape_is_cut_from_a_stone_of_another_colour(theme):
             if resolve(wall).family == "metal" and stone == FALLBACK_STONE:
                 faults.append(f"{stone} among the iron of {wall}")
     assert not faults
+
+
+@pytest.mark.parametrize("corners", (4, 6))
+def test_a_lip_under_a_course_shows_a_slice_at_the_stones_own_scale(corners):
+    """A whole course squashed into a lip read as a stack of thin plates (task 21)."""
+    ring = [(6 * np.cos(2 * np.pi * i / corners), 6 * np.sin(2 * np.pi * i / corners))
+            for i in range(corners)]
+    from generators.shapes.courses import CutStone
+    from generators.shapes.plinth import plinth
+    cap = {name: value for name, value in (("slant", 0.2), ("margin", 7.0)) if name in CutStone._fields}
+    stone = CutStone(85.0, 43.0, 2.6, 1.3, 1.8, 3.0, 5.0, **cap)
+    low = 0
+    for face in plinth(ring, 0.0, 3.0, stone, None):
+        z, uv = np.array(face.corners)[:, 2], np.array(face.uv)
+        rise = np.ptp(z)
+        plain = (uv * 256).min() >= 6.99 and (uv[:, 0] * 256).max() <= 36.01
+        upright = rise > 0 and np.linalg.matrix_rank(np.array(face.corners)[1:, :2] - face.corners[0][:2], 1e-6) == 1
+        if upright and rise < stone.course and not plain:
+            low += 1
+            assert np.ptp(uv[:, 1]) * 256 / stone.band * stone.course == pytest.approx(rise, rel=0.01)
+    assert low, "a lip"
