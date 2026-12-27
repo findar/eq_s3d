@@ -7,7 +7,7 @@ Expected merges into master: 6, one a task.
 
 ## Tasks
 
-- [ ] 1. Tests that read a clock have a mark
+- [x] 1. Tests that read a clock have a mark
   - Card: [cards/01-timed.md](cards/01-timed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `tests/conftest.py`, `pytest.ini`, `tests/pbt_helpers.py` (`floor_boundary_samples`, `_probe_uncovered`), and in any other file under `tests/`: the marker, splitting a test that checks a time and something else, and dropping a wider limit for parallel runs
