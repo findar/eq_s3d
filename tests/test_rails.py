@@ -13,6 +13,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from ai.themes import themes
 from analyzer.traverse import AgentModel, build_walk_surface
+from generators.mesh import stairs as mesh_stairs
 from generators.geometry import (RAIL_CLEAR, RAIL_END_GAP, RAIL_H, MeshBuilder, _well_spans,
                                  bridge_layout, build_mesh, corridor_body_h, stair_layout)
 from generators.mesh.bridges import _rail_look
@@ -189,6 +190,8 @@ def test_a_bridges_rails_stand_outside_its_deck(ground, along_x):
 def test_a_stairwells_rail(ground, monkeypatch):
     monkeypatch.setattr(geometry, "well_pick", lambda waypoints: "railed")     # the build's
     monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "railed")    # stair_layout's own
+    # A laid stair's step fronts wear the rail's stone (step 497): keep them out of this picture.
+    monkeypatch.setattr(mesh_stairs, "step_front", lambda *look: None)
     spec = _on_ground(stair_spec(102.0, 60.0, 18.0, 15.0), ground)
     _floor, _wall, material = GROUNDS[ground]
     built = Built(spec)

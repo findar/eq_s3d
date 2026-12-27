@@ -147,11 +147,11 @@ def _set_materials(tex_set: str) -> Tuple[str, ...]:
 def doorway_stems() -> List[str]:
     """Every pack picture ``rules/doors/themes.toml`` [doorways] lists, the default list's
     first, then the rest as they first appear."""
-    from .transitions import DOORWAY_DEFAULT, load_doorways
+    from .transitions import DOORWAY_CASING, DOORWAY_DEFAULT, load_doorways
     table = load_doorways()
     out: List[str] = []
     for theme in [DOORWAY_DEFAULT] + sorted(t for t in table if t != DOORWAY_DEFAULT):
-        out += [s for s in table[theme] if s not in out]
+        out += [s for s in table[theme] if s not in out and s != DOORWAY_CASING]
     return out
 
 
