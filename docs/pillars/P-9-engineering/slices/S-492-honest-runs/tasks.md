@@ -28,7 +28,7 @@ Expected merges into master: 6, one a task.
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/LESSONS.md, this slice
   - Where: MAIN checkout
 
-- [ ] 5. The same draws in every run
+- [x] 5. The same draws in every run
   - Card: [cards/05-draws.md](cards/05-draws.md)
   - Type: agent · Size: M · Depends: 6
   - Owns: `tests/conftest.py`, `tests/test_same_draws.py` (new), `tests/test_outline_contract.py`, `generators/outline.py`, and, to pin a fault this task finds, the test file that found it

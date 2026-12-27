@@ -17,6 +17,7 @@
 5. Task 3: a corpus case's `holds` checks read the written spec, sidecar and file hashes. A new or re-seeded case names at least one check in `HOLDS`; `equiv.py stable` prints what a candidate lacks.
 6. Task 1: run `-m timed` with `-n 0` only; their wider limits for parallel runs are gone. A `settings()` with its own `suppress_health_check` replaces the profile's, so it must name `too_slow` too.
 7. Task 6: `tier.py` takes the lock itself; `heavy.py run -- python scripts/tier.py <tier>` also works, but not with `--small`, and not from a `heavy.py` older than task 6, which would wait for itself. Each run's junit files are `output/tiers/<tier>.parallel.xml` and `.timed.xml`.
+8. Task 5: a random-draw test now draws from the constants of the whole product, so a change to any product constant can change the draws of every such test. A new failure after a product change may be an old fault; run its printed example on the commit before.
 
 ## Follow-ups
 
