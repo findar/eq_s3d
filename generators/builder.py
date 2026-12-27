@@ -1697,13 +1697,13 @@ class ZoneBuilder:
             if wall in dds_by_name:
                 # A hidden wall is its wall's own picture (step 329), packed under its name.
                 dds, modes[mat_name] = dds_by_name[wall], modes[wall]
-                from .textures.recipes import plain_rock, resolve
+                from .textures.recipes import plain_rock
                 if plain_rock(mat_name) != mat_name:
                     # A rock's dark copy (S-502) is that picture with the sheet's share of light.
                     import numpy as np
                     from .textures.dds import dds_alpha, rgba_to_dds
                     from .textures.sheet import inside_shade
-                    light = dds_to_rgb(dds) * np.asarray(inside_shade(resolve(mat_name).family))
+                    light = dds_to_rgb(dds) * inside_shade()
                     dds = rgba_to_dds(np.rint(light).astype(np.uint8), dds_alpha(dds))
                 textures[mat_spec.texture] = dds
                 dds_by_name[mat_name] = dds

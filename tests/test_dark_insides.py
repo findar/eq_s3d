@@ -69,7 +69,7 @@ def test_an_inside_is_drawn_from_its_rock(monkeypatch):
         assert slot_of(dark)["kind"] == "inside"
     assert hidden_base("hidden_inside_cave_wall") == "inside_cave_wall"
     assert slot_of("hidden_inside_cave_wall")["kind"] == "surface"
-    assert set(load_sheet()["inside"]["shade"]) == set(NATURAL)
+    assert load_sheet()["inside"] and 0 < inside_shade() < 1
     # A pack that paints the rock draws its dark copy too.
     painted = object()
     monkeypatch.setattr(factory, "pack_found",
@@ -78,10 +78,8 @@ def test_an_inside_is_drawn_from_its_rock(monkeypatch):
 
 
 @pytest.mark.parametrize("inside", [
-    None, {}, {"shade": {}}, {"shade": {"ice": 0}}, {"shade": {"ice": -0.5}},
-    {"shade": {"ice": 1.2}}, {"shade": {"ice": [0.5]}}, {"shade": {"ice": [0.5, 0.6]}},
-    {"shade": {"ice": [0.5, 0.6, 0.7, 0.8]}}, {"shade": {"ice": [0.5, 0.6, 0]}},
-    {"shade": {"ice": "dark"}}])
+    None, {}, {"share": 0}, {"share": -0.5}, {"share": 1.2}, {"share": [0.5, 0.6, 0.7]},
+    {"share": "dark"}, {"share": True}])
 def test_the_sheet_refuses_a_wrong_share(inside):
     doc = load_sheet()
     parse_sheet(doc)
@@ -105,7 +103,7 @@ def test_an_insides_picture_is_its_rocks_at_the_sheets_shade(theme, seed, rock, 
         assign_texel_densities(spec)
         _files, modes, drawn = ZoneBuilder(spec)._draw_textures(
             "t", types.SimpleNamespace(materials=[]), None)
-    want = np.rint(dds_to_rgb(drawn[rock]) * np.asarray(inside_shade(resolve(rock).family)))
+    want = np.rint(dds_to_rgb(drawn[rock]) * inside_shade())
     assert np.array_equal(dds_to_rgb(drawn[dark]), want)
     assert not np.array_equal(dds_to_rgb(drawn[dark]), dds_to_rgb(drawn[rock]))
     assert drawn[hidden] == drawn[dark]                # a panel seen from inside is as dark

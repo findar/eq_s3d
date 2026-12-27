@@ -33,14 +33,9 @@ def _is_share(value: Any) -> bool:
 
 def _check_inside(section: Any) -> None:
     """Check the sheet's ``inside`` section; raise ``SheetError`` naming the bad field."""
-    shades = section.get("shade") if isinstance(section, dict) else None
-    if not isinstance(shades, dict) or not shades:
-        raise SheetError("inside.shade: expected a share of light for each rock family")
-    for family, share in shades.items():
-        channels = share if isinstance(share, list) else [share] * 3
-        if len(channels) != 3 or not all(_is_share(c) for c in channels):
-            raise SheetError(f"inside.shade.{family}: expected a number over 0 and at most 1, "
-                             f"or one each for red, green and blue")
+    share = section.get("share") if isinstance(section, dict) else None
+    if not _is_share(share):
+        raise SheetError("inside.share: expected a number over 0 and at most 1")
 
 
 def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
@@ -117,10 +112,10 @@ def matched_rules() -> Dict[str, float]:
     return load_sheet()["matched"]
 
 
-def inside_shade(family: str) -> Any:
-    """The share of its rock's light a dark copy keeps in rock of recipe family *family*
-    (``inside`` in the sheet): one number, or one each for red, green and blue."""
-    return load_sheet()["inside"]["shade"][family]
+def inside_shade() -> float:
+    """The share of its rock's light a dark copy keeps: one for every rock and every
+    channel, which leaves the picture's saturation as it was."""
+    return load_sheet()["inside"]["share"]
 
 
 def ossuary_rules() -> Dict[str, Dict[str, float]]:
