@@ -3,7 +3,7 @@
 Written by the lead, whole each time ([`AGENTS.md`](AGENTS.md), "The lead"). History is in git.
 
 ## Written
-2026-12-26, about 22:15, on master `2d7c8286` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
+2026-12-26, about 23:40, on master `62cb4674` plus docs. Last batch: over `6ac2677d`, whole corpus 47 of 47,
 gate 889 passed, full 9017 passed and 6 failed, all six mended. The next batch covers everything merged after it.
 
 The target is [the first release](GOALS.md#first-release); [`ROADMAP.md`](ROADMAP.md#first-release)
@@ -21,17 +21,19 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | 497 task 20 | frames along a passage, merged in `2812d55c` | in the next batch |
 | 497 tasks 10, 12, 19 and 500 task 17 | blocks, platforms, pillars, the ruin's roof and nine liquids, merged in `fdff20fa` | in the next batch |
 | 493 task 8, 494 task 13 | roof strips, stair undersides, sills, stair rails, twin doorways, merged in `2d7c8286` | in the next batch |
-| 497 tasks 14 and 15 | stone round every drop, step fronts, timber posts, iron frames on `agent/s497rim`; pictures accepted | records now; merge it, then the batch |
+| 497 tasks 14 and 15 | stone round every drop, step fronts, timber posts, iron frames, merged in `62cb4674` | in the next batch |
+| [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) task 1 | a worker on `agent/s492timed` | merge it before the batch |
+| The unused stock textures | a worker on `agent/oldstock`; changes no build | merge it before the batch |
+| A look for faults | twelve fresh dungeons of `62cb4674`, run `fresh1227`, script `.claude/orchestrator/look3.js` | sort what it finds before the second blind look |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is re-pointed by 502 task 6: the rock doorways are in |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The branches above land one at a time, in that order. One worker runs; the art session's work is handed in.
-2. 492 task 1 when no branch that changes builds is out.
-   Then a small change the owner asked for on 26 December: the stock textures no build draws (about 75 of the 117 in
-   `assets/textures/kenney-retro-fantasy/`) go. The rest go once cities and open country are painted: both still draw them, and some geometry reads them.
+1. No branch that changes a build is out. The two small ones above go in, then the batch runs over everything, at night.
+2. Of the stock textures in `assets/textures/kenney-retro-fantasy/` only those no build draws go now.
+   The rest go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
    both throne looks (426.2, 427.3) don't draw the eye to the throne, which stands off the middle. That goes with the throne fixes 426.2 and 427.1.
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
