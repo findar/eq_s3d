@@ -268,3 +268,51 @@ def test_a_door_step_reads_the_wall_back_on_the_box():
         slots=[(3.0, 3.0, 0.0, 0.5)], seed=692)
     assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                 if b.rule == "lip"]
+
+
+@pytest.mark.parametrize("depth", [3.0, 2.0])
+def test_a_hair_at_a_clovers_pinch_moves_no_floor(depth):
+    """S-433: a clover's two left leaves cross 0.2 u past a slot's side. At 3 H deep the slot's
+    corner holds 0.005 u2 of floor past the crossing, which the weld dropped ("off the floor").
+    At 2 H the slot's line cut 0.013 u2 off the pinch's tip, the slit pass filled it, and the
+    whole pinch went with it (a pinch 0.64 of the leaf's reach, a leaf 0.41 beyond the middle)."""
+    from generators.shape_templates import reading, template
+    shape = list(template("clover").corners())[20]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="facet", h=5.0, w_h=17.0, aspect=17.0 / 14.0, across=False,
+        height_h=3.0, finish_t=0.0, doors=[("E", 0.5)], slots=[(2.0, depth, 0.0, 0.0)], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule not in KNOWN]
+    w, d = box[2] - box[0], box[3] - box[1]
+    res = min(w, d) / 120
+    read = reading(shape, outline.contains_grid(np.arange(box[0] + res / 2, box[2], res),
+                                                np.arange(box[1] + res / 2, box[3], res)), w, d)
+    assert read.holds, read
+
+
+def test_a_shaved_tooth_leaves_no_lip_by_a_door():
+    """S-388-Req-1: the wander dented a dog bone's N wall past its corner door, ``_door_steps``
+    put one point back on the plane, and the tooth of floor it left was then shaved off: the
+    wall stood 4 u along in the band ("lip"). Such a room wanders less."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[17]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=9.0, w_h=14.0, aspect=14.0 / 12.0, across=False,
+        height_h=2.8270185183963985, finish_t=0.9441872737361374, doors=[("N", 0.0)],
+        slots=[(1.5, 1.5, 0.0, 0.0)], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule == "lip"]
+
+
+def test_a_slots_hair_refuses_no_cut():
+    """S-433: a dog bone's slot keeps 0.005 u2 of floor in its corner (``outline._weld``). The
+    corner cut and the shave dropped it as a cell with no area, read the pinhole it left, and
+    refused every cut of the room: two fingers of floor stayed ("sliver")."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[1]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=6.0, w_h=26.0, aspect=26.0 / 19.4807621314976,
+        across=False, height_h=7.789205733934408, finish_t=0.0, doors=[("W", 0.6091640044040808)],
+        slots=[(3.909407111388593, 3.551574225453228, 0.8651391941715283, 0.68)], seed=3053)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule in ("sliver", "slot_floor")]
