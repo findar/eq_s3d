@@ -30,6 +30,8 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 ## Next
 1. The branches above land one at a time, in that order. Two workers run; the art session's work is handed in.
 2. 492 task 1 when no branch that changes builds is out.
+   Then a small change the owner asked for on 26 December: the stock textures no build draws (about 75 of the 117 in
+   `assets/textures/kenney-retro-fantasy/`) go. The rest go once cities and open country are painted: both still draw them, and some geometry reads them.
 3. A batch over them, a new look for faults on fresh dungeons, the second blind look (498 task 4) and the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);
