@@ -1380,3 +1380,41 @@ def test_the_underside_of_a_spiral_turns_gently(spec):
     assert len(pairs) > len(normals) / 2
     assert worst <= 25.0
     assert low >= -1e-3
+
+
+def test_a_dungeons_spiral_keeps_its_headroom():
+    """S-493-Req-8: the eased underside is the slab of the turn above, so it may not rise
+    through that turn's treads. Cave, seed 3: a three-turn spiral with little to spare."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    plan = ZonePlan(name="sw", zone_type="dungeon", layout="graph", room_count=16,
+                    dungeon_theme="cave").validate()
+    spec = plan_to_spec(plan, seed=3)
+    cor = next(c for c in spec.corridors if c.id == "corr_11")
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    assert lay.spiral and lay.turns > 1
+    mb = build_mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    faces = np.array([[(v.x, v.y, v.z) for v in (mb.vertices[p.v1], mb.vertices[p.v2],
+                                                 mb.vertices[p.v3])] for p in mb.polygons])
+    centres = faces.mean(axis=1)
+    faces = faces[(centres[:, 0] > x0) & (centres[:, 0] < x1)
+                  & (centres[:, 1] > y0) & (centres[:, 1] < y1)]
+    normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+    treads = faces[(normals[:, 2] > 0) & (np.ptp(faces[:, :, 2], axis=1) < 1e-6)]
+    weights = np.array([(a, b, 8 - a - b) for a in range(1, 7) for b in range(1, 8 - a)]) / 8
+    points = np.einsum("wc,tcx->twx", weights, treads).reshape(-1, 3)
+    under = faces[normals[:, 2] < -1e-6]
+    a, ab, ac = under[:, 0], under[:, 1] - under[:, 0], under[:, 2] - under[:, 0]
+    area = ab[:, 0] * ac[:, 1] - ab[:, 1] * ac[:, 0]
+    low = math.inf
+    for point in points:
+        off = point[:2] - a[:, :2]
+        s = (off[:, 0] * ac[:, 1] - off[:, 1] * ac[:, 0]) / area
+        t = (ab[:, 0] * off[:, 1] - ab[:, 1] * off[:, 0]) / area
+        z = a[:, 2] + s * ab[:, 2] + t * ac[:, 2] - point[2]
+        over = z[(s >= 0) & (t >= 0) & (s + t <= 1) & (z > 1e-6)]
+        low = min(low, over.min(initial=math.inf))
+    assert low >= AGENT.player_height
+

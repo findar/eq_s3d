@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, List, Tuple
 
+import numpy as np
+
 if TYPE_CHECKING:
     from ..geometry import StairLayout
 
@@ -258,49 +260,45 @@ def _vwall_sloped(mb, p, q, lo, hi_p, hi_q, n, wall_mat, run=None):
 #: (radians): a screw is steeper the nearer its middle, and one face from the newel to the
 #: stairwell's square shows that as two faces leaning by turns (S-493-Req-8).
 SOFFIT_BAND_TURN = math.radians(21.0)
-#: How far apart in lean (radians) the steepest and the gentlest stretch of a spiral's
-#: underside are at the newel, where its flights and landings show most.
-SOFFIT_LEAN_TURN = math.radians(18.0)
+#: The angle round the newel over which a spiral's underside eases from one lean into the
+#: next: its planned lid turns sharply at each end of a flight.
+SOFFIT_EASE = math.radians(63.0)
 #: The least lintel (u) between a spiral's underside, which leans, and the level ceiling of
 #: its doorway, so that the two never meet on an edge.
 SOFFIT_LINTEL = 0.5
 
 
-def _spiral_soffit(lid, wedges, first: float, end: float, newel: float):
-    """The underside of a spiral over its stair: ``(under, steep, gentle)``, its height at an
-    angle and the most and least it falls a radian. It is ``spiral_lid`` raised where that
-    lid's flights and landings would turn it sharply at the newel: it falls no faster than
-    ``steep`` and never slower than ``gentle``, ``SOFFIT_LEAN_TURN`` apart in lean there.
-    It stands nowhere lower than the lid, and at each doorway at least ``SOFFIT_LINTEL``
-    over the level ceiling."""
+def _spiral_soffit(lid, wedges, first: float, end: float):
+    """The underside of a spiral over its stair: ``(under, steepest)``, its height at an
+    angle and the most it falls or climbs a radian. It is ``spiral_lid`` averaged over
+    ``SOFFIT_EASE``, so its lean changes a little from wedge to wedge and not all at once
+    where a flight meets a landing, then raised to stand nowhere lower than the lid, and at
+    each doorway at least ``SOFFIT_LINTEL`` over the level ceiling."""
     angles = sorted({phi for a, b, _z in wedges if first - 1e-9 <= a and b <= end + 1e-9
                      for phi in (a, b)})
-    drop = lid(angles[0]) - lid(angles[-1])
-    # Read from the high end down, whichever way the stair is walked.
-    order = angles if drop > 0 else angles[::-1]
-    lean = math.atan(abs(drop) / (angles[-1] - angles[0]) / newel)
-    steep = newel * math.tan(lean + SOFFIT_LEAN_TURN / 2)
-    gentle = newel * math.tan(lean - SOFFIT_LEAN_TURN / 2)
-    heights = [lid(phi) for phi in order]
-    heights[0] += SOFFIT_LINTEL
-    heights[-1] += SOFFIT_LINTEL
-    for k in range(1, len(order)):
-        heights[k] = max(heights[k], heights[k - 1] - steep * abs(order[k] - order[k - 1]))
-    for k in range(len(order) - 2, -1, -1):
-        heights[k] = max(heights[k], heights[k + 1] + gentle * abs(order[k + 1] - order[k]))
-    at = dict(zip(order, heights))
-    return at.__getitem__, steep, gentle
+    planned = [lid(phi) for phi in angles]
+    # Past each end the lid is carried straight on (turned about its end point), so the
+    # average does not sag or swell there.
+    at_angle, height = np.array(angles), np.array(planned)
+    spread = np.concatenate([2 * at_angle[0] - at_angle[:0:-1], at_angle,
+                             2 * at_angle[-1] - at_angle[-2::-1]])
+    carried = np.concatenate([2 * height[0] - height[:0:-1], height,
+                              2 * height[-1] - height[-2::-1]])
+    around = np.linspace(-SOFFIT_EASE / 2, SOFFIT_EASE / 2, 65)
+    eased = [float(np.interp(phi + around, spread, carried).mean()) for phi in angles]
+    lift = max([p - e for p, e in zip(planned, eased)]
+               + [planned[k] + SOFFIT_LINTEL - eased[k] for k in (0, -1)])
+    at = {phi: e + lift for phi, e in zip(angles, eased)}
+    steepest = max(abs(at[b] - at[a]) / (b - a) for a, b in zip(angles, angles[1:]))
+    return at.__getitem__, steepest
 
 
-def _soffit_rings(steep: float, gentle: float, newel: float, half: float) -> List[float]:
+def _soffit_rings(steepest: float, newel: float, half: float) -> List[float]:
     """The radii between the newel and the stairwell's square where a spiral's underside is
     cut into bands, spaced so its lean turns evenly from band to band."""
-    inner, outer = math.atan(steep / newel), math.atan(gentle / half)
+    inner, outer = math.atan(steepest / newel), math.atan(steepest / half)
     bands = max(1, math.ceil((inner - outer) / SOFFIT_BAND_TURN))
-    lean = math.atan(math.sqrt(steep * gentle) / newel)     # a middle fall, for the radii
-    middle = math.atan(math.sqrt(steep * gentle) / half)
-    return [math.sqrt(steep * gentle) / math.tan(lean - (lean - middle) * k / bands)
-            for k in range(1, bands)]
+    return [steepest / math.tan(inner - (inner - outer) * k / bands) for k in range(1, bands)]
 
 
 def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
@@ -362,8 +360,8 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     first = _spiral_opening(lane, lay.half)
     end = 2 * math.pi * lay.turns - first
     lid = spiral_lid(lay, height)
-    under, steep, gentle = _spiral_soffit(lid, wedges, first, end, lay.newel)
-    rings = _soffit_rings(steep, gentle, lay.newel, lay.half)
+    under, steepest = _spiral_soffit(lid, wedges, first, end)
+    rings = _soffit_rings(steepest, lay.newel, lay.half)
 
     def spoke(phi):             # the points from the newel to the square at ``phi``
         return [spiral_point(lay, phi, r) for r in (lay.newel, *rings)] + [spiral_outer(lay, phi)]
