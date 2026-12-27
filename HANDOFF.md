@@ -43,8 +43,8 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    merged, and has a quick tier behind it: step 500 task 6 went in without one, and GitHub's run found five.
 
 ## Waiting on the owner
-One question: the top edge of platforms, today's or version a (upright stones over a thin slant; sheet `eq_s3d-scratch\s497p\cap_sheet.png`). Version a is in, as `a91ff7bc`: if the answer is today's, revert that commit (it goes clean) and record again.
-Answered yes: the judges of the second blind look start from a session opened in `F:\pictures\look2`, a folder with only the pictures.
+No question is open. The top edge of platforms is settled (2026-12-27): version a, upright stones over a thin slant, which is in as `a91ff7bc`.
+The judges of the second blind look are at work in a session opened in `F:\pictures\look2`, with the owner's yes; the folder goes once their answers are scored.
 One level is ready to load in the client, if the owner wants to: `output/client_light/`, its steps in `INSTALL.txt`.
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
