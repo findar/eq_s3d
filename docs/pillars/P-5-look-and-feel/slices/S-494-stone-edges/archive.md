@@ -14,6 +14,7 @@
 | 8 | `a13729e1` | A panel sits in the bond of its wall. Sides within 4 px of an upright joint: wizard's lair 60 of 81, fortress 17 of 64, temple 25 of 63 before, none after |
 | 11 | `10f1de86` | Round a pillar, a block or a platform in raw rock the picture of the rock runs on, with no upright line at each corner |
 | 12 | `68c9da08`, `4a77d5ac` | A stone doorway is one frame round its opening: no plank under a drop's door, no slanting mouth where a passage turns at once, at least 6 u of wall beside the post. A rock wall's picture goes round its room without a break |
+| 13 | `c5763dda`, `4bf2863c`, `de28c508`, `54f01af4`; recorded in `90130e22` | A far floor no longer takes a doorway's threshold, a stairwell's rail stands whole on its floor, and two doorways side by side share one head |
 
 Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/tasks.md)'s task 6; tasks 3, 10, 4 and 8 in `528259ca`; tasks 11 and 12 in `b07763cd`.
 
@@ -31,6 +32,10 @@ Tasks 1 and 2 merged in `425d81da`, with [step 493](../S-493-roofs-match-walls/t
    places a picture by the wall's (a panel) reads the start from the face it lies on, not from the side.
 
 10. 2026-12-26 (task 11): only what stands in a room of raw rock, earth or ice has its picture run round; `_add_solid` is told by its caller, so steps, islands and door frames stay laid by the world.
+11. A stairwell's rail stands half a post in from the drop, on the higher floor. On the narrowest railed
+   stair the planner makes, the free width beside it goes from 7.85 u to 7.52 u, over the 6 u lane minimum.
+12. Each lane's ceiling ends at the plane between the lanes, not at the moved rail, so a second clear
+   ridge on the plane keeps anyone off the strip of the rail's top between them.
 
 ## Follow-ups
 
