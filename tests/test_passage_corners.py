@@ -189,6 +189,7 @@ def test_a_long_level_passage_is_cut_along_both_roof_edges(monkeypatch):
     rooms = {r.id: r for r in spec.rooms}
     cor = next(c for c in spec.corridors if c.id == "corr_2")
     assert cor.wall_material.startswith(INSIDE_PREFIX) and cor.rough == 0
+    cor.frames = ""                         # a frame's head would stop the rays that look
     cut, plain = _with_and_without(spec, monkeypatch)
     with_cut, without = _triangles(cut), _triangles(plain)
     way = [np.array(p, dtype=float) for p in corridor_route(cor, rooms).waypoints]

@@ -164,7 +164,7 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
         assert e["look_stats"] == {k: round(v, 4) for k, v in stats.items()}
         if plain_rock(e["material"]) != e["material"]:      # a rock passage's dark copy
             light = dds_to_rgb(arc.get(spec.materials[plain_rock(e["material"])].texture))
-            assert np.array_equal(rgb, np.rint(light * np.asarray(inside_shade(recipe.family))))
+            assert np.array_equal(rgb, np.rint(light * inside_shade()))
             continue
         assert list(out_of_band(stats, theme_for(e["texture_set"]), recipe.family)) == []
         if factory.cut_frame_wall(e["material"]):
