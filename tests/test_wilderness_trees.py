@@ -255,6 +255,7 @@ def _trees_added_s(tmp_path, spec_at):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_dense_trees_add_at_most_3s(tmp_path):
     seed = 1955208177
     added, diffs = _trees_added_s(tmp_path, lambda level: _spec(seed, level))
@@ -271,6 +272,7 @@ def _huge_spec(seed, level):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_dense_trees_add_at_most_3s_at_huge_with_sites(tmp_path):
     """The same budget on the worst case step 35's Size draws (step 35 task 7): huge,
     with the plan's Sites. Seed 31 draws 12450 x 12900 u, the largest huge of seeds

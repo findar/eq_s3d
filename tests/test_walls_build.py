@@ -12,7 +12,6 @@ bend. Measured 24.7 u over 32 seeds (half of them 24.3 to 25.7, all of them 21.8
 27.4 u with 16 u pieces.
 """
 
-import os
 import sys
 import time
 from pathlib import Path
@@ -146,16 +145,13 @@ def _timed(tmp_path, layout, walls):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_w12_a_shaped_build_stays_within_its_budget(tmp_path):
-    """Req 12.6: at most 10 s over a plain build, the best of two runs each, in CPU time.
-    Alone a rough build costs about 6 s. Under the parallel suite the same work cost 13 s
-    of CPU time (shared caches), which says nothing about the build, so the bar doubles
-    there."""
+    """Req 12.6: at most 10 s over a plain build, the best of two runs each, in CPU time."""
     runs = {"plain": [], "rough": []}
     for k in range(2):
         runs["plain"].append(_timed(tmp_path / f"p{k}", "classic", ""))
         runs["rough"].append(_timed(tmp_path / f"r{k}", "graph", "rough"))
     plain, rough = min(runs["plain"]), min(runs["rough"])
     print(f"\n14 rooms: plain {plain:.2f} s, rough {rough:.2f} s")
-    budget = 20.0 if os.environ.get("PYTEST_XDIST_WORKER") else 10.0
-    assert rough <= plain + budget, runs
+    assert rough <= plain + 10.0, runs

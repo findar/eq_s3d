@@ -88,10 +88,16 @@ def full(tmp_path_factory):
 
 
 @pytest.mark.slow
-def test_full_zone_builds_walks_and_exports(full):
-    res, took = full
-    entries = mz.catalogue()
+@pytest.mark.timed
+def test_full_zone_builds_in_time(full):
+    _res, took = full
     assert took < BUILD_LIMIT_S
+
+
+@pytest.mark.slow
+def test_full_zone_builds_walks_and_exports(full):
+    res, _took = full
+    entries = mz.catalogue()
     assert res.validated and res.reachable == f"{len(entries)}/{len(entries)}"
     assert res.materials == mz.expected_materials(entries)     # each one, and no other
     name = res.name
