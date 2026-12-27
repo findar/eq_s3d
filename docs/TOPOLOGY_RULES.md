@@ -887,6 +887,14 @@ floor = "rock"
 ceiling = "rock"
 ```
 
+A room takes its shape from the style of the finish it drew, and its walls'
+picture from its dungeon's look or its theme. One case changes the shape: a
+room that drew `built` and will wear raw rock, earth or ice is shaped as `hewn`
+(at hewn's built end), with hewn's shapes, floor and roof, so a cave is never a
+mason's box (step 505). Its corridors still go by the finish it drew. A room
+whose walls are laid keeps the style it drew, and so does every room of a plan
+that names one style for the whole zone.
+
 A shipped style also gives the Finish band it serves (`finish = [0, 3]` in
 `[style]`) and how its numbers move across that band (`[tune]`; see
 "Scales"). One style may add a `[tunnel]` table, which says how its

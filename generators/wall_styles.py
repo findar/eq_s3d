@@ -56,6 +56,9 @@ LEAN_LIMIT = 11.5
 TUNABLE: Tuple[str, ...] = ("wobble_h", "fill", "floor_relief_h", "ceiling_spread", "corridor_break")
 #: The texture families that read as laid stone or carpentry, not rock.
 MASONRY: Tuple[str, ...] = ("dressed_stone", "brick", "flagstone", "cobble", "planks", "plaster")
+#: The masonry style, and the one that shapes a masonry room that wears rock
+#: (:func:`geometry_style`).
+BUILT_STYLE, HEWN_STYLE = "built", "hewn"
 #: The texture families a dug corridor's floor keeps (``_apply_look``): ground nobody laid.
 DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth", "ice")
 Band = Tuple[float, float]
@@ -392,6 +395,35 @@ def style_for_finish(value: int, styles: Optional[Mapping[str, WallStyle]] = Non
     raise ValueError(f"no wall style has finish {value}")
 
 
+def worn_material(material: str, surface: str, look: str) -> str:
+    """The name *surface*'s *material* will have once a style's *look* is on it: the one
+    place that says so, for :func:`_apply_look` and for the choice of a room's geometry
+    (:func:`geometry_style`).
+
+    ``rock`` moves masonry onto a ``<set>_rock_<surface>`` material; anything that isn't
+    masonry keeps its own name. ``dug`` moves any made floor too, and leaves only the ground
+    that is already rock or earth (``DUG_GROUND``)."""
+    if look not in ("rock", DUG_LOOK):
+        return material
+    recipe = resolve_recipe(material)
+    if recipe is None:
+        return material
+    if recipe.family not in MASONRY and not (look == DUG_LOOK and recipe.family not in DUG_GROUND):
+        return material
+    return f"{material[: -len(surface) - 1]}_rock_{surface}"
+
+
+def geometry_style(drawn: WallStyle, wall_material: str, styles: Mapping[str, WallStyle]) -> WallStyle:
+    """The style that shapes a room, given the style of the finish it drew and the material
+    its theme gave its walls (S-505-Req-1). A room that drew masonry but will wear raw rock,
+    earth or ice (``recipes.NATURAL``) is no mason's room: it takes the hewn shapes, floor and
+    roof, at hewn's built end. Every other room keeps the style it drew."""
+    if drawn.name != BUILT_STYLE or not _natural_rock(worn_material(wall_material, "wall", drawn.look["wall"])):
+        return drawn
+    hewn = styles[HEWN_STYLE]
+    return replace(hewn.at_finish(hewn.finish[1]), look=drawn.look)
+
+
 def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> None:
     """Give each surface the look its holder's style asks for. ``rock`` moves masonry onto a
     ``<set>_rock_<surface>`` material with the same colour, so a theme's tint carries
@@ -405,18 +437,13 @@ def _apply_look(holders: Sequence[Tuple[object, WallStyle]], spec: ZoneSpec) -> 
     replaced: List[str] = []
     for surface in SURFACES:
         column = f"{surface}_material"
-        rocky = [h for h, style in holders if style.look[surface] in ("rock", DUG_LOOK)]
-        dug = {id(h) for h, style in holders if style.look[surface] == DUG_LOOK}
-        for old in sorted({getattr(h, column) for h in rocky}):
-            recipe = resolve_recipe(old)
-            if recipe is None:
-                continue
-            laid = recipe.family in MASONRY
-            takers = [h for h in rocky if getattr(h, column) == old
-                      and (laid or (id(h) in dug and recipe.family not in DUG_GROUND))]
+        for old in sorted({getattr(h, column) for h, _ in holders}):
+            moved = [(h, worn_material(old, surface, style.look[surface]))
+                     for h, style in holders if getattr(h, column) == old]
+            takers = [h for h, name in moved if name != old]
             if not takers:
                 continue
-            new = f"{old[: -len(surface) - 1]}_rock_{surface}"
+            new = next(name for _, name in moved if name != old)
             if new not in spec.materials:
                 m = spec.materials[old]
                 spec.add_material(new, f"{new}.dds", shader=m.shader, color=m.color,
@@ -582,11 +609,13 @@ def apply_walls_by_finish(spec: ZoneSpec, seed: int,
     """Each room in the style of the finish it drew (``room_scales.draw_room_scales``), and
     wearing the look of the finish its rules hold it to (``room_scales.look_finish``,
     S-436-Req-2): a draw shapes a room, but doesn't give it walls unlike its dungeon's. A
-    record from before S-436 has no look finish and wears its drawn style's look."""
+    record from before S-436 has no look finish and wears its drawn style's look. A room that
+    drew masonry and will wear rock is shaped as hewn (:func:`geometry_style`); its
+    corridors still go by the finish it drew."""
     from .room_scales import LOOK_FINISH
     styles = load_styles()
     records = spec.layout["rooms"]
-    by_room = {}
+    by_room, shapes = {}, {}
     for room in spec.rooms:
         record = records[room.id]
         style = style_for_finish(record["scales"][FINISH], styles)
@@ -594,7 +623,8 @@ def apply_walls_by_finish(spec: ZoneSpec, seed: int,
         if look is not None:
             style = replace(style, look=style_for_finish(look, styles).look)
         by_room[room.id] = style
-    _draw_rooms(spec, by_room, seed, extra_doors, PLAN_RULES)
+        shapes[room.id] = geometry_style(style, room.wall_material, styles)
+    _draw_rooms(spec, by_room, seed, extra_doors, PLAN_RULES, shapes=shapes)
 
 
 def _race_roof(race: str, seed: int, room_id: str
@@ -662,7 +692,8 @@ def _lighten_insides(spec: ZoneSpec) -> None:
 
 
 def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
-                extra_doors: Optional[Mapping[str, Dict[str, list]]], name: str) -> None:
+                extra_doors: Optional[Mapping[str, Dict[str, list]]], name: str,
+                shapes: Optional[Mapping[str, WallStyle]] = None) -> None:
     """Draw each room's Outline, last, once every door is known. Only ``room.outline``
     and the sidecar record change, so a style can't move a layout. Each room draws from
     its own stream, so one room's shape can't shift another's. ``extra_doors`` is room id
@@ -670,7 +701,10 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
 
     The corridors' transitions and route lines come first (step 263): a door is cut where
     its corridor's line crosses the wall (``geometry._corridor_openings``), so a room's
-    Throats are drawn on the doors as built. Neither reads an Outline."""
+    Throats are drawn on the doors as built. Neither reads an Outline.
+
+    ``styles`` is each room's style, for its look and its corridors. ``shapes`` is the style
+    that shapes it where that differs (:func:`geometry_style`), else ``styles``."""
     records = spec.layout["rooms"]
     _lighten_insides(spec)
     # A saved zone dressed again keeps its passages without frames, if it had none (step 497).
@@ -678,7 +712,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     corridors = draw_transitions(spec, styles, seed)
     race_roofed = set()
     for room in spec.rooms:
-        style = styles[room.id]
+        style = (shapes or styles)[room.id]
         height = body_height(room_race(spec, room))     # its District's race, else the zone's
         rng = random.Random(f"{seed}:{room.id}")
         record = records.get(room.id, {})

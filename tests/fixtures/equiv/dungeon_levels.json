@@ -10,16 +10,16 @@
   },
   "seed": 6
  },
- "seconds": 3.4,
+ "seconds": 6.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "8f4b8ace7d09f25c",
+ "planned": "f25e5a208cd78322",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "3810/3981/13901",
+  "faces": "3595/3766/13394",
   "failed": [],
-  "detail": "fa9ba4c110485bac"
+  "detail": "9d5592b1f33733d2"
  },
  "format": {
   "passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_levels.attach.json": {
-   "attachments": "b98d187fd0641895",
+   "attachments": "f794b78bbdc596b9",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_levels.eqg": {
@@ -47,17 +47,17 @@
    "mine_delve_floor.dds": "71769551c5baf078",
    "mine_delve_ceiling.dds": "e967bb38b3eafdb9",
    "liquid_dark_water.dds": "6d535f2d714746da",
-   "ter_dungeon_levels.lit": "35398122df09f256",
+   "ter_dungeon_levels.lit": "2fc3a4052d557987",
    "inside_mine_delve_ceiling.dds": "734220edfe4a8835",
    "inside_mine_delve_wall.dds": "4f283e56cb656126",
-   "ter_dungeon_levels.ter": "d7f9c5af86e2e4b8",
+   "ter_dungeon_levels.ter": "f02c16aa753ba1de",
    "liquid_dark_water.txt": "e3221fcf6b51c357",
    "liquid_lava.txt": "49bc4a98bf69d8a0",
    "dungeon_levels.zon": "e4d1e93b30328577",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
-   "(the archive)": "9e64d67ea820f38c"
+   "(the archive)": "8b4c5b02de587e2e"
   },
-  "dungeon_levels.glb": "e19e186a64e08071",
+  "dungeon_levels.glb": "7a638bf6a760ea8c",
   "dungeon_levels.rooms.json": {
    "recipe": "1c46a9ad545042ab",
    "rooms": "4f53cda18c2baa0c",
@@ -74,12 +74,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "2b46443e9950a643",
    "materials": "5cf4caaf3cc58ff7",
-   "rooms": "f2032f7d75cb2350",
+   "rooms": "127726def604b9bc",
    "corridors": "c7757390e599beae",
    "lights": "a99a29c339bc8c48",
    "regions": "0e426b7c2797ce12",
    "gates": "4f53cda18c2baa0c",
-   "layout": "0b8c6eedf7b48df7",
+   "layout": "788a4b5ccc061c3e",
    "decor": "30a0924a3360be68",
    "decor_seed": "5cf4e26bd3d87da5",
    "rooms_seed": "482d9673cfee5de3",
@@ -97,17 +97,17 @@
   "dungeon_levels.zone.json": {
    "name": "94a328d92999153f",
    "bounds": "b2cf2fa599baacc1",
-   "metrics": "94d54e4ef3ba3f99",
+   "metrics": "62cfe17d5e5248a7",
    "lights": "54e93552a9472439",
    "regions": "ddc6e155c1b993d5",
    "rooms": "9a7b803ff1929cc8",
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1a8897f2e7244e01",
+   "textures": "ba576b0e1ab37a3f",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "c4b43ce461508717",
-   "layout": "a60c93ac2fc013e1"
+   "layout": "641bb577c5d23814"
   }
  }
 }

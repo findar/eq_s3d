@@ -9,7 +9,7 @@ Expected merges into master: 3.
 
 ## Tasks
 
-- [ ] 1. A rock room is never a box
+- [-] 1. A rock room is never a box
   - Card: [cards/01-no-box.md](cards/01-no-box.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/wall_styles.py`, `tests/test_rock_rooms.py` (new), docs/TOPOLOGY_RULES.md (the lines on a room's walls); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
