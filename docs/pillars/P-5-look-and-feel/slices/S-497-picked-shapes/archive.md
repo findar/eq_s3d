@@ -28,6 +28,9 @@ Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b
 12. **A long level passage has frames across it, way a** (the owner's pick, 2026-12-26): stone at even steps, like the frames at the doors, and wooden pit props where a tunnel is dug. It breaks the length up the most of the five.
 13. **What a shape is cut from is `generators/stonework.py`** (`stone_of`, `dressed_of`; task 11). A rail's flat tops lie under a clear ridge and are no floor: a check that reads up-facing faces as floor leaves them out.
 14. **Where a passage's frames stand is worked out from the plan** (`generators/shapes/passage_frames.py`, task 20), never stored. A check that measures walls or floors leaves them out by where they stand, not by material: doorways wear the same ones.
+15. **Whole stones have one exception** (task 10): a shape cut from the floor wears a running-bond picture, so a face of more than one course has half stones at its ends on alternate courses.
+16. Between iron walls (for rails also a laid floor between ice walls) a shape is cut from the floor's stone (`doorway_<floor>_wall`), never the door frame's, and no shape takes a passage's dark copy of a rock (tasks 10 and 12).
+17. A pillar's brick is measured on the wall's recipe picture even in a placeholder build, so its shape is the painted build's (task 19); such a build paints more pictures.
 
 ## Follow-ups
 
