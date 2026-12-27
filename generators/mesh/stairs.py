@@ -261,7 +261,12 @@ def _vwall_sloped(mb, p, q, lo, hi_p, hi_q, n, wall_mat, run=None):
 #: stairwell's square shows that as two faces leaning by turns (S-493-Req-8).
 SOFFIT_BAND_TURN = math.radians(21.0)
 #: The angle round the newel over which a spiral's underside eases from one lean into the
-#: next: its planned lid turns sharply at each end of a flight.
+#: next: its planned lid turns sharply at each end of a flight. Bounded on both sides by
+#: the underside's picture, which may be drawn out by a fifth at most
+#: (``test_the_underside_of_a_spiral_is_the_walls_stone_and_unbroken``): at 56 degrees the
+#: lean still changes fast enough to draw one face of the descending spiral out 1.26 times,
+#: and at 70 the longer average needs more lift over the lid, which draws one face of each
+#: spiral out past 1.2 (1.24, 1.21). 63 gives 1.20. Run that test before moving it.
 SOFFIT_EASE = math.radians(63.0)
 #: The least lintel (u) between a spiral's underside, which leans, and the level ceiling of
 #: its doorway, so that the two never meet on an edge.

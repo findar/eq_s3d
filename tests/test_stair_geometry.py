@@ -31,10 +31,10 @@ from tests.pbt_helpers import scaled
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
-from generators.geometry import (AUTO_STAIRS, MIN_LANE, RAIL_COPING_W, RISER_CAP,
+from generators.geometry import (AUTO_STAIRS, MIN_LANE, RAIL_COPING_W, RAIL_POST_W, RISER_CAP,
                                  TREAD_DEPTH, _overlap_area, _room_rects, build_mesh,
                                  corridor_body_h, lane_edges, stair_layout, stair_plan, spiral_lid, spiral_point)
-from generators.semantics import DEFAULT_RACE_HEIGHT
+from generators.semantics import DEFAULT_RACE_HEIGHT, corridor_size
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -79,8 +79,43 @@ def stair_spec(rise, run, width=40.0, height=50.0, *, along_x=True,
 
 
 def rail_half_width(cor):
-    """How far a stairwell's rail reaches into each lane."""
-    return RAIL_COPING_W / 2 * corridor_body_h(cor.height) / DEFAULT_RACE_HEIGHT
+    """The most a stairwell's rail reaches from the plane between its lanes, which is into
+    the higher lane: it stands half a post in, on the higher floor, so its coping reaches
+    that and half its own width (S-494-Req-8). Into the lower lane it reaches less, but which
+    lane is the higher differs from rail to rail, so the bound holds on both sides of the
+    plane. ``test_the_narrowest_railed_stair_keeps_its_free_width`` measures the built rail."""
+    return (RAIL_POST_W + RAIL_COPING_W) / 2 * corridor_body_h(cor.height) / DEFAULT_RACE_HEIGHT
+
+
+def test_the_narrowest_railed_stair_keeps_its_free_width(monkeypatch):
+    """S-494-Req-8: the rail stands on the higher floor, so it takes more of that lane than a
+    centred one did. On the narrowest railed stair the planner makes (the smallest race's
+    corridor on a leg that only just holds two lanes, stock's narrowest), each lane keeps
+    ``MIN_LANE`` beside the built rail."""
+    import generators.geometry as geo
+    import generators.shapes.stairs as stairs
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "railed")    # stair_layout's own
+    built = []
+    draw = geo.MeshBuilder._well_rail
+
+    def recorded(mb, *args):
+        first = len(mb.polygons)
+        draw(mb, *args)
+        built.extend(mb.vertices[i] for p in mb.polygons[first:] for i in (p.v1, p.v2, p.v3))
+
+    monkeypatch.setattr(geo.MeshBuilder, "_well_rail", recorded)
+    width, height = corridor_size("kobold")
+    spec = stair_spec(30.0, 16.7, width, height)
+    cor = spec.corridors[0]
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    assert lay.well == "railed" and not lay.cramped
+    assert lay.lane == pytest.approx(geo.least_lane(width / 2, height), abs=0.05)
+    build_mesh(spec)
+    um = lane_edges(lay)[1]
+    off = [(v.x if lay.along_x else v.y) - um for v in built]
+    assert off and max(-min(off), max(off)) <= rail_half_width(cor) + 1e-6
+    assert lay.lane - max(off) >= geo.MIN_LANE and lay.lane + min(off) >= geo.MIN_LANE
 
 
 class Mesh:
