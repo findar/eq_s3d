@@ -43,6 +43,8 @@ class CutStone(NamedTuple):
     across: float
     deep: float
     hewn: bool = False
+    slant: float = 0.0      # the share of a moulded cap's height that slants out under it
+    margin: float = 0.0     # how many pixels inside a stone's joints a plain strip stays
 
     def courses(self, height: float) -> int:
         """How many whole courses a face ``height`` high shows."""
@@ -73,6 +75,7 @@ class Plain(NamedTuple):
 
     per_unit: float
     hewn: bool = True
+    slant: float = 0.45     # a block's cap in a plain picture keeps the longer slant
 
 
 def in_the_plane(corners: Sequence[Point], per_unit: float) -> Tuple[Flat, ...]:
@@ -438,3 +441,33 @@ class StepFront(NamedTuple):
         u1 = u0 + max(1, round(wide / self.long)) * self.along / TILE
         v = self.band / TILE
         return (u1, v), (u1, 0.0), (u0, 0.0), (u0, v)
+
+
+# A cap's slant (step 497 task 21)
+# ---------------------------------------------------------------------------
+
+def plain_strip(low: Sequence[Point], high: Sequence[Point], stone: CutStone) -> List[Face]:
+    """The faces between two rings with a point each, two to a side, as :func:`band` makes them,
+    but plain: each side wears the inside of one stone of the picture, the stone's longer way
+    along the side, so no joint shows. It is for a slant too low to hold a course."""
+    turned = stone.band > stone.along                       # the stone's long way is down the picture
+    long, short = max(stone.along, stone.band), min(stone.along, stone.band)
+    out, count = [], len(low)
+    for i in range(count):
+        a, b = low[i], low[(i + 1) % count]
+        c, d = high[(i + 1) % count], high[i]
+        size = math.dist(a[:2], b[:2]) or 1.0
+        way = ((b[0] - a[0]) / size, (b[1] - a[1]) / size)
+        run = {p: (p[0] - a[0]) * way[0] + (p[1] - a[1]) * way[1] for p in (a, b, c, d)}
+        first, last = min(run.values()), max(run.values())  # the upper ring reaches past the lower
+        along = {p: (run[p] - first) / ((last - first) or 1.0) for p in run}
+        # As much of the stone up and down as the slant is high, at the stone's own size.
+        deep = min(math.dist(a, d) * stone.band / stone.course, short - 2 * stone.margin)
+        for corners in ((a, b, c), (a, c, d)):
+            places = []
+            for point in corners:
+                across = (stone.margin + along[point] * (long - 2 * stone.margin)) / TILE
+                down = (stone.margin + (0.0 if point in (c, d) else deep)) / TILE
+                places.append((down, across) if turned else (across, down))
+            out.append(Face(corners, tuple(places)))
+    return out

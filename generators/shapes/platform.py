@@ -1,6 +1,7 @@
 """The shape of a raised platform and its steps (step 497, style c of the owner's five): sides
-that lean in under a cap one step high, a course of cut stone along the top's edge and along each
-tread's front, and flat step fronts. Hewn from rock the same shape is uneven, with no courses.
+that lean in under an upright cap one step high, a course of cut stone along the top's edge and
+along each tread's front, and flat step fronts. Hewn from rock the same shape is uneven, with no
+courses.
 
 :func:`platform` makes it from its outline, its height, its steps' height and what it wears, and
 :func:`steps` makes the flight up to it.
@@ -15,6 +16,7 @@ from typing import List, NamedTuple, Sequence, Tuple
 from .courses import (CutStone, Face, Flat, Point, at_height, band, corners_of, in_the_plane, level,
                       moved, rough_ring, triangles)
 from .flights import TREAD_DEPTH
+from .courses import plain_strip
 
 #: How far a side leans in under the cap, and so how far dressed steps run back to meet it.
 LEAN = 0.9
@@ -89,7 +91,18 @@ def _body(points: List[Flat], base: float, height: float, riser: float, stone, r
     else:
         waist = at_height(moved(points, -LEAN), cap_under)
     faces = band(at_height(points, base), waist, stone)
-    return faces + band(waist, at_height(points, base + height), stone)
+    return faces + _cap(points, waist, base + height, stone)
+
+
+def _cap(points: List[Flat], waist: List[Point], top: float, stone) -> List[Face]:
+    """The cap over the waist: a short plain slant out to the outline, then upright to the top, so
+    its stones' joints stand. A cap in a plain picture is one band out to the outline."""
+    crown = at_height(points, top)
+    if not isinstance(stone, CutStone):
+        return band(waist, crown, stone)
+    under = waist[0][2]
+    lip = at_height(points, under + stone.slant * (top - under))
+    return plain_strip(waist, lip, stone) + band(lip, crown, stone)
 
 
 def _top(points: List[Flat], z: float, stone, top: Top) -> List[Face]:

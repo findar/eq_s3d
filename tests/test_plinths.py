@@ -19,8 +19,8 @@ from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
 from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import PLINTH
-from generators.shapes.courses import corners_of, moved
-from generators.shapes.plinth import CAP_OUT, MOST_FACES, _dressed_levels, stands_on
+from generators.shapes.courses import CutStone, corners_of, moved
+from generators.shapes.plinth import CAP_OUT, _dressed_levels, most_faces, plinth, stands_on
 from generators.stonework import (DRESSED, FALLBACK_STONE, TIMBER, cut_from_floor, has_rail, pillar_stone,
                                   rail_material, stone_of)
 from generators.textures.recipes import INSIDE_PREFIX, resolve
@@ -113,7 +113,8 @@ def test_closed_every_face_turned_out_and_few(built):
         origin = tri[0][0]
         volume = sum(np.dot(a - origin, np.cross(b - origin, c - origin)) for a, b, c in tri)
         assert volume > 0, (room.id, "the faces point inward")
-        assert len(tri) - _underside(tri, normal, base).sum() <= MOST_FACES, (room.id, len(tri))
+        corners = len(corners_of(feat.plan))
+        assert len(tri) - _underside(tri, normal, base).sum() <= most_faces(corners), (room.id, len(tri))
 
 
 def test_it_leans_and_nothing_shows_the_wall_on_a_laid_floor(built):
@@ -125,6 +126,32 @@ def test_it_leans_and_nothing_shows_the_wall_on_a_laid_floor(built):
         assert set(names) == {spec.materials[stone].name}, (room.id, kind)
         if kind == DRESSED:
             assert spec.materials[room.wall_material].name not in names, (room.id, "wears the wall")
+
+
+@pytest.mark.parametrize("corners", (4, 6, 8))
+@pytest.mark.parametrize("height", (3.0, 5.0))
+def test_a_cap_stands_upright_over_a_short_plain_slant(corners, height):
+    """Its joints stand (task 21): the cap goes out over its lowest fifth, inside the joints of one
+    stone, and is upright above. A block of many corners has that upright ring too, closed."""
+    ring = [(6 * np.cos(2 * np.pi * i / corners), 6 * np.sin(2 * np.pi * i / corners))
+            for i in range(corners)]
+    stone = CutStone(85.0, 43.0, 2.6, 1.3, 1.8, 3.0, 5.0, slant=0.2, margin=7.0)
+    faces = plinth(ring, 0.0, height, stone, None)
+    tri = np.array([f.corners for f in faces])
+    normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    cap = min(max(0.26 * height, 0.8), 1.8, 0.55 * height)
+    side = np.abs(normal[:, 2]) < 0.999
+    upright = side & (tri[:, :, 2] >= height - 0.8 * cap - ON).all(axis=1)
+    assert upright.sum() == 2 * corners and np.abs(normal[upright, 2]).max() < 1e-6, "the cap leans"
+    slant = (side & (np.abs(tri[:, :, 2].max(axis=1) - (height - 0.8 * cap)) <= ON)
+             & (np.abs(tri[:, :, 2].min(axis=1) - (height - cap)) <= ON))
+    assert slant.sum() == 2 * corners, "no slant under the cap"
+    pixels = np.array([f.uv for f in faces])[slant] * 256
+    assert pixels.min() >= 6.99 and pixels[:, :, 0].max() <= 36.01, "a joint on the slant"
+    assert len(faces) - (corners - 2) <= most_faces(corners)
+    edges = Counter((_key(t[i]), _key(t[(i + 1) % 3])) for t in tri for i in range(3))
+    assert all(edges[a, b] == 1 and edges[b, a] == 1 for a, b in list(edges)), "an open edge"
 
 
 def test_no_face_of_it_is_floor_and_the_room_still_walks(built):
@@ -144,7 +171,7 @@ def test_a_very_low_block_still_rises_ring_on_ring(height):
     """Its cap and its foot course never cross, whatever its height: no ring stands under the one
     before it, and two rings at one height are a ledge, which stands further out or in."""
     for corners in (4, 6, 8):
-        levels = _dressed_levels(height, 6.0, corners)
+        levels = _dressed_levels(height, 6.0, corners, 0.2)
         assert levels[0][0] == 0 and levels[-1][0] == pytest.approx(height)
         for (z0, out0), (z1, out1) in zip(levels, levels[1:]):
             assert z1 >= z0 and (z1 > z0 or out1 != out0), levels

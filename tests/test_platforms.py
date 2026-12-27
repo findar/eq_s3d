@@ -18,13 +18,14 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
-from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, feature_top_faces
+from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, feature_top_faces
 from generators.room_context import contexts
 from generators.mesh.features import _add_platform
 from generators.room_features import DAIS, PLINTH
 from generators.shapes.courses import corners_of
-from generators.stonework import DRESSED, stone_of
+from generators.stonework import DRESSED, stone_of, stone_size
 from generators.textures.recipes import resolve
+from generators.textures.sheet import load_sheet
 
 AGENT = AgentModel()
 ZONES = (("wizard_lair", 3), ("lava_forge", 3), ("tomb", 3), ("warren", 1))
@@ -113,6 +114,34 @@ def test_no_side_wears_the_wall_and_the_edge_of_the_top_differs_from_its_middle(
         assert set(names[sides & buried]) <= {floor}, (room.id, "an end in the wall")
         top = (np.abs(tri[:, :, 2] - (room.floor_z + feat.height)) < 0.01).all(axis=1) & (normals[:, 2] > 0)
         assert set(names[top]) == {cut, floor}, (room.id, "a course round the paving")
+
+
+def test_the_cap_stands_upright_over_a_short_plain_slant(zone):
+    """A cap that leans as a whole shows every joint slanting, seen along it (task 21). Over the
+    waist the side goes out over a fifth of the cap's height at most, inside the joints of one
+    stone, and all above that is upright."""
+    spec, _ter = zone
+    slant = load_sheet()["blocks"]["cap_slant"]
+    margin = load_sheet()["blocks"]["plain_margin"]
+    for room, feat, tri, uv, _names in _platforms(spec):
+        kind, stone = stone_of(room.floor_material, room.wall_material, room.door_surround)
+        if kind != DRESSED:
+            continue
+        steps = dais_steps(feat.height)
+        riser = feat.height / (steps + 1 if steps and feat.steps_side else 3)
+        under = room.floor_z + feat.height - riser
+        normals = _normals(tri)
+        # the cap's sides: over the outline, from the waist up, and not level
+        cap = ((tri[:, :, 2] >= under - 0.01).all(axis=1) & (np.abs(normals[:, 2]) < 0.999)
+               & _within(tri.mean(axis=1)[:, :2], corners_of(feat.plan)))
+        low = cap & (tri[:, :, 2].max(axis=1) <= under + slant * riser + 0.01)
+        assert np.abs(normals[cap & ~low, 2]).max() < 1e-3, (room.id, "the cap leans")
+        assert low.any() and (cap & ~low).any(), (room.id, "a slant and an upright")
+        pixels = uv[low] * 256
+        along, band = stone_size(stone)
+        assert pixels.min() >= margin - 0.01, (room.id, "a joint on the slant")
+        assert pixels[:, :, 0].max() <= along - margin + 0.01, (room.id, "a joint on the slant")
+        assert pixels[:, :, 1].max() <= band - margin + 0.01, (room.id, "a joint on the slant")
 
 
 def test_a_step_front_shows_whole_stones(zone):

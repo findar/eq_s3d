@@ -12,13 +12,16 @@ from __future__ import annotations
 import random
 from typing import List, Sequence, Tuple
 
+from .courses import plain_strip
 from ..room_features import DAIS
 from ..zone_spec import RoomSpec
 from .courses import (CutStone, Face, Flat, at_height, band, corners_of, level, moved, narrowest,
                       rough_ring)
 
-#: The most triangles a block has besides its underside.
+#: The most triangles a block of fewer than ``ROUND`` corners has besides its underside.
 MOST_FACES = 44
+#: From this many corners a block has no room in ``MOST_FACES`` for a foot course or a ledge.
+ROUND = 7
 #: How far a cap stands out of the outline at most.
 CAP_OUT = 0.45
 
@@ -57,16 +60,23 @@ def plinth(outline: Sequence[Flat], base: float, top: float, stone, rng: random.
     return faces + level(points, base, False, stone)
 
 
-def _dressed_levels(height: float, width: float, corners: int) -> List[Tuple[float, float]]:
+def most_faces(corners: int) -> int:
+    """The most triangles a block with ``corners`` corners has besides its underside: a round one
+    has two more a corner, for the upright ring of its lip."""
+    return MOST_FACES + (2 * corners if corners >= ROUND else 0)
+
+
+def _dressed_levels(height: float, width: float, corners: int,
+                    slant: float) -> List[Tuple[float, float]]:
     """The rings of a dressed block as (height over its foot, how far out of the outline), foot to
     top. Two rings at one height make a ledge. No ring stands under the one before it: a very low
-    block's cap takes at most 0.55 of it, and its foot course most of what is left."""
+    block's cap takes at most 0.55 of it, and its foot course most of what is left. The cap goes
+    out over the lowest ``slant`` of its height and is upright above."""
     cap = min(max(0.26 * height, 0.8), 1.8, 0.55 * height)
     foot = min(max(0.18 * height, 0.6), 1.4, 0.6 * (height - cap))
     lean = -min(max(0.12 * width, 0.7), 1.5)
-    if corners >= 7:                        # no room in 44 triangles for more than a lip
-        return [(0, 0), (height - cap, lean), (height, 0.35)]
-    levels = [(0, 0), (height - cap, lean), (height - 0.55 * cap, CAP_OUT), (height, CAP_OUT)]
+    out = 0.35 if corners >= ROUND else CAP_OUT
+    levels = [(0, 0), (height - cap, lean), (height - (1 - slant) * cap, out), (height, out)]
     if corners == 4:                        # a square has room for a foot course
         levels[:1] = [(0, 0), (foot, 0), (foot, -0.25)]
     return levels
@@ -74,9 +84,9 @@ def _dressed_levels(height: float, width: float, corners: int) -> List[Tuple[flo
 
 def _dressed(points: List[Flat], base: float, top: float, stone: CutStone) -> List[Face]:
     """A block of dressed stone, but for its underside."""
-    levels = _dressed_levels(top - base, narrowest(points), len(points))
+    levels = _dressed_levels(top - base, narrowest(points), len(points), stone.slant)
     faces = _stacked(points, base, levels, stone, ledges_as_rings=True)
-    if len(faces) > MOST_FACES:
+    if len(faces) > most_faces(len(points)):
         faces = _stacked(points, base, levels, stone, ledges_as_rings=False)
     return faces
 
@@ -85,12 +95,14 @@ def _stacked(points: List[Flat], base: float, levels, stone, ledges_as_rings: bo
     """A solid through ``levels``, each joined to the next, closed at the top. A ledge is a ring of
     faces, or, where ``ledges_as_rings`` is false, one level face as wide as the wider ring."""
     faces: List[Face] = []
-    for (z0, out0), (z1, out1) in zip(levels, levels[1:]):
+    cap_slant = len(levels) - 3             # the pair of rings the cap goes out between
+    for number, ((z0, out0), (z1, out1)) in enumerate(zip(levels, levels[1:])):
         low, high = moved(points, out0), moved(points, out1)
         if z0 == z1 and not ledges_as_rings:
             faces += level(low if out0 > out1 else high, base + z0, out0 > out1, stone)
             continue
-        faces += band(at_height(low, base + z0), at_height(high, base + z1), stone)
+        join = plain_strip if number == cap_slant and isinstance(stone, CutStone) else band
+        faces += join(at_height(low, base + z0), at_height(high, base + z1), stone)
     height, out = levels[-1]
     return faces + level(moved(points, out), base + height, True, stone)
 

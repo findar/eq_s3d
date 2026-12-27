@@ -133,7 +133,8 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
     numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
     return CutStone(band, along, numbers["course"] * scale, numbers["stretch"],
                     numbers["shortest"] * scale, numbers["stone_across"] * scale,
-                    numbers["stone_back"] * scale)
+                    numbers["stone_back"] * scale, slant=numbers["cap_slant"],
+                    margin=numbers["plain_margin"])
 
 
 def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=()) -> None:
