@@ -33,7 +33,7 @@ from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
 from generators.geometry import (AUTO_STAIRS, MIN_LANE, RAIL_COPING_W, RISER_CAP,
                                  TREAD_DEPTH, _overlap_area, _room_rects, build_mesh,
-                                 corridor_body_h, lane_edges, stair_layout, stair_plan)
+                                 corridor_body_h, lane_edges, stair_layout, stair_plan, spiral_lid, spiral_point)
 from generators.semantics import DEFAULT_RACE_HEIGHT
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
@@ -1336,3 +1336,47 @@ def test_the_underside_of_a_spiral_is_the_walls_stone_and_unbroken(spec):
         size = np.linalg.svd(picture @ np.linalg.inv(surface), compute_uv=False)
         worst = max(worst, 1 / size.min())
     assert worst <= 1.2
+
+
+@pytest.mark.parametrize("spec", [SPIRALS[0], SPIRALS[1], TALL_SPIRALS[0], TALL_SPIRALS[1]],
+                         ids=["up", "down-y", "tall", "tall-down"])
+def test_the_underside_of_a_spiral_turns_gently(spec):
+    """S-493-Req-8: two faces of the underside that share an edge turn by 25 degrees at
+    most, and it stands nowhere lower than the lid its headroom was planned by
+    (``spiral_lid``)."""
+    lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
+    mb = build_mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    lid = spiral_lid(lay, spec.corridors[0].height)
+    centre = np.array(spiral_point(lay, 0.0, 0.0))
+    first = math.atan2(lay.lane, lay.half)      # the angle each doorway spans
+    zero = np.array(spiral_point(lay, 0.0, 1.0)) - centre
+    quarter = np.array(spiral_point(lay, math.pi / 2, 1.0)) - centre
+    edges, normals, low = {}, [], 0.0
+    for p in mb.polygons:
+        c = np.array([(v.x, v.y, v.z) for v in (mb.vertices[p.v1], mb.vertices[p.v2],
+                                                mb.vertices[p.v3])])
+        n = np.cross(c[1] - c[0], c[2] - c[0])
+        mx, my = c[:, :2].mean(axis=0)
+        if not (x0 < mx < x1 and y0 < my < y1 and n[2] < -1e-6 * np.linalg.norm(n)):
+            continue
+        normals.append(n / np.linalg.norm(n))
+        keys = [tuple(np.round(q, 3)) for q in c]
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            edges.setdefault(frozenset((keys[i], keys[j])), []).append(len(normals) - 1)
+        for q in c:
+            off = q[:2] - centre
+            phi = math.atan2(off @ quarter, off @ zero) % (2 * math.pi)
+            # The doorways' ceilings are level, not the underside.
+            height = spec.corridors[0].height
+            if (min(phi, 2 * math.pi - phi) < first + 1e-3
+                    and min(abs(q[2] - lay.from_z - height), abs(q[2] - lay.to_z - height)) < 1e-3):
+                continue
+            last = 2 * math.pi * lay.turns - first + 1e-3
+            turns = [lid(a) for a in (phi + 2 * math.pi * k for k in range(lay.turns)) if a <= last]
+            low = min(low, q[2] - min(turns, key=lambda z: abs(q[2] - z), default=q[2]))
+    pairs = [f for f in edges.values() if len(f) == 2]
+    worst = max(math.degrees(math.acos(min(1.0, float(normals[a] @ normals[b])))) for a, b in pairs)
+    assert len(pairs) > len(normals) / 2
+    assert worst <= 25.0
+    assert low >= -1e-3
