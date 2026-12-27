@@ -188,7 +188,7 @@ DECORATED = {
 # Recorded with S-504/3 (dungeon lamps at half colour), S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors) and S-500/15, S-494/11 and S-502/9 (what stands in rooms): room_4 takes two more pillars.
 # Recorded with step 497 task 20: frames along the long passages, the passage props beside them.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "933226f125a49518ba0e0e81489589416108fc6fd34878ccfa3f839065c221f8")
+        "68ed028366390b112bf5634f58073dc16ea18d58cf5dc9d88cc34c97cf8d76cb")
 
 
 def _spec(fields, seed, decor, name="dec"):
