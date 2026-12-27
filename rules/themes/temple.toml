@@ -17,7 +17,7 @@ rgb = [135, 122, 100]
 words = "sandstone temple wall, relief carvings"
 
 [liquids]
-water = "lake_water"
+water = "sea_water"
 
 [wood]
 painter = "planks"

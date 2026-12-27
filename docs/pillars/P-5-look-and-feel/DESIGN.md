@@ -322,6 +322,10 @@ square mouth, and so does one whose passage turns within `MOUTH_RUN` 1.5 u of th
 the frame's posts ([step 494](slices/S-494-stone-edges/tasks.md)). A breach passage's ceiling ends at the rim's face (`_trim_breach_head`), so no gap
 shows under the broken wall ([step 392](slices/S-392-dug-mouths/tasks.md)).
 
+A long, straight, level stretch of a passage has its doorway's frame at even steps (stone about every 48 u, timber pit
+props about every 24 u). Where they stand is worked out from the plan ([`shapes/passage_frames.py`](../../../generators/shapes/passage_frames.py)),
+and props and lamps keep clear of them.
+
 A doorway frame stands only where the rules mean a door. A frame the transition weights draw is
 kept only where an end room's table in
 [`rules/rooms/transitions.toml`](../../../rules/rooms/transitions.toml) says `door = true`.

@@ -115,7 +115,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "43dfe5a2f687db0267007fc58faead75427e06f02c063d095fedb4be7073b10a",
-        "7b0f0cbc7b8c9c9086503dd3344da4e73ad7d5e79e34ed8f15b591170573e858"),
+        "0cadd14c68a2a3e8b6e5deca49bdb944160acb2492ed0b5c86dd5d0387797ed3"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -290,6 +290,7 @@ _GOLDENS = {
 # sandstone, so troll_temple_floor's colour, words and picture move, and nothing else.
 # Recaptured by S-504 task 1: the .zon's lamps as the client reads them, and a dungeon's stored
 # light (.lit); with both turned off the old pin is built.
+# temple_locks (.eqg only) recaptured by S-500/17: the temple's painted floor (troll_temple_floor.dds alone).
 #: Since S-465 a build reads nothing from an install, so a build with one is the build without
 #: (the with-install hashes, here until S-465 task 5, were these).
 GOLDENS = _GOLDENS

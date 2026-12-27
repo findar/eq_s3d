@@ -6,11 +6,11 @@ whole.
 
 | | |
 |---|---|
-| What | 72 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 4 liquids, 256 pixels a side |
+| What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 6 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `8b69aff`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
-| Accepted | 2026-12-23 to 25, by the owner, from the pipeline's contact sheets |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `94c6bab`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
+| Accepted | 2026-12-23 to 26, by the owner, from the pipeline's contact sheets |
 
 [`ledger.json`](ledger.json) says, for each picture, the brief it answers (a fingerprint of the
 slot, its tile size and its layout), the seed and method it was made with, and when it was
@@ -25,10 +25,15 @@ are soft folds of ice drawn by a rule; a painted slab gives only their grain.
 temple's, tomb's and wizard's lair's walls) that solid rock replaced on 2026-12-25: they are kept
 for walls that are built, at the same strength, and neither `pack.toml` nor the ledger names them, so no build draws them.
 
-The liquids are lava, dark water, dark water falling down a shaft, and slime: loops of 8 or 16 still
+Thirteen pictures were mended on 2026-12-26 with nothing painted again: ten of rough rock had a dark patch
+that showed where the picture repeats, now covered with rock from elsewhere in the same picture, and
+three of iron had straight cuts, now joined. The pipeline's `mends.json` says where.
+
+The liquids are lava, slime, dark water and sea water (the pools of the sunken ruin and of the
+temple), and each water falling down a shaft: loops of 8 or 16 still
 pictures, since the game can only flip through pictures. Each starts as a painted slab; its colours and
 its movement are put in by code. One repeat covers 40 units, the size the
-owner picked them at. A zone whose water or slime is another liquid (blood, venom, holy water) still
+owner picked them at. A zone whose water or slime is another liquid (blood, venom, ectoplasm) still
 draws the generator's own.
 
 The mine delve, the warren, the war city and the corrupted sanctum have had pictures of their own since

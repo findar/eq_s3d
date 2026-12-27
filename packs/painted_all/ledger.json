@@ -10,12 +10,12 @@
    "style": "199c88774876d551"
   },
   "cave_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "bc4a74b408b2fca5aeb5fbb1a8dfb7da6d20a0644e7e91f4f63db01c585e93ff",
-   "method": "whole",
+   "method": "whole, mended: 3 spots covered",
    "seed": 1,
-   "sha256": "0d3e0cef4fac5e2c19c197b973729c23432208b7a8f1cf8a0d104fc4bb020196",
+   "sha256": "b54182f325a6209a56646273efa74ab39ea5054367cc781006dd4ca9ac3eed9b",
    "style": "199c88774876d551"
   },
   "corrupted_sanctum_ceiling.png": {
@@ -498,10 +498,10 @@
    "style": "2a4210c035b53b9b"
   },
   "craft_door_iron_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "061c11dc72b7c9e90e484a2fec2fe586371fcffe6cd10f1d148d3b43803a15c7",
-   "method": "recipe",
+   "method": "recipe, mended: 6 cuts joined",
    "paintings": {
     "iron": {
      "avoid": "cobblestones, paving, grass, green leaves, plants, flowers, footprints, tyre tracks, cracks, cracked mud, landscape, horizon, sky, one big shape, deep shadows, border, frame, basket edge, bricks, joints, tiles, rivets, screws, frame",
@@ -584,7 +584,7 @@
     }
    ],
    "seed": 1,
-   "sha256": "7f7ef79ee60c32c5e983787a961e7e43e9aeff3142193e3757e37a77c6bb5c6e",
+   "sha256": "53b7aa9a0aa0a0484c6edb08807df35b6e1f373613a0f8f5aa55173f71e29f55",
    "style": "2a4210c035b53b9b"
   },
   "craft_ossuary_cemented_wall.png": {
@@ -687,12 +687,12 @@
    "style": "199c88774876d551"
   },
   "dungeon_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "f776fda876b679fb7b77df1e19c80c587fe140fb97aabee28193c3e6c0ea7edd",
-   "method": "whole",
+   "method": "whole, mended: 3 spots covered",
    "seed": 1,
-   "sha256": "69209b7a67dc499a52e665d7c86688ea3c2101dbd04347cb062da522c72b6b26",
+   "sha256": "7844da32a9fda31b4a5bdb63c0606584271a37f5c7cab00cf36861fc29cc0c30",
    "style": "199c88774876d551"
   },
   "dungeon_wall.png": {
@@ -750,21 +750,21 @@
    "style": "5dc861e82eba3de0"
   },
   "fortress_rock_floor.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "c6198b0e3ce1dd122b5efba1edbea343ef5dc7333da5edfcd8b4aadd369ac6ee",
-   "method": "whole",
+   "method": "whole, mended: 2 spots covered",
    "seed": 1,
-   "sha256": "156cba133834242afa8bdfb6251d86ddcbd6a124498b19e40867079a37d4ff48",
+   "sha256": "52d75ccb225343137fac7d880878888eb866c1888c6ca22a58543e15ac9b25ba",
    "style": "199c88774876d551"
   },
   "fortress_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "07543dfdb06659e6b9171a3438dc82080abbec4abb2adc41857339c08e6ae526",
-   "method": "whole",
+   "method": "whole, mended: 2 spots covered",
    "seed": 1,
-   "sha256": "6dd63d1e76a6d678642195b3a7406f728a3c7fb537a36b6ca16f969d3941713a",
+   "sha256": "a04c4fdb2325652823f15597111a409f59635c108ce4a9e8c4c4252e03ddd03f",
    "style": "199c88774876d551"
   },
   "fortress_wall.png": {
@@ -794,22 +794,163 @@
    "sha256": "69545f212258cb624c2f3c76af16d688f9563718375316727d39f648292d1d67",
    "style": "5dc861e82eba3de0"
   },
-  "ice_wall.png": {
-   "accepted": "2026-12-25",
+  "ice_rock_floor.png": {
+   "accepted": "2026-12-26",
    "candidate": 0,
+   "fingerprint": "09b6ed352ad950b4c9d4d5fd2b10ed0e9cff61192b44c94ef3823ef8693fb447",
+   "method": "recipe",
+   "paintings": {
+    "frosted_snow": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "packed snow over grey ice, frosted, cloudy, soft mottling, seen from straight above, evenly lit, filling the whole picture"
+    },
+    "lumpy_crust": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "dry crusted volcanic ash ground, faint shallow crinkles, warm dark brown, evenly rough, seen from straight above, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "across": 6,
+     "do": "lay",
+     "of": [
+      "lumpy_crust"
+     ],
+     "seed": 9
+    },
+    {
+     "do": "dye",
+     "keep": 0.1,
+     "rgb": [
+      92,
+      98,
+      108
+     ]
+    },
+    {
+     "do": "even",
+     "to": 0.6
+    },
+    {
+     "by": 0.55,
+     "do": "dim",
+     "keep_as": "rock"
+    },
+    {
+     "across": 6,
+     "do": "lay",
+     "of": [
+      "frosted_snow"
+     ],
+     "seed": 5
+    },
+    {
+     "do": "dye",
+     "keep": 0.1,
+     "rgb": [
+      161,
+      169,
+      179
+     ]
+    },
+    {
+     "by": 0.8,
+     "do": "calm"
+    },
+    {
+     "do": "even",
+     "to": 0.75
+    },
+    {
+     "do": "patches",
+     "follow": 0.65,
+     "parts": 16,
+     "seed": 5,
+     "share": 0.16,
+     "under": "rock"
+    },
+    {
+     "contrast": 5.5,
+     "detail": 2.4,
+     "do": "fit",
+     "rgb": [
+      161,
+      169,
+      179
+     ]
+    }
+   ],
+   "seed": 1,
+   "sha256": "77cc70967639229be34ef10e7c40933ef21ddd13c1ecba997a130c88761e6438",
+   "style": "2a4210c035b53b9b"
+  },
+  "ice_wall.png": {
+   "accepted": "2026-12-26",
+   "candidate": 7,
    "fingerprint": "0d736519354590e419b3befafa8d53782b746be452acdf2430fb43d144e4d1e5",
    "method": "folds",
+   "seed": 31,
+   "sha256": "2056226b36d96591996ef558f7ec16b81b5cb9dd36d1cb5c3bc6abb180224d7a",
+   "style": "2a4210c035b53b9b"
+  },
+  "lava_floor.png": {
+   "accepted": "2026-12-26",
+   "candidate": 0,
+   "fingerprint": "f2b515ea3b8c5fcdb5034cf35424c500c673cfb5d7b98ba3203691e8dc3d80d7",
+   "method": "recipe",
+   "paintings": {
+    "sooty_ash": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "black and brown cinders and soot trodden into dirt, ground texture, evenly rough, seen from straight above, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "across": 6,
+     "do": "lay",
+     "of": [
+      "sooty_ash"
+     ],
+     "seed": 5
+    },
+    {
+     "do": "dye",
+     "keep": 0.4,
+     "rgb": [
+      62,
+      49,
+      42
+     ]
+    },
+    {
+     "by": 0.6,
+     "do": "calm"
+    },
+    {
+     "contrast": 4.6,
+     "detail": 2.3,
+     "do": "fit",
+     "rgb": [
+      62,
+      49,
+      42
+     ]
+    }
+   ],
    "seed": 1,
-   "sha256": "5bac34d2b60203819a6373e3084a5fdcb7c53c75188ae8fa4e3a6a3681e7ce2e",
+   "sha256": "319b91faacac36824e4f04e9cf5a0882a09e23ee5b624d9b97ac6d89a8c4ff2a",
    "style": "2a4210c035b53b9b"
   },
   "lava_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "58e738a2f532bb25b971f267ae2b20860ebaf10b518ecce0c10d9d14428826d6",
-   "method": "whole",
+   "method": "whole, mended: 2 spots covered",
    "seed": 1,
-   "sha256": "ff39a07ac7e3f4a53328646ff82817ad6c56be2d73d409dbe2ebca7032b3efe6",
+   "sha256": "913b9afe14ea74a74429f4437141ab8e3aa7f77becac911e534f793193d8f4d7",
    "style": "199c88774876d551"
   },
   "liquid_dark_water.png": {
@@ -934,6 +1075,82 @@
    "style": "e7ceeca71c12955f",
    "units": 40
   },
+  "liquid_sea_water.png": {
+   "accepted": "2026-12-26",
+   "answers": "liquid_sea_water",
+   "candidate": 0,
+   "fingerprint": "af8b595f1b042c5261cb0f74e7ba43d50650d8058b11046bef22b87e32be8c0e",
+   "frame_ms": 260,
+   "frames": [
+    "liquid_sea_water_f02.png",
+    "liquid_sea_water_f03.png",
+    "liquid_sea_water_f04.png",
+    "liquid_sea_water_f05.png",
+    "liquid_sea_water_f06.png",
+    "liquid_sea_water_f07.png",
+    "liquid_sea_water_f08.png"
+   ],
+   "frames_sha256": [
+    "580480df447977074ef7a973e8f011a562ae67a487c02499f9a3cad7fa4fc4ce",
+    "306ceaea04d1154a6369488eeaf3bd085987b1a13229a0886dcf9c1b1f3c1d3a",
+    "aa01b37c44ac80e8d07f99351f7e5274516b9d9f01d8465ff3cde13fae948110",
+    "5b7ac60d166ff2c74b3b9f8e162386d43b42185a5829fdf8937651a476d431b1",
+    "580480df447977074ef7a973e8f011a562ae67a487c02499f9a3cad7fa4fc4ce",
+    "306ceaea04d1154a6369488eeaf3bd085987b1a13229a0886dcf9c1b1f3c1d3a",
+    "aa01b37c44ac80e8d07f99351f7e5274516b9d9f01d8465ff3cde13fae948110"
+   ],
+   "method": "liquid",
+   "seed": 112,
+   "sha256": "5b7ac60d166ff2c74b3b9f8e162386d43b42185a5829fdf8937651a476d431b1",
+   "style": "a29bb49247644ff8",
+   "units": 40
+  },
+  "liquid_sea_water_fall.png": {
+   "accepted": "2026-12-26",
+   "answers": "liquid_sea_water_fall",
+   "candidate": 0,
+   "fingerprint": "9a06a57211b0ba5892097c512b526ca355cae87eadae9707e1f1b10eddd2fe4a",
+   "frame_ms": 130,
+   "frames": [
+    "liquid_sea_water_fall_f02.png",
+    "liquid_sea_water_fall_f03.png",
+    "liquid_sea_water_fall_f04.png",
+    "liquid_sea_water_fall_f05.png",
+    "liquid_sea_water_fall_f06.png",
+    "liquid_sea_water_fall_f07.png",
+    "liquid_sea_water_fall_f08.png",
+    "liquid_sea_water_fall_f09.png",
+    "liquid_sea_water_fall_f10.png",
+    "liquid_sea_water_fall_f11.png",
+    "liquid_sea_water_fall_f12.png",
+    "liquid_sea_water_fall_f13.png",
+    "liquid_sea_water_fall_f14.png",
+    "liquid_sea_water_fall_f15.png",
+    "liquid_sea_water_fall_f16.png"
+   ],
+   "frames_sha256": [
+    "3904999ec2ddef468c185d3225ee607ed2b049f6285ba4f279473abbeb5a04dd",
+    "fa927640460984dd78f791bd0c4823e698b2f882f9ad5ff6c95616cd09a46f7f",
+    "6c7f891e77958f4131cf4fa7cc46e5c17939f80498e3de401445a54e4a6cf67e",
+    "2cecd4d419072ed72626dcbe9c298174c8f989d7baf3e695078bc7b789c48e0d",
+    "b53271e98d6c448a0f65cdca9d600ac09d39cee716fe9e0e9f9e20345cf338d5",
+    "26d1826631cb92c7919fa2c0204de0e7d876adee3c3d67b1ec621b116e33720a",
+    "c115e1ae5ae429e7de41eef0cd922b5a5735b84bf4c2cdadcaa389bb23c5348d",
+    "b465f72fe6537c92ea2f1c12a911f443454dde0df3cf608af815c8d50fb61ef0",
+    "46c59a9b57e9615dfb0c998ee18944f28d1f7bb45a6fe8001999b40416fb3c5b",
+    "196a116ae8386f5a74dffe6c92f91828fab39b838ff989526a543c652493c386",
+    "9fd2d68d26f22a79302e188b4c7752d859ae898d14fa3fbaddc57704af1ee4f4",
+    "10907a3c0a29ce4f9f9b648c63005a9db9784ff407dcaa9fddd4eb875a461f43",
+    "8c8eec5e8d26649452d9115124e1eac17d6060422e708331f5a8e6802d40b76f",
+    "8cf70b0bbdc193e493fd3cb0107ccbb3dded319776d54d0b157b374327657e23",
+    "e217fab511a04e03d5d9536d6aa392e452d9bcf8d173539cf8e430af84088110"
+   ],
+   "method": "liquid",
+   "seed": 112,
+   "sha256": "06c780333082cd17928014a9cb3415deb44fa8e9a9b18c119755268bfaa6df86",
+   "style": "afcf6c91ca09f883",
+   "units": 40
+  },
   "liquid_slime.png": {
    "accepted": "2026-12-25",
    "answers": "liquid_slime",
@@ -1055,10 +1272,10 @@
    "style": "2a4210c035b53b9b"
   },
   "mine_delve_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "0dbe33b8e3698004e8682068b143c1eff06dca4238fb1f2cec6d13de701caa7f",
-   "method": "recipe",
+   "method": "recipe, mended: 2 spots covered",
    "paintings": {
     "coal": {
      "avoid": "cobblestones, separate stones, pebbles, boulders, paving, cracked mud, cracks, fissures, rivets, layers, bricks, tiles, joints, mortar, plants, grass, leaves, trees, water, sky, landscape, horizon, tunnel, cave opening, tools, people, faces, letters, symbols, deep shadows, black holes, one big shape, one big crack, diagonal, stripes, border, frame",
@@ -1106,7 +1323,7 @@
     }
    ],
    "seed": 1,
-   "sha256": "7c35669bdfcaeb205518583a0a81ecd5fb9069e2b1823c5b8e387638957ca053",
+   "sha256": "3c3a7a038e9bde3fed4c581df3d078e0a3f1121eecbe10bf75af0fe767180703",
    "style": "2a4210c035b53b9b"
   },
   "temple_ceiling.png": {
@@ -1127,6 +1344,51 @@
    "sha256": "ce44d8c4daa121d938540f302e5bd480df985412f319b70e7491c3e9f3176c67",
    "style": "5dc861e82eba3de0"
   },
+  "temple_floor.png": {
+   "accepted": "2026-12-26",
+   "candidate": 0,
+   "fingerprint": "d1e55ee5c8d69d33c19a4a45007d0ccb9d8c5e23dd74d9469c9960ed34d71a4e",
+   "method": "recipe",
+   "paintings": {
+    "stained_sandstone": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "close-up of one flat brown sandstone slab, mottled rust and tan stains, coarse grain, matte, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "do": "built",
+     "of": [
+      "stained_sandstone"
+     ],
+     "seed": 8,
+     "shape": "flagstone"
+    },
+    {
+     "do": "dye",
+     "keep": 0.7,
+     "rgb": [
+      112,
+      94,
+      68
+     ]
+    },
+    {
+     "contrast": 6.4,
+     "detail": 2.8,
+     "do": "fit",
+     "rgb": [
+      112,
+      94,
+      68
+     ]
+    }
+   ],
+   "seed": 1,
+   "sha256": "69e1ac206b05170744aaa51540dd1ba9e3123298f54d9b7973a1f6e8c751da4b",
+   "style": "2a4210c035b53b9b"
+  },
   "temple_frieze_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 0,
@@ -1146,12 +1408,12 @@
    "style": "5dc861e82eba3de0"
   },
   "temple_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "82f274e65e2b8dccd0076a2c2923fc819e6611700d7d82dce88f0f2fbb3e7c0e",
-   "method": "whole",
+   "method": "whole, mended: 1 spots covered",
    "seed": 1,
-   "sha256": "3e0f27f47662aa06e2e286110044dd2e93f4fa6c44fe82deb6c7deb21795af60",
+   "sha256": "f4c81db5ee950eaa0034aa2b32e40673e4fa1818c4535efaeecfc59968107e60",
    "style": "199c88774876d551"
   },
   "temple_wall.png": {
@@ -1208,13 +1470,62 @@
    "sha256": "a95185b966ba80b3b1b27ee2ae6d93da95b3ab0a5d7c10d8c013992c41203f43",
    "style": "5dc861e82eba3de0"
   },
+  "tomb_rock_floor.png": {
+   "accepted": "2026-12-26",
+   "candidate": 0,
+   "fingerprint": "d0232d269327b55b9bb552b1f901fe2a0d20feb48b049070b4cc65c8f6ff2241",
+   "method": "recipe",
+   "paintings": {
+    "worn_bedrock": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "level worn limestone bedrock floor smoothed by feet, shallow dents, dusty, tan, seen from straight above, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "across": 6,
+     "do": "lay",
+     "of": [
+      "worn_bedrock"
+     ],
+     "seed": 5
+    },
+    {
+     "do": "dye",
+     "keep": 0.4,
+     "rgb": [
+      75,
+      66,
+      55
+     ]
+    },
+    {
+     "by": 0.6,
+     "do": "calm"
+    },
+    {
+     "contrast": 5,
+     "detail": 2.4,
+     "do": "fit",
+     "rgb": [
+      75,
+      66,
+      55
+     ]
+    }
+   ],
+   "seed": 1,
+   "sha256": "aea6defa84fe76c7509d991b959c9d10e693be7d1536007c644fa7ba7a623354",
+   "style": "2a4210c035b53b9b"
+  },
   "tomb_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "592fe3bcc14a219f6412e515a5c8da0fcb41e679ce536089b126761c6d7eccd1",
-   "method": "whole",
+   "method": "whole, mended: 1 spots covered",
    "seed": 1,
-   "sha256": "7eaa89d21d77a594dcc72bf33e18580e4138620574e05b91a9bbcddc0ec019ba",
+   "sha256": "259b90fd2dcadb70ae809d120001783523a52f1f7dd17b785ecacb03a501867c",
    "style": "199c88774876d551"
   },
   "tomb_wall.png": {
@@ -1227,10 +1538,10 @@
    "style": "5dc861e82eba3de0"
   },
   "war_city_ceiling.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "9a5a1bb809656db29c2ab81f6f662704fe567e09ecf2bea11827ce5e1b9f8b34",
-   "method": "recipe",
+   "method": "recipe, mended: 2 cuts joined",
    "paintings": {
     "iron": {
      "avoid": "cobblestones, paving, grass, green leaves, plants, flowers, footprints, tyre tracks, cracks, cracked mud, landscape, horizon, sky, one big shape, deep shadows, border, frame, basket edge, bricks, joints, tiles, rivets, screws, frame",
@@ -1295,7 +1606,7 @@
     }
    ],
    "seed": 1,
-   "sha256": "c3baeb707e06136601f6f68cad49cd1541bb2d80393ad26c56dc6214c5024de9",
+   "sha256": "6a76a429a60917803171a0259422351b246ecae24d78b480ad6d694885f91044",
    "style": "2a4210c035b53b9b"
   },
   "war_city_floor.png": {
@@ -1393,10 +1704,10 @@
    "style": "2a4210c035b53b9b"
   },
   "war_city_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
    "fingerprint": "feff49392f94a14cde5c8bf4402ec89976fc5013257e31e661380e2f6ded3e27",
-   "method": "recipe",
+   "method": "recipe, mended: 1 cuts joined; 1 plates levelled",
    "paintings": {
     "iron": {
      "avoid": "cobblestones, paving, grass, green leaves, plants, flowers, footprints, tyre tracks, cracks, cracked mud, landscape, horizon, sky, one big shape, deep shadows, border, frame, basket edge, bricks, joints, tiles, rivets, screws, frame",
@@ -1481,7 +1792,7 @@
     }
    ],
    "seed": 1,
-   "sha256": "0057c8d1b1f3f1e9d3dc96f9b364d24efbc9a3f2c591eb388c4a4905a6156f69",
+   "sha256": "e489b3881b3a8b4f12a1c9fc5ef367f46acbadf8e70173a4531fa29b50439224",
    "style": "2a4210c035b53b9b"
   },
   "warren_ceiling.png": {
@@ -1716,6 +2027,55 @@
    "sha256": "993dcdeb0d9a0a751940f35ccddeb2084b05b9f134e8da295dec76109926113a",
    "style": "5dc861e82eba3de0"
   },
+  "water_floor.png": {
+   "accepted": "2026-12-26",
+   "candidate": 0,
+   "fingerprint": "c68f86d8b89a3fb4b38cd51735dc43903ab1e9b94c3bfc90ddc61a4265024093",
+   "method": "recipe",
+   "paintings": {
+    "silted_slate": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "close-up of one flat slab of dark stone under a thin film of grey silt and mud, matte, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "do": "built",
+     "more": {
+      "grain": 0.9,
+      "wear": 0.7
+     },
+     "of": [
+      "silted_slate"
+     ],
+     "seed": 8,
+     "shape": "flagstone"
+    },
+    {
+     "do": "dye",
+     "keep": 0.4,
+     "rgb": [
+      42,
+      53,
+      49
+     ]
+    },
+    {
+     "contrast": 4,
+     "detail": 2.0,
+     "do": "fit",
+     "rgb": [
+      42,
+      53,
+      49
+     ]
+    }
+   ],
+   "seed": 1,
+   "sha256": "c3f745d15784fd19084cffed37d682e5446574290d9337d383236765ffa1b100",
+   "style": "2a4210c035b53b9b"
+  },
   "water_frieze_wall.png": {
    "accepted": "2026-12-25",
    "candidate": 2,
@@ -1726,12 +2086,12 @@
    "style": "5dc861e82eba3de0"
   },
   "water_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "08d995e46ca0ea66c5657ad4924f259a60dae50f497f9de3395390c28130ce6d",
-   "method": "whole",
+   "method": "whole, mended: 2 spots covered",
    "seed": 1,
-   "sha256": "036c39edf47364b7e54e9dea38df09d480b83fdca2134963305ded12b1a7afe7",
+   "sha256": "62614a362b2ba9b4069e4c0b8811fc60d8b4a082b0e019dfe4092f91850fa018",
    "style": "199c88774876d551"
   },
   "water_wall.png": {
@@ -1789,12 +2149,12 @@
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_rock_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 1,
    "fingerprint": "f402bded28803aa9e14fc9cbefd6b31ced1d00933d5c3764486b5d52342c9f23",
-   "method": "whole",
+   "method": "whole, mended: 3 spots covered",
    "seed": 1,
-   "sha256": "8a5b19d4ae10776ded0631ea2c81fb4b89b0e6d977e357c7258fb82e6a8e427b",
+   "sha256": "5cdd76dd9f27866e60d7ab728d0e9f9c62941c72bd943690c57761be9361d802",
    "style": "199c88774876d551"
   },
   "wizard_lair_wall.png": {

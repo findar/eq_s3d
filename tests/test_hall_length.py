@@ -7,6 +7,7 @@ import copy
 import functools
 import math
 import statistics
+from unittest.mock import patch
 
 import pytest
 
@@ -404,7 +405,10 @@ def _look_459_3():
         # In the light rock, so its corners stay square (S-502) and ``leg_walls`` reads walls.
         cor.wall_material = plain_rock(cor.wall_material)
         mb = MeshBuilder()
-        mb.add_corridor(cor, spec)
+        # The walls alone: a long passage's frames (step 497) stand on them, and are no piece of
+        # them.
+        with patch.object(MeshBuilder, "_add_passage_frames", lambda *a, **k: None):
+            mb.add_corridor(cor, spec)
         out[cid] = (cor.path, leg_walls(mb))
     return out
 

@@ -110,7 +110,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/pillars.py` (new), `generators/shapes/courses.py`, `generators/shapes/tops.py`, `generators/outline.py` (what is new), `generators/mesh/features.py` (`_add_features`, and what is new), `generators/stonework.py`, `generators/textures/matched.py` and `generators/textures/factory.py` (what is new), `generators/mapgeom.py` (`with_solids` only), `analyzer/traverse.py` (`_feature_solids`, `build_walk_surface`, `_clear_at`, `_clear_points` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` (its lists), `tests/test_pillars.py` (new), `tests/test_wall_texel.py`, `tests/pbt_helpers.py`; the corpus and pins, re-recorded
 
-- [ ] 20. Frames along a long passage
+- [x] 20. Frames along a long passage
   - Card: [cards/20-passage-frames.md](cards/20-passage-frames.md)
   - Type: agent · Size: M · Depends: 11, 17
   - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, a field of `PassageContext` in `generators/mesh/context.py`, `_add_rough_leg` and `_add_winding_leg` beside it, the alias in `generators/geometry.py`, and what is new
