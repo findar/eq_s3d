@@ -76,7 +76,8 @@ def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> N
     faces = platform(feat.plan, room.floor_z, feat.height, riser, stone, top, room_rng(room, feat.plan))
     (x0, y0, _), (x1, y1, _) = room.bounds
     walls = ((x0, x1), (y0, y1))
-    _add_stone_faces(mb, faces, material, floor_mat, walls)
+    unseen = [side for side, shows in zip(zip(points, points[1:] + points[:1]), seen) if not shows]
+    _add_stone_faces(mb, faces, material, floor_mat, walls, unseen)
     if flight:
         mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat, walls)
 
@@ -133,18 +134,29 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
     numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
     return CutStone(band, along, numbers["course"] * scale, numbers["stretch"],
                     numbers["shortest"] * scale, numbers["stone_across"] * scale,
-                    numbers["stone_back"] * scale)
+                    numbers["stone_back"] * scale, slant=numbers["cap_slant"],
+                    margin=numbers["plain_margin"])
 
 
-def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=()) -> None:
-    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those that
-    lie in one of ``walls`` (the room's Box, its two x planes and its two y planes): nobody sees
-    them, and in the stone of a door's frame they would read as part of the frame."""
+def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=(), unseen=()) -> None:
+    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those
+    nobody sees: in one of ``walls`` (the room's Box, its two x planes and its two y planes),
+    where in the stone of a door's frame they would read as part of the frame, or on one of the
+    ``unseen`` sides of a platform (its two ends in plan), where in the wall's stone Decor would
+    read them as more wall."""
     for face in faces:
-        hidden = face.on_floor or any(all(abs(c[axis] - at) < 0.05 for c in face.corners)
-                                      for axis, planes in enumerate(walls) for at in planes)
+        hidden = face.on_floor or _in_a_wall(face.corners, walls, unseen)
         mb._add_face(list(face.corners), list(face.uv), _facing(face.corners),
                      floor if hidden else material)
+
+
+def _in_a_wall(corners, walls, unseen) -> bool:
+    """Whether a face with ``corners`` lies whole in a plane of ``walls`` or on a side of
+    ``unseen``."""
+    from ..shapes.courses import to_segment
+    return (any(all(abs(c[axis] - at) < 0.05 for c in corners)
+                for axis, planes in enumerate(walls) for at in planes)
+            or any(all(to_segment(c[:2], a, b) < 0.05 for c in corners) for a, b in unseen))
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:
@@ -475,8 +487,9 @@ def _brick_layer(per_unit: float, found, sides):
 
 def _stone_layer(mb, stone, scale: float):
     """How a laid pillar's foot and cap wear their stone (``stone``: material name, id): a course of
-    whole stones round a block and a slab, one stone over a sloping side, the plain middle of one
-    on a ledge. An iron casing is laid the same, its rivets round."""
+    whole stones round a block, a slab and a sloping side, the plain middle of one on a ledge. A
+    sloping side takes the stones its width asks for at the picture's own shape, so wide and
+    narrow sides show one size. An iron casing is laid the same, its rivets round."""
     from ..shapes.pillars import FOOT, SLAB, HIDDEN, LEDGE
     from .passage.frames import _strip_of
     from ..textures.recipes import frame_params, resolve
@@ -508,12 +521,22 @@ def _stone_layer(mb, stone, scale: float):
             return max(1, round(width / each))
         return max(1, round(width / long))
 
+    def natural(lower, upper, a, b):
+        """How many stones of the picture's own shape go along a sloping side whose longer edge
+        runs from ``a`` to ``b``, by the width half way up it."""
+        middles = [[sum(p[k] for p in edge) / len(edge) for k in range(3)] for edge in (lower, upper)]
+        across = [(b[k] - a[k]) / math.dist(a, b) for k in range(3)]
+        widths = [abs(sum((edge[-1][k] - edge[0][k]) * across[k] for k in range(3)))
+                  for edge in (lower, upper)]
+        stone_long = math.dist(*middles) * along / band        # as the slope is high
+        return max(1, round(sum(widths) / 2 / max(stone_long, 1e-6)))
+
     def lay(number, side):
         c = side.corners
         if side.part in (LEDGE, HIDDEN):
             return level(c)
         low, high = min(p[2] for p in c), max(p[2] for p in c)
-        if side.part not in (FOOT, SLAB):               # sloping: one stone, its wider edge whole
+        if side.part not in (FOOT, SLAB):               # sloping: whole stones, a joint at each end
             lower = [p for p in c if p[2] < (low + high) / 2]
             upper = [p for p in c if p[2] >= (low + high) / 2]
             pair = max((lower, upper), key=lambda q: math.dist(q[0], q[-1]))
@@ -521,8 +544,14 @@ def _stone_layer(mb, stone, scale: float):
             size = math.dist(a, b)
             across = [(b[k] - a[k]) / size for k in range(3)]
             middle = [(a[k] + b[k]) / 2 for k in range(3)]
-            stones = pieces(size, high - low)
-            return [((sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5) * stones * along,
+            stones = pieces(size, high - low) if casing else natural(lower, upper, a, b)
+            clear = 0.0 if casing else numbers["joint_clear"] / 256
+
+            def run(p):
+                """Where ``p`` stands along the side, the longer edge running from 0 to 1."""
+                return sum((p[k] - middle[k]) * across[k] for k in range(3)) / size + 0.5
+            # Laid by the world, so no joint bends; the ends stop inside the end stones' joints.
+            return [(clear + run(p) * (stones * along - 2 * clear),
                      band if p[2] < (low + high) / 2 else 0.0) for p in c]
         size = math.dist(c[0][:2], c[1][:2])
         stones = pieces(size, high - low)

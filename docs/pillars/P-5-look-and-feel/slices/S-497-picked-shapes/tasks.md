@@ -116,7 +116,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, a field of `PassageContext` in `generators/mesh/context.py`, `_add_rough_leg` and `_add_winding_leg` beside it, the alias in `generators/geometry.py`, and what is new
   - Owns: `generators/shapes/passage_frames.py` (new), `generators/mesh/passage/frames.py` (new), those five files, `generators/zone_spec.py` (`CorridorSpec`, `_corridor_dict`), `generators/materials.py` (what is new), `generators/wall_styles.py` (`_draw_rooms`, `_drop_unused` only), `generators/room_context.py` (`corridor_contexts` only), `generators/transitions.py` (`_doorways` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` and `scripts/check_passage.py` (their lists), `tests/test_passage_frames.py` (new), `tests/pbt_helpers.py`, `tests/test_wall_texel.py`, `tests/test_texel_density.py`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/fixtures/material_snapshot.json`; the corpus and pins, re-recorded
 
-- [ ] 21. A platform's cap that stands, and its small slips
+- [x] 21. A platform's cap that stands, and its small slips
   - Card: [cards/21-platform-slips.md](cards/21-platform-slips.md)
   - Type: agent · Size: M · Depends: 10, 12, 15, 19, S-502/10
   - Held: allowed by the lead, in the gap before phase 5's step 5

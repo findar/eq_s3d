@@ -43,6 +43,8 @@ class CutStone(NamedTuple):
     across: float
     deep: float
     hewn: bool = False
+    slant: float = 0.0      # the share of a moulded cap's height that slants out under it
+    margin: float = 0.0     # how many pixels inside a stone's joints a plain strip stays
 
     def courses(self, height: float) -> int:
         """How many whole courses a face ``height`` high shows."""
@@ -67,12 +69,25 @@ class CutStone(NamedTuple):
                      for p in corners)
 
 
+class Sliced(CutStone):
+    """Dressed stone for a face that may be lower than a course, as a block's lip is: such a face
+    shows a slice of a stone, from its top joint down, at the stone's own size, where
+    :class:`CutStone` would squash a whole course into it."""
+
+    __slots__ = ()
+
+    def courses(self, height: float) -> float:
+        """How many courses a face ``height`` high shows: under one, the share of it."""
+        return height / self.course if height < self.course else super().courses(height)
+
+
 class Plain(NamedTuple):
     """A picture at its own size, ``per_unit`` repeats to a unit: the rock a shape is hewn from,
     or a wall's own picture where a zone names no cut stone."""
 
     per_unit: float
     hewn: bool = True
+    slant: float = 0.45     # a block's cap in a plain picture keeps the longer slant
 
 
 def in_the_plane(corners: Sequence[Point], per_unit: float) -> Tuple[Flat, ...]:
@@ -164,6 +179,32 @@ def moved(points: Sequence[Flat], out: float) -> List[Flat]:
     return list(points)
 
 
+def _mitred_sides(points: Sequence[Flat], outs: Sequence[float]) -> List[Flat]:
+    """The outline with its side from corner ``i`` moved ``outs[i]`` outward, each side on its
+    own: the corners are where the moved lines meet."""
+    ring = []
+    for i, corner in enumerate(points):
+        (ax, ay), (bx, by) = _outward(points[i - 1], corner), _outward(corner, points[(i + 1) % len(points)])
+        before, after = outs[i - 1], outs[i]
+        across = ax * by - ay * bx
+        if abs(across) < 0.05:          # the two sides all but run on: move only as both do
+            both = after if before == after else 0.0
+            ring.append((corner[0] + bx * both, corner[1] + by * both))
+        else:
+            ring.append((corner[0] + (before * by - after * ay) / across,
+                         corner[1] + (ax * after - bx * before) / across))
+    return ring
+
+
+def moved_sides(points: Sequence[Flat], outs: Sequence[float]) -> List[Flat]:
+    """:func:`moved` with a distance for each side: ``outs[i]`` is the side from corner ``i``'s."""
+    for share in (1.0, 0.7, 0.45, 0.25, 0.1):
+        ring = _mitred_sides(points, [out * share for out in outs])
+        if _sound(ring, points):
+            return ring
+    return list(points)
+
+
 def narrowest(points: Sequence[Flat]) -> float:
     """The shortest way across the outline, a side to its farthest corner."""
     widths = []
@@ -229,6 +270,34 @@ def band(low: Sequence[Point], high: Sequence[Point], stone, long_stone: float =
             else:
                 uv = tuple((run[p] * stone.per_unit, -p[2] * stone.per_unit) for p in corners)
             out.append(Face(corners, uv))
+    return out
+
+
+def rock_bands(rings: Sequence[Sequence[Point]], per_unit: float) -> List[Face]:
+    """The sides of a shape hewn from the rock, through ``rings`` (the outline at its foot first, a
+    point for each corner): each side's picture runs up over every ring with no break, measured
+    up the slope. Along a side it is laid by the world, from where the side begins on the
+    outline, so it isn't skewed where a ring is drawn in."""
+    count = len(rings[0])
+    foot = [point[:2] for point in rings[0]]
+    begins = [0.0]
+    for i in range(count - 1):
+        begins.append(begins[-1] + math.dist(foot[i], foot[(i + 1) % count]))
+    up = [-rings[0][0][2]]                              # one height round each ring
+    for low, high in zip(rings, rings[1:]):
+        up.append(up[-1] - sum(math.dist(a, b) for a, b in zip(low, high)) / count)
+    out = []
+    for k, (low, high) in enumerate(zip(rings, rings[1:])):
+        for i in range(count):
+            j = (i + 1) % count
+            size = math.dist(foot[i], foot[j])
+            way = ((foot[j][0] - foot[i][0]) / size, (foot[j][1] - foot[i][1]) / size)
+            a, b, c, d = low[i], low[j], high[j], high[i]
+            places = {}
+            for point, ring in ((a, k), (b, k), (c, k + 1), (d, k + 1)):
+                run = begins[i] + (point[0] - foot[i][0]) * way[0] + (point[1] - foot[i][1]) * way[1]
+                places[point] = (run * per_unit, up[ring] * per_unit)
+            out += [Face(three, tuple(places[p] for p in three)) for three in ((a, b, c), (a, c, d))]
     return out
 
 
@@ -438,3 +507,33 @@ class StepFront(NamedTuple):
         u1 = u0 + max(1, round(wide / self.long)) * self.along / TILE
         v = self.band / TILE
         return (u1, v), (u1, 0.0), (u0, 0.0), (u0, v)
+
+
+# A cap's slant (step 497 task 21)
+# ---------------------------------------------------------------------------
+
+def plain_strip(low: Sequence[Point], high: Sequence[Point], stone: CutStone) -> List[Face]:
+    """The faces between two rings with a point each, two to a side, as :func:`band` makes them,
+    but plain: each side wears the inside of one stone of the picture, the stone's longer way
+    along the side, so no joint shows. It is for a slant too low to hold a course."""
+    turned = stone.band > stone.along                       # the stone's long way is down the picture
+    long, short = max(stone.along, stone.band), min(stone.along, stone.band)
+    out, count = [], len(low)
+    for i in range(count):
+        a, b = low[i], low[(i + 1) % count]
+        c, d = high[(i + 1) % count], high[i]
+        size = math.dist(a[:2], b[:2]) or 1.0
+        way = ((b[0] - a[0]) / size, (b[1] - a[1]) / size)
+        run = {p: (p[0] - a[0]) * way[0] + (p[1] - a[1]) * way[1] for p in (a, b, c, d)}
+        first, last = min(run.values()), max(run.values())  # the upper ring reaches past the lower
+        along = {p: (run[p] - first) / ((last - first) or 1.0) for p in run}
+        # As much of the stone up and down as the slant is high, at the stone's own size.
+        deep = min(math.dist(a, d) * stone.band / stone.course, short - 2 * stone.margin)
+        for corners in ((a, b, c), (a, c, d)):
+            places = []
+            for point in corners:
+                across = (stone.margin + along[point] * (long - 2 * stone.margin)) / TILE
+                down = (stone.margin + (0.0 if point in (c, d) else deep)) / TILE
+                places.append((down, across) if turned else (across, down))
+            out.append(Face(corners, tuple(places)))
+    return out

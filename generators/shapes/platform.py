@@ -1,6 +1,7 @@
 """The shape of a raised platform and its steps (step 497, style c of the owner's five): sides
-that lean in under a cap one step high, a course of cut stone along the top's edge and along each
-tread's front, and flat step fronts. Hewn from rock the same shape is uneven, with no courses.
+that lean in under an upright cap one step high, a course of cut stone along the top's edge and
+along each tread's front, and flat step fronts. Hewn from rock the same shape is uneven, with no
+courses.
 
 :func:`platform` makes it from its outline, its height, its steps' height and what it wears, and
 :func:`steps` makes the flight up to it.
@@ -13,8 +14,9 @@ from __future__ import annotations
 from typing import List, NamedTuple, Sequence, Tuple
 
 from .courses import (CutStone, Face, Flat, Point, at_height, band, corners_of, in_the_plane, level,
-                      moved, rough_ring, triangles)
+                      moved, moved_sides, rock_bands, rough_ring, to_segment, triangles)
 from .flights import TREAD_DEPTH
+from .courses import plain_strip
 
 #: How far a side leans in under the cap, and so how far dressed steps run back to meet it.
 LEAN = 0.9
@@ -75,21 +77,35 @@ def platform(outline: Sequence[Flat], base: float, height: float, riser: float, 
     points = corners_of(outline)
     if isinstance(stone, CutStone):
         stone = stone._replace(course=riser)                # the courses meet the steps
-    faces = _body(points, base, height, riser, stone, rng)
+    faces = _body(points, base, height, riser, stone, rng, top.seen)
     faces += _top(points, base + height, stone, top)
     return faces + level(points, base, False, stone)
 
 
-def _body(points: List[Flat], base: float, height: float, riser: float, stone, rng) -> List[Face]:
+def _body(points: List[Flat], base: float, height: float, riser: float, stone, rng,
+          seen: Sequence[bool]) -> List[Face]:
     """The sides: leaning in from the outline up to the cap, and out again to the outline at the
-    top."""
+    top. A side that stands against a wall (not ``seen``) goes straight up it, so no groove runs
+    along the wall."""
     cap_under = base + height - riser
     if stone.hewn:
-        waist = rough_ring(points, -LEAN, cap_under, rng, ROUGH)
-    else:
-        waist = at_height(moved(points, -LEAN), cap_under)
+        waist = _against_walls(rough_ring(points, -LEAN, cap_under, rng, ROUGH), points, seen)
+        return rock_bands([at_height(points, base), waist, at_height(points, base + height)],
+                          stone.per_unit)
+    waist = _against_walls(at_height(moved(points, -LEAN), cap_under), points, seen)
     faces = band(at_height(points, base), waist, stone)
-    return faces + band(waist, at_height(points, base + height), stone)
+    return faces + _cap(points, waist, base + height, stone)
+
+
+def _cap(points: List[Flat], waist: List[Point], top: float, stone) -> List[Face]:
+    """The cap over the waist: a short plain slant out to the outline, then upright to the top, so
+    its stones' joints stand. A cap in a plain picture is one band out to the outline."""
+    crown = at_height(points, top)
+    if not isinstance(stone, CutStone):
+        return band(waist, crown, stone)
+    under = waist[0][2]
+    lip = at_height(points, under + stone.slant * (top - under))
+    return plain_strip(waist, lip, stone) + band(lip, crown, stone)
 
 
 def _top(points: List[Flat], z: float, stone, top: Top) -> List[Face]:
@@ -102,13 +118,27 @@ def _top(points: List[Flat], z: float, stone, top: Top) -> List[Face]:
     faces = []
     for number, face in enumerate(course):
         side = number // 2                                  # two triangles to a side
-        faces.append(face if top.seen[side] else _paved(face.corners, top.paving))
+        if not top.seen[side]:
+            faces.append(_paved(face.corners, top.paving))
+            continue
+        # Where a short side leaves no room for the whole border, show less of the stone.
+        a, b = points[side], points[(side + 1) % len(points)]
+        share = min(1.0, to_segment(inner[side], a, b) / top.border)
+        faces.append(face._replace(uv=tuple((u, v * share) for u, v in face.uv)))
     return faces + [_paved(t, top.paving) for t in triangles(at_height(inner, z))]
 
 
 def _paved(corners: Sequence[Point], per_unit: float) -> Face:
     """A level face wearing the floor's picture, laid by the world as the room's floor is."""
     return Face(tuple(corners), tuple((p[0] * per_unit, -p[1] * per_unit) for p in corners), True)
+
+
+def _against_walls(ring: List[Point], points: List[Flat], seen: Sequence[bool]) -> List[Point]:
+    """``ring`` with the corners of each side of ``points`` that stands against a wall (not
+    ``seen``) set where they are when that side doesn't lean: on the wall's line."""
+    upright = moved_sides(points, [-LEAN if side else 0.0 for side in seen])
+    return [point if seen[i] and seen[i - 1] else (*upright[i], point[2])
+            for i, point in enumerate(ring)]
 
 
 # Steps
@@ -172,14 +202,19 @@ def _laid(corners, stone) -> Face:
 
 def _ends(flight: Flight, ring, high: float, stone, top: Top) -> List[Face]:
     """A step's two ends, over ``ring`` of (away from the platform, height) points fanned from
-    its first."""
+    its first, the reach back into the platform. In cut stone each shows whole stones from there
+    to the step's front, so a joint turns the outer corner with the front's."""
     faces = []
+    back = ring[0][0]
+    long = max(away for away, _z in ring) - back
+    stones = max(1, round(long / top.long))
     for triangle in ((ring[0], a, b) for a, b in zip(ring[1:], ring[2:])):
         for along, turned in ((0.0, False), (flight.width, True)):
             seen = triangle[::-1] if turned else triangle
             corners = tuple(flight.point(away, along, z) for away, z in seen)
             if isinstance(stone, CutStone):
-                uv = tuple((away / top.long * stone.along / 256, (high - z) / flight.riser * stone.band / 256)
+                uv = tuple(((away - back) / long * stones * stone.along / 256,
+                            (high - z) / flight.riser * stone.band / 256)
                            for away, z in seen)
                 faces.append(Face(corners, uv))
             else:
