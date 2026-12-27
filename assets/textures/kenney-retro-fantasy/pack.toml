@@ -16,10 +16,10 @@ may_commit = true
 # How far (0 none, 1 all the way) a tile's mean colour moves toward the material's base colour.
 tint = 0.5
 
-# The pictures that are natural ground or raw rock; every other is built (doors, windows, roofs and
-# timber too). A blend joins two natural materials only.
+# The pictures that are natural ground or raw rock; every other is built.
+# A blend joins two natural materials only.
 natural = [
-    "floor_ground_dirt", "floor_ground_grass", "floor_ground_grass_overlay",
+    "floor_ground_dirt", "floor_ground_grass",
     "floor_ground_sand", "floor_ground_water", "floor_ground_water_green", "wall_rock",
 ]
 
