@@ -189,8 +189,12 @@ DECORATED = {
 # Recorded with step 497 task 20: frames along the long passages, the passage props beside them.
 # Recorded with S-493/8 and S-494/13: a spiral stair's underside is eased.
 # Recorded with step 497 tasks 14 and 15: a rim of cut stone round a drop, step fronts in whole stones.
+# Re-pinned by step 497 task 21: a platform's and a block's cap stands upright over a short slant
+# (a91ff7bc: more faces on the daises, and their corners in the stored light) and the small slips
+# (bb1651f8: the stones' places on daises, their steps, the plinth and the pillars). The .zon, the
+# spec and the light of every corner that stayed are the same.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "95ec79a9a63fea20ae40ca54b232ceadd91d03f580ccc5fd08b84fa562bb681e")
+        "04f6d14a9982c23584a404de3344868f2b3df193ff4d3b9136a701d985ee5136")
 
 
 def _spec(fields, seed, decor, name="dec"):
