@@ -33,7 +33,7 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: M · Depends: 6
   - Owns: `tests/conftest.py`, `tests/test_same_draws.py` (new), `tests/test_outline_contract.py`, `generators/outline.py`, and, to pin a fault this task finds, the test file that found it
 
-- [ ] 6. One command a tier
+- [x] 6. One command a tier
   - Card: [cards/06-tier.md](cards/06-tier.md)
   - Type: agent · Size: S · Depends: 1, 7
   - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`, `.github/workflows/tests.yml` (the pytest line)

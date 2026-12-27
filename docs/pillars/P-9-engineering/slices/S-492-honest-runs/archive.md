@@ -15,7 +15,8 @@
 3. 2026-12-25: a checker read the output of 34 red full runs. Its counts replace those of the six kept logs in the introduction, and its finding on random draws is task 5.
 4. Task 7: `pytest.ini` adds `-n auto`, so `heavy.py run --small` refuses a pytest command with no `-n`: let through, it would start nine processes beside another run. The card had it the other way round.
 5. Task 3: a corpus case's `holds` checks read the written spec, sidecar and file hashes. A new or re-seeded case names at least one check in `HOLDS`; `equiv.py stable` prints what a candidate lacks.
-6. Task 1: run `-m timed` with `-n 0` only; their wider limits for parallel runs are gone. A `settings()` with its own `suppress_health_check` replaces the profile's, so it must name `too_slow` too: `test_outline_contract.py`'s one doesn't yet.
+6. Task 1: run `-m timed` with `-n 0` only; their wider limits for parallel runs are gone. A `settings()` with its own `suppress_health_check` replaces the profile's, so it must name `too_slow` too.
+7. Task 6: `tier.py` takes the lock itself; `heavy.py run -- python scripts/tier.py <tier>` also works, but not with `--small`, and not from a `heavy.py` older than task 6, which would wait for itself. Each run's junit files are `output/tiers/<tier>.parallel.xml` and `.timed.xml`.
 
 ## Follow-ups
 
