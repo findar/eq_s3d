@@ -333,6 +333,19 @@ def matched_layout(wall: str, base_color):
     return layout_of(got[0])
 
 
+def masonry_joints(wall: str, base_color):
+    """The bed and upright joints of wall material *wall*'s picture as this build draws it
+    (``matched.joints``), or ``None`` where it shows no courses. A build drawn in placeholders
+    reads its recipe's picture, so its geometry is the painted build's."""
+    from .matched import joints_of
+    got = wall_picture(wall, base_color)
+    if got is None:
+        from .procedural import recipe_rgb
+        rgb = recipe_rgb(wall, tuple(int(c) for c in base_color))
+        return None if rgb is None else joints_of(rgb)
+    return joints_of(got[0])
+
+
 @lru_cache(maxsize=64)
 def brief_carving(tile: str, base_color: Tuple[int, int, int]) -> Optional[Tuple[float, float, float, float]]:
     """The part (x0, y0, x1, y1, in tile pixels) of matched tile *tile*'s picture that a painter
@@ -394,13 +407,16 @@ CUT_BLOCKS = f"doorway_{CUT_STEM}_wall"
 
 def cut_frame_wall(name: str) -> Optional[str]:
     """The wall a cut frame ``doorway_<set>_wall`` is cut from (``<set>_wall``), or None where
-    *name* is no cut frame: a frame named for a pack texture is that texture."""
+    *name* is no cut frame: a frame named for a pack texture is that texture. Blocks cut from a
+    floor are ``doorway_<set>_floor_wall``, and give the floor (``stonework.cut_from_floor``)."""
     from .library import DOORWAY_PREFIX, _has
     tex_set, _, surface = name.rpartition("_")
     if surface != "wall" or not tex_set.startswith(DOORWAY_PREFIX):
         return None
     wall_set = tex_set[len(DOORWAY_PREFIX):]
-    return f"{wall_set}_wall" if wall_set and not _has(wall_set) else None
+    if not wall_set or _has(wall_set):
+        return None
+    return wall_set if wall_set.endswith("_floor") else f"{wall_set}_wall"
 
 
 def _cut_frame(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:

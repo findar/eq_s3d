@@ -43,4 +43,4 @@ params = { slab = [128, 64], grain = 0.2, jitter = 0.1, relief = 0.1, joint = 4,
 [[surfaces]]
 surface = "ceiling"
 family = "vault"
-params = { layout = "corbel", color = [128, 120, 108] }
+params = { layout = "corbel", mean = [58, 78, 70] }

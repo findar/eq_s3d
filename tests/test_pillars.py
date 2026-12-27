@@ -1,0 +1,221 @@
+"""Step 497 task 19 (S-497-Req-11): a pillar that reaches its roof. In a laid room it is brick
+between a stone foot and a moulded stone cap; in raw rock or ice it is a column wider at both
+ends. Its foot is at the floor or the bed, its head at the roof all round, it has no open edge,
+and nothing reads any part of it as floor.
+
+The shapes are read over the twelve themes at seeds 1 to 3, and with gnolls, ogres and frogloks.
+"""
+
+import math
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from ai.themes import themes
+from analyzer.traverse import check_features, AgentModel, build_walk_surface
+from core.ter import TerFile
+from generators import mapgeom
+from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
+from generators.semantics import flood_level
+from generators.shapes.courses import corners_of, turn
+from generators.shapes.pillars import (BODY, HEADS_APART, HIDDEN, INSIDE, ROCK, ground_of, head_out,
+                                       lowest_ledge, pillar_of, reach_of, reaches_roof, scale_of)
+from generators.stonework import DRESSED, pillar_stone
+
+THEMES = tuple(t.name for t in themes())
+RACES = (("fortress", "gnoll"), ("wizard_lair", "ogre"), ("temple", "froglok"), ("mine_delve", "gnoll"),
+         ("cave", "ogre"), ("sunken_ruin", "froglok"))
+ZONES = [(theme, seed, "") for theme in THEMES for seed in (1, 2, 3)] + [
+    (theme, 1, race) for theme, race in RACES]
+
+
+def _spec(theme, seed, race):
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme=theme,
+                    layout="graph", verticality="moderate", dungeon_race=race).validate()
+    return plan_to_spec(plan, seed=seed)
+
+
+def _pillars(spec):
+    for room in spec.rooms:
+        for feat in room.features:
+            if reaches_roof(feat):
+                kind, _body, _stone = pillar_stone(room.wall_material, room.wall_base, room.door_surround)
+                water = flood_level(room, spec)
+                water = -math.inf if water is None else water
+                yield room, feat, pillar_of(room, feat, kind == DRESSED, water), water
+
+
+def _depth(points, x, y):
+    return min(turn(a, b, (x, y)) / math.dist(a, b) for a, b in zip(points, points[1:] + points[:1]))
+
+
+def _key(point):
+    return tuple(round(v, 4) for v in point)
+
+
+def _faults(room, feat, sides, water):
+    points = corners_of(feat.plan)
+    scale = scale_of(points)
+    ground = ground_of(room, points, head_out(room, feat), water)
+    found = []
+    edges = Counter()
+    volume = 0.0
+    for side in sides:
+        ring = [_key(p) for p in side.corners]
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if a != b:
+                edges[a, b] += 1
+        for b, c in zip(side.corners[1:], side.corners[2:]):
+            a = side.corners[0]
+            volume += float(np.dot(np.subtract(a, (*points[0], ground.floor)),
+                                   np.cross(np.subtract(b, a), np.subtract(c, a)))) / 6
+    if any(edges[a, b] != edges[b, a] for a, b in edges):
+        found.append("open")
+    if volume <= 0:
+        found.append("turned in")
+    corners = [(side.part, p) for side in sides for p in side.corners]
+    low = min(p[2] for _part, p in corners)
+    high = max(p[2] for _part, p in corners)
+    if abs(low - ground.foot) > 1e-6:
+        found.append(f"foot at {low - ground.foot:.2f}")
+    if not ground.low - 0.03 <= high <= room.floor_z + room.height + 1e-6 or abs(high - ground.high) > 0.03:
+        found.append(f"head at {high - ground.high:.2f} of the roof")
+    for side in sides:
+        if side.part == HIDDEN:
+            continue
+        for x, y, z in side.corners:
+            out = -_depth(points, x, y)
+            allowed = 0.5 if z - ground.floor <= 9 * scale else 1.5
+            if out > allowed * scale + 1e-3:
+                found.append(f"{side.part} {out:.2f} out at {z - ground.floor:.1f} up")
+            if side.part in (BODY, ROCK) and out < -INSIDE * scale - 1e-3:
+                found.append(f"{side.part} {-out:.2f} inside")
+    return sorted(set(found))
+
+
+@pytest.mark.parametrize("zone", ZONES, ids=lambda z: f"{z[0]}-{z[1]}-{z[2] or 'man'}")
+def test_every_pillar_is_closed_stands_on_the_floor_and_meets_its_roof(zone):
+    spec = _spec(*zone)
+    wrong, heads = [], []
+    for room, feat, sides, water in _pillars(spec):
+        wrong += [(room.id, fault) for fault in _faults(room, feat, sides, water)]
+    assert not wrong, wrong[:8]
+    for room in spec.rooms:
+        stood = [f for f in room.features if reaches_roof(f)]
+        for i, one in enumerate(stood):
+            a = corners_of(one.plan)
+            for other in stood[i + 1:]:
+                b = corners_of(other.plan)
+                apart = min(math.dist(p, q) for p in a for q in b)
+                if apart >= 2 * 0.2 + HEADS_APART:
+                    heads.append(apart - head_out(room, one) - head_out(room, other))
+    assert min(heads, default=HEADS_APART) >= HEADS_APART - 1e-6
+
+
+@pytest.mark.parametrize("zone", [z for z in ZONES if z[1] == 1], ids=lambda z: f"{z[0]}-{z[2] or 'man'}")
+def test_few_triangles_past_its_body_and_its_ends(zone):
+    """At most 70, not counting the two hidden ends, the rows of the body, the courses of a foot
+    that goes down into a sunken floor, or what runs on above the lowest roof over its head,
+    which is mostly in the rock."""
+    spec = _spec(*zone)
+    for room, feat, sides, water in _pillars(spec):
+        points = corners_of(feat.plan)
+        ground = ground_of(room, points, head_out(room, feat), water)
+        shaft = sorted({round(min(p[2] for p in s.corners), 4) for s in sides if s.part == BODY})
+        count = 0
+        for side in sides:
+            low = min(p[2] for p in side.corners)
+            row = side.part == BODY and round(low, 4) in shaft[1:]
+            sunk = max(p[2] for p in side.corners) <= ground.floor + 1e-6
+            if side.part != HIDDEN and not row and not sunk and low < ground.low - 1e-6:
+                count += len(side.corners) - 2
+        assert count <= 70, (room.id, count)
+
+
+def test_each_side_of_the_body_begins_and_ends_on_a_joint_with_whole_courses():
+    from generators.mesh.features import _brick_layer
+    spec = _spec("fortress", 3, "")
+    room, feat, sides, _water = next(iter(_pillars(spec)))
+    pitch, offset, columns = 40.0, 6.0, (0.0, 128.0)
+    lay = _brick_layer(1 / 32, (pitch, offset, columns), sides)
+    body = [s for s in sides if s.part == BODY]
+    assert body
+    for side in body:
+        uvs = lay(side)
+        us = sorted({round(u * 256, 3) for u, _v in uvs})
+        assert us[0] == 0, us
+        width = math.dist(side.corners[0][:2], side.corners[1][:2]) * 8          # dots at its size
+        ends = [c + k * 256 for k in range(8) for c in columns]
+        joint = min((e for e in ends if e > 0), key=lambda e: abs(e - width))
+        expected = joint if abs(joint / width - 1) <= 1 / 3 else width
+        assert abs(us[-1] - expected) < 0.01, (us, width)
+    lows = [min(v for _u, v in lay(s)) * 256 for s in body]
+    highs = [max(v for _u, v in lay(s)) * 256 for s in body]
+    assert abs((min(lows) - offset) % pitch) < 0.01 or abs((min(lows) - offset) % pitch - pitch) < 0.01
+    assert abs((max(highs) - offset) % pitch) < 0.01 or abs((max(highs) - offset) % pitch - pitch) < 0.01
+
+
+def test_what_it_is_made_of_goes_by_the_wall():
+    assert pillar_stone("war_city_rock_wall", "", "wizard_lair_doorframe_wall")[1:] == (
+        "war_city_rock_wall", "war_city_rock_wall")
+    assert pillar_stone("lava_wall", "base", "frame") == ("hewn", "lava_wall", "lava_wall")
+    assert pillar_stone("war_city_wall", "", "craft_door_iron_wall") == (
+        DRESSED, "war_city_wall", "craft_door_iron_wall")
+    bones = pillar_stone("tomb_skull_wall", "tomb_wall", "tomb_doorframe_wall")
+    assert bones == (DRESSED, "tomb_wall", "tomb_doorframe_wall")
+
+
+@pytest.fixture(scope="module", params=(("fortress", 3), ("war_city", 3), ("ice_keep", 3), ("mine_delve", 3),
+                                        ("sunken_ruin", 1)), ids=lambda z: z[0])
+def built(request):
+    from generators.mesh import features
+    theme, seed = request.param
+    spec = _spec(theme, seed, "")
+    _ensure_materials(spec)
+    mesh = build_mesh(spec)
+    real = features._add_pillar
+    features._add_pillar = lambda *_args: False
+    try:
+        plain = build_mesh(spec)
+    finally:
+        features._add_pillar = real
+    return spec, mesh, plain
+
+
+def _ter(mesh):
+    return TerFile.from_bytes(mesh.to_ter("p").to_bytes(), "p")
+
+
+def test_no_face_of_it_is_floor_and_every_room_reads_as_with_plain_pillars(built):
+    from generators.room_context import contexts
+    spec, mesh, plain = built
+    ter = _ter(mesh)
+    v = np.array([(p.x, p.y, p.z) for p in ter.vertices])
+    tri = v[np.array([(p.v1, p.v2, p.v3) for p in ter.polygons])]
+    up = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])[:, 2] > 0
+    surface = build_walk_surface(ter, AgentModel(), spec=spec)
+    assert not surface.standable[:len(tri)][feature_top_faces(tri, up, spec)].any()
+    for room in spec.rooms:
+        if any(reaches_roof(f) for f in room.features):
+            assert check_features(surface, room, spec, AgentModel()).reason == "", room.id
+    assert [c.to_dict() for c in contexts(spec, mesh)] == [c.to_dict() for c in contexts(spec, plain)]
+
+
+def test_the_map_draws_no_line_round_a_ledge(built):
+    """The walk gate's floor is cut along a pillar's foot, so its outline is there: no line of the
+    map runs round a shoulder or a cap, at or over the top of the foot."""
+    spec, mesh, _plain = built
+    outline = mapgeom.extract_outline(_ter(mesh), spec.safe_point, spec=spec)
+    assert len(outline.polylines) > 1
+    for room in spec.rooms:
+        for feat in room.features:
+            if not reaches_roof(feat):
+                continue
+            ring = reach_of(corners_of(feat.plan))
+            over = lowest_ledge(room, feat)
+            near = [p for line in outline.polylines for p in line.points
+                    if over <= p[2] < room.floor_z + room.height and _depth(ring, p[0], p[1]) >= 0]
+            assert not near, (room.id, near[:3])

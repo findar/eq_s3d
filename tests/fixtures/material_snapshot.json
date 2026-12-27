@@ -720,7 +720,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -1244,7 +1244,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -2678,6 +2678,16 @@
    "library",
    "b9ef2df2236c53e4"
   ],
+  "water_doorframe_wall": [
+   "water_doorframe_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "92e4c531598bdfcb"
+  ],
   "water_floor": [
    "water_floor.dds",
    [
@@ -2953,6 +2963,16 @@
    ],
    "library",
    "b9ef2df2236c53e4"
+  ],
+  "water_doorframe_wall": [
+   "water_doorframe_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "92e4c531598bdfcb"
   ],
   "water_floor": [
    "water_floor.dds",
@@ -3252,6 +3272,16 @@
    "library",
    "b9ef2df2236c53e4"
   ],
+  "water_doorframe_wall": [
+   "water_doorframe_wall.dds",
+   [
+    86,
+    96,
+    92
+   ],
+   "pack",
+   "92e4c531598bdfcb"
+  ],
   "water_floor": [
    "water_floor.dds",
    [
@@ -3484,7 +3514,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "giant_water_doorframe_wall": [
    "giant_water_doorframe_wall.dds",
@@ -3722,6 +3752,16 @@
   ]
  },
  "temple+ice": {
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_ice_wall": [
    "doorway_ice_wall.dds",
    [
@@ -3731,16 +3771,6 @@
    ],
    "pack",
    "2622f6b79b7b62eb"
-  ],
-  "fortress_doorframe_wall": [
-   "fortress_doorframe_wall.dds",
-   [
-    112,
-    103,
-    94
-   ],
-   "pack",
-   "1b7ad56cca1d3c16"
   ],
   "ice_ceiling": [
    "ice_ceiling.dds",
@@ -3874,7 +3904,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -4476,6 +4506,16 @@
    "pack",
    "f25a9c4972ab287b"
   ],
+  "fortress_doorframe_wall": [
+   "fortress_doorframe_wall.dds",
+   [
+    112,
+    103,
+    94
+   ],
+   "pack",
+   "1b7ad56cca1d3c16"
+  ],
   "ice_ceiling": [
    "ice_ceiling.dds",
    [
@@ -4568,6 +4608,16 @@
    "pack",
    "f25a9c4972ab287b"
   ],
+  "fortress_doorframe_wall": [
+   "fortress_doorframe_wall.dds",
+   [
+    112,
+    103,
+    94
+   ],
+   "pack",
+   "1b7ad56cca1d3c16"
+  ],
   "lava_ceiling": [
    "lava_ceiling.dds",
    [
@@ -4648,7 +4698,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -5106,6 +5156,16 @@
    "pack",
    "70ece3b7b4032c7d"
   ],
+  "doorway_war_city_floor_wall": [
+   "doorway_war_city_floor_wall.dds",
+   [
+    82,
+    78,
+    74
+   ],
+   "pack",
+   "d29e994b30ca6ce8"
+  ],
   "liquid_water": [
    "liquid_water.dds",
    [
@@ -5362,7 +5422,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",
@@ -5455,6 +5515,26 @@
    ],
    "pack",
    "70ece3b7b4032c7d"
+  ],
+  "doorway_war_city_floor_wall": [
+   "doorway_war_city_floor_wall.dds",
+   [
+    82,
+    78,
+    74
+   ],
+   "pack",
+   "d29e994b30ca6ce8"
+  ],
+  "doorway_war_city_ruined_floor_wall": [
+   "doorway_war_city_ruined_floor_wall.dds",
+   [
+    55,
+    55,
+    54
+   ],
+   "pack",
+   "d29e994b30ca6ce8"
   ],
   "dungeon_ceiling": [
    "dungeon_ceiling.dds",
@@ -5567,6 +5647,16 @@
    ],
    "pack",
    "1abc43e896094374"
+  ],
+  "doorway_giant_war_city_floor_wall": [
+   "doorway_giant_war_city_floor_wall.dds",
+   [
+    82,
+    78,
+    74
+   ],
+   "pack",
+   "d29e994b30ca6ce8"
   ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
@@ -6168,6 +6258,16 @@
   ]
  },
  "wizard_lair+ice": {
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_ice_wall": [
    "doorway_ice_wall.dds",
    [
@@ -6187,16 +6287,6 @@
    ],
    "pack",
    "70ece3b7b4032c7d"
-  ],
-  "fortress_doorframe_wall": [
-   "fortress_doorframe_wall.dds",
-   [
-    112,
-    103,
-    94
-   ],
-   "pack",
-   "1b7ad56cca1d3c16"
   ],
   "ice_ceiling": [
    "ice_ceiling.dds",
@@ -6350,7 +6440,7 @@
     108
    ],
    "pack",
-   "63b8ee93a9e5fb62"
+   "a23475df8072986b"
   ],
   "water_doorframe_wall": [
    "water_doorframe_wall.dds",

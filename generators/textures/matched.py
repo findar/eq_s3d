@@ -589,6 +589,39 @@ def carve(rgb: np.ndarray, kind: str, motif: str, lay: Dict[str, Tuple[float, ..
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
+def joints(rgb: np.ndarray) -> Optional[Tuple[float, float, Tuple[float, ...]]]:
+    """``(pitch, offset, columns)`` in px of a wall picture's masonry: its bed joints (rows
+    ``offset + k * pitch``) and the columns where an upright joint stands in at least a third of
+    the courses. ``None`` where the picture shows no courses."""
+    found = courses(rgb)
+    if found is None:
+        return None
+    pitch, off = found
+    dark = _darkest(rgb)
+    count = max(1, round(SIZE / pitch))
+    seen = [c for k in range(count)
+            for c in perpends(rgb, off + k * pitch, off + (k + 1) * pitch, dark)]
+    groups: list = []
+    for column in sorted(seen):
+        if groups and column - groups[-1][-1] <= 3.0:
+            groups[-1].append(column)
+        else:
+            groups.append([column])
+    columns = tuple(float(np.mean(g)) for g in groups if len(g) * 3 >= count)
+    return pitch, off, columns
+
+
+@lru_cache(maxsize=16)
+def _cached_joints(key: bytes, shape: Tuple[int, ...]):
+    return joints(np.frombuffer(key, dtype=np.uint8).reshape(shape))
+
+
+def joints_of(rgb: np.ndarray):
+    """``joints`` of *rgb*, cached by its bytes."""
+    rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
+    return _cached_joints(rgb.tobytes(), rgb.shape)
+
+
 @lru_cache(maxsize=64)
 def _cached_layout(key: bytes, shape: Tuple[int, ...]):
     return layout(np.frombuffer(key, dtype=np.uint8).reshape(shape))

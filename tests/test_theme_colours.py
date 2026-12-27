@@ -35,9 +35,6 @@ GREY = 5.0
 #: judges who saw it beside real dungeons never marked it and scored it as they did the real ones
 #: (S-500 decision 4).
 ANY_HUE = ("wizard_lair",)
-#: The roof over the sunken ruin's laid rooms is 14 to 15 from their wall. Nobody picked a roof,
-#: and picking the floors changes none.
-ANY_ROOF_HUE = (("water_ceiling", "water_wall"),)
 
 #: The mean colour each picked floor is drawn in (S-500 decision 9).
 PICKED = {"temple_floor": (112, 94, 68), "water_floor": (42, 53, 49),
@@ -124,7 +121,7 @@ def test_a_themes_floor_and_roof_belong_with_its_walls(theme):
             continue
         for part in (floor, roof):
             apart = hue_apart(colours[part], colours[wall])
-            if apart > HUE_LIMIT and (part, wall) not in ANY_ROOF_HUE:
+            if apart > HUE_LIMIT:
                 faults.append(f"{part} with {wall}: {apart:.1f} apart in hue")
     assert not faults
 

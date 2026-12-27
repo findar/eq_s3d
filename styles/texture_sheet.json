@@ -41,6 +41,23 @@
     "plank_units": 6.0,
     "stone_length": 2.2
   },
+  "blocks": {
+    "about": "A block or a platform of cut stone (step 497), laid from the jamb strip of a door frame's picture, at a human's size; a bigger race's stones are bigger. course is how high a course is laid, about; a stone is stretch courses long and no shorter than shortest; stone_across and stone_back are the stones of a level face; edge_stone is how long a stone of a course along an edge is; border is how far a platform's course of stone runs in from its edge and nosing how far a step's runs in from its front.",
+    "course": 2.6,
+    "stretch": 1.3,
+    "shortest": 1.8,
+    "stone_across": 3.0,
+    "stone_back": 5.0,
+    "edge_stone": 2.6,
+    "border": 1.3,
+    "nosing": 0.7
+  },
+  "pillar": {
+    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column.",
+    "stone_length": 4.5,
+    "brick_give": 0.333,
+    "rock_give": 0.25
+  },
   "inside": {
     "about": "A passage dug in rock wears its rock's own picture on its walls and roof with this share of the light (S-502). One number for every rock and for red, green and blue alike, so the dark copy is no more saturated than its wall.",
     "share": 0.65
