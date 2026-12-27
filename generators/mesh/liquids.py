@@ -131,8 +131,14 @@ def _add_corridor_flood(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> No
     face the corridor added (from polygon ``start``) is cut at the water line
     (``corridor_water_line``) and the part under it gets a flat, non-collidable water
     surface, so the water runs up the corridor's slope to a shore where its floor rises
-    out (``semantics.flood_level`` keeps that shore inside the corridor)."""
-    from ..geometry import FLAG_PASSABLE, Polygon, Vertex, corridor_water_line, room_water_line
+    out (``semantics.flood_level`` keeps that shore inside the corridor).
+
+    A bridge carries no water (step 502): its deck would be a sheet of water hanging over the
+    drop, so the room's own water ends at its doorway, where the deck ends."""
+    from ..geometry import (FLAG_PASSABLE, Polygon, Vertex, bridge_layout, corridor_water_line,
+                            room_water_line)
+    if cor.bridge and bridge_layout(cor, {r.id: r for r in spec.rooms}) is not None:
+        return
     level = corridor_water_line(cor, spec)
     rooms = [r for r in spec.rooms if r.id in (cor.from_room, cor.to_room)
              and room_water_line(r, spec) == level]
