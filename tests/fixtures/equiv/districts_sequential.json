@@ -18,16 +18,16 @@
   },
   "seed": 1411
  },
- "seconds": 3.0,
+ "seconds": 2.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "58735c500de25977",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "2095/2095/10605",
+  "faces": "2386/2386/10911",
   "failed": [],
-  "detail": "a7e71f72f0ac7e2c"
+  "detail": "ae7a44d220d87229"
  },
  "format": {
   "passed": true,
@@ -41,7 +41,7 @@
   },
   "districts_sequential.eqg": {
    "liquid_sea_water_fall_f15.dds": "95390a3884bac1b4",
-   "ter_districts_sequential.ter": "11a28e0f7f215708",
+   "ter_districts_sequential.ter": "182aec88acb371ee",
    "liquid_sea_water_fall.txt": "51fb6d0bde394f56",
    "liquid_sea_water_f07.dds": "afcf76c6a2f8fb08",
    "liquid_sea_water_fall_f02.dds": "482070e171be065b",
@@ -75,13 +75,13 @@
    "liquid_sea_water_fall.dds": "3d590d5280ca3dcb",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "liquid_sea_water_fall_f08.dds": "aa12d30f340f3091",
-   "ter_districts_sequential.lit": "77c1f121a73b05d0",
+   "ter_districts_sequential.lit": "9027c9f17d12f03c",
    "craft_door_iron_wall.dds": "92ff9a405494041e",
    "districts_sequential.zon": "3fbdbcefc73c3924",
    "liquid_sea_water_fall_f09.dds": "3a16aa23422e7bc6",
-   "(the archive)": "09b03e3dbb980d39"
+   "(the archive)": "66e81d32ae8c778f"
   },
-  "districts_sequential.glb": "c254fbfa9113821a",
+  "districts_sequential.glb": "73d0c88b71d0e1af",
   "districts_sequential.rooms.json": {
    "recipe": "1e83f7e367692408",
    "rooms": "4f53cda18c2baa0c",
@@ -122,14 +122,14 @@
   "districts_sequential.zone.json": {
    "name": "1dcce76570833e32",
    "bounds": "538389d79c35ee53",
-   "metrics": "0cd9eb18577b37c6",
+   "metrics": "096a85264e16f6a0",
    "lights": "1537d23c5579bdc3",
    "regions": "3b73c7e40bbccaf3",
    "rooms": "08e279868c5daa4c",
    "gates": "4f53cda18c2baa0c",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1f895f58dd7436e1",
+   "textures": "fc25b1bce781ab61",
    "districts": "53909bfb04caaac7",
    "corridors": "0cf5c31be860d118",
    "sockets": "d4ed677fb9d526cc",

@@ -11,16 +11,16 @@
   },
   "seed": 4
  },
- "seconds": 2.3,
+ "seconds": 2.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5c9f3e5b29ad72d6",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "10/10",
-  "faces": "1950/1963/10426",
+  "faces": "2195/2208/10736",
   "failed": [],
-  "detail": "0c27915349fcdb39"
+  "detail": "2d7595440d9f741e"
  },
  "format": {
   "passed": true,
@@ -34,7 +34,7 @@
   },
   "dungeon_ladder.eqg": {
    "ladder_fortress.dds": "e4d67df08e58bad2",
-   "ter_dungeon_ladder.ter": "add640db12d4f02d",
+   "ter_dungeon_ladder.ter": "0d2b66e6bcde6802",
    "dungeon_ladder.zon": "2ea10473338a9e60",
    "ladder_0000.lit": "505ea838a236dac3",
    "fortress_wall.dds": "ce9410eed2f29684",
@@ -46,10 +46,10 @@
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "fortress_panel_wall.dds": "260487db3dcb415e",
    "ladder_slab.dds": "87a1bae81b4e74e0",
-   "ter_dungeon_ladder.lit": "b751870b2fe6627b",
-   "(the archive)": "a3430403d099a649"
+   "ter_dungeon_ladder.lit": "852f8c82e139f4d8",
+   "(the archive)": "3e7ad54baf00a6cc"
   },
-  "dungeon_ladder.glb": "271c5ba45b1f7436",
+  "dungeon_ladder.glb": "57dbf782c30266f8",
   "dungeon_ladder.rooms.json": {
    "recipe": "3cc992c4ebde1b06",
    "rooms": "4f53cda18c2baa0c",
@@ -89,14 +89,14 @@
   "dungeon_ladder.zone.json": {
    "name": "118ff60c6a872cee",
    "bounds": "367311cf1314bcf6",
-   "metrics": "067da079787850bd",
+   "metrics": "4d6ac1a226af09f2",
    "lights": "6e15932622518c07",
    "regions": "4f53cda18c2baa0c",
    "rooms": "7889c1413a804d21",
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "f5dd613a5c6d6896",
+   "textures": "cf2df7914b5361cf",
    "sockets": "b784bf5148df7ad3",
    "seeds": "a94f3376e561d35e",
    "layout": "fcd9158a984dff26",

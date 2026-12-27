@@ -188,8 +188,9 @@ DECORATED = {
 # Recorded with S-504/3 (dungeon lamps at half colour), S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors) and S-500/15, S-494/11 and S-502/9 (what stands in rooms): room_4 takes two more pillars.
 # Recorded with step 497 task 20: frames along the long passages, the passage props beside them.
 # Recorded with S-493/8 and S-494/13: a spiral stair's underside is eased.
+# Recorded with step 497 tasks 14 and 15: a rim of cut stone round a drop, step fronts in whole stones.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "5650a4cc9bb2180a71e203543128ee44c9436f6c4e7d1930d90674094a4241de")
+        "95ec79a9a63fea20ae40ca54b232ceadd91d03f580ccc5fd08b84fa562bb681e")
 
 
 def _spec(fields, seed, decor, name="dec"):
