@@ -262,10 +262,12 @@ PLACES = 3          # vertices keep this many decimals
 SNAP = 0.01         # points closer than this are one vertex
 SLIVER = 0.05       # a Throat's side this near the Box's lies on it
 SLOT_HAIR = 1e-3    # a slot's own piece of floor is kept down to this area (u2, ``_weld``)
-#: The area (u2) the slit and door passes must fill of a hewn room's piece off its parts for
-#: the rest of the piece to join with it. A Throat's line cut 0.013 u2 off the tip of a
-#: clover's pinch, the slit pass filled it, and the whole pinch went with it (S-433).
+#: What the slit and door passes must fill of a hewn room's piece off its parts for the rest
+#: of the piece to join with it: an area (u2) and a share of the whole piece. A Throat's line
+#: cut the tip off a clover's pinch (0.013 u2, and 0.6 u2 of 69), the slit pass filled it,
+#: and the whole pinch went with it (S-433).
 FILLED_HAIR = 0.5
+FILLED_SHARE = 0.02
 WOBBLE_SHARE = 0.08 # a wall wanders at most this share of the Box's short side
 FILL_FLOOR = 0.65   # a room's floor never goes under this share of its Box
 READ_HAIR = 0.01    # a shape that must read (S-433) wanders to no less than the floor and this
@@ -2950,6 +2952,16 @@ def _halfplane(poly, p, normal):
     return out
 
 
+def _mostly_filled(whole: list, owner: np.ndarray, filled: np.ndarray,
+                   areas: np.ndarray) -> np.ndarray:
+    """The numbers of the pieces of ``whole`` whose Cells filled since are no mere tip of them:
+    ``FILLED_HAIR`` in area and ``FILLED_SHARE`` of the piece at least. ``owner`` is each
+    Cell's piece, ``filled`` which Cells were filled, ``areas`` each Cell's area."""
+    got = np.bincount(owner[filled], weights=areas[filled], minlength=1)
+    large = np.nonzero(got >= FILLED_HAIR)[0]
+    return np.array([k for k in large if got[k] >= FILLED_SHARE * _area(whole[k])], dtype=int)
+
+
 def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: str,
                  cell_size: float, fill: float, shape: Union[str, ShapeTemplate], rng: random.Random,
                  relax: int = 0, wobble: float = 0.0) -> Outline:
@@ -3287,10 +3299,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         # whole (S-402-Req-1): a Throat's line cuts a piece off the floor across, past the
         # Throat's end, and the strip it left between the line and the Box's side stood a wall
         # a step in from a door's plane, a lip (a dog bone's E door: 2.2 u in along 4.3 u).
-        # Fingers dropped above stay out. A hair filled takes nothing with it (``FILLED_HAIR``).
+        # Fingers dropped above stay out. A tip filled takes nothing with it (``_mostly_filled``).
         filled = chosen & ~before & (owner >= 0)
-        got = np.bincount(owner[filled], weights=areas[filled], minlength=1)
-        chosen |= np.isin(owner, np.nonzero(got >= FILLED_HAIR)[0]) & ~banned
+        chosen |= np.isin(owner, _mostly_filled(whole, owner, filled, areas)) & ~banned
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
     def holes_filled(chosen: np.ndarray) -> np.ndarray:

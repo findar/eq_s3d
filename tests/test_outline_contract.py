@@ -331,3 +331,35 @@ def test_a_link_with_no_width_is_no_throat(corner, slot_width):
     assert all(t[0] < t[2] and t[1] < t[3] for t in outline.throats), outline.throats
     assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                 if b.rule == "gate"]
+
+
+@pytest.mark.parametrize("slot_width", [2.0, 2.123162693709377])
+def test_a_filled_tip_takes_no_clovers_pinch(slot_width):
+    """S-433: a slot's link line cut 0.6 u2 off the tip of a clover's pinch, a piece of 69 u2.
+    The slit pass filled the tip and the whole pinch went with it: a pinch 0.64 of the leaf's
+    reach over 0.55 (the full run of 2026-12-27)."""
+    from generators.shape_templates import reading, template
+    shape = list(template("clover").corners())[20]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="facet", h=5.0, w_h=18.0, aspect=18.0 / 14.0, across=False,
+        height_h=3.0, finish_t=0.0, doors=[("E", 0.5)], slots=[(slot_width, 2.0, 0.0, 0.0)], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule not in KNOWN]
+    w, d = box[2] - box[0], box[3] - box[1]
+    res = min(w, d) / 120
+    read = reading(shape, outline.contains_grid(np.arange(box[0] + res / 2, box[2], res),
+                                                np.arange(box[1] + res / 2, box[3], res)), w, d)
+    assert read.holds, read
+
+
+def test_a_clover_at_a_corner_of_its_bands_keeps_its_slot_on_the_floor():
+    """P-5-421: this room left 0.1% of a pit's slot off its floor, with a wall against it, at
+    148 of 300 seeds. It was mended with the hairs of floor in drawn rooms (2026-12-26)."""
+    outline, box, doors, slots, h, height = draw_case(
+        shape=_band_draws()[100], complex="grid", h=6.0, w_h=21.02087201109584,
+        aspect=1.000993905290278, across=False, height_h=7.041777235344417,
+        finish_t=0.7896013835920899, doors=[("N", 0.5514971426508025)],
+        slots=[(2.706762444414136, 2.9064622634651327, 0.773545108917258, 0.3333333333333333)],
+        seed=264)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule not in KNOWN]
