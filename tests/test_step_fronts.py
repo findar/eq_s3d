@@ -13,7 +13,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.geometry import _ensure_materials, build_mesh
-from generators.stonework import add_stone_materials, dressed_of
+from generators.stonework import TIMBER, add_stone_materials, dressed_of
 from generators.textures.recipes import resolve
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
@@ -193,3 +193,30 @@ def test_a_sunken_floors_flight_ends_in_cut_stone(side):
             and all(abs(abs(getattr(v, along) - middle) - 7.0) < 1e-3 for v in vs)
             and max(v.z for v in vs) < -0.5]
     assert ends and set(ends) == {stone}, set(ends)
+
+
+def test_a_timber_posts_planks_stand_upright():
+    spec, mb = _fortress()
+    frames = [cor for cor in spec.corridors
+              if cor.transition is not None and cor.transition.form == "frame"
+              and cor.transition.material == TIMBER]
+    assert frames
+    corners, uvs, normals, names = _faces(mb)
+    for cor in frames:
+        t = cor.transition
+        under = t.z + cor.height - t.lintel
+        along, across = (0, 1) if t.along_x else (1, 0)
+        line, middle = (t.x, t.y) if t.along_x else (t.y, t.x)
+        mid = corners.mean(axis=1)
+        posts = np.flatnonzero((names == TIMBER) & (np.abs(normals[:, 2]) < 1e-3)
+                               & (np.abs(mid[:, along] - line) <= t.depth + 1e-3)
+                               & (np.abs(mid[:, across] - middle) < cor.width / 2 + 3)
+                               & (corners[:, :, 2].min(axis=1) < t.z))
+        assert len(posts)
+        for i in posts:
+            # No post runs up behind the beam, and along a post the picture's u grows with height.
+            assert corners[i, :, 2].max() <= under + 1e-3
+            rise = corners[i, :, 2] - corners[i, 0, 2]
+            scale = (uvs[i, :, 0] - uvs[i, 0, 0])[rise != 0] / rise[rise != 0]
+            assert len(scale) and np.allclose(scale, scale[0]) and scale[0] > 0
+            assert np.isclose(uvs[i, :, 1].min(), 0.0, atol=1e-5)          # a plank at the corner
