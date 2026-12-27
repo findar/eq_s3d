@@ -23,7 +23,7 @@ from generators.shapes.courses import corners_of, moved
 from generators.shapes.plinth import CAP_OUT, MOST_FACES, _dressed_levels, stands_on
 from generators.stonework import (DRESSED, FALLBACK_STONE, TIMBER, cut_from_floor, has_rail, pillar_stone,
                                   rail_material, stone_of)
-from generators.textures.recipes import resolve
+from generators.textures.recipes import INSIDE_PREFIX, resolve
 from tests.test_theme_colours import lab, mean_colour, plans
 
 AGENT = AgentModel()
@@ -170,9 +170,11 @@ def test_no_shape_is_cut_from_a_stone_of_another_colour(theme):
             kind, stone = stone_of(floor, wall, room.door_surround)
             if kind == DRESSED:
                 shapes.append((stone, floor, wall))
-            kind, _body, stone = pillar_stone(wall, room.wall_base, room.door_surround)
+            kind, body, cap = pillar_stone(wall, room.wall_base, room.door_surround)
+            worn = (stone_of(floor, wall, room.door_surround)[1], body, cap)
+            faults += [f"{room.id}: a passage's dark copy {name}" for name in worn if name.startswith(INSIDE_PREFIX)]
             if kind == DRESSED and any(f.kind == "pillar" and f.height <= 0 for f in room.features):
-                shapes.append((stone, floor, wall))
+                shapes.append((cap, floor, wall))
         shapes += [(rail_material(c.floor_material, c.wall_material), c.floor_material, c.wall_material)
                    for c in spec.corridors if has_rail(c, rooms)]
         for stone, floor, wall in shapes:
