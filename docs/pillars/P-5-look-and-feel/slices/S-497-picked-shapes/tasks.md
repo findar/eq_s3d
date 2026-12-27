@@ -41,7 +41,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -115,3 +115,9 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Type: agent · Size: M · Depends: 11, 17
   - Held: allowed by the lead, in the gap before phase 5's step 5: `add_corridor` in `generators/mesh/passage/route.py`, a field of `PassageContext` in `generators/mesh/context.py`, `_add_rough_leg` and `_add_winding_leg` beside it, the alias in `generators/geometry.py`, and what is new
   - Owns: `generators/shapes/passage_frames.py` (new), `generators/mesh/passage/frames.py` (new), those five files, `generators/zone_spec.py` (`CorridorSpec`, `_corridor_dict`), `generators/materials.py` (what is new), `generators/wall_styles.py` (`_draw_rooms`, `_drop_unused` only), `generators/room_context.py` (`corridor_contexts` only), `generators/transitions.py` (`_doorways` only), `styles/texture_sheet.json`, `scripts/parts.toml`, `scripts/check_mesh.py` and `scripts/check_passage.py` (their lists), `tests/test_passage_frames.py` (new), `tests/pbt_helpers.py`, `tests/test_wall_texel.py`, `tests/test_texel_density.py`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/fixtures/material_snapshot.json`; the corpus and pins, re-recorded
+
+- [ ] 21. A platform's cap that stands, and its small slips
+  - Card: [cards/21-platform-slips.md](cards/21-platform-slips.md)
+  - Type: agent · Size: M · Depends: 10, 12, 15, 19, S-502/10
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/shapes/platform.py`, `generators/shapes/plinth.py`, `generators/shapes/courses.py`, `generators/shapes/pillars.py`, `generators/mesh/features.py`, `styles/texture_sheet.json`, `tests/test_platforms.py`, `tests/test_plinths.py`, `tests/test_pillars.py`; the corpus, the room recordings and pins, re-recorded
