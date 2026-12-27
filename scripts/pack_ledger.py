@@ -45,6 +45,9 @@ sys.path.insert(0, str(ROOT))
 #: first named beyond this shows as ``unasked``: raise it in a commit that says which needed it.
 SEEDS = 16
 ROOMS = 16
+#: Plans drawn besides, ``(theme, rooms, seed)``, for a picture those don't reach however many are
+#: drawn. A cave's venom is in none of 85 caves of 16 rooms and in 5 of 60 of 14 (2026-12-27).
+ALSO = (("cave", 14, 3),)
 
 #: How a stale picture is cleared: the words of the pack's ``SOURCE.md``.
 CLEAR = ("the pack is released again from the art pipeline with the picture painted and accepted "
@@ -129,15 +132,17 @@ def asks(materials: Sequence[str], seeds: int = SEEDS, rooms: int = ROOMS):
     askers: Dict[str, List[str]] = {}
     first: Dict[str, Dict[str, int]] = {}
     for theme in ("",) + tuple(t.name for t in themes()):
-        plan = ZonePlan(name="brief", zone_type="dungeon", rule_set="classic_eq",
-                        dungeon_theme=theme, room_count=rooms).validate()
-        if plan.dungeon_theme != theme:
+        def plan_of(count: int) -> ZonePlan:
+            return ZonePlan(name="brief", zone_type="dungeon", rule_set="classic_eq",
+                            dungeon_theme=theme, room_count=count).validate()
+        if plan_of(rooms).dungeon_theme != theme:
             raise ValueError(f"theme {theme!r} is not one the plans know")
+        draws = [(rooms, seed) for seed in range(1, seeds + 1)] + [(n, s) for t, n, s in ALSO if t == theme]
         seen = first.setdefault(theme, {})
         # The painted mode, as the brief: it lays every part the sheet can hold.
         with texture_mode("procedural"):
-            for seed in range(1, seeds + 1):
-                spec = plan_to_spec(plan, seed=seed)
+            for count, seed in draws:
+                spec = plan_to_spec(plan_of(count), seed=seed)
                 assign_texel_densities(spec)
                 for e in collect([spec]):
                     if e.name not in wanted:
@@ -206,7 +211,7 @@ def check(folder: Path, quick: bool = False, seeds: int = SEEDS, scratch: Option
             if name not in asked.entries:
                 lines[file] = (file, UNASKED, f"none of {asked.seeds} plans of any theme names {name}: "
                                f"nothing can be said of it. Raise SEEDS in scripts/pack_ledger.py if a "
-                               f"later seed names it; else to clear it: {CLEAR}.")
+                               f"later seed names it, or add a plan that does to ALSO there; else to clear it: {CLEAR}.")
             elif len(asked.entries[name]) > 1:
                 lines[file] = (file, TWO_WAYS, f"{_named(asked.askers[name])} share {name} and ask "
                                f"different things of it; one picture cannot answer both.")
