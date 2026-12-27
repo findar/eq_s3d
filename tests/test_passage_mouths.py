@@ -116,3 +116,27 @@ def test_a_rock_passages_sloping_roof_keeps_its_pictures_size(theme, seed):
     assert len(roofs) > 100
     drawn = [_drawn_out(mesh, p) for p in roofs]
     assert [(big, small) for big, small in drawn if big > 1.3 or small < 1 / 1.3] == []
+
+
+def test_a_framed_doorways_lining_crosses_the_whole_roof():
+    """Behind a framed doorway no piece of the passage's roof, level or sloping, stays rock
+    where the frame's stone lines it: a flat piece turned to stone and a steep one left beside
+    it read as a stray strip."""
+    spec = _plan("corrupted_sanctum", 2)
+    mesh = build_mesh(spec)
+    assert mesh.ctx.reveals
+    corridors = {c.id: c for c in spec.corridors}
+    left = []
+    for (cor_id, end), frame in mesh.ctx.reveals.items():
+        axis = frame["axis"]
+        for polygon in mesh.polygons:
+            if mesh.materials[polygon.material].name != corridors[cor_id].ceiling_material:
+                continue
+            _vertices, points, normal = _triangle(mesh, polygon)
+            middle = points.mean(axis=0)
+            depth = frame["out"] * (middle[axis] - frame["at"])
+            if (normal is not None and normal[2] < -0.2 and 0 < depth < 1.0
+                    and frame["c0"] + 0.5 < middle[1 - axis] < frame["c1"] - 0.5
+                    and abs(middle[2] - frame["top"]) < 6):
+                left.append((cor_id, end, round(float(normal[2]), 2)))
+    assert left == []

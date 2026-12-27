@@ -89,8 +89,9 @@ def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat:
                     pieces.append(([replace(v, u=u_of(v), v=strip("jamb", depth(v) / w))
                                     for v in near], sur_mat))
                     did = True
-                elif p.material == ceiling_mat and nz < -0.7:
-                    # The soffit: the head's upright stones, on from the face's.
+                elif p.material == ceiling_mat and nz < -0.2:
+                    # The soffit: the head's upright stones, on from the face's. A sloping
+                    # rock roof takes them too, so the lining is whole across the doorway.
                     near = [replace(v, u=(along(v) - r["elo"]) / r["run"],
                                     v=strip("head", depth(v) / w)) for v in near]
                     pieces.append((near, sur_mat))
