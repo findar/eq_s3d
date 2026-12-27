@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 16 | 17 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 16 | 35 | 4 | 185 | 259 | 181 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 17 | 35 | 4 | 186 | 259 | 181 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 72 |
-| **All** | **41** | **16** | **54** | **8** | **391** | **510** | **572** |
+| **All** | **39** | **17** | **54** | **8** | **392** | **510** | **572** |
 
 ## Waiting on the user
 
@@ -175,8 +175,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-422](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-422) | Steep rock roofs drawn out | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), 2026-12-25 |
 | [P-5-423](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-423) | Small faults at doors and their frames | parked (low value) | [the look for faults, 2026-12-26](docs/acceptance/RESULTS-2026-12-26-faults.md) |
 | [P-5-424](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-424) | Rare faults of drawn bones and clovers | parked (low value) | the full run of 2026-12-27 |
-| [P-5-409](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-409) | Bare rock rooms read as flat boxes | open | [step 488 archive](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/archive.md#follow-ups) |
-| [P-5-425](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-425) | The wall beside a stair is laid askew | open | [the second blind look, 2026-12-27](docs/acceptance/RESULTS-2026-12-27-blind.md) |
+| [P-5-425](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-425) | The wall beside a stair is laid askew | in flight ([step 497 task 22](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [the second blind look, 2026-12-27](docs/acceptance/RESULTS-2026-12-27-blind.md) |
 
 ### P-6 Iterative feedback
 

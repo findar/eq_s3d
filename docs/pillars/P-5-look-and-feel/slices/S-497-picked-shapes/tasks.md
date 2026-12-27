@@ -41,7 +41,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -121,3 +121,9 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Type: agent · Size: M · Depends: 10, 12, 15, 19, S-502/10
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/platform.py`, `generators/shapes/plinth.py`, `generators/shapes/courses.py`, `generators/shapes/pillars.py`, `generators/mesh/features.py`, `styles/texture_sheet.json`, `tests/test_platforms.py`, `tests/test_plinths.py`, `tests/test_pillars.py`; the corpus, the room recordings and pins, re-recorded
+
+- [ ] 22. The wall beside a stair is laid level
+  - Card: [cards/22-stair-wall.md](cards/22-stair-wall.md)
+  - Type: agent · Size: S · Depends: 11, 21, S-505/1
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/bridges.py`, `tests/test_rails.py`; the corpus, the room recordings and pins, re-recorded

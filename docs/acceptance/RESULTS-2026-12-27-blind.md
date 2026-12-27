@@ -90,6 +90,8 @@ One fresh agent checked the 73 marks of a fault seen at once in our sets.
 
 ## What it says
 
-Five of the six themes that fail are the ones of bare rock. The pictures on the walls are not the
-trouble; the shapes are: flat upright walls of one height, holes stamped in them, rocks set down on
-flat floors. The tomb misses by one picture.
+Five of the six themes that fail are the ones of bare rock. Measured afterwards against ten real
+dungeons with rock, flat upright walls are not what sets ours apart: theirs are as flat. What does is
+tunnel mouths cut as holes in a wall, pits and steps with paper-sharp edges, rock rooms shaped like a
+mason's, and boulders alone on open floor. [Step 505](../pillars/P-5-look-and-feel/slices/S-505-rock-rooms/requirements.md)
+takes them. The tomb misses by one picture.

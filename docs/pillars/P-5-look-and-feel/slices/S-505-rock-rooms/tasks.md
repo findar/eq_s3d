@@ -1,0 +1,51 @@
+# Tasks — S-505 Bare rock that reads as a cave (roadmap step 505)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards" and "Tests". Trailer
+`Task: S-505-rock-rooms/<n>`.
+
+Tasks 1, 4 and 7 are `Behaviour:` changes, the corpus re-recorded, one after the other. Tasks 2 and 5 draw candidates and merge nothing.
+
+Expected merges into master: 3.
+
+## Tasks
+
+- [ ] 1. A rock room is never a box
+  - Card: [cards/01-no-box.md](cards/01-no-box.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: `generators/wall_styles.py`, `tests/test_rock_rooms.py` (new), docs/TOPOLOGY_RULES.md (the lines on a room's walls); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
+
+- [ ] 2. Tunnel mouths to pick from
+  - Card: [cards/02-mouth-sheet.md](cards/02-mouth-sheet.md)
+  - Type: agent · Size: M · Depends: —
+  - Held: allowed by the lead: `generators/geometry.py` and `generators/mesh/passage/`, on a trial branch that is not merged
+  - Owns: a trial branch; nothing on master
+
+- [ ] 3. Pick the mouth
+  - Card: [cards/03-pick-mouth.md](cards/03-pick-mouth.md)
+  - Type: human · Size: S · Depends: 2
+
+- [ ] 4. The picked mouth
+  - Card: [cards/04-mouth.md](cards/04-mouth.md)
+  - Type: agent · Size: M · Depends: 1, 3
+  - Waits: the lead finishes the card once the mouth is picked
+
+- [ ] 5. Pits, steps and boulders to pick from
+  - Card: [cards/05-floor-sheet.md](cards/05-floor-sheet.md)
+  - Type: agent · Size: M · Depends: 1
+  - Held: allowed by the lead: `generators/room_features.py`, `generators/mesh/pits.py`, `generators/mesh/liquids.py`, `generators/shapes/boulder.py`, on a trial branch that is not merged
+  - Owns: a trial branch; nothing on master
+
+- [ ] 6. Pick them
+  - Card: [cards/06-pick-floor.md](cards/06-pick-floor.md)
+  - Type: human · Size: S · Depends: 5
+
+- [ ] 7. The picked pits, steps and boulders
+  - Card: [cards/07-floor.md](cards/07-floor.md)
+  - Type: agent · Size: M · Depends: 4, 6
+  - Waits: the lead finishes the card once they are picked
+
+- [ ] 8. The third blind look, and the close
+  - Card: [cards/08-close.md](cards/08-close.md)
+  - Type: agent · Size: M · Depends: 1, 4, 7
+  - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/
+  - Where: MAIN checkout

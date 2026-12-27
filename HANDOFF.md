@@ -36,7 +36,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
    both throne looks (426.2, 427.3) don't draw the eye to the throne, which stands off the middle. That goes with the throne fixes 426.2 and 427.1.
-3. [The second blind look](docs/acceptance/RESULTS-2026-12-27-blind.md): six of twelve themes pass. Next is the shape of bare rock ([P-5-409](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-409)): readers measure real caves first, then a slice; then the closes;
+3. [The second blind look](docs/acceptance/RESULTS-2026-12-27-blind.md): six of twelve themes pass. Next is [step 505](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md), bare rock that reads as a cave: tasks 1 and 2 run (`agent/s505nobox`, `agent/s505mouths`), then the owner picks a mouth; [497 task 22](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) after task 1; then the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);
    `python -B base.py <brief>` puts in master's hash. An agent that writes code, a trial's draft too, runs on Sonnet or Haiku. A branch that changes a build runs the byte pins before it is
