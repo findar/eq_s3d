@@ -24,14 +24,14 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | 497 tasks 14 and 15 | stone round every drop, step fronts, timber posts, iron frames, merged in `62cb4674` | in the next batch |
 | [492](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) task 1 | a worker on `agent/s492timed` | merge it before the batch |
 | The unused stock textures | a worker on `agent/oldstock`; changes no build | merge it before the batch |
-| A look for faults | twelve fresh dungeons of `62cb4674`, run `fresh1227`, script `.claude/orchestrator/look3.js` | sort what it finds before the second blind look |
+| A look for faults | done on twelve fresh dungeons of `62cb4674`: 21 of 144 pictures show a proven fault seen at once, 30 the time before | [502 task 10](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/cards/10-mouths.md) (`agent/s502mouths`), then [497 task 21](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/cards/21-platform-slips.md) (`agent/s497slips`, its cap waits for the owner's pick); its page is still to write |
 | [496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | the four picked themes are in (`d731f7fb`) | its close (task 4), after the batch |
 | [499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) task 1 | done: 36 fresh dungeons walked in Godot | the client's three levels, after the second blind look |
 | [488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | tasks 4 and 5 merged | look 488.1 is re-pointed by 502 task 6: the rock doorways are in |
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. No branch that changes a build is out. The two small ones above go in, then the batch runs over everything, at night.
+1. The two small branches go in, then 502 task 10 and 497 task 21, one recording after the other; then the batch runs over everything, at night.
 2. Of the stock textures in `assets/textures/kenney-retro-fantasy/` only those no build draws go now.
    The rest go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
