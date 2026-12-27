@@ -982,6 +982,9 @@ def finish_transitions(spec: ZoneSpec, styles: Mapping[str, object]) -> None:
         t.material = doorway_material(spec, walls + [cor.wall_material, t.wall_material], stands_in)
         finishes = [records.get(i, {}).get("scales", {}).get("finish") for i in (cor.from_room, cor.to_room)]
         written[cor.id]["door_spot"] = _door_spot(cor, finishes)
+    # A laid passage's mouth in a rock wall is framed in stone (step 502).
+    from .materials import apply_mouth_frames
+    apply_mouth_frames(spec)
 
 
 DOORWAYS_FILE = REPO_ROOT / "rules" / "doors" / "themes.toml"
