@@ -1651,6 +1651,36 @@
    "style": "54ccc12704060488",
    "units": 40
   },
+  "liquid_venom.png": {
+   "accepted": "2026-12-27",
+   "answers": "liquid_venom",
+   "candidate": 0,
+   "fingerprint": "2081b9233f9dba981db51aee04e41c9611dcb20d8e19a0b6bef2b723c215ec01",
+   "frame_ms": 260,
+   "frames": [
+    "liquid_venom_f02.png",
+    "liquid_venom_f03.png",
+    "liquid_venom_f04.png",
+    "liquid_venom_f05.png",
+    "liquid_venom_f06.png",
+    "liquid_venom_f07.png",
+    "liquid_venom_f08.png"
+   ],
+   "frames_sha256": [
+    "aea2d8d6b873072ab17b67de4ddea1476fd6079e0ae48db978e526f7d119912b",
+    "2a82997f50aa74527c23c0e3e68085a337ef55f8ddeceb87fe21f605572c47d1",
+    "a798e45e5d5bcdb31b8bf0c1dc702a14190d4f365bbe948ab7da2622e5cd1661",
+    "aab8cfae9e7b5e66f058e810b6811caef25d484e8e8c7aab1403a3297a7ffef4",
+    "aea2d8d6b873072ab17b67de4ddea1476fd6079e0ae48db978e526f7d119912b",
+    "2a82997f50aa74527c23c0e3e68085a337ef55f8ddeceb87fe21f605572c47d1",
+    "a798e45e5d5bcdb31b8bf0c1dc702a14190d4f365bbe948ab7da2622e5cd1661"
+   ],
+   "method": "liquid",
+   "seed": 11,
+   "sha256": "aab8cfae9e7b5e66f058e810b6811caef25d484e8e8c7aab1403a3297a7ffef4",
+   "style": "fb24d250f350ee05",
+   "units": 40
+  },
   "liquid_void.png": {
    "accepted": "2026-12-26",
    "answers": "liquid_void",
