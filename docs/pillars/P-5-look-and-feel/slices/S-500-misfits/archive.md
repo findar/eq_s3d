@@ -54,5 +54,7 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 
 ## Notes
 
+- The painted liquids (2026-12-26) take the installed package and the page's first download from 28 to 38 MB. The files can't be packed much smaller without loss (4% as PNG). If the page should start faster, its liquids' later pictures and the prop pack (11 MB, used only with decorations) can be fetched when a zone asks for them.
+
 - In one of the twelve zones, the tomb, the rock's picture jumps at a level line where a bridge's shaft meets the wall of `room_14`, twice. `_add_bridge_span` ([`mesh/passage/bridge.py`](../../../../../generators/mesh/passage/bridge.py)) could take where the picture runs from `ctx.plane_runs`. No judge saw it.
 - A frame is still hung at the wrong end in two cases task 2 leaves: a link between races of two sizes, and a passage that ends in a drop at the end that wants the door.
