@@ -16,7 +16,7 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] A room with a laid floor under rock walls keeps its floor level (step 493), and the walk passes: every theme, six seeds.
 - [x] Before and after stills of `lava_forge` 15, 5 and 13, `ice_keep` 7 and 2 and `sunken_ruin` 15, looked at; the commit body says what you saw.
 - [x] The corpus, the room recordings and the byte pins: each case that moves has such a room; no city or wilderness case moves. Recorded in the same commit.
-- [ ] `python scripts/tier.py quick`.
+- [x] `python scripts/tier.py quick`.
 
 ## Pitfalls
 - The outline is drawn from the room's own random stream. A room that changes style may not shift another room's draws.
@@ -24,3 +24,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The frame of a doorway goes with the wall (`_unframe`): a rock room keeps a plain doorway.
 
 ## Result
+
+✔ 737247cc · quick 7184 passed, 1 failed on a stale test helper, mended and its file rerun; gate and full: lead batch
