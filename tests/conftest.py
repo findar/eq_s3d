@@ -24,6 +24,9 @@ Two responsibilities (M0 design, "tests/conftest.py"):
 
 5. ``@pytest.mark.spread``: sweep pieces dealt to the head of every xdist
    worker's first batch (site-band-split task 1).
+
+6. One pool of constants for the random draws, so a random-draw test draws
+   the same cases whatever else its process has loaded (S-492-Req-5).
 """
 
 from __future__ import annotations
@@ -38,17 +41,24 @@ import os
 os.environ.pop("EQ_S3D_THEMES", None)
 
 import hashlib
+import importlib
+import inspect
 import os
 import pickle
 import socket
 import tempfile
 import time
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Hashable, List, Sequence
 
 import pytest
 from hypothesis import HealthCheck, settings
+from hypothesis.internal.conjecture import providers
+from hypothesis.internal.constants_ast import Constants, constants_from_module
+from hypothesis.internal.floats import float_to_int
+from sortedcontainers import SortedSet
 
 # ---------------------------------------------------------------------------
 # 1. Hypothesis profiles (registered at import, before profile selection)
@@ -555,3 +565,67 @@ def pytest_collection_modifyitems(config, items):
     for h in heads[block:]:
         out += h
     items[:] = out
+
+
+# ---------------------------------------------------------------------------
+# 6. The same draws in every process (S-492-Req-5)
+# ---------------------------------------------------------------------------
+
+# Hypothesis mixes into its draws the constants written in every module of ours
+# that the process has loaded so far, whatever ``derandomize`` says, so a test
+# drew other cases in a full run than alone. Here the pool is made of all the
+# product's modules instead, and stays that whatever is loaded later.
+
+_ROOT = Path(__file__).resolve().parent.parent
+#: The packages whose modules are the product.
+_PRODUCT = ("core", "scene", "exporters", "analyzer", "generators", "ai", "server")
+
+
+def _product_modules() -> List[str]:
+    """The dotted name of every module in the product's packages, in order."""
+    names = []
+    for package in _PRODUCT:
+        for path in sorted((_ROOT / package).rglob("*.py")):
+            parts = path.relative_to(_ROOT).with_suffix("").parts
+            if parts[-1] == "__init__":
+                parts = parts[:-1]
+            names.append(".".join(parts))
+    return names
+
+
+@lru_cache(maxsize=None)
+def _product_constants() -> Constants:
+    """The pool of constants of every product module, made on the first call
+    (about 9 s). Its sets are sorted, so each process draws from it in one
+    order."""
+    found = Constants(integers=SortedSet(), floats=SortedSet(key=float_to_int),
+                      bytes=SortedSet(), strings=SortedSet())
+    for name in _product_modules():
+        of_module = constants_from_module(importlib.import_module(name))
+        for kind in ("integer", "float", "bytes", "string"):
+            found.set_for_type(kind).update(of_module.set_for_type(kind))
+    providers.CONSTANTS_CACHE.cache.clear()     # it holds picks from another pool
+    return found
+
+
+# A version of Hypothesis without this function is left as it is, and
+# ``tests/test_same_draws.py`` says so.
+if hasattr(providers, "_get_local_constants"):
+    providers._get_local_constants = _product_constants
+
+
+def _draws_at_random(item) -> bool:
+    """Whether the test is a Hypothesis test, or calls ``@given`` inside."""
+    if item.get_closest_marker("hypothesis"):
+        return True
+    function = getattr(item, "function", None)
+    return function is not None and "@given(" in inspect.getsource(function)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    """Make the pool before a random-draw test's fixtures run. Made during a
+    draw, its seconds would count against the draw ("too slow"), and a module
+    first imported there would keep whatever the test had patched."""
+    if _draws_at_random(item):
+        _product_constants()
