@@ -31,7 +31,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The batch over everything merged since `6ac2677d` (`leadcheck\batch.sh <hash>`, started 2026-12-27 about 04:15); read `eq_s3d-scratch\lead-batch-<hash>\exit.txt`.
+1. The batch over `368d9ed3`: corpus and gate clean; full 9600 passed, 6 failed, three causes: a tomb pin not recorded and seams on timber (`agent/batchfix`), a small clover room (`agent/cloverfix`, an old fault). Merge both, then rerun the failed files and what the mends touch; the full run again only if a mend changes builds.
 2. 40 stock textures stay in `assets/textures/kenney-retro-fantasy/`.
    They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
