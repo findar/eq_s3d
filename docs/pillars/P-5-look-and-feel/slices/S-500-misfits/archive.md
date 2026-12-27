@@ -45,6 +45,8 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 25. Picked by the owner, 2026-12-26: temple floor d (rust-stained slabs), ruin floor c (slate under silt), forge floor b (ash and soot), ice keep floor a (snow over thin rock), tomb rock floor b (worn bedrock), blue water a, which the temple shares, and ice wall b (short soft folds); the thirteen mended pictures are taken.
 26. 2026-12-26: the black crack cut square at the edge of `lava_wall` stays, by the owner's choice, though it could be mended. A later look for faults sets it aside.
 27. 2026-12-26: the sunken ruin gets a new roof, which decision by default had left brown because nobody had picked one.
+28. 2026-12-26 (task 17): the temple asks for `sea_water` by name, where decision 9 gave it a lake's. A pack's `liquid_lake_water` is also what a wilderness and an outdoor dungeon ask for, and nobody picked a new lake for them.
+29. 2026-12-26: the ruin's new roof is dressed stone in the walls' colour (a of five). The other special liquids are painted too, picked from five each; blood, bog mud and acid follow their theme, so an outdoor sanctum, an outdoor warren and a mine city show them as well.
 
 ## Follow-ups
 
