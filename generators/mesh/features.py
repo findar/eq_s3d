@@ -318,21 +318,24 @@ def _add_sunken_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int, f
     into = {"N": (0.0, -1.0), "S": (0.0, 1.0), "E": (-1.0, 0.0), "W": (1.0, 0.0)}[side]
     for k, plan in enumerate(sunken_step_plans(feat, n)):
         courses = n - k                                     # from the bed to this step's top
-        dress = front and _dresses(front, into, courses - 1)
+        dress = front and _dresses(front, into, k, courses - 1)
         mb._add_solid(plan, room.floor_z - depth, room.floor_z - depth * (k + 1) / (n + 1),
                       wall_mat, floor_mat, walkable=True, rows=courses if front else 0, dress=dress)
 
 
-def _dresses(front, into, riser: int):
-    """Which faces of one step into a pit wear ``front``: its riser (course ``riser`` of the face
-    turned ``into`` the pit) and, in cut stone, every course of its two ends."""
+def _dresses(front, into, step: int, riser: int):
+    """Which faces of step ``step`` into a pit wear ``front``: its riser (course ``riser`` of the
+    face turned ``into`` the pit) and, in cut stone, every course of its two ends. An end's
+    courses take two places a step and one a course, so none begins with the same stone as the
+    one over it or beside it."""
     from .stairs import lay_step_front
 
     def dress(mb, a, b, low, high, normal, row) -> bool:
         ahead = normal[0] * into[0] + normal[1] * into[1]
         if not (ahead > 0.9 and row == riser) and not (front.long and abs(ahead) < 0.1):
             return False
-        lay_step_front(mb, front, a, b, low, high, normal[:2])
+        place = None if ahead > 0.9 else 2 * step + row      # a riser's is read from its height
+        lay_step_front(mb, front, a, b, low, high, normal[:2], place)
         return True
 
     return dress

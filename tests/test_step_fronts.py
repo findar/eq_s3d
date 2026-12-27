@@ -120,6 +120,23 @@ def _sunken_boxes(spec):
     return boxes
 
 
+def _platform_boxes(spec, reach=12.0):
+    """Where the platforms' own steps stand (step 497 task 12 lays them, not the flights' code),
+    as boxes round each dais with its steps."""
+    boxes = []
+    for room in spec.rooms:
+        for feat in room.features:
+            if feat.kind == "dais":
+                xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+                boxes.append((min(xs) - reach, min(ys) - reach, max(xs) + reach, max(ys) + reach))
+    return boxes
+
+
+def _inside(tri, boxes) -> bool:
+    x, y = tri[:, :2].mean(axis=0)
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in boxes)
+
+
 def _walls(spec):
     return ({room.wall_material for room in spec.rooms} | {room.wall_base for room in spec.rooms}
             | {cor.wall_material for cor in spec.corridors})
@@ -127,11 +144,12 @@ def _walls(spec):
 
 def _shows_whole_stones(material, fronts):
     """The fronts in cut stone, together: each lies between the two edges of the one band of the
-    picture the course is laid from, and each riser begins and ends on a joint. ``fronts`` is
+    picture the course is laid from, and each riser begins and ends on a joint. Returns the
+    stone each riser begins with and where its middle is, by (facing, plane, foot). ``fronts`` is
     (corners, uvs) a triangle; a riser is the triangles of one upright plane at one height, which
     the mesh may cut along its length."""
     frame = resolve(material).params["frame"]
-    risers = {}
+    risers, middles = {}, {}
     for tri, uvs in fronts:
         along, down = uvs[:, 0] * 256 / frame["along"], uvs[:, 1] * 256 / frame["band"]
         assert np.all(np.isclose(down, 0, atol=1e-4) | np.isclose(down, 1, atol=1e-4)), (material, down)
@@ -139,9 +157,29 @@ def _shows_whole_stones(material, fronts):
         normal /= np.linalg.norm(normal)
         key = (tuple(np.round(normal, 2)), round(float(normal @ tri[0]), 1), round(float(tri[:, 2].min()), 1))
         risers.setdefault(key, []).extend(along)
+        middles.setdefault(key, []).extend(tri[:, :2])
     for key, along in risers.items():
         ends = np.array([min(along), max(along)])
         assert np.allclose(ends, np.round(ends), atol=1e-4) and ends[1] - ends[0] > 0.5, (material, key, ends)
+    in_band = round(256 / frame["along"])
+    return {key: (int(round(min(along))) % in_band, np.mean(middles[key], axis=0)) for key, along in risers.items()}
+
+
+#: Steps this near each other in the plan are neighbours: a tread apart, or across a landing.
+NEAR = 12.0
+
+
+def _flights(starts):
+    """The risers of ``starts`` (``_shows_whole_stones``) as pairs of neighbours: two faces turned
+    much the same way (a spiral's turn from riser to riser), one a step above the other and close
+    by, with the stones they begin with."""
+    pairs = []
+    for (normal, _plane, foot), (stone, middle) in starts.items():
+        for (other, _off, height), (next_stone, next_middle) in starts.items():
+            near = np.linalg.norm(next_middle - middle) <= NEAR
+            if np.dot(normal, other) > 0.85 and 0.3 < height - foot <= RISER and near:
+                pairs.append((stone, next_stone))
+    return pairs
 
 
 def test_no_steps_front_wears_the_walls_picture_in_a_fortress():
@@ -266,3 +304,52 @@ def test_a_frame_in_an_iron_wall_wears_the_casing_of_its_doorways():
             pieces = max(1, round(bar / (length * wide / 4)))       # whole quarters of a repeat
             assert repeat == pytest.approx(bar / pieces * 4, rel=1e-3), (cor.id, repeat, wide)
             assert repeat == pytest.approx(length * wide, rel=max(0.02, 0.5 / pieces + 0.02))
+
+
+def test_neighbouring_steps_of_a_planned_stair_begin_with_different_stones():
+    spec, mb = _fortress()
+    stone = dressed_of("fortress_floor", "fortress_wall")
+    corners = _faces(mb)[0]
+    platforms = _platform_boxes(spec)
+    laid = [(corners[i], uvs) for i, name, uvs in _fronts(mb, _sunken_boxes(spec))
+            if name == stone and not _inside(corners[i], platforms)]
+    pairs = _flights(_shows_whole_stones(stone, laid))
+    assert len(pairs) > 40                          # its straight flights, towers and spiral
+    assert not [pair for pair in pairs if pair[0] == pair[1]]
+
+
+def test_neighbouring_wedges_of_a_spiral_begin_with_different_stones():
+    spec, mb = _fortress()
+    stone = dressed_of("fortress_floor", "fortress_wall")
+    corners, _uvs, normals, _names = _faces(mb)
+    # A spiral's risers are the fronts that stand at a slant to the axes.
+    slant = [(corners[i], uvs) for i, name, uvs in _fronts(mb, _sunken_boxes(spec))
+             if name == stone and min(abs(normals[i][0]), abs(normals[i][1])) > 0.1]
+    pairs = _flights(_shows_whole_stones(stone, slant))
+    assert len(pairs) >= 5
+    assert not [pair for pair in pairs if pair[0] == pair[1]]
+
+
+@pytest.mark.parametrize("side", ["N", "S", "E", "W"])
+def test_a_sunken_flights_stones_do_not_stand_over_one_another(side):
+    from tests.test_floor_cuts import laid_cut
+
+    _spec, feat, mb = laid_cut(side)
+    stone = dressed_of("fortress_floor", "fortress_wall")
+    corners, uvs, normals, names = _faces(mb)
+    across, along = (1, 0) if side in "NS" else (0, 1)
+    middle = sum(p[along] for p in feat.plan) / len(feat.plan)
+    risers, ends = [], []
+    for tri, uv, normal, name in zip(corners, uvs, normals, names):
+        if name != stone or abs(normal[2]) > 1e-3 or np.ptp(tri[:, 2]) > RISER or tri[:, 2].max() > -0.5:
+            continue
+        if abs(normal[across]) > 0.99:
+            risers.append((tri, uv))
+        elif np.allclose(np.abs(tri[:, along] - middle), 7.0):
+            ends.append((tri, uv))
+    pairs = _flights(_shows_whole_stones(stone, risers))
+    assert pairs and not [pair for pair in pairs if pair[0] == pair[1]]
+    starts = _shows_whole_stones(stone, ends)
+    over = [(starts[key][0], starts[above][0]) for key in starts for above in starts
+            if key[:2] == above[:2] and 0.3 < above[2] - key[2] <= RISER]
+    assert over and not [pair for pair in over if pair[0] == pair[1]]

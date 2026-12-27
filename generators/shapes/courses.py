@@ -407,8 +407,25 @@ class StepFront(NamedTuple):
     band: float = 0.0
     long: float = 0.0
 
+    def first_stone(self, step: int) -> int:
+        """Which whole stone of the band the front of step ``step`` of a flight begins with.
+        Neighbouring steps begin with different ones wherever the band holds more than one, so
+        no stone of the picture stands over itself up a flight."""
+        stones = max(1, round(TILE / self.along))
+        # Two at a time where that still visits every stone: the eye reads it less as a slant.
+        stride = 2 if stones > 3 and stones % 2 else 1
+        return step * stride % stones
+
+    def place_by_height(self, low: float, high: float) -> int:
+        """The place in its flight of a step's front from ``low`` to ``high``: how many of its
+        own heights up it stands. Read from the height, so it counts on through landings and
+        from one flight to the next, and a rebuild gives the same."""
+        # The risers of a stair stand a whole number of rises apart. The odd fraction keeps
+        # their common remainder off the point where the floor steps.
+        return math.floor(low / (high - low) + 0.2718)
+
     def places(self, wide: float, low: float, high: float, left: float,
-               per_unit: float) -> Tuple[Flat, ...]:
+               per_unit: float, step: int = 0) -> Tuple[Flat, ...]:
         """The places of the corners of a front ``wide`` across from ``low`` to ``high``: foot and
         head at a viewer's right, then head and foot at the left. ``left`` is how far along the
         viewer's right the left end stands, and ``per_unit`` the picture's repeats to a unit,
@@ -417,6 +434,7 @@ class StepFront(NamedTuple):
             u0, u1 = left * per_unit, (left + wide) * per_unit
             return ((u1, -low * per_unit), (u1, -high * per_unit), (u0, -high * per_unit),
                     (u0, -low * per_unit))
-        u = max(1, round(wide / self.long)) * self.along / TILE
+        u0 = self.first_stone(step) * self.along / TILE
+        u1 = u0 + max(1, round(wide / self.long)) * self.along / TILE
         v = self.band / TILE
-        return (u, v), (u, 0.0), (0.0, 0.0), (0.0, v)
+        return (u1, v), (u1, 0.0), (u0, 0.0), (u0, v)

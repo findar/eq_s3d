@@ -12,7 +12,7 @@ builder and the walk gate share it.
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Tuple
+from typing import Optional, TYPE_CHECKING, Tuple
 
 if TYPE_CHECKING:
     from ..geometry import StairLayout
@@ -111,17 +111,19 @@ def passage_front(passage):
     return step_front(spec, cor.floor_material, cor.wall_material, "", corridor_race(spec, cor))
 
 
-def lay_step_front(mb, front, p, q, lo, hi, normal) -> None:
+def lay_step_front(mb, front, p, q, lo, hi, normal, step: Optional[int] = None) -> None:
     """The front of one step, from XY ``p`` to ``q`` and ``lo`` to ``hi`` in Z, facing the
     horizontal direction ``normal``, wearing ``front`` (``shapes.courses.StepFront``): one quad.
-    Every flight's fronts are laid here."""
+    ``step`` is its place in its flight, read from its height where not given, and sets the stone
+    it begins with. Every flight's fronts are laid here."""
     if (q[0] - p[0]) * normal[1] - (q[1] - p[1]) * normal[0] < 0:
         p, q = q, p                                     # ``p`` stands at a viewer's right
     material = mb.material_id(front.material)
     wide = math.dist(p, q)
     left = (q[0] * (p[0] - q[0]) + q[1] * (p[1] - q[1])) / wide
     mb._add_face([(p[0], p[1], lo), (p[0], p[1], hi), (q[0], q[1], hi), (q[0], q[1], lo)],
-                 front.places(wide, lo, hi, left, mb._uv_scale[material]),
+                 front.places(wide, lo, hi, left, mb._uv_scale[material],
+                              front.place_by_height(lo, hi) if step is None else step),
                  (normal[0], normal[1], 0.0), material)
 
 
