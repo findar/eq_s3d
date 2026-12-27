@@ -544,7 +544,7 @@ The lava of a crack in the floor lies 0.15 u under the floor all along its rim, 
 
 Which painted liquid a zone's water and slime are drawn as depends on its theme
 (`generators/liquid_looks.py`, [step 421 archive](slices/S-421-painted-liquids/archive.md)): a
-temple's water is a blue lake's, a tomb's is ectoplasm, and a corrupted sanctum's slime is blood.
+temple's water is the sunken ruin's blue sea water, a tomb's is ectoplasm, and a corrupted sanctum's slime is blood.
 The material keeps its name, so only its picture changes. A pack is asked for a liquid by what the
 zone draws, `liquid_dark_water` or `liquid_blood`, and `liquid_water` fills any water no pack has
 painted by its own name. Its entry may say how many units one repeat covers (`repeat`), else it is

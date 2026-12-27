@@ -38,6 +38,14 @@ SURFACES = ("floor", "wall", "ceiling")
 #: The texture families that are natural ground or raw rock, nothing laid (S-493): a wall of one
 #: roofs itself (``wall_styles._roof_walls``).
 NATURAL = ("cave_rock", "earth", "ice")
+#: A passage dug in rock wears its rock's own picture with less light (S-502), under this before
+#: the rock's name: ``inside_cave_wall`` is ``cave_wall``'s dark copy.
+INSIDE_PREFIX = "inside_"
+
+
+def plain_rock(name: str) -> str:
+    """The rock material *name* is the dark copy of, or *name* itself."""
+    return name[len(INSIDE_PREFIX):] if name.startswith(INSIDE_PREFIX) else name
 #: The one parameter every family takes (S-500): the mean colour of what is drawn, for a
 #: colour somebody picked, which grading would otherwise pull toward the average dungeon's.
 MEAN = "mean"
@@ -76,6 +84,7 @@ class RecipeBook:
         isn't ``<set>_<floor|wall|ceiling>``. A worn part's name (``temple_abandoned_wall``)
         with no entry of its own takes its theme's (S-501). A ceiling with no entry of its own
         takes its wall's recipe where that is natural (S-493): rock walls, a rock roof."""
+        name = plain_rock(name)
         tex_set, _, surface = name.rpartition("_")
         if surface not in SURFACES or not tex_set:
             return None

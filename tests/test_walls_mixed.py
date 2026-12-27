@@ -142,7 +142,8 @@ from generators.layout import room_links
 # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
 # Recorded with step 497 task 20: frames along the long passages (terrain, light and materials).
 # All three recaptured by S-500/17: the temple's painted floor and mended rock (.dds entries alone).
-NAMED = {"rough": "24cba17dec32542102e62b16f67522ace639bc7fcf2cf010baf3b199d6a3a65e", "hewn": "630a9a021507d2f774cc6a3761a2076c924843fb71a2ab6291be83e3dc7ab5a0", "built": "f175b324c55958c09acad855bc0bea720f81c6deafd695c9313e5234243d5993"}
+# S-502 tasks 4 and 5: the passages' dark rock and their cut corners (rough and hewn).
+NAMED = {"rough": "ed7cb9ddc0130a5114dfb4fa1b752fe47de09ad6dac0a52a02653dd4e482a844", "hewn": "80c38165d04d13d32b2f96879fa8413ad1a1be1009d0f44128dd48cc328afcfe", "built": "f175b324c55958c09acad855bc0bea720f81c6deafd695c9313e5234243d5993"}
 
 
 def _plan(**fields):

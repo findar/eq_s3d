@@ -56,7 +56,10 @@ def cut_from_floor(floor: str) -> str:
 
 def stone_of(floor: str, wall: str, frame: str = "") -> Tuple[str, str]:
     """What a shape standing on ``floor`` beside ``wall`` is cut from: ``(HEWN or DRESSED, the
-    material whose picture it wears)``. ``frame`` is the door frame of the room, if it has one."""
+    material whose picture it wears)``. ``frame`` is the door frame of the room, if it has one.
+    A passage's dark copy of a rock (S-502) is read as the rock."""
+    from .textures.recipes import plain_rock
+    wall = plain_rock(wall)
     ground, side = _family(floor), _family(wall)
     if ground in ROCK_FLOORS:
         return HEWN, floor

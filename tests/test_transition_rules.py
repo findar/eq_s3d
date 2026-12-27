@@ -569,6 +569,7 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     2002's graph: two links between the Districts, corr_0 (room_4 to room_9) and the Threshold
     corr_5 (room_4 to room_8)."""
     from generators.semantics import room_race
+    from generators.textures.recipes import plain_rock
     from generators.transitions import breach_hosts
 
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": verticality,
@@ -586,7 +587,7 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
         assert "warren" in c.floor_material and "warren" in c.wall_material, (c.id, c.floor_material)
         t = c.transition
         assert t is None or t.form == "breach", (c.id, t.form)
-        assert t is None or (t.material == c.wall_material and not t.floor_material), c.id
+        assert t is None or (t.material == plain_rock(c.wall_material) and not t.floor_material), c.id
 
 
 # Step 428 (S-428): a frame stands only where a door is meant, in a doorway material.
@@ -682,6 +683,7 @@ def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
     the wall it stands in. Seeds to 12 since the mine's wings (laid out whole) moved its vault: a goblin
     mine frames its vault's door first at seed 11."""
     from generators.textures.library import kind, pick
+    from generators.textures.recipes import plain_rock
     seen = 0
     for seed in range(1, 13):
         plan = ZonePlan(name="tr", zone_type="dungeon", room_count=12, dungeon_theme=theme, dungeon_race=race,
@@ -700,7 +702,7 @@ def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
             assert rules.wants_door(ends), cor.id
             assert t.material in spec.materials
             if DOORWAY_CUT in load_doorways()[theme]:
-                stands_in = {f"doorway_{w}" for w in (cor.wall_material, t.wall_material) if w}
+                stands_in = {f"doorway_{plain_rock(w)}" for w in (cor.wall_material, t.wall_material) if w}
                 assert t.material in stands_in, (seed, cor.id, t.material)
                 continue
             walls = {pick(rooms[i].wall_material, "wall") for i in (cor.from_room, cor.to_room)}

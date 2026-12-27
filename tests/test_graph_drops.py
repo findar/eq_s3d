@@ -149,35 +149,42 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 BEFORE = {
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('classic_eq', 16, 1, ()):
-        "4486c1fbb1c58dc55399e92128438138e3c0df14bb480f36be97ff112eebb907",
+        "24e841c69e710011c55497a0ad3cffaa8b714c659362c9017841148bace97642",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('warren', 16, 2, ()):
-        "acac35c55461dba4e39b381afe691129950749b2a5f0152490b9e357a934e109",
+        "56385c4154118fd04bd8a63fc16c4d3ec27b58c9da7654868e3384ae77d9c3ed",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('tomb', 30, 3, ()):
-        "28aa6eb35d53992927daa3731b86c0921d47c64689c7cb766c8b9d2e092b3c9f",
+        "1c60b1219663c00067f8fd6aee066ab411efd6f42cbeee66e1ae00c43947f2c6",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "cd16381348c53a238a5a323a5bcee70d749ae7e4203e6d1f4611fd2f31eabee3",
+        "fc212a9a3ad95ff49ae545ec994b3caedbbebd306ca178af5bd72e46ac4d5d86",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "3725771d13cefa3cbf15cd52200525a8698a9be6e93deb40582bb3516a28d929",
+        "523b96898df740108e32bb1e7b4fb4b9efdfeca8d10c7b802c640d266ecb2e2c",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "c6c02884f2a4d9af72c7558f28f7bace87c8a92b9d8f1dceb0f19da9825f409c",
+        "cb2d8bc648e126c259a68143dab54ee2079756e3611db081cc8877c680aea41a",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
+    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     ('linear', 30, 7, ()):
-        "696d68ba2416877f8a644796ac2fc902ccebd1078b5545ff39f68c768a4a7686",
+        "f0be28549ecd8148524570e47d405e5981b95a4c6c9aa8d181c6b777da05a28c",
 }
 
 

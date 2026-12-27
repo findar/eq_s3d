@@ -86,6 +86,9 @@ def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
         passage = NO_PASSAGE
     shaft_mat = passage.shaft_wall
     shaft_mat = wall_mat if shaft_mat is None else shaft_mat
+    # In rock the shaft is as dark as the passage (S-502), all but an end over the crossed room's
+    # own wall: that one lies in the wall's plane, and goes on as the wall does (step 290).
+    dark_mat = wall_mat if _darkens_shaft(mb, wall_mat, shaft_mat) else shaft_mat
     ax = bl.along_x
     A = (1.0, 0.0, 0.0) if ax else (0.0, 1.0, 0.0)
     V = (0.0, 1.0, 0.0) if ax else (1.0, 0.0, 0.0)
@@ -117,19 +120,29 @@ def _add_bridge_span(mb, bl: "BridgeLayout", height, floor_mat, wall_mat,
         # ceiling, and that ceiling across the whole slot.
         for v, inward in ((w0, V), (w1, neg(V))):
             quad([P(p0, v, hc), P(p1, v, hc), P(p1, v, zb + height), P(p0, v, za + height)],
-                 inward, shaft_mat)
+                 inward, dark_mat)
         quad([P(p0, w0, za + height), P(p1, w0, zb + height), P(p1, w1, zb + height),
               P(p0, w1, za + height)], down, ceiling_mat)
     # Ends: closed from the lower ceiling up round the deck (the tube
     # going on, or the room's doorway, fills the deck's own width).
-    for s, inward in ((bl.s0, A), (bl.s1, neg(A))):
+    for s, inward, end in ((bl.s0, A, bl.ends[0]), (bl.s1, neg(A), bl.ends[1])):
         z = bl.z_at(s)
+        end_mat = shaft_mat if end == "wall" else dark_mat
         for v0, v1 in ((w0, d0), (d1, w1)):
             quad([P(s, v0, hc), P(s, v1, hc), P(s, v1, z + height), P(s, v0, z + height)],
-                 inward, shaft_mat)
+                 inward, end_mat)
         if z - t - hc > 1e-6:
             quad([P(s, d0, hc), P(s, d1, hc), P(s, d1, z - t), P(s, d0, z - t)],
-                 inward, shaft_mat)
+                 inward, end_mat)
+
+
+def _darkens_shaft(mb, wall_mat: int, room_mat: int) -> bool:
+    """Whether a Bridge's shaft wears the passage's wall: the passage is dark inside and the room
+    it crosses is of natural rock too. Over a laid hall the shaft stays the hall's masonry."""
+    from ...textures.recipes import NATURAL, plain_rock, resolve
+    wall = mb.materials[wall_mat].name
+    room = resolve(mb.materials[room_mat].name)
+    return plain_rock(wall) != wall and room is not None and room.family in NATURAL
 
 
 def _bridged_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:

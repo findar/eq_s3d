@@ -35,6 +35,7 @@ import server.app as app_mod
 from ai import themes as T
 from ai.expand import plan_to_spec
 from generators import pack_baseline as B
+from generators.textures.recipes import plain_rock
 from tests.test_pack_setting import PACK, _plain
 
 ROOT = Path(__file__).resolve().parent.parent          # this checkout, a worktree's own
@@ -79,7 +80,8 @@ def test_a_rows_lists_are_the_zones_materials(client):
         spec = plan_to_spec(B.plan(theme), seed=row["seed"])
         named = set(spec.materials)
         assert sorted(painted + rest) == B.mesh_materials(spec)
-    assert named and named <= set(painted + rest)
+    # A rock only a passage's dark copy is drawn from is named, though no face wears it (S-502).
+    assert named and named <= set(painted + rest) | {plain_rock(n) for n in painted + rest}
     # With no pack asked the default one draws them: the same question, outside the ``with``.
     assert B.drawn(plan_to_spec(B.plan(theme), seed=row["seed"]))[0] == painted
 
