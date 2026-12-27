@@ -15,6 +15,7 @@ from ai.schema import ZonePlan
 from generators.geometry import _ensure_materials, build_mesh
 from generators.stonework import TIMBER, add_stone_materials, dressed_of
 from generators.textures.recipes import resolve
+from generators.transitions import load_doorways
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
 #: A fortress with three stair towers, a spiral, three sunken floors and a timber frame.
@@ -220,3 +221,48 @@ def test_a_timber_posts_planks_stand_upright():
             scale = (uvs[i, :, 0] - uvs[i, 0, 0])[rise != 0] / rise[rise != 0]
             assert len(scale) and np.allclose(scale, scale[0]) and scale[0] > 0
             assert np.isclose(uvs[i, :, 1].min(), 0.0, atol=1e-5)          # a plank at the corner
+
+
+#: A war city with two frames across passages of its iron wall.
+WAR_CITY_SEED = 928760302
+
+
+def test_a_frame_in_an_iron_wall_wears_the_casing_of_its_doorways():
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme="war_city", layout="graph",
+                    verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=WAR_CITY_SEED)
+    frames = [cor for cor in spec.corridors
+              if cor.transition is not None and cor.transition.form == "frame"]
+    assert frames and load_doorways()["war_city"][0] == "casing"
+    worn = {room.door_surround for room in spec.rooms if room.door_surround}
+    assert {cor.transition.material for cor in frames} <= worn
+    corners, uvs, normals, names = _faces(build_mesh(spec))
+    for cor in frames:
+        t = cor.transition
+        length = resolve(t.material).params["length"]
+        along, across = (0, 1) if t.along_x else (1, 0)
+        line, middle = (t.x, t.y) if t.along_x else (t.y, t.x)
+        mid = corners.mean(axis=1)
+        under = t.z + cor.height - t.lintel
+        mine = (names == t.material) & (np.abs(mid[:, along] - line) <= t.depth + 1e-3) \
+            & (np.abs(mid[:, across] - middle) < cor.width / 2 - 0.01) \
+            & (mid[:, 2] > t.z) & (mid[:, 2] < t.z + cor.height)
+        # A post's own cap, hidden under the beam, is narrow across: it is not a face anyone sees.
+        mine &= (np.abs(normals[:, 2]) < 0.9) | (np.ptp(corners[:, :, across], axis=1) > 8.0)
+        sides = np.flatnonzero(mine)
+        assert len(sides)
+        for i in sides:
+            # How far the face goes across its bar, and how far one repeat goes along it.
+            if abs(normals[i, 2]) > 0.9:                                    # the beam's underside
+                wide, run = 2 * t.depth, across
+            else:
+                run = across if mid[i, 2] > under else 2
+                wide = (t.lintel if mid[i, 2] > under else
+                        t.jamb if abs(normals[i, along]) > 0.9 else 2 * t.depth)
+            step = corners[i, :, run] - corners[i, 0, run]
+            k = int(np.abs(step).argmax())
+            repeat = abs(step[k] / (uvs[i, k, 0] - uvs[i, 0, 0]))
+            bar = cor.width if run == across else under - t.z
+            pieces = max(1, round(bar / (length * wide / 4)))       # whole quarters of a repeat
+            assert repeat == pytest.approx(bar / pieces * 4, rel=1e-3), (cor.id, repeat, wide)
+            assert repeat == pytest.approx(length * wide, rel=max(0.02, 0.5 / pieces + 0.02))

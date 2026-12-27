@@ -988,12 +988,15 @@ DOORWAYS_FILE = REPO_ROOT / "rules" / "doors" / "themes.toml"
 DOORWAY_DEFAULT = "default"
 #: In a theme's doorway list: a frame cut from the wall it stands in (S-500-Req-4).
 DOORWAY_CUT = "cut"
+#: In a theme's doorway list: the casing the doorways of the wall it stands in wear, the iron
+#: city's black iron (step 497, S-497-Req-10).
+DOORWAY_CASING = "casing"
 
 
 def load_doorways(path=DOORWAYS_FILE) -> Dict[str, Tuple[str, ...]]:
     """``rules/doors/themes.toml`` [doorways]: each dungeon theme's doorway pack textures, best
     first, and ``default`` for a zone with none (S-428-Req-2). Every one must be a pack picture
-    of something built, or ``cut`` (:data:`DOORWAY_CUT`). Raises ``RuleSetError`` naming every failure."""
+    of something built, ``cut`` (:data:`DOORWAY_CUT`) or ``casing`` (:data:`DOORWAY_CASING`). Raises ``RuleSetError`` naming every failure."""
     return dict(_doorways_file(str(path)))
 
 
@@ -1010,8 +1013,8 @@ def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
             chk.fail("doorways", theme, stems, "a list of pack texture names")
             continue
         for stem in stems:
-            if stem == DOORWAY_CUT:
-                continue                    # no picture: the frame's wall gives its colour
+            if stem in (DOORWAY_CUT, DOORWAY_CASING):
+                continue                    # no picture: the frame's wall gives it
             if not _has(stem):              # a picture the pack names, as pick reads it
                 chk.fail("doorways", theme, stem, "a pack texture", raw=True)
             elif stem_kind(stem) != "built":
@@ -1032,12 +1035,23 @@ def doorway_material(spec: ZoneSpec, walls: Sequence[str], stands_in: str = "") 
     own picture's mean colour, so the picture keeps its colour. ``cut`` is blocks in the colour
     of *stands_in*, the wall the frame stands in: ``doorway_<that wall>``, with its colour and
     shader (S-500-Req-4). With no *stands_in*, ``cut`` names the blocks every such frame is
-    coloured from, which is what the artist's brief asks for."""
+    coloured from, which is what the artist's brief asks for. ``casing`` is the frame set round
+    the doorways of *stands_in* (``materials.door_frame``), added as ``apply_door_surrounds``
+    adds it; where that wall has none (raw rock), or no wall is named, the list's next is taken."""
+    from types import SimpleNamespace
+    from .materials import apply_door_surrounds
     from .textures.factory import CUT_STEM
     from .textures.library import DOORWAY_PREFIX, load_png, pick
     table = load_doorways()
     taken = {pick(w, "wall") for w in walls if w}
     stems = table.get(spec.dungeon_theme or "", ()) + table[DOORWAY_DEFAULT]
+    if stems[0] == DOORWAY_CASING and stands_in in spec.materials:
+        doorway = SimpleNamespace(wall_material=stands_in, wall_base="", door_surround="")
+        apply_door_surrounds(SimpleNamespace(rooms=[doorway], materials=spec.materials,
+                                             add_material=spec.add_material))
+        if doorway.door_surround:
+            return doorway.door_surround
+    stems = tuple(s for s in stems if s != DOORWAY_CASING)
     stem = next((s for s in stems if s not in taken), stems[0])
     if stem == DOORWAY_CUT and stands_in in spec.materials:
         wall = spec.materials[stands_in]
