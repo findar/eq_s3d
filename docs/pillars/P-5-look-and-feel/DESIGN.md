@@ -419,6 +419,8 @@ the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`)
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
 
+**A doorway in rock** has its top corners cut off, and so has a long rock passage behind it. The passage wears its rock's own picture with 0.65 of its light (`inside.share` in the texture sheet), so an opening reads as an opening. A doorway beside a painted stone frame keeps square corners ([step 502](slices/S-502-doorways-and-halls/tasks.md)).
+
 No large hall stands bare, and nothing stands before a door ([step 502](slices/S-502-doorways-and-halls/tasks.md)).
 After a room's Features are placed, a floor that still has a wide bare circle takes pillars (`room_layouts._break_up`):
 over 5 body heights in radius two or four in line in a built or hewn hall, over 4.5 a rock column in a rough one, or,
