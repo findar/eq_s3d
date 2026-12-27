@@ -937,31 +937,25 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     Every face of the room's wall planes from polygon ``start`` on, but the cap's, is cut
     on the surround's outline; the part inside takes the surround, laid from the head's
     top and, where its recipe turns it, round the door, a repeat to every ``length``
-    frame widths along it so its stones and bricks come out the size of the wall's."""
+    frame widths along it so its stones and bricks come out the size of the wall's.
+
+    A room of raw rock has no surround of its own, but a laid passage's mouth in its wall
+    takes one of the passage's cut stone (step 502, ``materials.mouth_stone``)."""
     from ..geometry import (
         Polygon, SURROUND_EAR, SURROUND_HEAD, SURROUND_MAX, SURROUND_MIN, SURROUND_SHARE, SURROUND_SNAP,
         _clip_keep, _corridor_openings, _courses_per_tile, breach_rim_end, hidden_ends)
-    sur = getattr(room, "door_surround", "") or ""
-    if sur not in spec.materials:
+    from generators.materials import mouth_stone
+    openings = _corridor_openings(room, spec)
+    own = getattr(room, "door_surround", "") or ""
+    # The surround of each opening that takes one: the room's own, else its mouth's.
+    stones = {(cor.id, end): own or mouth_stone(spec, cor, end, room)
+              for cor, end, *_rest in openings}
+    stones = {key: name for key, name in stones.items() if name in spec.materials}
+    if not stones:
         return
-    sur_mat = mb.material_id(spec.materials[sur])
+    if own in spec.materials:
+        mb.material_id(spec.materials[own])      # named before the wall's cap, as ever
     from generators.textures.recipes import resolve
-    rec = resolve(sur)
-    # A frame whose bands run along it (an architrave, a casing) is turned on the jambs, so
-    # its outer edge stays outermost and its bands run round the door; a block surround
-    # stacks the same whichever way it runs.
-    turn = bool(rec is not None and rec.params.get("turn"))
-    # A turned frame's repeat runs ``length`` frame widths along it, so its stones and
-    # bricks come out the size of the wall's own (the painter draws them that much finer
-    # along the tile).
-    reach = max(1, int(rec.params.get("length", 1))) if rec is not None and turn else 1
-    # A frame laid in the wall's own masonry (``recipes.frame_params``) takes one course
-    # of its texture across each jamb and the head, at the wall's own texel density: its
-    # width is that course's, not a share of the opening's.
-    laid = (rec.params.get("frame") or None) if rec is not None else None
-    if laid:
-        tex_unit = 1.0 / mb._uv_scale[sur_mat]          # world units per texture repeat
-        course = laid["band"] / 256.0                       # one course, in texture units
     cap = getattr(room, "wall_cap", "") or ""
     cap_mat = mb.material_id(spec.materials[cap]) if cap in spec.materials else None
     (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
@@ -971,8 +965,8 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     cut_planes = set()
     heads = []
     changed = False
-    for _cor, _end, side, c0, c1, top, floor in _corridor_openings(room, spec):
-        if side not in planes or c1 - c0 < 1.0:
+    for _cor, _end, side, c0, c1, top, floor in openings:
+        if side not in planes or c1 - c0 < 1.0 or (_cor.id, _end) not in stones:
             continue
         # A breach broke its hole through the wall (S-314): its rim is broken brick or rock,
         # with no frame laid round it.
@@ -983,6 +977,24 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         # frame outlines it, and with no frame here no threshold is laid either.
         if _end in hidden_ends(_cor):
             continue
+        sur = stones[(_cor.id, _end)]
+        sur_mat = mb.material_id(spec.materials[sur])
+        rec = resolve(sur)
+        # A frame whose bands run along it (an architrave, a casing) is turned on the jambs,
+        # so its outer edge stays outermost and its bands run round the door; a block
+        # surround stacks the same whichever way it runs.
+        turn = bool(rec is not None and rec.params.get("turn"))
+        # A turned frame's repeat runs ``length`` frame widths along it, so its stones and
+        # bricks come out the size of the wall's own (the painter draws them that much finer
+        # along the tile).
+        reach = max(1, int(rec.params.get("length", 1))) if rec is not None and turn else 1
+        # A frame laid in the wall's own masonry (``recipes.frame_params``) takes one course
+        # of its texture across each jamb and the head, at the wall's own texel density: its
+        # width is that course's, not a share of the opening's.
+        laid = (rec.params.get("frame") or None) if rec is not None else None
+        if laid:
+            tex_unit = 1.0 / mb._uv_scale[sur_mat]          # world units per texture repeat
+            course = laid["band"] / 256.0                       # one course, in texture units
         axis, at = planes[side]
         along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
         # The frame stands round the hole the wall actually has, which a splayed corridor

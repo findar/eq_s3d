@@ -19,7 +19,7 @@
   },
   "seed": 2070
  },
- "seconds": 11.0,
+ "seconds": 12.1,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "ee6dbbd46fe0f93f",
  "walk": {
@@ -107,7 +107,7 @@
    "decor_0004.lit": "4633c9e34dcf7fc0",
    "inside_temple_rock_wall.dds": "b1d1418f9ea516b6",
    "decor_0080.lit": "903617ae8fc7edff",
-   "ter_districts_factional.ter": "cce8a76730a3c818",
+   "ter_districts_factional.ter": "69133ca5fe63da04",
    "decor_0005.lit": "efdafb86d0be7de1",
    "decor_0103.lit": "4e92162125e2393a",
    "decor_0050.lit": "51f89a35ec0bc73a",
@@ -228,9 +228,9 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "82fef398e18a757d",
    "decor_0072.lit": "393b94f817710b17",
-   "(the archive)": "b8e0424f1d6fc1c5"
+   "(the archive)": "093e1bcd6f571c9d"
   },
-  "districts_factional.glb": "dfb0438b55e30c36",
+  "districts_factional.glb": "edfab7a289b5e1f9",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
    "rooms": "25f3bef848138f6c",

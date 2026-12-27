@@ -144,7 +144,8 @@ from generators.layout import room_links
 # All three recaptured by S-500/17: the temple's painted floor and mended rock (.dds entries alone).
 # S-502 tasks 4 and 5: the passages' dark rock and their cut corners (rough and hewn).
 # "built" again by S-494 task 13: two doorways side by side share one head.
-NAMED = {"rough": "ed7cb9ddc0130a5114dfb4fa1b752fe47de09ad6dac0a52a02653dd4e482a844", "hewn": "80c38165d04d13d32b2f96879fa8413ad1a1be1009d0f44128dd48cc328afcfe", "built": "1e3ac86b5de4ce75114368dd3cdbd723d1a2b42cd7edb683667e4fe63cc78e5e"}
+# S-502 task 10: the passages' relaxed roofs (both), and a corner left square under a low roof (hewn).
+NAMED = {"rough": "a725c4a8acc6f96fdbb36f49125be8eaa56ad9b42ef5997ebb35e44ce0b49d50", "hewn": "7662e03abc9b0bc4d804a0c312a065cf2ee27991e6eceddb17b44f3d4f4cfbf6", "built": "1e3ac86b5de4ce75114368dd3cdbd723d1a2b42cd7edb683667e4fe63cc78e5e"}
 
 
 def _plan(**fields):

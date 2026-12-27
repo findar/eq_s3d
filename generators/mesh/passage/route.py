@@ -129,6 +129,8 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     if cor.transition is not None and cor.transition.material:
         mb._trim_breach_head(cor, spec, start)
         mb._add_opening(cor, spec)
+    # A rock roof's picture keeps its size where the roof slopes (S-502).
+    _part_corners.keep_roof_picture(mb, cor, start)
     # A long passage's frames: after every pass that cuts its faces again.
     mb._add_passage_frames(cor, spec, passage=passage)
     # The joint, once both its passages stand: with the later of the two.

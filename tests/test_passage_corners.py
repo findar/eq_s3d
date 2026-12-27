@@ -137,12 +137,35 @@ def _on_doorway(added, axis, plane, c0, c1, floor, top):
     return False
 
 
+def _low_roof_sides(mesh, spec, at, way, width, height):
+    """The sides (-1, 1) of the doorway at ``at`` where a room's roof comes down below its head
+    on the wall's plane."""
+    axis = int(np.argmax(np.abs(way)))
+    ceilings = {room.ceiling_material for room in spec.rooms}
+    index = {m.index for m in mesh.materials if m.name in ceilings}
+    sides = set()
+    for polygon in mesh.polygons:
+        if polygon.material not in index:
+            continue
+        for i in (polygon.v1, polygon.v2, polygon.v3):
+            v = mesh.vertices[i]
+            point = (v.x, v.y, v.z)
+            off = point[1 - axis] - at[1 - axis]
+            # A little past the doorway's edge: the roof's line between two corners counts too.
+            if abs(point[axis] - at[axis]) < 0.05 and abs(off) < width and \
+                    at[2] < point[2] < at[2] + height - 0.05:
+                sides.add(np.sign(off))
+    return sides
+
+
 @pytest.mark.parametrize("theme, seed", [("cave", 812), ("warren", 821)])
 def test_both_top_corners_of_a_rock_doorway_are_cut(theme, seed, monkeypatch):
-    """A piece of the room's own rock, in the plane of its wall, closes each top corner."""
+    """A piece of the room's own rock, in the plane of its wall, closes each top corner, but
+    where the room's roof comes down below the doorway's head."""
     spec = _plan(theme, seed)
     rooms = {r.id: r for r in spec.rooms}
-    added = _added(*_with_and_without(spec, monkeypatch))
+    cut, plain = _with_and_without(spec, monkeypatch)
+    added = _added(cut, plain)
     doors = _bare_doors(spec)
     assert len(doors) > 10
     square = []
@@ -156,6 +179,7 @@ def test_both_top_corners_of_a_rock_doorway_are_cut(theme, seed, monkeypatch):
                     and abs(middle[1 - axis] - at[1 - axis]) < width
                     and 0.5 * height < middle[2] - at[2] < 2 * height):
                 sides.add(np.sign(middle[1 - axis] - at[1 - axis]))
+        sides |= _low_roof_sides(plain, spec, at, way, width, height)
         if sides != {-1.0, 1.0}:
             square.append((cor.id, sides))
     assert not square, square
@@ -404,3 +428,50 @@ def test_a_corner_follows_the_roofs_folds(race, seed, walls, tmp_path):
     spec = _plan("cave", seed, dungeon_race=race, room_count=8, verticality="flat",
                  **({"walls": walls} if walls else {}))
     assert not _cracks(spec, tmp_path)
+
+
+def _corners_past_the_roof(spec, mesh, added):
+    """Each doorway whose cut corner (a triangle of ``added`` in the wall's plane) reaches over
+    the room's own roof there."""
+    past = []
+    triangles = _triangles(mesh)
+    names = [mesh.materials[p.material].name for p in mesh.polygons]
+    normals = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    for room in spec.rooms:
+        if not _rock(room.wall_material):
+            continue
+        for cor, end, side, c0, c1, top, _floor in _corridor_openings(room, spec):
+            axis = 0 if side in "EW" else 1
+            plane = room.bounds[1 if side in "EN" else 0][axis]
+            flat = np.abs(triangles[:, :, axis] - plane) < 0.05
+            # The room's own roof: rooms beside or below it may wear the same ceiling.
+            own = np.all((triangles > np.array(room.bounds[0]) - 0.05)
+                         & (triangles < np.array(room.bounds[1]) + 0.05), axis=2)
+            roof = [(triangles[i][a], triangles[i][b]) for i in np.flatnonzero(flat.sum(axis=1) >= 2)
+                    for a, b in ((0, 1), (1, 2), (2, 0))
+                    if names[i] == room.ceiling_material and normals[i, 2] < 0
+                    and flat[i, a] and flat[i, b] and own[i, a] and own[i, b]]
+            for corner, *_rest in added:
+                across, height = corner[:, 1 - axis], corner[:, 2]
+                if np.abs(corner[:, axis] - plane).max() > 0.05 or across.max() < c0 - 3 \
+                        or across.min() > c1 + 3 or height.min() > room.bounds[1][2] \
+                        or height.max() < room.bounds[0][2]:
+                    continue
+                for a, b in roof:
+                    low, high = sorted((a[1 - axis], b[1 - axis]))
+                    first, last = max(low, across.min()), min(high, across.max())
+                    if last - first < 0.1:
+                        continue
+                    if any(height.max() - 0.05 > a[2] + (b[2] - a[2]) * (u - a[1 - axis])
+                           / (b[1 - axis] - a[1 - axis]) for u in (first, last)):
+                        past.append((room.id, cor.id, end))
+    return sorted(set(past))
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+def test_no_corner_stands_past_a_low_roof(seed, monkeypatch):
+    """A rough room's roof can come down below a passage's head: a corner cut there would cross
+    it and show a thin point, so it is left square."""
+    spec = _plan("warren", seed)
+    cut, plain = _with_and_without(spec, monkeypatch)
+    assert _corners_past_the_roof(spec, cut, _added(cut, plain)) == []

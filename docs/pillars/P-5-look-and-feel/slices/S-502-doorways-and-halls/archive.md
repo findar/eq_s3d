@@ -23,6 +23,8 @@
 8. 2026-12-26 (task 9): over 576 rooms no solid stands ahead of a doorway and rooms with a solid go from 0.47 to 0.62; where the two rules leave no place (33 rooms) the room stays bare and says `dropped`, and a recipe's own solid with no clear place is left out.
 9. 2026-12-26 (task 3): a dark copy keeps 0.65 of its rock's light, one number for every rock and all three channels. A share per channel for ice doubled the new ice wall's saturation and its passages read strong blue.
 10. 2026-12-26 (tasks 4 and 5): a doorway whose room has a painted stone frame keeps square corners. A cut corner lies in the room's wall and carries its picture, so a resize that rebuilds the room rebuilds the dark passages into it.
+11. 2026-12-27 (task 10): a bridge carries no water; the room's water ends at its doorway, held by the deck's end. A laid passage's mouth in raw rock takes the passage's cut stone (`finish_transitions`).
+12. 2026-12-27 (task 10): a corner is left square where its own room's roof dips below the doorway's head. Another level's roof on the same wall plane must not count, in the code or in a test.
 
 ## Follow-ups
 
