@@ -102,7 +102,8 @@ STEP9 = {
     # the Levels' heights and the ramps and stairs between them move).
     # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
     # Recorded with S-504/3 (dungeon lamps at half colour) and S-493/7, S-500/16, S-497/18 and S-494/12 (rock pictures, lava, boulders, doors).
-    ("od", 3): "039a2fd95a6fe35a8e04ca769505b9bc5849bb0b4aa6f18ec69d07a40329d19f",
+    # S-502 task 10: a rock passage's roof picture keeps its size.
+    ("od", 3): "bd4991b9b94f05bd1d4a7190b245bd7622a713dbe267b1a69474b5e7309b7f58",
 }
 
 

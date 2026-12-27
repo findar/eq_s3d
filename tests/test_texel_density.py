@@ -21,7 +21,7 @@ from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of, texel_density
 from generators.zone_spec import MaterialSpec, ZoneSpec
 from generators.layout import room_links
-from generators.textures.recipes import plain_rock
+from generators.textures.recipes import NATURAL, plain_rock, resolve
 from tests.pbt_helpers import face_inside, frame_footprints
 
 SPECS = {
@@ -43,6 +43,14 @@ def _trim(name):
     from generators.textures.recipes import resolve
     rec = resolve(name)
     return rec is not None and (rec.family == "trim" or bool(rec.params.get("frame")))
+
+
+def _give(name):
+    """How far a material's repeat may be from its density. A sloping rock roof's picture is
+    relaxed over its surface, keeping each triangle's size as nearly as it can (S-493-Req-6,
+    S-502), so its median is only near."""
+    recipe = resolve(plain_rock(name))
+    return 5e-3 if name.endswith("_ceiling") and recipe and recipe.family in NATURAL else 1e-3
 
 
 def repeat_lengths(ter, spec=None):
@@ -82,7 +90,7 @@ def test_y6_default_mode_repeats_at_the_profile_density(tmp_path, no_api_keys, k
         surface = surface_of(name)[1]
         want = texel_density(theme, surface)
         assert spec.materials[name].texel_density == want
-        assert length == pytest.approx(want, rel=1e-3), name
+        assert length == pytest.approx(want, rel=_give(name)), name
 
 
 @pytest.mark.parametrize("kind", sorted(SPECS))
@@ -91,7 +99,7 @@ def test_y6_placeholder_mode_keeps_100u(tmp_path, no_api_keys, monkeypatch, kind
     spec = SPECS[kind]()
     lengths = repeat_lengths(_build(tmp_path, spec, kind), spec)
     assert all(m.texel_density is None for m in spec.materials.values())
-    assert all(length == pytest.approx(100.0, rel=1e-3) for name, length in lengths.items()
+    assert all(length == pytest.approx(100.0, rel=_give(name)) for name, length in lengths.items()
                if not _trim(name))
 
 
