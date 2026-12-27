@@ -9,6 +9,8 @@ forge, a tomb and a warren.
 
 from collections import Counter
 
+import copy
+
 import numpy as np
 import pytest
 
@@ -17,8 +19,9 @@ from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, feature_top_faces
+from generators.room_context import contexts
 from generators.mesh.features import _add_platform
-from generators.room_features import DAIS
+from generators.room_features import DAIS, PLINTH
 from generators.shapes.courses import corners_of
 from generators.stonework import DRESSED, stone_of
 from generators.textures.recipes import resolve
@@ -129,6 +132,17 @@ def test_a_step_front_shows_whole_stones(zone):
             assert stones == pytest.approx(round(stones)) and stones >= 1, (room.id, "a stone cut off")
             assert face[:, 1].max() == pytest.approx(frame["band"] / 256), (room.id, "one course")
             assert face[:, 1].min() == pytest.approx(0.0, abs=1e-6), (room.id, "a course cut across")
+
+
+def test_no_side_of_a_block_or_a_platform_is_a_wall_for_decor(zone):
+    """Their sides lean: nothing is hung on one. The room contexts Decor reads have the same walls
+    with them built and left out."""
+    spec, _ter = zone
+    bare = copy.deepcopy(spec)
+    for room in bare.rooms:
+        room.features = [f for f in room.features if f.kind not in (PLINTH, DAIS)]
+    walls = {c.id: c.to_dict()["walls"] for c in contexts(bare, build_mesh(bare))}
+    assert {c.id: c.to_dict()["walls"] for c in contexts(spec, build_mesh(spec))} == walls
 
 
 def test_the_walk_gate_climbs_it_and_its_top_is_floor(zone):

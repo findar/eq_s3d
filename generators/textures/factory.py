@@ -405,13 +405,16 @@ CUT_BLOCKS = f"doorway_{CUT_STEM}_wall"
 
 def cut_frame_wall(name: str) -> Optional[str]:
     """The wall a cut frame ``doorway_<set>_wall`` is cut from (``<set>_wall``), or None where
-    *name* is no cut frame: a frame named for a pack texture is that texture."""
+    *name* is no cut frame: a frame named for a pack texture is that texture. Blocks cut from a
+    floor are ``doorway_<set>_floor_wall``, and give the floor (``stonework.cut_from_floor``)."""
     from .library import DOORWAY_PREFIX, _has
     tex_set, _, surface = name.rpartition("_")
     if surface != "wall" or not tex_set.startswith(DOORWAY_PREFIX):
         return None
     wall_set = tex_set[len(DOORWAY_PREFIX):]
-    return f"{wall_set}_wall" if wall_set and not _has(wall_set) else None
+    if not wall_set or _has(wall_set):
+        return None
+    return wall_set if wall_set.endswith("_floor") else f"{wall_set}_wall"
 
 
 def _cut_frame(spec: TextureSpec) -> Optional[Tuple[bytes, str]]:

@@ -3,7 +3,8 @@ block, a platform, a course round a drop or a step's front.
 
 It goes by the families of the recipes of the floor the shape stands on and the wall beside it
 (``textures.recipes``), never by a theme's name: on bare ground a shape is hewn from the rock, on
-a laid floor it is cut stone of the kind the door frames wear.
+a laid floor it is cut stone of the kind the door frames wear, and between walls of iron with no
+stone frame it is blocks cut from the floor's stone.
 """
 
 from __future__ import annotations
@@ -11,6 +12,8 @@ from __future__ import annotations
 import math
 from typing import Optional, Tuple
 
+from .textures.factory import cut_frame_wall
+from .textures.library import DOORWAY_PREFIX
 from .textures.recipes import DOORFRAME_SUFFIX, NATURAL, resolve
 
 #: What a shape is: cut from the rock it stands on or by, or laid in dressed stone.
@@ -45,6 +48,12 @@ def _frame_of_set(material: str) -> Optional[str]:
     return frame if _laid_frame(frame) else None
 
 
+def cut_from_floor(floor: str) -> str:
+    """The material of blocks cut in the colour of ``floor``, as a cut doorway frame is cut in its
+    wall's (``factory.cut_frame_wall``)."""
+    return f"{DOORWAY_PREFIX}{floor}_wall"
+
+
 def stone_of(floor: str, wall: str, frame: str = "") -> Tuple[str, str]:
     """What a shape standing on ``floor`` beside ``wall`` is cut from: ``(HEWN or DRESSED, the
     material whose picture it wears)``. ``frame`` is the door frame of the room, if it has one."""
@@ -60,18 +69,20 @@ def stone_of(floor: str, wall: str, frame: str = "") -> Tuple[str, str]:
         return DRESSED, own
     if side == "ice":
         return HEWN, wall
+    if side == PLATES:
+        return DRESSED, cut_from_floor(floor)    # no other set's sandstone among the iron
     return DRESSED, FALLBACK_STONE
 
 
 def dressed_of(floor: str, wall: str, frame: str = "") -> str:
     """The cut stone for what is built on a laid floor's edges, or "" where the floor is natural
-    ground: :func:`stone_of`'s where that is dressed, and the fallback on a laid floor between
-    walls of ice."""
+    ground: :func:`stone_of`'s where that is dressed, and blocks cut from the floor on a laid floor
+    between walls of ice."""
     kind, material = stone_of(floor, wall, frame)
     if kind == DRESSED:
         return material
     laid = _family(floor) not in NATURAL
-    return FALLBACK_STONE if laid and _family(wall) == "ice" else ""
+    return cut_from_floor(floor) if laid and _family(wall) == "ice" else ""
 
 
 def pillar_stone(wall: str, base: str, frame: str = "") -> Tuple[str, str, str]:
@@ -122,10 +133,6 @@ def add_stone_materials(spec) -> None:
     _add_block_materials(spec)
 
 
-#: The name the plan, the edits and the resize call it by.
-add_rail_materials = add_stone_materials
-
-
 def _add_block_materials(spec) -> None:
     """The cut stone of the rooms that hold a block or a platform. Hewn rock is the room's own
     floor or wall, which the zone names already."""
@@ -159,7 +166,13 @@ def _add_timber(spec, name: str, wall: str) -> None:
 
 def _add_frame_stone(spec, name: str, wall: str) -> None:
     """Name a set's frame stone as a room's door frame names it: in the colour and words of the
-    set's theme, whatever wall the rail stands by."""
+    set's theme, whatever wall the rail stands by. Blocks cut from a floor take the floor's."""
+    floor = cut_frame_wall(name)
+    if floor is not None:
+        source = spec.materials[floor]
+        spec.add_material(name, f"{name}.dds", shader=source.shader, color=source.color,
+                          description=f"blocks cut from {floor}")
+        return
     texture_set = name.removesuffix(f"{DOORFRAME_SUFFIX}_wall")
     colour = _theme_wall(texture_set)
     if colour is None:

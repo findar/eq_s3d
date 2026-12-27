@@ -14,13 +14,17 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from ai.themes import themes
 from analyzer.traverse import AgentModel, build_walk_surface, check_features
 from core.ter import TerFile
 from generators.geometry import _ensure_materials, build_mesh, feature_top_faces
 from generators.room_features import PLINTH
 from generators.shapes.courses import corners_of, moved
 from generators.shapes.plinth import CAP_OUT, MOST_FACES, _dressed_levels, stands_on
-from generators.stonework import DRESSED, stone_of
+from generators.stonework import (DRESSED, FALLBACK_STONE, TIMBER, cut_from_floor, has_rail, pillar_stone,
+                                  rail_material, stone_of)
+from generators.textures.recipes import resolve
+from tests.test_theme_colours import lab, mean_colour, plans
 
 AGENT = AgentModel()
 ZONES = (("wizard_lair", 1), ("lava_forge", 3), ("tomb", 3), ("ice_keep", 3), ("warren", 1))
@@ -144,3 +148,43 @@ def test_a_very_low_block_still_rises_ring_on_ring(height):
         assert levels[0][0] == 0 and levels[-1][0] == pytest.approx(height)
         for (z0, out0), (z1, out1) in zip(levels, levels[1:]):
             assert z1 >= z0 and (z1 > z0 or out1 != out0), levels
+
+
+#: How far (Lab) a shape's stone may be from the nearer of its room's floor and wall. Measured over
+#: the twelve themes at seeds 1 to 4: the furthest right one is the tomb's by its bone walls, 8.7.
+STONE_LIMIT = 12.0
+
+
+@pytest.mark.parametrize("theme", [pytest.param(t, marks=pytest.mark.slow) if t in ("cave", "mine_delve") else t
+                                   for t in sorted(t.name for t in themes())])
+def test_no_shape_is_cut_from_a_stone_of_another_colour(theme):
+    """Blocks, platforms, pillars' feet and caps and rails of stone. Between walls of iron with no
+    stone frame the stone is the floor's colour: a sandstone there is near enough in the mean to
+    pass the limit and still shows at once."""
+    faults, seen = [], set()
+    for spec in plans(theme):
+        rooms = {room.id: room for room in spec.rooms}
+        shapes = []
+        for room in spec.rooms:
+            floor, wall = room.floor_material, room.wall_material
+            kind, stone = stone_of(floor, wall, room.door_surround)
+            if kind == DRESSED:
+                shapes.append((stone, floor, wall))
+            kind, _body, stone = pillar_stone(wall, room.wall_base, room.door_surround)
+            if kind == DRESSED and any(f.kind == "pillar" and f.height <= 0 for f in room.features):
+                shapes.append((stone, floor, wall))
+        shapes += [(rail_material(c.floor_material, c.wall_material), c.floor_material, c.wall_material)
+                   for c in spec.corridors if has_rail(c, rooms)]
+        for stone, floor, wall in shapes:
+            if stone == TIMBER or stone not in spec.materials or (stone, floor, wall) in seen:
+                continue
+            seen.add((stone, floor, wall))
+            drawn = {name: lab(mean_colour(name, spec.materials[name].color)) for name in (stone, floor, wall)}
+            apart = {name: float(np.linalg.norm(drawn[stone] - drawn[name])) for name in (floor, wall)}
+            if min(apart.values()) > STONE_LIMIT:
+                faults.append(f"{stone} by {floor} and {wall}: {apart}")
+            if stone == cut_from_floor(floor) and apart[floor] > 3.0:
+                faults.append(f"{stone}: {apart[floor]:.1f} from its floor")
+            if resolve(wall).family == "metal" and stone == FALLBACK_STONE:
+                faults.append(f"{stone} among the iron of {wall}")
+    assert not faults

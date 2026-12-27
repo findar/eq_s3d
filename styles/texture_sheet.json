@@ -53,11 +53,10 @@
     "nosing": 0.7
   },
   "pillar": {
-    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column. casing_along is how many dots of a moulded door casing (the iron one) make one of its pieces.",
+    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column.",
     "stone_length": 4.5,
     "brick_give": 0.333,
-    "rock_give": 0.25,
-    "casing_along": 64
+    "rock_give": 0.25
   },
   "passage_frame": {
     "about": "The frames along a long passage (step 497). Lengths are in units for a human and grow with the passage; a part takes whole pieces of about that length. Dressed stone: the jamb and head strips of a door frame's picture, a stone about stone_length units long. A block cut from the wall: block_along pixels of rows block_across, about block_length units. Timber: the plank of the rail block, about plank_length units. A moulded band, as iron's: band_along pixels of rows band_across, at the length its recipe gives.",

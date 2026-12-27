@@ -126,10 +126,14 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
     lay them (the numbers are the texture sheet's)."""
     from ..semantics import room_race, texture_scale
     from ..shapes.courses import CutStone
+    from ..textures.factory import cut_frame_wall
     from ..textures.recipes import frame_params, resolve
     from ..textures.sheet import load_sheet
     recipe = resolve(name)
     frame = recipe.params.get("frame") or frame_params(recipe.family, recipe.params)
+    if cut_frame_wall(name) is not None:
+        # Blocks cut from a floor show the whole picture of blocks, not a frame's strips.
+        frame = {"along": recipe.params["block"][0], "band": recipe.params["block"][1]}
     numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
     return CutStone(frame["band"], frame["along"], numbers["course"] * scale, numbers["stretch"],
                     numbers["shortest"] * scale, numbers["stone_across"] * scale,
@@ -437,6 +441,7 @@ def _stone_layer(mb, stone, scale: float):
     whole stones round a block and a slab, one stone over a sloping side, the plain middle of one
     on a ledge. An iron casing is laid the same, its rivets round."""
     from ..shapes.pillars import FOOT, SLAB, HIDDEN, LEDGE
+    from .passage.frames import _strip_of
     from ..textures.recipes import frame_params, resolve
     from ..textures.sheet import load_sheet
     name, material = stone
@@ -444,8 +449,9 @@ def _stone_layer(mb, stone, scale: float):
     recipe = resolve(name)
     frame = None if recipe is None else recipe.params.get("frame")
     casing = recipe is not None and recipe.family == "trim"
-    if casing:
-        band, along = 1.0, numbers["casing_along"] / 256
+    if casing:                          # laid as a passage's frames lay it (task 20)
+        strip = _strip_of(name)
+        band, along = (strip.high - strip.low) / 256, strip.along / 256
     else:
         frame = frame or (frame_params(recipe.family, recipe.params) if recipe else None)
         band = frame["band"] / 256 if frame else 0.25
@@ -461,7 +467,7 @@ def _stone_layer(mb, stone, scale: float):
     def pieces(width, height):
         """How many stones go along ``width``; a casing's piece keeps its shape."""
         if casing:
-            each = max(height, 1e-6) * resolve(name).params["length"] * numbers["casing_along"] / 256
+            each = max(height, 1e-6) * strip.widths * strip.along / 256
             return max(1, round(width / each))
         return max(1, round(width / long))
 
