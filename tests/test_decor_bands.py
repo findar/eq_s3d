@@ -23,7 +23,6 @@ from __future__ import annotations
 import functools
 import json
 import math
-import os
 import sys
 import tempfile
 import time
@@ -229,10 +228,10 @@ def _timed(zone_type: str, decor: str, out: Path) -> float:
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 @pytest.mark.parametrize("zone_type", sorted(TIMED))
 def test_p12_decor_costs_at_most_5_s(tmp_path, zone_type):
-    """Req 12.4: Normal against ``none`` on the same seed, best of three each in CPU time.
-    The bar doubles under the parallel suite, as in test_site_bands."""
+    """Req 12.4: Normal against ``none`` on the same seed, best of three each in CPU time."""
     runs = {"none": [], "normal": []}
     for k in range(3):
         for d in runs:
@@ -240,4 +239,4 @@ def test_p12_decor_costs_at_most_5_s(tmp_path, zone_type):
     none, normal = min(runs["none"]), min(runs["normal"])
     print(f"\n{zone_type} {TIMED[zone_type]}: none {none:.2f} s, normal {normal:.2f} s "
           f"(first normal {runs['normal'][0]:.2f} s)")
-    assert normal <= none + (10.0 if os.environ.get("PYTEST_XDIST_WORKER") else 5.0), runs
+    assert normal <= none + 5.0, runs

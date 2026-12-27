@@ -8,7 +8,6 @@ taken loosely, since themed zones trade some of it for solids. The sample's few 
 tolerance.
 """
 
-import os
 import sys
 import time
 from pathlib import Path
@@ -153,13 +152,13 @@ def _timed(tmp_path, features):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_f10_features_cost_at_most_5_s(tmp_path):
-    """Req 9.4: over the same build with none, the best of two runs each in CPU time. The bar
-    doubles under the parallel suite, as in test_walls_build."""
+    """Req 9.4: over the same build with none, the best of two runs each in CPU time."""
     runs = {"none": [], "normal": []}
     for k in range(2):
         for f in runs:
             runs[f].append(_timed(tmp_path / f"{f}{k}", f))
     none, normal = min(runs["none"]), min(runs["normal"])
     print(f"\n14 rooms, warren: none {none:.2f} s, normal {normal:.2f} s")
-    assert normal <= none + (10.0 if os.environ.get("PYTEST_XDIST_WORKER") else 5.0), runs
+    assert normal <= none + 5.0, runs

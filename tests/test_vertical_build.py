@@ -161,6 +161,7 @@ def _timed_generate(tmp_path, verticality, rooms, seed):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_multi_level_build_time_within_flat_plus_10s(tmp_path):
     """Req 9.4: a 14-room multi-level build takes at most step 6's graph build
     (``flat``, the same inputs) plus 10 s. The best of two runs each,

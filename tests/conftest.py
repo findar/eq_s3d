@@ -10,7 +10,9 @@ Two responsibilities (M0 design, "tests/conftest.py"):
    ``default`` is active for the Default_Run and ``thorough`` is available via
    ``--hypothesis-profile thorough``. ``default`` uses ``derandomize=True`` and
    ``database=None`` so two runs on the same commit evaluate the same examples
-   with no replay of a saved failure.
+   with no replay of a saved failure. In a run with parallel workers no profile
+   has a per-example deadline or Hypothesis's "too slow" health check: there
+   both time the other workers as much as the test.
 
 2. Fixtures for the no-API / no-network properties (P16): ``no_api_keys`` and
    ``no_network``.
@@ -46,24 +48,32 @@ from pathlib import Path
 from typing import Callable, Hashable, List, Sequence
 
 import pytest
-from hypothesis import settings
+from hypothesis import HealthCheck, settings
 
 # ---------------------------------------------------------------------------
 # 1. Hypothesis profiles (registered at import, before profile selection)
 # ---------------------------------------------------------------------------
+
+# Whether this process is one of several parallel workers. How long an example or a draw takes
+# then depends on what runs beside it, so nothing is failed for it (S-492-Req-1).
+_PARALLEL = "PYTEST_XDIST_WORKER" in os.environ
+#: The health checks every profile leaves out.
+_UNCHECKED = [HealthCheck.too_slow] if _PARALLEL else []
 
 settings.register_profile(
     "default",
     max_examples=100,
     derandomize=True,
     database=None,
-    deadline=200,
+    deadline=None if _PARALLEL else 200,
+    suppress_health_check=_UNCHECKED,
 )
 settings.register_profile(
     "thorough",
     max_examples=500,
     derandomize=False,
     deadline=None,
+    suppress_health_check=_UNCHECKED,
 )  # default DirectoryBasedExampleDatabase
 # The quick tier (``-m "not slow and not gate" --hypothesis-profile quick``):
 # ``default`` at a quarter of the examples, so ``scaled(n)`` runs n/4.

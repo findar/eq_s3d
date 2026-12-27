@@ -151,6 +151,7 @@ def test_seeded_reproducibility(tmp_path):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_full_generate_fits_the_time_budget(tmp_path):
     """A full gated wilderness generate (build, bowl gate, format check, GLB)
     is far under the 5-minute budget and inside the pipeline's own timeout."""

@@ -81,6 +81,7 @@ def test_planning_failure_is_retried_on_a_fresh_seed(tmp_path):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_full_generate_fits_the_time_budget(tmp_path):
     """Req 8.3: a full gated generate (planning with its retries, the build,
     the bowl and room gate, the format check, maps and the GLB) of the

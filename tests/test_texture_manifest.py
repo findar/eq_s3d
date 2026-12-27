@@ -198,6 +198,7 @@ def _timed_build(tmp_path, sub):
 
 
 @pytest.mark.slow
+@pytest.mark.timed
 def test_x8_placeholders_and_preview_textures_add_at_most_2s(tmp_path, no_api_keys, monkeypatch):
     """Today's default (Placeholders, textures embedded in the GLB) against the
     step 2 behaviour (procedural textures, base-colour GLB), on a dense
