@@ -3006,6 +3006,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
                  x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
 
     throats = _snap_to_doors(in_box(throats), doors, core, in_box(list(slots)))
+    # A link across a gap hardly over ``SNAP`` can end with both its sides on one line, the
+    # slot's side moved onto the Core's: no floor, and nothing for a walker to reach (a
+    # clover's slot 0.011 u off the Core, "no walkable path from the core to throat").
+    throats = [t for t in throats if t[0] < t[2] and t[1] < t[3]]
     collars = in_box([_door_collar(box, door) for door in doors])
     # A strip under a body (``LINK_MIN``) between a Throat's or collar's side and the Box's is
     # floor no one walks, which growth leaves out, so the wall beside the door's floor steps in

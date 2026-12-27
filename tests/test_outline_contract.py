@@ -316,3 +316,18 @@ def test_a_slots_hair_refuses_no_cut():
         slots=[(3.909407111388593, 3.551574225453228, 0.8651391941715283, 0.68)], seed=3053)
     assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                 if b.rule in ("sliver", "slot_floor")]
+
+
+@pytest.mark.parametrize("corner, slot_width", [(None, 2.123162693709377), (20, 2.123162693709377)])
+def test_a_link_with_no_width_is_no_throat(corner, slot_width):
+    """S-433: a slot's side 0.011 u past the Core's: the link across the gap had both its
+    sides moved onto the Core's, a Throat with no width the gate could not walk to
+    (the full run of 2026-12-27)."""
+    from generators.shape_templates import template
+    shape = template("clover") if corner is None else list(template("clover").corners())[corner]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="facet", h=5.0, w_h=18.0, aspect=18.0 / 14.0, across=False,
+        height_h=3.0, finish_t=0.0, doors=[("E", 0.5)], slots=[(slot_width, 2.0, 0.0, 0.0)], seed=0)
+    assert all(t[0] < t[2] and t[1] < t[3] for t in outline.throats), outline.throats
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule == "gate"]
