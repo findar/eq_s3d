@@ -962,17 +962,9 @@
    "frames": [
     "liquid_acid_f02.png",
     "liquid_acid_f03.png",
-    "liquid_acid_f04.png",
-    "liquid_acid_f05.png",
-    "liquid_acid_f06.png",
-    "liquid_acid_f07.png",
-    "liquid_acid_f08.png"
+    "liquid_acid_f04.png"
    ],
    "frames_sha256": [
-    "2c7aad14264b063c305dbc3dff5b253572e3e5723e78130c9da84f929156621a",
-    "f6590991417f504c3581054e93a68d3e60869cb47732167ea16faeb7a4f5fe43",
-    "90d6ef3217ecba1c6e572e6ad90177833d1a08903a4b48d9ff3b495a7c7bf154",
-    "ee030e8cfc7445886fb256187fe2c91342bd0be67df82e782d65b2c62c2b181d",
     "2c7aad14264b063c305dbc3dff5b253572e3e5723e78130c9da84f929156621a",
     "f6590991417f504c3581054e93a68d3e60869cb47732167ea16faeb7a4f5fe43",
     "90d6ef3217ecba1c6e572e6ad90177833d1a08903a4b48d9ff3b495a7c7bf154"
@@ -980,7 +972,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "ee030e8cfc7445886fb256187fe2c91342bd0be67df82e782d65b2c62c2b181d",
-   "style": "6f6b2a1d9b0144f6",
+   "style": "980c832eeed0994a",
    "units": 40
   },
   "liquid_blood.png": {
@@ -992,17 +984,9 @@
    "frames": [
     "liquid_blood_f02.png",
     "liquid_blood_f03.png",
-    "liquid_blood_f04.png",
-    "liquid_blood_f05.png",
-    "liquid_blood_f06.png",
-    "liquid_blood_f07.png",
-    "liquid_blood_f08.png"
+    "liquid_blood_f04.png"
    ],
    "frames_sha256": [
-    "dd9e03c2c9dcb8a9e5251d36e2c6ce4964e9493f14e162a86d3cd2321580c360",
-    "58a930e0528ffb3cc4946b350d512a28e4c350fedcd37f2445d3d7f5b88b3f2a",
-    "8d836c813abfcdee01e6f8773a389e0cdefd496eb36cede771698d0668b7ed70",
-    "1c34898885c368fb3240c9c1d06c408be5c31a1f53d622c42df4c873bc02607f",
     "dd9e03c2c9dcb8a9e5251d36e2c6ce4964e9493f14e162a86d3cd2321580c360",
     "58a930e0528ffb3cc4946b350d512a28e4c350fedcd37f2445d3d7f5b88b3f2a",
     "8d836c813abfcdee01e6f8773a389e0cdefd496eb36cede771698d0668b7ed70"
@@ -1010,7 +994,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "1c34898885c368fb3240c9c1d06c408be5c31a1f53d622c42df4c873bc02607f",
-   "style": "65b6dbe524965af5",
+   "style": "9be51f03c972ba8d",
    "units": 40
   },
   "liquid_bog_mud.png": {
@@ -1022,17 +1006,9 @@
    "frames": [
     "liquid_bog_mud_f02.png",
     "liquid_bog_mud_f03.png",
-    "liquid_bog_mud_f04.png",
-    "liquid_bog_mud_f05.png",
-    "liquid_bog_mud_f06.png",
-    "liquid_bog_mud_f07.png",
-    "liquid_bog_mud_f08.png"
+    "liquid_bog_mud_f04.png"
    ],
    "frames_sha256": [
-    "c8adf772a5d50fd8ce1b6476f2442575d1bc82970e8c30baaf8847935a61a4ac",
-    "4b66a2bd74f64babe86409cd1d6d681bed6c2acea0fdb6b387e9b2b0568ce1c7",
-    "41a29743ebf7b987362742c8770c1b21be063e8e39959395eaf0e57f7b13b84b",
-    "28323a983be9f29a1d95d30be1756b15ea62717cc69a758bbe546b973be972a1",
     "c8adf772a5d50fd8ce1b6476f2442575d1bc82970e8c30baaf8847935a61a4ac",
     "4b66a2bd74f64babe86409cd1d6d681bed6c2acea0fdb6b387e9b2b0568ce1c7",
     "41a29743ebf7b987362742c8770c1b21be063e8e39959395eaf0e57f7b13b84b"
@@ -1040,7 +1016,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "28323a983be9f29a1d95d30be1756b15ea62717cc69a758bbe546b973be972a1",
-   "style": "5ac0e5ab97a8c219",
+   "style": "837fab312eaea0b9",
    "units": 40
   },
   "liquid_dark_water.png": {
@@ -1052,17 +1028,9 @@
    "frames": [
     "liquid_dark_water_f02.png",
     "liquid_dark_water_f03.png",
-    "liquid_dark_water_f04.png",
-    "liquid_dark_water_f05.png",
-    "liquid_dark_water_f06.png",
-    "liquid_dark_water_f07.png",
-    "liquid_dark_water_f08.png"
+    "liquid_dark_water_f04.png"
    ],
    "frames_sha256": [
-    "afd97028385b57a57520f63effe56811edcc36d234e85be1a3dcac42df39cc09",
-    "966c90ad2a0d3d2ae04ca5c94b724a370f18191a2c2cd7fe7ffc3ad2c86d39fc",
-    "62b55eaf61fadd1635301b0c8d00e5891866de0c612d47fa5d858a4ca4dced67",
-    "8afe4bc04484fa7b85bfe3a12534b87f0051ee001d4e87076d16e88192f8eb1d",
     "afd97028385b57a57520f63effe56811edcc36d234e85be1a3dcac42df39cc09",
     "966c90ad2a0d3d2ae04ca5c94b724a370f18191a2c2cd7fe7ffc3ad2c86d39fc",
     "62b55eaf61fadd1635301b0c8d00e5891866de0c612d47fa5d858a4ca4dced67"
@@ -1070,7 +1038,7 @@
    "method": "liquid",
    "seed": 112,
    "sha256": "8afe4bc04484fa7b85bfe3a12534b87f0051ee001d4e87076d16e88192f8eb1d",
-   "style": "d3483eeff8a33ab4",
+   "style": "4f61bdf93130c05b",
    "units": 40
   },
   "liquid_dark_water_fall.png": {
@@ -1128,17 +1096,9 @@
    "frames": [
     "liquid_ectoplasm_f02.png",
     "liquid_ectoplasm_f03.png",
-    "liquid_ectoplasm_f04.png",
-    "liquid_ectoplasm_f05.png",
-    "liquid_ectoplasm_f06.png",
-    "liquid_ectoplasm_f07.png",
-    "liquid_ectoplasm_f08.png"
+    "liquid_ectoplasm_f04.png"
    ],
    "frames_sha256": [
-    "e2cd282381210c1fb877217762579daea090c25095547cd9e4c45305f47267ec",
-    "c6ff61f93c017e8104246eddf3e1762e2edfc0d377d74b2545c3070afb0a49fd",
-    "cd8d9c4a1351d1cfa1d05253220d0145539ecf7a3f6da7667b5debd9f2460944",
-    "831df66fba6196a4ce2871bceca2519ddd5535146008fb15d0f2891212d9a68f",
     "e2cd282381210c1fb877217762579daea090c25095547cd9e4c45305f47267ec",
     "c6ff61f93c017e8104246eddf3e1762e2edfc0d377d74b2545c3070afb0a49fd",
     "cd8d9c4a1351d1cfa1d05253220d0145539ecf7a3f6da7667b5debd9f2460944"
@@ -1146,7 +1106,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "831df66fba6196a4ce2871bceca2519ddd5535146008fb15d0f2891212d9a68f",
-   "style": "990e9ab3892e8efa",
+   "style": "3a9f82c3c4907f11",
    "units": 40
   },
   "liquid_ectoplasm_fall.png": {
@@ -1204,17 +1164,9 @@
    "frames": [
     "liquid_icy_water_f02.png",
     "liquid_icy_water_f03.png",
-    "liquid_icy_water_f04.png",
-    "liquid_icy_water_f05.png",
-    "liquid_icy_water_f06.png",
-    "liquid_icy_water_f07.png",
-    "liquid_icy_water_f08.png"
+    "liquid_icy_water_f04.png"
    ],
    "frames_sha256": [
-    "b5f93d36acc80d79a37cf4ca19769b2d508e5fd7e410d667ed87ff3557f40daa",
-    "b04df9d81504c52f5c0e752d6d320032b751ba3a760002ee282e1a5ebc1f65cc",
-    "2965314f9e6846bbf516be2ac9f21e5fd1ca10dc28125631db302299d329ba16",
-    "3664972e25b03107f4bdc5361534301b6dbde70af46d14e96855fa6f302a8994",
     "b5f93d36acc80d79a37cf4ca19769b2d508e5fd7e410d667ed87ff3557f40daa",
     "b04df9d81504c52f5c0e752d6d320032b751ba3a760002ee282e1a5ebc1f65cc",
     "2965314f9e6846bbf516be2ac9f21e5fd1ca10dc28125631db302299d329ba16"
@@ -1222,7 +1174,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "3664972e25b03107f4bdc5361534301b6dbde70af46d14e96855fa6f302a8994",
-   "style": "cad679ca4e66b717",
+   "style": "5ab94b8c6b12a822",
    "units": 40
   },
   "liquid_icy_water_fall.png": {
@@ -1284,25 +1236,9 @@
     "liquid_lava_f05.png",
     "liquid_lava_f06.png",
     "liquid_lava_f07.png",
-    "liquid_lava_f08.png",
-    "liquid_lava_f09.png",
-    "liquid_lava_f10.png",
-    "liquid_lava_f11.png",
-    "liquid_lava_f12.png",
-    "liquid_lava_f13.png",
-    "liquid_lava_f14.png",
-    "liquid_lava_f15.png",
-    "liquid_lava_f16.png"
+    "liquid_lava_f08.png"
    ],
    "frames_sha256": [
-    "2c160677bd9a82e9164d627372c8da51229eae86a881ee5c3b6e7f814cff54fe",
-    "00f812c0c6eb2874b31271028eab649e6e400961bbe9bd2099ef02a74c727d63",
-    "6cdb8d10880066c06f61fd9f243cd508cbebdabf41bdf0b72cf558a1aa674a48",
-    "7cd395145de97f229c8652fdb4a9a871f63b4110866c3b29fdf8b376c57d548f",
-    "fd76aec9db6ec37ef0655de3b3b01404a52e637a4dc67e96ded2ddad99f8c6c0",
-    "d3d0594ec0539414df3413c8bb9eecae343253c352876ebe4495ca5896fd92a2",
-    "298fe7d2cdc305a6b1eec4d4375ec18992c7b7a6b8455031bc94f63a1a814d70",
-    "6ea9fe62ec98f6f3eef53f15cf239b6058f91c18e720d7a911d77a2d02b15533",
     "2c160677bd9a82e9164d627372c8da51229eae86a881ee5c3b6e7f814cff54fe",
     "00f812c0c6eb2874b31271028eab649e6e400961bbe9bd2099ef02a74c727d63",
     "6cdb8d10880066c06f61fd9f243cd508cbebdabf41bdf0b72cf558a1aa674a48",
@@ -1314,7 +1250,7 @@
    "method": "liquid",
    "seed": 112,
    "sha256": "6ea9fe62ec98f6f3eef53f15cf239b6058f91c18e720d7a911d77a2d02b15533",
-   "style": "e7ceeca71c12955f",
+   "style": "74ba3c115df318d9",
    "units": 40
   },
   "liquid_mana.png": {
@@ -1326,17 +1262,9 @@
    "frames": [
     "liquid_mana_f02.png",
     "liquid_mana_f03.png",
-    "liquid_mana_f04.png",
-    "liquid_mana_f05.png",
-    "liquid_mana_f06.png",
-    "liquid_mana_f07.png",
-    "liquid_mana_f08.png"
+    "liquid_mana_f04.png"
    ],
    "frames_sha256": [
-    "75b30f6c85eaaffef77ccbaf922c94d65c1dd79f4f87a0da9093ed7e37fd0b55",
-    "4362b15e76c98e6030d73e0cb9534959ce1197b2cae914156ebfcc170fdb51e6",
-    "96415e1bc67339b0590c30013087380f6632143f265b74b98d875aa242dddc71",
-    "aa57327866814019b46cbc46f23cd74b34466231e5c97cd1e2d33b1463dda4f7",
     "75b30f6c85eaaffef77ccbaf922c94d65c1dd79f4f87a0da9093ed7e37fd0b55",
     "4362b15e76c98e6030d73e0cb9534959ce1197b2cae914156ebfcc170fdb51e6",
     "96415e1bc67339b0590c30013087380f6632143f265b74b98d875aa242dddc71"
@@ -1344,7 +1272,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "aa57327866814019b46cbc46f23cd74b34466231e5c97cd1e2d33b1463dda4f7",
-   "style": "a9c450170fdb4e15",
+   "style": "4e24effd1bc54274",
    "units": 40
   },
   "liquid_mana_fall.png": {
@@ -1402,17 +1330,9 @@
    "frames": [
     "liquid_mithril_f02.png",
     "liquid_mithril_f03.png",
-    "liquid_mithril_f04.png",
-    "liquid_mithril_f05.png",
-    "liquid_mithril_f06.png",
-    "liquid_mithril_f07.png",
-    "liquid_mithril_f08.png"
+    "liquid_mithril_f04.png"
    ],
    "frames_sha256": [
-    "19ff06484ca6e3dcbfd966582f02cc383a5b0c478ff058240334781330d1fbaa",
-    "0772af5ceeeba1b27425b01ff87ba24509a5958dd2d7bfa5bdd2b5bde990dce2",
-    "cbe2701835bc48b64e4a5e8063ade08d9ff348df562fa86f0708750897a08e98",
-    "bf8239ff9c570efce4ec63364b4d3043fa298855e21eecc01e7f4a958efd3efb",
     "19ff06484ca6e3dcbfd966582f02cc383a5b0c478ff058240334781330d1fbaa",
     "0772af5ceeeba1b27425b01ff87ba24509a5958dd2d7bfa5bdd2b5bde990dce2",
     "cbe2701835bc48b64e4a5e8063ade08d9ff348df562fa86f0708750897a08e98"
@@ -1420,7 +1340,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "bf8239ff9c570efce4ec63364b4d3043fa298855e21eecc01e7f4a958efd3efb",
-   "style": "7afc8e3cd608bbab",
+   "style": "3b22eccee71ad0fc",
    "units": 40
   },
   "liquid_mithril_fall.png": {
@@ -1478,17 +1398,9 @@
    "frames": [
     "liquid_sea_water_f02.png",
     "liquid_sea_water_f03.png",
-    "liquid_sea_water_f04.png",
-    "liquid_sea_water_f05.png",
-    "liquid_sea_water_f06.png",
-    "liquid_sea_water_f07.png",
-    "liquid_sea_water_f08.png"
+    "liquid_sea_water_f04.png"
    ],
    "frames_sha256": [
-    "580480df447977074ef7a973e8f011a562ae67a487c02499f9a3cad7fa4fc4ce",
-    "306ceaea04d1154a6369488eeaf3bd085987b1a13229a0886dcf9c1b1f3c1d3a",
-    "aa01b37c44ac80e8d07f99351f7e5274516b9d9f01d8465ff3cde13fae948110",
-    "5b7ac60d166ff2c74b3b9f8e162386d43b42185a5829fdf8937651a476d431b1",
     "580480df447977074ef7a973e8f011a562ae67a487c02499f9a3cad7fa4fc4ce",
     "306ceaea04d1154a6369488eeaf3bd085987b1a13229a0886dcf9c1b1f3c1d3a",
     "aa01b37c44ac80e8d07f99351f7e5274516b9d9f01d8465ff3cde13fae948110"
@@ -1496,7 +1408,7 @@
    "method": "liquid",
    "seed": 112,
    "sha256": "5b7ac60d166ff2c74b3b9f8e162386d43b42185a5829fdf8937651a476d431b1",
-   "style": "a29bb49247644ff8",
+   "style": "3013ddc5d1a27ae7",
    "units": 40
   },
   "liquid_sea_water_fall.png": {
@@ -1554,17 +1466,9 @@
    "frames": [
     "liquid_slime_f02.png",
     "liquid_slime_f03.png",
-    "liquid_slime_f04.png",
-    "liquid_slime_f05.png",
-    "liquid_slime_f06.png",
-    "liquid_slime_f07.png",
-    "liquid_slime_f08.png"
+    "liquid_slime_f04.png"
    ],
    "frames_sha256": [
-    "b50c25ec59deac0aa6eb8045a12f8e08dd9280dd21edb5aa6eac3de40b0ce4c5",
-    "f56e51089990bf5d122c3499ae715ec178b59d68227d835f28b0ac99d19b86eb",
-    "331f10ed44918a250e1e069c119f8fff1dafab8e96723fe560d50278caf2cb4f",
-    "60172f0ec6c51a2d4d75ee3348d58094bbe74d8457baf64d0a1ee71b4e1171b1",
     "b50c25ec59deac0aa6eb8045a12f8e08dd9280dd21edb5aa6eac3de40b0ce4c5",
     "f56e51089990bf5d122c3499ae715ec178b59d68227d835f28b0ac99d19b86eb",
     "331f10ed44918a250e1e069c119f8fff1dafab8e96723fe560d50278caf2cb4f"
@@ -1572,7 +1476,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "60172f0ec6c51a2d4d75ee3348d58094bbe74d8457baf64d0a1ee71b4e1171b1",
-   "style": "cee131c8a79b5264",
+   "style": "b5aaa5eba57b95d2",
    "units": 40
   },
   "liquid_swamp_water.png": {
@@ -1584,17 +1488,9 @@
    "frames": [
     "liquid_swamp_water_f02.png",
     "liquid_swamp_water_f03.png",
-    "liquid_swamp_water_f04.png",
-    "liquid_swamp_water_f05.png",
-    "liquid_swamp_water_f06.png",
-    "liquid_swamp_water_f07.png",
-    "liquid_swamp_water_f08.png"
+    "liquid_swamp_water_f04.png"
    ],
    "frames_sha256": [
-    "2d7d1bb07b53b1efc94e19a938f0d7583c88b9c5bdeb7ceaa0fe07a4fd120bf8",
-    "e6d508709d6d305db82d61bd4393933d19117381f6525730c1268a05aea8ee68",
-    "195610a98f8c060037c60e5a06710da9c5fddc577526819b02055c321cfd449d",
-    "30c3469f057f0404b8d2a7bc795c1b4b22ef067dcf12e4067bc1ecd94f687b40",
     "2d7d1bb07b53b1efc94e19a938f0d7583c88b9c5bdeb7ceaa0fe07a4fd120bf8",
     "e6d508709d6d305db82d61bd4393933d19117381f6525730c1268a05aea8ee68",
     "195610a98f8c060037c60e5a06710da9c5fddc577526819b02055c321cfd449d"
@@ -1602,7 +1498,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "30c3469f057f0404b8d2a7bc795c1b4b22ef067dcf12e4067bc1ecd94f687b40",
-   "style": "af17019e6d2f89c8",
+   "style": "853fb73291866e08",
    "units": 40
   },
   "liquid_swamp_water_fall.png": {
@@ -1660,17 +1556,9 @@
    "frames": [
     "liquid_venom_f02.png",
     "liquid_venom_f03.png",
-    "liquid_venom_f04.png",
-    "liquid_venom_f05.png",
-    "liquid_venom_f06.png",
-    "liquid_venom_f07.png",
-    "liquid_venom_f08.png"
+    "liquid_venom_f04.png"
    ],
    "frames_sha256": [
-    "aea2d8d6b873072ab17b67de4ddea1476fd6079e0ae48db978e526f7d119912b",
-    "2a82997f50aa74527c23c0e3e68085a337ef55f8ddeceb87fe21f605572c47d1",
-    "a798e45e5d5bcdb31b8bf0c1dc702a14190d4f365bbe948ab7da2622e5cd1661",
-    "aab8cfae9e7b5e66f058e810b6811caef25d484e8e8c7aab1403a3297a7ffef4",
     "aea2d8d6b873072ab17b67de4ddea1476fd6079e0ae48db978e526f7d119912b",
     "2a82997f50aa74527c23c0e3e68085a337ef55f8ddeceb87fe21f605572c47d1",
     "a798e45e5d5bcdb31b8bf0c1dc702a14190d4f365bbe948ab7da2622e5cd1661"
@@ -1678,7 +1566,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "aab8cfae9e7b5e66f058e810b6811caef25d484e8e8c7aab1403a3297a7ffef4",
-   "style": "fb24d250f350ee05",
+   "style": "7155958e7156150b",
    "units": 40
   },
   "liquid_void.png": {
@@ -1690,17 +1578,9 @@
    "frames": [
     "liquid_void_f02.png",
     "liquid_void_f03.png",
-    "liquid_void_f04.png",
-    "liquid_void_f05.png",
-    "liquid_void_f06.png",
-    "liquid_void_f07.png",
-    "liquid_void_f08.png"
+    "liquid_void_f04.png"
    ],
    "frames_sha256": [
-    "8f305e63265ee62193d6e80a357c6e1fe152cdb526b02af33a6ab165a036af5f",
-    "e570bb74c469917fb088247dcdb0bc57aa229088111d2c6116cffe0008dd235b",
-    "9c3619ef97a6873777782d65091fe0b3c059d4a8593e8e4662b3af2af5fb8f9b",
-    "c3565ff704d0e4283e92297b5dd21dee699a962d25fe1c227cdc22cebb15d22c",
     "8f305e63265ee62193d6e80a357c6e1fe152cdb526b02af33a6ab165a036af5f",
     "e570bb74c469917fb088247dcdb0bc57aa229088111d2c6116cffe0008dd235b",
     "9c3619ef97a6873777782d65091fe0b3c059d4a8593e8e4662b3af2af5fb8f9b"
@@ -1708,7 +1588,7 @@
    "method": "liquid",
    "seed": 11,
    "sha256": "c3565ff704d0e4283e92297b5dd21dee699a962d25fe1c227cdc22cebb15d22c",
-   "style": "3759afc02bac8da2",
+   "style": "eaea0bb66af94690",
    "units": 40
   },
   "liquid_void_fall.png": {

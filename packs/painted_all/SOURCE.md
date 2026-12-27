@@ -9,7 +9,7 @@ whole.
 | What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 22 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `9619363`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `63e34be`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
 | Accepted | 2026-12-23 to 27, by the owner, from the pipeline's contact sheets |
 
 [`ledger.json`](ledger.json) says, for each picture, the brief it answers (a fingerprint of the
@@ -31,8 +31,8 @@ three of iron had straight cuts, now joined. The pipeline's `mends.json` says wh
 
 The liquids are lava, slime, blood, bog mud, acid and venom; and dark water, sea water (the pools of the
 sunken ruin and of the temple), swamp water, icy water, ectoplasm, mana, void water and mithril, each
-of these eight also falling down a shaft. They are loops of 8 or 16 still pictures, since the game can
-only flip through pictures. Each starts as a painted slab; its colours and its movement are put in by
+of these eight also falling down a shaft. They are loops of 4 (a pool), 8 (lava) or 16 (a fall) still pictures, since the
+game can only flip through pictures. Each starts as a painted slab; its colours and its movement are put in by
 code. One repeat covers 40 units, the size the owner picked them at. A zone whose water or slime is
 another liquid (lake water, holy water) still draws the generator's own. So would the forge's tar: its
 look is picked, but no plan drawn so far asks for it.

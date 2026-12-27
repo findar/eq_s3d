@@ -285,10 +285,11 @@ def test_the_committed_pack_has_the_picked_liquids_as_accepted():
     named, ledger = packs.load(DEFAULT_PACK).sheets.named, ledger_of(DEFAULT_PACK)
     loops = {name: (1 + len(n.frames), n.frame_ms, n.repeat) for name, n in named.items() if n.slot == "liquid"}
     waters = ("dark_water", "sea_water", "swamp_water", "icy_water", "ectoplasm", "mana", "void", "mithril")
-    assert loops == {"liquid_lava": (16, 220, 40), "liquid_slime": (8, 240, 40),
-                     **{f"liquid_{k}": (8, 260, 40) for k in waters + ("blood", "bog_mud", "acid", "venom")},
+    assert loops == {"liquid_lava": (8, 220, 40), "liquid_slime": (4, 240, 40),
+                     **{f"liquid_{k}": (4, 260, 40) for k in waters + ("blood", "bog_mud", "acid", "venom")},
                      **{f"liquid_{k}_fall": (16, 130, 40) for k in waters}}
     for name in loops:
         row = ledger[f"{name}.png"]
         assert [f.file for f in named[name].frames] == row["frames"]
         assert [digest((DEFAULT_PACK / f).read_bytes()) for f in row["frames"]] == row["frames_sha256"], name
+        assert len({row["sha256"], *row["frames_sha256"]}) == loops[name][0], f"{name} repeats a picture"
