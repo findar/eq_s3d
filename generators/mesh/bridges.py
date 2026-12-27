@@ -406,6 +406,11 @@ def _well_rail(mb, um, along_x, ch, vs, zs, h, look) -> None:
     line = RailLine(turned, um, tuple(vs), tuple(zs), floors, ceiling)
     inset = _floor_side(mb, line, ch) * RAIL_POST_W * h / DEFAULT_RACE_HEIGHT / 2
     _add_rail(mb, replace(line, across=um + inset), h, look)
+    if inset:
+        # Each lane's ceiling ends at the plane, not at the rail's middle: a ridge on the
+        # plane covers the part of the top between the two.
+        for corners in _ridge(line, 2 * abs(inset)):
+            _add_clear(mb, corners)
 
 
 def _bridge_rails(mb, bl, height, wall_mat, passage) -> None:

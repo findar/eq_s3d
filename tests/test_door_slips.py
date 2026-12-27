@@ -183,6 +183,11 @@ def packed(theme: str, seed: int):
     return spec, geometry.build_mesh(spec)
 
 
+#: How far out of a door a threshold is looked for (u): the pack's thresholds are about 8 u
+#: deep, and past this a room's platform or plinth wears the same stone.
+THRESHOLD_REACH = 20.0
+
+
 def threshold_depth(theme, seed, rid, cid):
     """How far out of ``rid``'s door of ``cid`` the passage's floor wears the frame's stone
     (u), 0 with no threshold; the door must have its frame."""
@@ -200,7 +205,7 @@ def threshold_depth(theme, seed, rid, cid):
                                    & (middle[:, 1 - axis] < c1 + 40.0)).any()
     sill = (stone & np.all(np.abs(at[:, :, 2] - floor) < 0.5, axis=1)
             & (middle[:, 1 - axis] > c0 - 0.5) & (middle[:, 1 - axis] < c1 + 0.5)
-            & (outward * (middle[:, axis] - plane) > 0.0) & (outward * (middle[:, axis] - plane) < 40.0))
+            & (outward * (middle[:, axis] - plane) > 0.0) & (outward * (middle[:, axis] - plane) < THRESHOLD_REACH))
     return float((outward * (at[sill][:, :, axis] - plane)).max()) if sill.any() else 0.0
 
 
