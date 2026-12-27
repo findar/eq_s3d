@@ -14,20 +14,21 @@ Expected merges into master: 3.
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/wall_styles.py`, `tests/test_rock_rooms.py` (new), docs/TOPOLOGY_RULES.md (the lines on a room's walls); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
-- [ ] 2. Tunnel mouths to pick from
+- [x] 2. Tunnel mouths to pick from
   - Card: [cards/02-mouth-sheet.md](cards/02-mouth-sheet.md)
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead: `generators/geometry.py` and `generators/mesh/passage/`, on a trial branch that is not merged
   - Owns: a trial branch; nothing on master
 
-- [ ] 3. Pick the mouth
+- [x] 3. Pick the mouth
   - Card: [cards/03-pick-mouth.md](cards/03-pick-mouth.md)
   - Type: human · Size: S · Depends: 2
 
 - [ ] 4. The picked mouth
   - Card: [cards/04-mouth.md](cards/04-mouth.md)
   - Type: agent · Size: M · Depends: 1, 3
-  - Waits: the lead finishes the card once the mouth is picked
+  - Held: allowed by the lead: `generators/geometry.py` (`room_mouths`, `mouth_strips`), `generators/mesh/rooms.py` and `generators/mesh/passage/`
+  - Owns: those, `generators/outline.py` (the collar round a door), `tests/test_rock_mouths.py` (new); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
 - [ ] 5. Pits, steps and boulders to pick from
   - Card: [cards/05-floor-sheet.md](cards/05-floor-sheet.md)
