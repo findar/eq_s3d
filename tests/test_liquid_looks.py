@@ -91,15 +91,15 @@ def test_a_hand_set_texture_is_kept():
 
 
 @pytest.mark.parametrize("theme, zone_type, repeat", [
-    ("corrupted_sanctum", "dungeon", 40), ("mine_delve", "dungeon", 40), ("temple", "wilderness", None),
+    ("lava_forge", "dungeon", 40), ("cave", "dungeon", 40), ("temple", "wilderness", None),
     ("temple", "outdoor_dungeon", None), ("temple", "city", None),
 ])
 def test_a_dungeons_unpainted_liquid_is_laid_as_large_as_a_painted_one(theme, zone_type, repeat):
-    """Nobody has painted a sanctum's water or a mine's acid: in a dungeon one repeat is 40 u,
+    """The pack has no forge's tar and no cave's venom: in a dungeon one repeat is 40 u,
     anywhere else the mesh's 100 (no size of its own)."""
     spec = _zone(zone_type=zone_type, dungeon_theme=theme)
     apply_liquid_looks(spec)
-    name = SLIME_MATERIAL if theme == "mine_delve" else FLOOD_MATERIAL
+    name = SLIME_MATERIAL if zone_type == "dungeon" else FLOOD_MATERIAL
     texture = spec.materials[name].texture
     assert pack_found(name_for_packs(name, texture)) is None
     assert liquid_repeat(name, texture, zone_type) == repeat

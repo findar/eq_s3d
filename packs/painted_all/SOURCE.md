@@ -6,7 +6,7 @@ whole.
 
 | | |
 |---|---|
-| What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 6 liquids, 256 pixels a side |
+| What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 21 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | MIT |
 | Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `e1d8bd9`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
@@ -29,12 +29,13 @@ Thirteen pictures were mended on 2026-12-26 with nothing painted again: ten of r
 that showed where the picture repeats, now covered with rock from elsewhere in the same picture, and
 three of iron had straight cuts, now joined. The pipeline's `mends.json` says where.
 
-The liquids are lava, slime, dark water and sea water (the pools of the sunken ruin and of the
-temple), and each water falling down a shaft: loops of 8 or 16 still
-pictures, since the game can only flip through pictures. Each starts as a painted slab; its colours and
-its movement are put in by code. One repeat covers 40 units, the size the
-owner picked them at. A zone whose water or slime is another liquid (blood, venom, ectoplasm) still
-draws the generator's own.
+The liquids are lava, slime, blood, bog mud and acid; and dark water, sea water (the pools of the
+sunken ruin and of the temple), swamp water, icy water, ectoplasm, mana, void water and mithril, each
+of these eight also falling down a shaft. They are loops of 8 or 16 still pictures, since the game can
+only flip through pictures. Each starts as a painted slab; its colours and its movement are put in by
+code. One repeat covers 40 units, the size the owner picked them at. A zone whose water or slime is
+another liquid (lake water, holy water) still draws the generator's own. So would the forge's tar and
+the cave's venom: looks are picked for both, but no plan drawn so far asks for either.
 
 The mine delve, the warren, the war city and the corrupted sanctum have had pictures of their own since
 step 496; before that they shared the plain `dungeon_` ones, which a dungeon of no theme draws. Code
@@ -42,7 +43,9 @@ draws some of what shows on them: the coal's faint blue sheen, the scoop marks i
 the war city's rivets and bolts, and the blood in the sanctum's joints.
 
 A dungeon build reads this folder with no setting, after any pack it is asked for and any
-`EQ_S3D_PACKS` names (step 501). Cities and wilderness draw what they drew.
+`EQ_S3D_PACKS` names (step 501). Cities and wilderness draw what they drew, but
+for a slime that follows its theme: an outdoor corrupted sanctum's blood, an outdoor warren's bog mud
+and a mine delve city's acid are the pictures here, as in their dungeons.
 
 ## A stale picture
 
