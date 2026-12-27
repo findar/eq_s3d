@@ -16,6 +16,7 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, _diffuse_of
+from generators.textures.recipes import plain_rock
 
 THEMED = [({"room_count": 8, "dungeon_theme": "temple", "dungeon_race": "gnoll"}, 7),
           ({"room_count": 6, "dungeon_theme": "tomb", "dungeon_race": "kobold",
@@ -34,7 +35,7 @@ def test_corridors_take_their_rooms_theme_material(plan, seed):
     for cor in spec.corridors:
         ends = [rooms[i] for i in (cor.from_room, cor.to_room) if i in rooms]
         assert any(cor.floor_material == r.floor_material and
-                   cor.wall_material == r.wall_material for r in ends), cor.id
+                   plain_rock(cor.wall_material) == r.wall_material for r in ends), cor.id
 
 
 @pytest.mark.parametrize("plan, seed", THEMED[:2])
@@ -50,7 +51,8 @@ def test_no_unused_shared_floor_or_wall_is_packed(tmp_path, plan, seed):
     packed = {n[:-4] for n in arc.list_files() if n.endswith(".dds")}
     flips = {n for n in packed if re.fullmatch(r"(.+)_f\d\d", n)
              and re.fullmatch(r"(.+)_f\d\d", n).group(1) in shown}
-    assert packed - flips == shown
+    # A rock only a passage's dark copy is drawn from is packed beside it (S-502).
+    assert packed - flips == shown | {plain_rock(n) for n in shown}
     assert not any(n.endswith(("_dungeon_floor", "_dungeon_wall")) for n in used)
 
 

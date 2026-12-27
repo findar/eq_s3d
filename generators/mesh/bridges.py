@@ -343,12 +343,13 @@ def _add_rail(mb, line: RailLine, h: float, look) -> None:
 
 def _rail_look(mb, cor, spec, rooms):
     """(material, timber) of corridor ``cor``'s rails, or None where it has none. A saved zone
-    that names no material for them has them in its wall's."""
+    that names no material for them has them in its wall's, in the light (S-502)."""
     from ..stonework import dressed_of, has_rail, rail_material
+    from ..textures.recipes import plain_rock
     if not has_rail(cor, rooms):
         return None
     name = rail_material(cor.floor_material, cor.wall_material)
-    named = name if name in spec.materials else cor.wall_material
+    named = name if name in spec.materials else plain_rock(cor.wall_material)
     timber = not dressed_of(cor.floor_material, cor.wall_material)
     return mb.material_id(spec.materials[named]), timber
 

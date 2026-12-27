@@ -25,6 +25,7 @@ from ai.expand import plan_to_spec  # noqa: E402
 from ai.schema import VALID_DUNGEON_THEMES, VALID_ELEMENTAL_TINTS, ZonePlan  # noqa: E402
 from generators.builder import _stable_seed, paint_name, surface_of  # noqa: E402
 from generators.textures.factory import texture_with_mode  # noqa: E402
+from generators.textures.recipes import plain_rock  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "material_snapshot.json"
 SEED = 4
@@ -61,6 +62,8 @@ def snapshot() -> dict:
         spec = spec_for(fields)
         rows = {}
         for name, mat in sorted(spec.materials.items()):
+            if plain_rock(name) != name:
+                continue    # a dark copy is its rock's picture (tests/test_dark_insides.py)
             key = (name, tuple(mat.color), mat.description, mat.texture)
             if key not in drawn:
                 dds, mode = texture_with_mode(mat.description, mat.color, size=256,

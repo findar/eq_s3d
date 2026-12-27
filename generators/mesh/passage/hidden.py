@@ -37,6 +37,7 @@ def add_hidden_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     sees through. A panel over a drop is walked one way by the drop and stays passable."""
     from ...geometry import (FLAG_PASSABLE, HIDDEN_DEPTH, HIDDEN_GRADE, hidden_door, hidden_ends,
                              register_hidden)
+    from ...textures.recipes import plain_rock
     h = cor.hidden
     one_way = h.way == "one_way" and not getattr(cor, "drop", 0)
     for end in hidden_ends(cor):
@@ -45,6 +46,10 @@ def add_hidden_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
             continue
         room, side, c0, c1, floor, top = door
         mat = mb.material_id(register_hidden(room, spec))
+        # Seen down a dark passage the panel is as dark as the walls beside it (S-502), or it
+        # would tell where the secret door is.
+        inner = mat if plain_rock(cor.wall_material) == cor.wall_material \
+            else mb.material_id(register_hidden(cor, spec))
         (x0, y0, _), (x1, y1, _) = room.bounds
         plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
         out = 1.0 if side in ("E", "N") else -1.0
@@ -53,7 +58,7 @@ def add_hidden_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         def pt(a: float, c: float, z: float, along_x=along_x) -> Tuple[float, float, float]:
             return (a, c, z) if along_x else (c, a, z)
 
-        def plane_quad(a: float, n: float, lo: float, hi: float, flags: int,
+        def plane_quad(a: float, n: float, lo: float, hi: float, flags: int, mat: int,
                        along_x=along_x, c0=c0, c1=c1, pt=pt) -> None:
             normal = (n, 0.0, 0.0) if along_x else (0.0, n, 0.0)
             # CCW seen from the side the normal points to.
@@ -72,5 +77,6 @@ def add_hidden_wall(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
             else:
                 corridor_flags = 0
         reach = HIDDEN_DEPTH * HIDDEN_GRADE
-        plane_quad(plane, -out, floor, top, room_flags)
-        plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach, corridor_flags)
+        plane_quad(plane, -out, floor, top, room_flags, mat)
+        plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach, corridor_flags,
+                   inner)

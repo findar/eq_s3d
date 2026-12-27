@@ -130,7 +130,9 @@ def pack_found(name: str) -> Optional[Found]:
 def pack_source(name: str) -> Optional[Found]:
     """The sheet pack picture material *name* was drawn from in this build: its own
     (``pack_found``), or for a carved tile (a frieze, a panel, a doorway frame) its wall's,
-    or for a covered floor its floor's."""
+    or for a covered floor its floor's. A rock's dark copy is drawn from its rock's."""
+    from .recipes import plain_rock
+    name = plain_rock(name)
     found = pack_found(name)
     if found is not None:
         return found

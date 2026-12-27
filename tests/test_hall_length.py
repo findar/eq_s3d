@@ -3,6 +3,7 @@ clamped and round-trips, reaches the spec, and scales each layout's door-to-door
 the grown graph and its Levels stay as they are. At 1 nothing changes.
 """
 
+import copy
 import functools
 import math
 import statistics
@@ -396,10 +397,13 @@ def _look_459_3():
     (S-496 laid the zone anew: ``corr_17``, the look's second hall, has no bent line any more):
     (the line, its walls (left, right)). Corridors alone, so no shared build fits."""
     from generators.geometry import MeshBuilder
+    from generators.textures.recipes import plain_rock
     from tests.test_winding_mesh import leg_walls
-    out, spec = {}, _mine(4)
+    out, spec = {}, copy.deepcopy(_mine(4))
     for cid in ("corr_2", "corr_10"):
         cor = next(c for c in spec.corridors if c.id == cid)
+        # In the light rock, so its corners stay square (S-502) and ``leg_walls`` reads walls.
+        cor.wall_material = plain_rock(cor.wall_material)
         mb = MeshBuilder()
         # The walls alone: a long passage's frames (step 497) stand on them, and are no piece of
         # them.

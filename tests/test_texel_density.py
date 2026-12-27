@@ -21,6 +21,7 @@ from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of, texel_density
 from generators.zone_spec import MaterialSpec, ZoneSpec
 from generators.layout import room_links
+from generators.textures.recipes import plain_rock
 from tests.pbt_helpers import face_inside, frame_footprints
 
 SPECS = {
@@ -48,8 +49,9 @@ def repeat_lengths(ter, spec=None):
     """{material name: median world units per UV unit along its edges}. A floor's and a
     ceiling's UVs are a projection from above, so their density is per unit of plan: their
     edges count by plan length (a sloped roof's edge is longer in 3D, S-406 task 6); a
-    wall's by its length in 3D. With ``spec`` the frames along its passages aren't measured:
-    their stones are fitted to each of their parts."""
+    wall's by its length in 3D. A rock and its dark copy are one material here (S-502). With
+    ``spec`` the frames along its passages aren't measured: their stones are fitted to each of
+    their parts."""
     frames = [] if spec is None else frame_footprints(spec)
     framed = set() if spec is None else {cor.frames for cor in spec.corridors if cor.frames}
     per = {}
@@ -63,7 +65,7 @@ def repeat_lengths(ter, spec=None):
             dw = math.dist((a.x, a.y), (b.x, b.y)) if flat else math.dist((a.x, a.y, a.z), (b.x, b.y, b.z))
             du = math.hypot(a.u - b.u, a.v - b.v)
             if du > 1e-6:
-                per.setdefault(ter.materials[p.material].name, []).append(dw / du)
+                per.setdefault(plain_rock(name), []).append(dw / du)
     return {k: statistics.median(v) for k, v in per.items()}
 
 
@@ -188,7 +190,7 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     assert breaches
     for c in breaches:
         assert semantics.corridor_race(spec, c, rooms) == "goblin"
-        for name, surface in ((c.floor_material, "floor"), (c.wall_material, "wall")):
+        for name, surface in ((c.floor_material, "floor"), (plain_rock(c.wall_material), "wall")):
             assert not name.startswith("giant_"), (c.id, name)
             assert scale(name) == pytest.approx(1.0), (c.id, name)
             bare = name[len(semantics.set_race(name)):].lstrip("_")

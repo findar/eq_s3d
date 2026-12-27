@@ -617,6 +617,50 @@ def _race_roof(race: str, seed: int, room_id: str
     return None, (rng.uniform(*DOME_FALL) if rng.random() < DOME_CHANCE else 0.0), None, None
 
 
+def _natural_rock(name: str) -> bool:
+    """Whether material *name* is raw rock, earth or ice: nothing laid."""
+    from .textures.recipes import NATURAL, resolve
+    recipe = resolve(name) if name else None
+    return recipe is not None and recipe.family in NATURAL
+
+
+def _dark_copy(spec: ZoneSpec, rock: str) -> str:
+    """The name of *rock*'s dark copy, named in ``spec.materials`` as its rock is if it isn't
+    there yet. It goes after its rock, which the build draws it from."""
+    from .textures.recipes import INSIDE_PREFIX
+    name = INSIDE_PREFIX + rock
+    if name not in spec.materials:
+        light = spec.materials[rock]
+        dark = spec.add_material(name, f"{name}.dds", shader=light.shader, color=light.color,
+                                 description=light.description)
+        dark.texel_density = light.texel_density
+    return name
+
+
+def _darken_insides(spec: ZoneSpec) -> None:
+    """Every passage dug in natural rock, its part past a seam too, wears its rock's dark copy on
+    its walls, and on its roof where that is natural rock as well (S-502-Req-2): its doorway then
+    reads as an opening from anywhere in the room. Floors keep their light."""
+    from .textures.recipes import plain_rock
+    for corridor in spec.corridors:
+        for part in (corridor, corridor.transition):
+            wall = getattr(part, "wall_material", "")
+            if not _natural_rock(wall) or plain_rock(wall) != wall:
+                continue
+            part.wall_material = _dark_copy(spec, wall)
+            if _natural_rock(part.ceiling_material):
+                part.ceiling_material = _dark_copy(spec, part.ceiling_material)
+
+
+def _lighten_insides(spec: ZoneSpec) -> None:
+    """Give every passage its rock's own name back, so a zone dressed again starts from what it
+    started from the first time. Passages only: their transitions are drawn anew."""
+    from .textures.recipes import plain_rock
+    for corridor in spec.corridors:
+        corridor.wall_material = plain_rock(corridor.wall_material)
+        corridor.ceiling_material = plain_rock(corridor.ceiling_material)
+
+
 def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                 extra_doors: Optional[Mapping[str, Dict[str, list]]], name: str) -> None:
     """Draw each room's Outline, last, once every door is known. Only ``room.outline``
@@ -628,6 +672,7 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     its corridor's line crosses the wall (``geometry._corridor_openings``), so a room's
     Throats are drawn on the doors as built. Neither reads an Outline."""
     records = spec.layout["rooms"]
+    _lighten_insides(spec)
     # A saved zone dressed again keeps its passages without frames, if it had none (step 497).
     undressed = "walls" in spec.layout and not any(c.frames for c in spec.corridors)
     corridors = draw_transitions(spec, styles, seed)
@@ -683,6 +728,8 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     # The walls' matched tiles, on the walls as they finally are (a rock wall takes none).
     from .materials import apply_wall_sets
     apply_wall_sets(spec)
+    # Last, on the names the passages end with: frames and breach rims keep the light rock.
+    _darken_insides(spec)
 
 
 

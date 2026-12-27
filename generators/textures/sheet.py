@@ -26,6 +26,18 @@ class SheetError(ValueError):
     """``styles/texture_sheet.json`` is malformed (the message names the field)."""
 
 
+def _is_share(value: Any) -> bool:
+    """Whether *value* is a share of light: a number over 0 and at most 1."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value <= 1
+
+
+def _check_inside(section: Any) -> None:
+    """Check the sheet's ``inside`` section; raise ``SheetError`` naming the bad field."""
+    share = section.get("share") if isinstance(section, dict) else None
+    if not _is_share(share):
+        raise SheetError("inside.share: expected a number over 0 and at most 1")
+
+
 def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
     """Check a sheet document; raise ``SheetError`` naming the bad field."""
     if not isinstance(doc, dict):
@@ -41,6 +53,7 @@ def parse_sheet(doc: Dict[str, Any]) -> Dict[str, Any]:
         for k in keys:
             if not isinstance(sec.get(k), (int, float)) or sec[k] <= 0:
                 raise SheetError(f"{part}.{k}: expected a positive number")
+    _check_inside(doc.get("inside"))
     vault = doc.get("vault")
     panels = vault.get("panels") if isinstance(vault, dict) else None
     if not isinstance(panels, dict):
@@ -97,6 +110,12 @@ def liquid_rules() -> Dict[str, float]:
 def matched_rules() -> Dict[str, float]:
     """A wall's matched tiles' numbers (``matched`` in the sheet)."""
     return load_sheet()["matched"]
+
+
+def inside_shade() -> float:
+    """The share of its rock's light a dark copy keeps: one for every rock and every
+    channel, which leaves the picture's saturation as it was."""
+    return load_sheet()["inside"]["share"]
 
 
 def ossuary_rules() -> Dict[str, Dict[str, float]]:

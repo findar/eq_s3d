@@ -643,6 +643,7 @@ def redress(spec: ZoneSpec) -> None:
 
 
 def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
+    from .textures.recipes import plain_rock
     rooms_new = {r.id: r for r in new.rooms}
     # A rough passage's mouth splays into its room's wall (S-392-Req-1): where a room's new
     # walls change it, the passage is rebuilt with them, and where a passage's new form gives
@@ -670,7 +671,11 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     corridors = [c.id for c in old.corridors
                  if rid in (c.from_room, c.to_room) or before[c.id] != after[c.id]
                  or any(mouths_old.get((c.id, e)) != mouths_new.get((c.id, e)) for e in ("from", "to"))
-                 or joints_old.get(c.id) != joints_new.get(c.id)]
+                 or joints_old.get(c.id) != joints_new.get(c.id)
+                 # A dark passage's cut corners lie in its rooms' walls and carry their
+                 # pictures on (S-502-Req-3), so they move where such a wall is rebuilt.
+                 or (plain_rock(c.wall_material) != c.wall_material
+                     and any(end in rooms for end in (c.from_room, c.to_room)))]
     return {"rooms": rooms, "corridors": corridors}
 
 

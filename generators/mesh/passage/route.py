@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..context import NO_PASSAGE, PassageContext
+from . import corners as _part_corners
 from . import junction as _part_junction
 from . import mouth as _part_mouth
 from . import opening as _part_opening
@@ -113,6 +114,8 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     lower = drop_end(cor, rooms)
     ledge = None if lower is None else (cor.to_z if lower == "to" else cor.from_z)
     mb._trim_door_ends(doors, start, flared, ledge)
+    # A passage dug in rock has no square corner under its roof (S-502).
+    _part_corners.cut_corners(mb, cor, spec, start, passage)
     mb._wrap_reveals(cor, start, wall_mat, ceiling_mat)
     mb._lay_corridor_grid(cor, spec, start)
     mb._lay_door_sills(cor, spec, start)

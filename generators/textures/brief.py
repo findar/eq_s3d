@@ -62,6 +62,7 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
     from .. import materials, transitions
     from ..semantics import room_race
     from .factory import CUT_BLOCKS, cut_frame_wall
+    from .recipes import plain_rock
     specs = list(specs)
     held = {name for spec in specs for name in spec.materials}
     if any(cut_frame_wall(name) is not None for name in held):
@@ -79,7 +80,7 @@ def widen(specs: Iterable[Any]) -> Tuple[str, ...]:
         if any(doors.wants_door([(r.semantic_type, records.get(r.id, {}).get("kind", r.kind))])
                for r in spec.rooms):
             transitions.doorway_material(spec, [r.wall_material for r in spec.rooms]
-                                         + [c.wall_material for c in spec.corridors])
+                                         + [plain_rock(c.wall_material) for c in spec.corridors])
     return tuple(dict.fromkeys(name for spec in specs for name in spec.materials if name not in held))
 
 
@@ -137,10 +138,12 @@ def _as_a_build_draws(spec: Any) -> Dict[str, Any]:
 def collect(specs: Iterable[Any], undrawn: Iterable[str] = ()) -> List[Entry]:
     """Every material the zone specs *specs* name, once, by slot then name; a liquid by what
     it is drawn as (``_as_a_build_draws``). One named in
-    *undrawn* (``widen``'s answer) is marked as not drawn (``Entry.drawn``)."""
+    *undrawn* (``widen``'s answer) is marked as not drawn (``Entry.drawn``). A rock's dark copy
+    (S-502) is left out: the build makes it from the rock's picture, so there is nothing to
+    paint."""
     from .. import transitions
     from .factory import cut_frame_wall
-    from .recipes import resolve
+    from .recipes import plain_rock, resolve
     undrawn = frozenset(undrawn)
     seen: Dict[str, Entry] = {}
     for spec in specs:
@@ -153,7 +156,7 @@ def collect(specs: Iterable[Any], undrawn: Iterable[str] = ()) -> List[Entry]:
                 name = transitions.doorway_material(asked, [])
                 mat = asked.materials[name]
                 mat.texel_density = density
-            if name in seen:
+            if name in seen or plain_rock(name) != name:
                 continue
             slot = slot_of(name)
             if slot is None:
