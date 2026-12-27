@@ -59,9 +59,10 @@ def _add_straight_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height,
             b_pos = pb
 
     if steps > 0 and abs(b_z - a_z) > 0.01:
+        from ..stairs import passage_front
         mb._add_stepped_corridor(a_pos, a_z, b_pos, b_z, c0, c1,
                                  height, steps, along_x,
-                                 floor_mat, wall_mat, ceiling_mat)
+                                 floor_mat, wall_mat, ceiling_mat, passage_front(passage))
     else:
         mb._add_ramp_corridor(a_pos, a_z, b_pos, b_z, c0, c1,
                               height, along_x,
@@ -134,7 +135,7 @@ def _add_ramp_corridor(mb, a_pos, a_z, b_pos, b_z, c0, c1, height,
 
 
 def _add_stepped_corridor(mb, a_pos, a_z, b_pos, b_z, c0, c1, height,
-                          steps, along_x, floor_mat, wall_mat, ceiling_mat):
+                          steps, along_x, floor_mat, wall_mat, ceiling_mat, front=None):
     """
     Staircase from (a_pos, a_z) up/down to (b_pos, b_z): `steps` flat treads
     connected by vertical risers.
@@ -149,8 +150,10 @@ def _add_stepped_corridor(mb, a_pos, a_z, b_pos, b_z, c0, c1, height,
     stands at ``a_pos``, its last tread flush with ``b_z``. Before step
     137 its first tread was flush with ``a_z`` under the same ceiling, a
     riser less headroom over each tread's far end (P-2-57). A riser faces
-    the lower tread, so it is seen walking up.
+    the lower tread, so it is seen walking up, and wears ``front`` (step 497), or with none
+    the wall's picture.
     """
+    from ..stairs import lay_step_front
     total_run = b_pos - a_pos
     total_rise = b_z - a_z
     run_per_step = total_run / steps
@@ -179,7 +182,11 @@ def _add_stepped_corridor(mb, a_pos, a_z, b_pos, b_z, c0, c1, height,
         if abs(rise_per_step) > 1e-6:
             p = p0 if down else p1
             lo, hi = z_tread, z_tread + abs(rise_per_step)
-            if along_x:
+            if front is not None:
+                facing = 1.0 if down else -1.0
+                ends = [(p, c) if along_x else (c, p) for c in (c0, c1)]
+                lay_step_front(mb, front, *ends, lo, hi, (facing, 0.0) if along_x else (0.0, facing))
+            elif along_x:
                 if down:   # plane x = p0, facing +X (the lower tread)
                     mb.add_quad((p, c1, lo), (p, c1, hi),
                                 (p, c0, hi), (p, c0, lo),

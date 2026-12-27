@@ -26,7 +26,8 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         if reaches_roof(feat) and _add_pillar(mb, feat, room, spec):
             continue
         if feat.kind == SUNKEN:
-            mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
+            mb._add_sunken_steps(feat, room, mb.material_id(spec.materials[_stone_name(room)]), floor_mat,
+                                 _sunken_front(room, spec))
             continue
         if feat.kind == PIT:
             mb._add_cut_ramp(feat, room, spec, mb.material_id(spec.materials[_stone_name(room)]), floor_mat)
@@ -126,16 +127,11 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
     lay them (the numbers are the texture sheet's)."""
     from ..semantics import room_race, texture_scale
     from ..shapes.courses import CutStone
-    from ..textures.factory import cut_frame_wall
-    from ..textures.recipes import frame_params, resolve
+    from ..stonework import stone_size
     from ..textures.sheet import load_sheet
-    recipe = resolve(name)
-    frame = recipe.params.get("frame") or frame_params(recipe.family, recipe.params)
-    if cut_frame_wall(name) is not None:
-        # Blocks cut from a floor show the whole picture of blocks, not a frame's strips.
-        frame = {"along": recipe.params["block"][0], "band": recipe.params["block"][1]}
+    along, band = stone_size(name)
     numbers, scale = load_sheet()["blocks"], texture_scale(room_race(spec, room))
-    return CutStone(frame["band"], frame["along"], numbers["course"] * scale, numbers["stretch"],
+    return CutStone(band, along, numbers["course"] * scale, numbers["stretch"],
                     numbers["shortest"] * scale, numbers["stone_across"] * scale,
                     numbers["stone_back"] * scale)
 
@@ -189,17 +185,21 @@ def _picture_place(corner, middle, normal, scale):
 
 
 def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False,
-               runs_on=False) -> None:
+               runs_on=False, rows=0, dress=None) -> None:
     """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
     floor or ceiling, so those meet it with no gap. Its caps close it; only a walkable
     top faces up as floor. A ``shown_top`` (a short Feature's, step 43) adds a face up on
     the down-facing lid, so the top draws from above; it is collidable, as the lid is,
     and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`).
     With ``runs_on`` (raw rock, earth or ice, S-494-Req-6) the sides' picture goes on round
-    every corner (``_width_round``); without it, laid stone, it starts again at each one."""
+    every corner (``_width_round``); without it, laid stone, it starts again at each one.
+
+    Its sides are cut into ``rows`` courses (the era's edge where not given), and ``dress``, asked
+    with a side's normal and a course's number from the foot, lays that face of stone itself
+    where it says True."""
     from ..geometry import SOLID_CORNER, WALL_ROW, Polygon, Vertex, _solid_ring, _start_run
     pts = _solid_ring(plan)
-    rows = max(1, round((z1 - z0) / WALL_ROW))
+    rows = rows or max(1, round((z1 - z0) / WALL_ROW))
     scale = mb._uv_scale[side_mat]
     # The texture's run round the ring, at ``pts[k]``: a face's ``u`` grows to a viewer's
     # right, from ``pts[k]`` to ``pts[k + 1]``, so the run counts up the ring's way and
@@ -246,6 +246,8 @@ def _add_solid(mb, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=Fa
         normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
         for row in range(rows):
             lo, hi = z0 + (z1 - z0) * row / rows, z0 + (z1 - z0) * (row + 1) / rows
+            if dress and dress(mb, a, b, lo, hi, normal, row):
+                continue
             mb._add_face([(a[0], a[1], lo), (a[0], a[1], hi), (b[0], b[1], hi), (b[0], b[1], lo)],
                          [((along + run) * across, -lo * scale), ((along + run) * across, -hi * scale),
                           (along * across, -hi * scale), (along * across, -lo * scale)],
@@ -292,16 +294,48 @@ def _width_round(pts, scale: float) -> float:
     return max(1, round(around * scale)) / around
 
 
-def _add_sunken_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
+def _sunken_front(room: RoomSpec, spec: ZoneSpec):
+    """What the fronts of ``room``'s steps into a sunken floor wear (``stairs.step_front``)."""
+    from ..semantics import room_race
+    from .stairs import step_front
+    return step_front(spec, room.floor_material, room.wall_material, room.door_surround,
+                      room_race(spec, room))
+
+
+def _add_sunken_steps(mb, feat, room: RoomSpec, wall_mat: int, floor_mat: int, front=None) -> None:
     """A sunken floor's steps (step 328): down its ``steps_side`` from the rim, each a
     closed block standing on its bed, the highest at the rim (``sunken_step_plans``). Its
-    hole, sides and bed are the floor's (``_room_cuts``)."""
+    hole, sides and bed are the floor's (``_room_cuts``).
+
+    With a ``front`` (step 497) each step's riser wears it, and where it is cut stone so do the
+    flight's two ends, a course a step: treads and floors wear one paving, so the flight is told
+    by its stone. The rest of each block stands behind the next step."""
     from ..geometry import dais_steps, sunken_step_plans
     depth = -feat.height
     n = dais_steps(depth)
+    side = feat.steps_side[:1]
+    # The way the steps face, down into the pit: away from the side they stand against.
+    into = {"N": (0.0, -1.0), "S": (0.0, 1.0), "E": (-1.0, 0.0), "W": (1.0, 0.0)}[side]
     for k, plan in enumerate(sunken_step_plans(feat, n)):
+        courses = n - k                                     # from the bed to this step's top
+        dress = front and _dresses(front, into, courses - 1)
         mb._add_solid(plan, room.floor_z - depth, room.floor_z - depth * (k + 1) / (n + 1),
-                      wall_mat, floor_mat, walkable=True)
+                      wall_mat, floor_mat, walkable=True, rows=courses if front else 0, dress=dress)
+
+
+def _dresses(front, into, riser: int):
+    """Which faces of one step into a pit wear ``front``: its riser (course ``riser`` of the face
+    turned ``into`` the pit) and, in cut stone, every course of its two ends."""
+    from .stairs import lay_step_front
+
+    def dress(mb, a, b, low, high, normal, row) -> bool:
+        ahead = normal[0] * into[0] + normal[1] * into[1]
+        if not (ahead > 0.9 and row == riser) and not (front.long and abs(ahead) < 0.1):
+            return False
+        lay_step_front(mb, front, a, b, low, high, normal[:2])
+        return True
+
+    return dress
 
 
 def _add_cut_ramp(mb, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor_mat: int) -> None:

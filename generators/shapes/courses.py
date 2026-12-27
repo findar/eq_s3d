@@ -1,5 +1,5 @@
 """Cut stone laid in courses (step 497): what a block and a platform share, the rim round a
-drop, and later a step's front.
+drop, and a step's front.
 
 A shape is a list of faces. A face has its corners counter-clockwise from the front, where each
 sits on its picture (in tiles, ``v`` down the picture) and whether it wears the floor's picture
@@ -391,3 +391,32 @@ def between(a: Sequence[Flat], b: Sequence[Flat]) -> float:
     return min(to_segment(point, start, end)
                for first, second in ((a, b), (b, a)) for point in first
                for start, end in zip(second, list(second[1:]) + list(second[:1])))
+
+
+# A step's front (step 497, S-497-Req-9)
+# ---------------------------------------------------------------------------
+
+class StepFront(NamedTuple):
+    """What the front of each step of a flight wears: whole cut stones of ``material``, one course
+    as high as the step, each ``along`` by ``band`` pixels of the picture and drawn out to about
+    ``long`` u. With no ``long`` it wears ``material``'s own picture at its own size: the floor's,
+    on natural ground."""
+
+    material: object                # the spec's Material
+    along: float = 0.0
+    band: float = 0.0
+    long: float = 0.0
+
+    def places(self, wide: float, low: float, high: float, left: float,
+               per_unit: float) -> Tuple[Flat, ...]:
+        """The places of the corners of a front ``wide`` across from ``low`` to ``high``: foot and
+        head at a viewer's right, then head and foot at the left. ``left`` is how far along the
+        viewer's right the left end stands, and ``per_unit`` the picture's repeats to a unit,
+        both for a picture at its own size."""
+        if not self.long:
+            u0, u1 = left * per_unit, (left + wide) * per_unit
+            return ((u1, -low * per_unit), (u1, -high * per_unit), (u0, -high * per_unit),
+                    (u0, -low * per_unit))
+        u = max(1, round(wide / self.long)) * self.along / TILE
+        v = self.band / TILE
+        return (u, v), (u, 0.0), (0.0, 0.0), (0.0, v)

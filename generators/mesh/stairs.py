@@ -17,6 +17,9 @@ from typing import TYPE_CHECKING, Tuple
 if TYPE_CHECKING:
     from ..geometry import StairLayout
 
+#: The way a wall on each side of a piece faces, into the piece.
+_INTO = {"S": (0.0, 1.0), "N": (0.0, -1.0), "W": (1.0, 0.0), "E": (-1.0, 0.0)}
+
 
 def _run_u(p, q, n, run_p: float, run_q: float) -> Tuple[float, float]:
     """A curved wall's ``u`` (world units) at XY ``p`` and ``q`` from its run there
@@ -80,18 +83,65 @@ def _stair_wall(mb, side, plane, a, b, lo, hi_a, hi_b, wall_mat):
                     (plane, b, lo), normal=(-1, 0, 0), material=wall_mat)
 
 
+def step_front(spec, floor: str, wall: str, frame: str, race: str):
+    """What the fronts of steps on ``floor`` between walls of ``wall`` wear (step 497):
+    whole cut stones on a laid floor, the floor's own picture on natural ground, so a flight
+    is told from the wall behind it. None, the wall's picture, where the zone names no stone
+    for it."""
+    from ..semantics import texture_scale
+    from ..shapes.courses import StepFront
+    from ..stonework import dressed_of, stone_size
+    from ..textures.sheet import load_sheet
+    name = dressed_of(floor, wall, frame)
+    if not name:
+        return StepFront(spec.materials[floor])
+    if name not in spec.materials:
+        return None
+    long_stone = load_sheet()["blocks"]["edge_stone"] * texture_scale(race)
+    return StepFront(spec.materials[name], *stone_size(name), long_stone)
+
+
+def passage_front(passage):
+    """``step_front`` for the stairs of ``passage``'s corridor; None with no corridor, as the
+    planner measures a stair."""
+    from ..semantics import corridor_race
+    if passage is None or passage.steps_of is None:
+        return None
+    cor, spec = passage.steps_of
+    return step_front(spec, cor.floor_material, cor.wall_material, "", corridor_race(spec, cor))
+
+
+def lay_step_front(mb, front, p, q, lo, hi, normal) -> None:
+    """The front of one step, from XY ``p`` to ``q`` and ``lo`` to ``hi`` in Z, facing the
+    horizontal direction ``normal``, wearing ``front`` (``shapes.courses.StepFront``): one quad.
+    Every flight's fronts are laid here."""
+    if (q[0] - p[0]) * normal[1] - (q[1] - p[1]) * normal[0] < 0:
+        p, q = q, p                                     # ``p`` stands at a viewer's right
+    material = mb.material_id(front.material)
+    wide = math.dist(p, q)
+    left = (q[0] * (p[0] - q[0]) + q[1] * (p[1] - q[1])) / wide
+    mb._add_face([(p[0], p[1], lo), (p[0], p[1], hi), (q[0], q[1], hi), (q[0], q[1], lo)],
+                 front.places(wide, lo, hi, left, mb._uv_scale[material]),
+                 (normal[0], normal[1], 0.0), material)
+
+
 def _stair_riser(mb, along_x, axis, p, a, b, lo, hi, lower_below,
-                 wall_mat):
+                 wall_mat, front=None):
     """A riser on the plane ``axis`` = p ("u" or "v"), a..b along the other
     axis, lo..hi in Z, facing the lower tread: on the low-coordinate side
-    when ``lower_below``."""
+    when ``lower_below``. It wears ``front``, or with none the wall's picture."""
     edge = axis + ("1" if lower_below else "0")
     side = mb._EDGE_SIDE[along_x][edge]
-    mb._add_bend_wall(side, p, min(a, b), max(a, b), lo, hi, wall_mat)
+    low, high = min(a, b), max(a, b)
+    if front is None:
+        mb._add_bend_wall(side, p, low, high, lo, hi, wall_mat)
+        return
+    ends = [(t, p) if side in "SN" else (p, t) for t in (low, high)]
+    lay_step_front(mb, front, *ends, lo, hi, _INTO[side])
 
 
 def _stair_flight(mb, along_x, axis, s0, d, z0, n, r, height, l0, l1,
-                  floor_mat, wall_mat, ceiling_mat, walls=None):
+                  floor_mat, wall_mat, ceiling_mat, walls=None, front=None):
     """A flight of ``n`` treads of TREAD_DEPTH and ``n`` risers of ``r``
     (signed), starting at position ``s0`` on ``axis`` ("u" runs the flight
     along the leg, "v" across it) and walking in direction ``d`` (+1/-1).
@@ -118,7 +168,7 @@ def _stair_flight(mb, along_x, axis, s0, d, z0, n, r, height, l0, l1,
     if r < 0:
         mb._stair_flight(along_x, axis, s0 + d * n * TREAD_DEPTH, -d,
                          z0 + n * r, n, -r, height, l0, l1, floor_mat,
-                         wall_mat, ceiling_mat, walls)
+                         wall_mat, ceiling_mat, walls, front)
         return
     T = TREAD_DEPTH
 
@@ -138,11 +188,11 @@ def _stair_flight(mb, along_x, axis, s0, d, z0, n, r, height, l0, l1,
                             walls or ("u0", "u1"), floor_mat, wall_mat,
                             ceiling_mat)
         mb._stair_riser(along_x, axis, b, l0, l1, z0 + j * r,
-                        z0 + (j + 1) * r, lower_below, wall_mat)
+                        z0 + (j + 1) * r, lower_below, wall_mat, front)
 
 
 def _tower_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level, walls,
-                 cap, far_end, near_end, mats):
+                 cap, far_end, near_end, mats, front=None):
     """A tower's lanes (``_add_planned_stair``)."""
     from ..geometry import tower_pieces
     along_x = lay.along_x
@@ -159,7 +209,7 @@ def _tower_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level, walls,
             _, ln, t, way, z, n = piece
             u0, u1 = lanes[ln]
             mb._stair_flight(along_x, "v", v_at(t), side * way, z, n,
-                             r, height, u0, u1, *mats, walls=walls(ln))
+                             r, height, u0, u1, *mats, walls=walls(ln), front=front)
             continue
         _, ln, t0, t1, z, end = piece
         u0, u1 = lanes[ln]
@@ -174,7 +224,7 @@ def _tower_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level, walls,
 
 
 def _switchback_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level,
-                      walls, cap, far_end, near_end, mats):
+                      walls, cap, far_end, near_end, mats, front=None):
     """A Switchback's (not a tower's) lanes (``_add_planned_stair``)."""
     from ..geometry import _lane_runs, flight_levels
     along_x, side, plan = lay.along_x, lay.side, lay.plan
@@ -192,7 +242,7 @@ def _switchback_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level,
     t = 0.0
     for i in range(out):
         mb._stair_flight(along_x, "v", v_at(t), side, zk[i], counts[i],
-                         r, height, a1, a2, *mats, walls=walls(1))
+                         r, height, a1, a2, *mats, walls=walls(1), front=front)
         t += counts[i] * T
         if i < out - 1:
             mb._stair_piece(along_x, a1, a2, v_at(t), v_at(t + gap),
@@ -211,7 +261,7 @@ def _switchback_lanes(mb, lay, a1, a2, b2, a3, v_at, r, height, level,
     t = run2
     for i in range(out, f):
         mb._stair_flight(along_x, "v", v_at(t), -side, zk[i], counts[i],
-                         r, height, b2, a3, *mats, walls=walls(2))
+                         r, height, b2, a3, *mats, walls=walls(2), front=front)
         t -= counts[i] * T
         if i < f - 1:
             mb._stair_piece(along_x, b2, a3, v_at(t), v_at(t - gap),
@@ -255,7 +305,7 @@ def _vwall_sloped(mb, p, q, lo, hi_p, hi_q, n, wall_mat, run=None):
 
 
 def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
-                      wall_mat, ceiling_mat):
+                      wall_mat, ceiling_mat, front=None):
     """Build a spiral (``_layout_spiral``): the leg's two squares (a
     level approach either side, where the leg is longer), then each of ``spiral_steps``' wedges
     from the newel to the stairwell's square, its ceiling a corridor
@@ -348,7 +398,10 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
             if abs(zn - z) > 1e-9:          # a riser, facing the lower tread
                 lo, hi = min(z, zn), max(z, zn)
                 down = t if zn < z else (-t[0], -t[1])
-                mb._vwall(p, q, lo, hi, down, wall_mat)
+                if front is None:
+                    mb._vwall(p, q, lo, hi, down, wall_mat)
+                else:
+                    lay_step_front(mb, front, p, q, lo, hi, down)
             # The lid is smooth (``spiral_lid``) but where it meets a level
             # doorway: a lintel down to the doorway's ceiling.
             nxt = wedges[k + 1]

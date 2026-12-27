@@ -29,6 +29,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
     (``generators.shafts``, step 38 task 5), where its layout can hold one."""
     from ...geometry import RAIL_H, corridor_body_h, flight_levels, lane_edges
     from ... import shafts
+    from ..stairs import passage_front
     if shaft is not None and len(shaft) > 1 and shafts.shaft_fits(lay):
         from ...ladders import build_well           # a ladder's dry shaft (step 308)
         build_well(mb, lay, hw, height, floor_mat, wall_mat, ceiling_mat, shaft[1],
@@ -45,6 +46,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
     c = sy if along_x else sx
     z0, z1 = lay.from_z, lay.to_z
     mats = (floor_mat, wall_mat, ceiling_mat)
+    front = passage_front(passage)          # what each step's front wears (step 497)
     length = abs(ue - us)
     d = 1.0 if ue > us else -1.0
 
@@ -80,7 +82,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
         s = fa
         for i, n in enumerate(counts):
             mb._stair_flight(along_x, "u", s, d, zk[i], n, r, height,
-                             c - hw, c + hw, *mats)
+                             c - hw, c + hw, *mats, front=front)
             s += d * n * T
             if i < k - 1:
                 mb._stair_piece(along_x, s, s + d * gap, c - hw, c + hw,
@@ -95,7 +97,7 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
         mb._add_pit_ramp(lay, hw, height, *mats)
         return
     if lay.spiral:
-        mb._add_spiral_stair(lay, hw, height, *mats)
+        mb._add_spiral_stair(lay, hw, height, *mats, front=front)
         return
 
     # Switchback: lanes 1 and 2 side by side along the leg, flights out
@@ -160,11 +162,11 @@ def _add_planned_stair(mb, lay: StairLayout, hw, height, floor_mat,
     try:
         if lay.tower:
             mb._tower_lanes(lay, a1, a2, b2, a3, v_at, r, height, level,
-                            walls, cap, far_end, near_end, mats)
+                            walls, cap, far_end, near_end, mats, front=front)
         else:
             mb._switchback_lanes(lay, a1, a2, b2, a3, v_at, r, height,
                                  level, walls, cap, far_end, near_end,
-                                 mats)
+                                 mats, front=front)
     finally:
         rec, mb.ctx.well_rec = mb.ctx.well_rec, None
     if bare:

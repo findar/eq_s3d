@@ -21,6 +21,8 @@ from generators.pipeline import generate_validated
 from generators.room_features import FORMS, PIT, SUNKEN, Feature, dais_plan
 from generators.room_layouts import PIT_DEPTH_H, SUNKEN_DEEPEST, SUNKEN_DEPTH_H
 from generators.semantics import body_height, room_race
+from generators.stonework import add_stone_materials, dressed_of
+from generators.textures.recipes import resolve
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -120,6 +122,23 @@ def test_a_pit_ramps_side_is_turned_to_the_pit_in_every_place(steps_side):
     assert sides and tops
 
 
+def laid_cut(side, form=None):
+    """A sunken floor in a fortress's laid floor, its steps on ``side``: (spec, the Feature, the
+    room's mesh)."""
+    plan = (dais_plan(form, (-20.0, -14.0, 20.0, 14.0), side, random.Random(494)) if form
+            else _box(-20.0, -14.0, 20.0, 14.0))
+    feat = Feature(SUNKEN, plan, height=-6.0, steps_side=side)
+    spec = _hand([feat])
+    room = spec.rooms[0]
+    room.floor_material, room.wall_material = "fortress_floor", "fortress_wall"
+    for name in (room.floor_material, room.wall_material):
+        spec.add_material(name, f"{name}.dds")
+    add_stone_materials(spec)
+    mb = MeshBuilder()
+    mb.add_room(room, spec)
+    return spec, feat, mb
+
+
 def upright_faces(mb):
     """Each upright face of ``mb``: (its three vertices, its material's name)."""
     for p in mb.polygons:
@@ -197,36 +216,29 @@ def test_a_cuts_sides_are_stone_with_one_break_in_their_picture(feat, form):
 
 @pytest.mark.parametrize("form", FORMS)
 @pytest.mark.parametrize("side", ["N", "S", "E", "W"])
-def test_a_sunken_floors_top_step_shows_the_picture_of_the_side_behind_it(side, form):
-    """S-494: the riser of the top step and the rim's side behind it show the same column of
-    the picture at the same place along, so the steps meet the rim."""
-    plan = dais_plan(form, (-20.0, -14.0, 20.0, 14.0), side, random.Random(494))
-    spec = _hand([Feature(SUNKEN, plan, height=-6.0, steps_side=side)])
-    mb = MeshBuilder()
-    mb.add_room(spec.rooms[0], spec)
+def test_a_sunken_floors_top_step_shows_whole_stones_under_an_unbroken_side(side, form):
+    """Step 497: the riser of the top step is one course of whole cut stones, and the rim's side
+    behind it runs on in the wall's picture (it breaks at one corner at most, as S-494 laid it)."""
+    spec, feat, mb = laid_cut(side, form)
+    stone = dressed_of("fortress_floor", "fortress_wall")
+    frame = resolve(stone).params["frame"]
 
-    # ``across`` is the axis from the steps' edge into the pit, ``along`` the edge's own.
-    across, along = ("y", "x") if side in "NS" else ("x", "y")
+    # ``across`` is the axis from the steps' edge into the pit.
+    across = "y" if side in "NS" else "x"
     inward = -1 if side in "NE" else 1
     edge = {"N": 14.0, "S": -14.0, "E": 20.0, "W": -20.0}[side]
-    top_of_steps = -6.0 / (dais_steps(6.0) + 1)
+    riser = 6.0 / (dais_steps(6.0) + 1)
+    top = [(vs, name) for vs, name in upright_faces(mb)
+           if all(abs(getattr(v, across) - (edge + inward * TREAD_DEPTH)) < 1e-3 for v in vs)
+           and getattr(vs[0], "n" + across) * inward > 0.9
+           and abs(max(v.z for v in vs) + riser) < 1e-3 and min(v.z for v in vs) > -2 * riser - 1e-3]
 
-    def facing_in(place, top):
-        """The faces looking into the pit at ``place`` along ``across`` that reach ``top``."""
-        return [vs for vs, _name in upright_faces(mb)
-                if all(abs(getattr(v, across) - place) < 1e-3 for v in vs)
-                and getattr(vs[0], "n" + across) * inward > 0.9
-                and abs(max(v.z for v in vs) - top) < 1e-3]
-
-    rim = facing_in(edge, 0.0)
-    step = facing_in(edge + inward * TREAD_DEPTH, top_of_steps)
-    assert rim and step
-    places = sorted((getattr(v, along), v.u) for v in rim[0])
-    a, b = places[0], places[-1]
-    slope = (b[1] - a[1]) / (b[0] - a[0])
-    for vs in step:
+    assert top and {name for _vs, name in top} == {stone}
+    for vs, _name in top:
         for v in vs:
-            assert _same_picture(v.u, a[1] + slope * (getattr(v, along) - a[0])), (side, form, v.x, v.y)
+            along, down = v.u * 256 / frame["along"], v.v * 256 / frame["band"]
+            assert abs(along - round(along)) < 1e-4 and min(abs(down), abs(down - 1)) < 1e-4
+    assert len(picture_breaks(mb, feat.plan)) <= 1
 
 
 @functools.lru_cache(maxsize=None)

@@ -92,7 +92,8 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
         # A junction's square (S-430-Req-2): the legs crossing there stop at its edges.
         cuts=mb._junction_cuts(cor, spec),
         rail=mb._rail_look(cor, spec, rooms),
-        frames=passage_frames(spec, cor, rooms, mb._junctions(spec)))
+        frames=passage_frames(spec, cor, rooms, mb._junctions(spec)),
+        steps_of=(cor, spec))
     bridge = bridge_layout(cor, rooms) if cor.bridge else None
     mb._emit_route(
         list(route.waypoints), list(route.axes), carry=z_carry,
