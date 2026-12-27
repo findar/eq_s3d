@@ -159,25 +159,11 @@ def _gate(outline: Outline, box: Rect, doors: List[Door], body_h: float, height:
 
 
 def _lips(outline: Outline, box: Rect, doors: List[Door]) -> List[Breach]:
-    """``lip``: each wall loop read along each door's plane, past each end of the door."""
-    out = []
-    loops = [[outline.verts[i] for i in loop] for loop in outline.wall_loops()]
-    for side, c0, c1 in doors:
-        at = O._on_side(box, side)
-        for sign, end in ((-1.0, c0), (1.0, c1)):
-            lo, hi = sorted((end, end + sign * O.DOOR_REACH))
-            worst = 0.0
-            for loop in loops:
-                pts = [at(p) for p in loop]
-                # Start the walk at a point out of the band, so no run is split at the seam.
-                k = next((j for j, (a, d) in enumerate(pts)
-                          if not (O.LIP_BAND[0] <= d <= O.LIP_BAND[1] and lo <= a <= hi)), 0)
-                pts = pts[k:] + pts[:k + 1]
-                worst = max(worst, O._lip_run(pts, lo, hi))
-            if worst >= O.LIP_RUN:
-                out.append(Breach("lip", f"{side} {c0:.1f}..{c1:.1f}: {worst:.1f} u in the band "
-                                         f"{'before' if sign < 0 else 'past'} it"))
-    return out
+    """``lip``: each wall loop read along each door's plane, past each end of the door
+    (``outline._lips``)."""
+    return [Breach("lip", f"{side} {c0:.1f}..{c1:.1f}: {run:.1f} u in the band "
+                          f"{'before' if sign < 0 else 'past'} it")
+            for side, c0, c1, sign, run in O._lips(outline.verts, outline.cells, box, doors)]
 
 
 def _slivers(outline: Outline) -> List[Breach]:

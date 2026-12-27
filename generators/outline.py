@@ -1552,6 +1552,27 @@ def _lip_run(pts: List[Tuple[float, float]], lo: float, hi: float) -> float:
     return best
 
 
+def _lips(verts: list, cells: List[List[int]], box: Rect, doors: Sequence[Door]):
+    """Each lip beside a door (steps 355, 386 to 388): (side, c0, c1, sign, run) for each end of
+    a door (``sign`` -1 before it, 1 past it) whose wall lies in ``LIP_BAND`` of the door's
+    plane along ``LIP_RUN`` or more within ``DOOR_REACH``. The contract's ``lip``."""
+    loops = [[verts[i] for i in loop] for loop in Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()]
+    for side, c0, c1 in doors:
+        at = _on_side(box, side)
+        for sign, end in ((-1.0, c0), (1.0, c1)):
+            lo, hi = sorted((end, end + sign * DOOR_REACH))
+            worst = 0.0
+            for loop in loops:
+                pts = [at(p) for p in loop]
+                # Start the walk at a point out of the band, so no run is split at the seam.
+                k = next((j for j, (a, d) in enumerate(pts)
+                          if not (LIP_BAND[0] <= d <= LIP_BAND[1] and lo <= a <= hi)), 0)
+                pts = pts[k:] + pts[:k + 1]
+                worst = max(worst, _lip_run(pts, lo, hi))
+            if worst >= LIP_RUN:
+                yield side, c0, c1, sign, worst
+
+
 def _door_steps(before: list, moved: list, cells: List[List[int]], box: Rect,
                 doors: List[Door]) -> list:
     """``moved`` (the wander's) with no lip beside a door (S-388-Req-1): along the wall from
@@ -3312,17 +3333,29 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
             continue
         if scale > 0.0 and sum(_area([moved[i] for i in c]) for c in keep) < least:
             continue
+        # The wander narrows Cells too: leave out the fingers it made, then cut the spikes.
+        final, final_cells = _trim(final, final_cells, forced_rects)
+        # ``_door_steps`` read the wall before that cut: a tooth it left by a door, cut off,
+        # can leave the wall a step in from the door's plane (S-388-Req-1). Wander less then.
+        if scale > 0.0 and wobble > 0 and any(_lips(_on_box(final, box), final_cells, box, doors)):
+            continue
         break
-    # The wander narrows Cells too: leave out the fingers it made, then cut the spikes.
-    final_cells = _drop_final_fingers(final, final_cells, forced_rects)
+    else:       # unsound even unmoved: trimmed as it stands
+        final, final_cells = _trim(final, final_cells, forced_rects)
+    return Outline(verts=_on_box(final, box), cells=final_cells, core=core, throats=throats)
+
+
+def _trim(verts: list, cells: List[List[int]], keep_still: List[Rect]) -> Tuple[list, list]:
+    """A wandered Outline less the fingers the wander made and its spikes."""
+    cells = _drop_final_fingers(verts, cells, keep_still)
     # The shave's cuts can leave a corner sharp enough to cut: cut it, and shave again.
     for _round in range(SHAVE_PASSES):
-        final, final_cells = _blunt_spikes(final, final_cells, forced_rects)
-        shaved = _shave_fingers(final, final_cells, forced_rects)
-        if shaved == (final, final_cells):
+        verts, cells = _blunt_spikes(verts, cells, keep_still)
+        shaved = _shave_fingers(verts, cells, keep_still)
+        if shaved == (verts, cells):
             break
-        final, final_cells = shaved
-    return Outline(verts=_on_box(final, box), cells=final_cells, core=core, throats=throats)
+        verts, cells = shaved
+    return verts, cells
 
 
 def _on_box(verts: list, box: Rect) -> list:

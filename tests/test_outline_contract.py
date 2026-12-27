@@ -288,3 +288,17 @@ def test_a_hair_at_a_clovers_pinch_moves_no_floor(depth):
     read = reading(shape, outline.contains_grid(np.arange(box[0] + res / 2, box[2], res),
                                                 np.arange(box[1] + res / 2, box[3], res)), w, d)
     assert read.holds, read
+
+
+def test_a_shaved_tooth_leaves_no_lip_by_a_door():
+    """S-388-Req-1: the wander dented a dog bone's N wall past its corner door, ``_door_steps``
+    put one point back on the plane, and the tooth of floor it left was then shaved off: the
+    wall stood 4 u along in the band ("lip"). Such a room wanders less."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[17]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=9.0, w_h=14.0, aspect=14.0 / 12.0, across=False,
+        height_h=2.8270185183963985, finish_t=0.9441872737361374, doors=[("N", 0.0)],
+        slots=[(1.5, 1.5, 0.0, 0.0)], seed=0)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule == "lip"]
