@@ -12,6 +12,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import geometry
 from generators.geometry import _corridor_openings, corridor_route, door_flares, room_mouths
+from generators.mesh import bridges
 from generators.textures.recipes import NATURAL, resolve
 
 TOL = 0.05
@@ -212,3 +213,51 @@ def test_a_floor_far_below_a_door_leaves_it_its_threshold():
 def test_a_passage_that_turns_at_once_takes_no_threshold():
     """Tomb room_7's passage turns under 1 u out of its door."""
     assert threshold_depth("tomb", 1806349952, "room_7", "corr_12") == 0.0
+
+
+def floor_under(at, x, y, foot):
+    """Whether a face that looks up lies under (or within 3 u over) the point at ``foot``."""
+    a, b, c = at[:, 0, :2], at[:, 1, :2], at[:, 2, :2]
+
+    def cross(u, v):
+        return u[..., 0] * v[..., 1] - u[..., 1] * v[..., 0]
+
+    area = cross(b - a, c - a)
+    up = area > 1e-9
+    weights = [cross(q[up] - p[up], np.array((x, y)) - p[up]) / area[up]
+               for p, q in ((b, c), (c, a), (a, b))]
+    inside = np.all([w >= -1e-6 for w in weights], axis=0)
+    heights = sum(w * at[up, k, 2] for k, w in enumerate(weights))[inside]
+    return bool(((heights >= foot - 0.05) & (heights <= foot + 3.0)).any())
+
+
+@pytest.mark.parametrize("theme, seed, shape", [("ice_keep", 1085328031, "_timber"),
+                                                ("war_city", 1349040787, "_low_wall")])
+def test_a_stairwells_rail_stands_whole_on_its_floor(theme, seed, shape):
+    """S-494-Req-8: every post, or stretch of low wall, of a stairwell's rail has floor under
+    all four corners of its foot; half of each used to hang over the drop."""
+    feet = []
+    real = getattr(bridges, shape)
+
+    def record(line, *args):
+        solids, width = real(line, *args)
+        if not line.outward:
+            # A low wall's first solid is its coping; a timber rail's two bars are not posts.
+            for solid in solids[1 if shape == "_low_wall" else 2:]:
+                corners = {c for face, _uvs in solid for c in face}
+                for x, y in {c[:2] for c in corners}:
+                    mine = [c for c in corners if c[:2] == (x, y)]
+                    middle = np.mean([c[:2] for c in corners], axis=0)
+                    inward = (middle - (x, y)) * 0.02
+                    feet.append((x + inward[0], y + inward[1], min(c[2] for c in mine)))
+        return solids, width
+
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme=theme,
+                    layout="graph", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(bridges, shape, record)
+        at, _pictures, _names = faces(geometry.build_mesh(spec))
+    over = [foot for foot in feet if not floor_under(at, *foot)]
+    assert len(feet) > 20, "the seed has no stairwell rail"
+    assert not over, f"{len(over)} of {len(feet)} corners hang over the drop"
