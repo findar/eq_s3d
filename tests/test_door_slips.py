@@ -261,3 +261,33 @@ def test_a_stairwells_rail_stands_whole_on_its_floor(theme, seed, shape):
     over = [foot for foot in feet if not floor_under(at, *foot)]
     assert len(feet) > 20, "the seed has no stairwell rail"
     assert not over, f"{len(over)} of {len(feet)} corners hang over the drop"
+
+
+def head_top(spec, mesh, room, side, door):
+    """How high the frame's stones stand over the door ``door`` (``c0``, ``c1``, ``top``) on
+    ``room``'s wall ``side``."""
+    at, _pictures, names = faces(mesh)
+    axis, plane = door_plane(room, side)
+    (x0, y0, _), (x1, y1, z1) = room.bounds
+    low, high = ((x0, x1), (y0, y1))[1 - axis]
+    on = ((names == room.door_surround) & np.all(np.abs(at[:, :, axis] - plane) < TOL, axis=1)
+          & np.all((at[:, :, 1 - axis] >= low - TOL) & (at[:, :, 1 - axis] <= high + TOL), axis=1)
+          & np.all((at[:, :, 2] >= room.floor_z - 1.0) & (at[:, :, 2] <= z1 - 0.01), axis=1))
+    corners = at[on].reshape(-1, 3)
+    c0, c1, top = door
+    over = corners[(corners[:, 1 - axis] >= c0 - 0.1) & (corners[:, 1 - axis] <= c1 + 0.1)
+                   & (corners[:, 2] > top + 0.5)]
+    return float(over[:, 2].max())
+
+
+def test_two_doorways_side_by_side_share_one_head_height():
+    """S-494-Req-8: sanctum room_2's two south doors stand 13 u apart, closer than their
+    frames reach, and their heads stood 1.5 u apart in height with a scrap between."""
+    spec, mesh = packed("corrupted_sanctum", 2137956492)
+    room = next(r for r in spec.rooms if r.id == "room_2")
+    doors = [(c0, c1, top) for _cor, _end, side, c0, c1, top, _floor in _corridor_openings(room, spec)
+             if side == "S"]
+    assert len(doors) == 2 and room.door_surround
+    first, second = (head_top(spec, mesh, room, "S", door) for door in doors)
+    assert first == pytest.approx(second, abs=0.02)
+
