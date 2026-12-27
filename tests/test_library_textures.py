@@ -76,6 +76,30 @@ def test_every_table_entry_is_a_pack_png():
         assert (library_pack().folder / f"{stem}.png").is_file(), stem
 
 
+def test_the_folder_holds_what_can_be_asked_for_and_nothing_else():
+    """A picture the tables or a derived name can ask for is in the folder, and no other is: a
+    removal can't change a build silently (a missing ``_damaged`` picture only falls back to the
+    plain one), and a picture nothing can ask for doesn't stay."""
+    from generators.stonework import TIMBER_STEM
+    from generators.textures.factory import CUT_STEM
+    from generators.transitions import DOORWAY_CASING, DOORWAY_CUT, load_doorways
+
+    picks = library_pack().sheets.picks
+    tables = (picks.ground, picks.liquids, picks.surfaces, picks.cover, *picks.themes.values())
+    named = {s for table in tables for s in table.values() if s}
+    named |= set(picks.large) | set(picks.large.values())
+    named |= {s for stems in load_doorways().values() for s in stems
+              if s not in (DOORWAY_CUT, DOORWAY_CASING)}
+    # The names code asks for itself: the frames' stone and timber, the painted liquids' webs.
+    named |= {CUT_STEM, TIMBER_STEM, "floor_ground_water", "floor_ground_water_green"}
+    # The named pictures the source also draws worn, which a District variant takes.
+    worn = ("floor_tiles_blue_small", "floor_tiles_sand_small", "floor_tiles_tan_small",
+            "floor_wood_planks", "floor_wood_planks_wide")
+    assert set(worn) <= named
+    wanted = named | {f"{stem}_damaged" for stem in worn}
+    assert {p.stem for p in library_pack().folder.glob("*.png")} == wanted
+
+
 def test_the_manifest_picks_are_the_tables_in_code():
     """S-466 task 3: the Kenney pack's ``pack.toml`` holds every stem table of ``library.py`` as
     ``[picks]`` (``""`` for None), in the same order, and the pack reader reads them back equal."""

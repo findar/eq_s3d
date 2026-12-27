@@ -143,7 +143,7 @@ GROUND_KINDS: Dict[str, str] = {
 LIQUID_KINDS: Dict[str, str] = {"water": "natural", "lava": "natural", "slime": "natural"}
 
 #: Every pack picture's kind, by file stem: the pack's ``[picks] natural`` are
-#: natural, every other built (doors, windows, roofs and timber too).
+#: natural, every other built.
 NATURAL_STEMS = frozenset(_PICKS.natural)
 
 
