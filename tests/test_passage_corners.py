@@ -444,14 +444,18 @@ def _corners_past_the_roof(spec, mesh, added):
             axis = 0 if side in "EW" else 1
             plane = room.bounds[1 if side in "EN" else 0][axis]
             flat = np.abs(triangles[:, :, axis] - plane) < 0.05
+            # The room's own roof: rooms beside or below it may wear the same ceiling.
+            own = np.all((triangles > np.array(room.bounds[0]) - 0.05)
+                         & (triangles < np.array(room.bounds[1]) + 0.05), axis=2)
             roof = [(triangles[i][a], triangles[i][b]) for i in np.flatnonzero(flat.sum(axis=1) >= 2)
                     for a, b in ((0, 1), (1, 2), (2, 0))
                     if names[i] == room.ceiling_material and normals[i, 2] < 0
-                    and flat[i, a] and flat[i, b]]
+                    and flat[i, a] and flat[i, b] and own[i, a] and own[i, b]]
             for corner, *_rest in added:
                 across, height = corner[:, 1 - axis], corner[:, 2]
                 if np.abs(corner[:, axis] - plane).max() > 0.05 or across.max() < c0 - 3 \
-                        or across.min() > c1 + 3:
+                        or across.min() > c1 + 3 or height.min() > room.bounds[1][2] \
+                        or height.max() < room.bounds[0][2]:
                     continue
                 for a, b in roof:
                     low, high = sorted((a[1 - axis], b[1 - axis]))
@@ -464,7 +468,7 @@ def _corners_past_the_roof(spec, mesh, added):
     return sorted(set(past))
 
 
-@pytest.mark.parametrize("seed", [2, 3])
+@pytest.mark.parametrize("seed", [1, 4])
 def test_no_corner_stands_past_a_low_roof(seed, monkeypatch):
     """A rough room's roof can come down below a passage's head: a corner cut there would cross
     it and show a thin point, so it is left square."""

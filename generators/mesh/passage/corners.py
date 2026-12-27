@@ -187,14 +187,22 @@ def _cut_doorways(mb, cor: CorridorSpec, spec: ZoneSpec, faces: List[Face], pass
 
 
 def _roof_line(mb, spec: ZoneSpec, room, axis: int, plane: float) -> list:
-    """The edges of ``room``'s roof that lie on the wall plane, each as two ``(across, z)``
+    """The edges of ``room``'s own roof that lie on the wall plane, each as two ``(across, z)``
     points. Every room is built before the first passage."""
     key = (id(spec), "room roof edges")
     if key not in mb.ctx.mouth_cache:
         mb.ctx.mouth_cache[key] = _roof_edges(mb, spec)
     return [tuple((point[1 - axis], point[2]) for point in edge)
             for edge in mb.ctx.mouth_cache[key].get(room.ceiling_material, ())
-            if abs(edge[0][axis] - plane) < 0.05 and abs(edge[1][axis] - plane) < 0.05]
+            if abs(edge[0][axis] - plane) < 0.05 and abs(edge[1][axis] - plane) < 0.05
+            and all(_inside(room, point) for point in edge)]
+
+
+def _inside(room, point) -> bool:
+    """Whether ``point`` lies in ``room``'s box. Another room's roof may reach the same wall
+    plane, beside it or on another level, and says nothing about this doorway."""
+    low, high = room.bounds
+    return all(low[i] - 0.05 <= point[i] <= high[i] + 0.05 for i in range(3))
 
 
 def _roof_edges(mb, spec: ZoneSpec) -> dict:
