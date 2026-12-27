@@ -266,14 +266,18 @@ SOFFIT_EASE = math.radians(63.0)
 #: The least lintel (u) between a spiral's underside, which leans, and the level ceiling of
 #: its doorway, so that the two never meet on an edge.
 SOFFIT_LINTEL = 0.5
+#: The least height (u) the eased underside is held below a tread of the turn above, where
+#: the planned lid leaves that much: its flat triangles stand a little off its arc.
+SOFFIT_UNDER_FLOOR = 0.6
 
 
-def _spiral_soffit(lid, wedges, first: float, end: float):
+def _spiral_soffit(lid, wedges, first: float, end: float, up: float):
     """The underside of a spiral over its stair: ``(under, steepest)``, its height at an
     angle and the most it falls or climbs a radian. It is ``spiral_lid`` averaged over
     ``SOFFIT_EASE``, so its lean changes a little from wedge to wedge and not all at once
     where a flight meets a landing, then raised to stand nowhere lower than the lid, and at
-    each doorway at least ``SOFFIT_LINTEL`` over the level ceiling."""
+    each doorway at least ``SOFFIT_LINTEL`` over the level ceiling. It is held under the
+    treads of the turn above (``up``, a turn the way the stair climbs), never below the lid."""
     angles = sorted({phi for a, b, _z in wedges if first - 1e-9 <= a and b <= end + 1e-9
                      for phi in (a, b)})
     planned = [lid(phi) for phi in angles]
@@ -288,7 +292,12 @@ def _spiral_soffit(lid, wedges, first: float, end: float):
     eased = [float(np.interp(phi + around, spread, carried).mean()) for phi in angles]
     lift = max([p - e for p, e in zip(planned, eased)]
                + [planned[k] + SOFFIT_LINTEL - eased[k] for k in (0, -1)])
-    at = {phi: e + lift for phi, e in zip(angles, eased)}
+    at = {}
+    for k, (phi, e, p) in enumerate(zip(angles, eased, planned)):
+        near = angles[max(k - 1, 0)] + up, angles[min(k + 1, len(angles) - 1)] + up
+        treads = [z for a, b, z in wedges if a < near[1] - 1e-9 and b > near[0] + 1e-9]
+        cap = min(treads, default=math.inf) - SOFFIT_UNDER_FLOOR
+        at[phi] = max(p, min(e + lift, cap))
     steepest = max(abs(at[b] - at[a]) / (b - a) for a, b in zip(angles, angles[1:]))
     return at.__getitem__, steepest
 
@@ -360,7 +369,8 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     first = _spiral_opening(lane, lay.half)
     end = 2 * math.pi * lay.turns - first
     lid = spiral_lid(lay, height)
-    under, steepest = _spiral_soffit(lid, wedges, first, end)
+    under, steepest = _spiral_soffit(lid, wedges, first, end,
+                                    math.copysign(2 * math.pi, z1 - z0))
     rings = _soffit_rings(steepest, lay.newel, lay.half)
 
     def spoke(phi):             # the points from the newel to the square at ``phi``
