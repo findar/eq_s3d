@@ -36,7 +36,7 @@ Expected merges into master: 6, one a task.
 - [ ] 6. One command a tier
   - Card: [cards/06-tier.md](cards/06-tier.md)
   - Type: agent · Size: S · Depends: 1, 7
-  - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`
+  - Owns: `scripts/tier.py` (new), `tests/test_tier.py` (new), `scripts/heavy.py`, `.github/workflows/tests.yml` (the pytest line)
 
 - [x] 7. The machine's lock lets small runs share, in the order they came
   - Card: [cards/07-lock.md](cards/07-lock.md)
