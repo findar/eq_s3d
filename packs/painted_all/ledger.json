@@ -2010,13 +2010,52 @@
    "style": "2a4210c035b53b9b"
   },
   "water_ceiling.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-26",
    "candidate": 0,
-   "fingerprint": "8ec4b8a0e02e9eb31bb724aee4d030146322f88348defb4d536a78d1a87685e7",
-   "method": "slab, quieted from 11.7 and 4.4 to 7.4 and 3.0",
+   "fingerprint": "a2acd2b147753f31cf1a1d6eb1da38dffda6e3e8ac492d95871917d029d84380",
+   "method": "recipe",
+   "paintings": {
+    "damp_stone": {
+     "avoid": "cobblestones, paving, tiles, bricks, joints, grout, grass, leaves, plants, footprints, tyre tracks, landscape, horizon, sky, tunnel, people, faces, letters, objects, one big shape, one big crack, stripes, diagonal, deep shadows, black holes, border, frame, vignette",
+     "seed": 11,
+     "words": "close-up of one flat dressed grey stone slab, damp, fine tooled grain, small chips, matte, evenly lit, filling the whole picture"
+    }
+   },
+   "recipe": [
+    {
+     "do": "built",
+     "more": {
+      "grain": 0.9
+     },
+     "of": [
+      "damp_stone"
+     ],
+     "seed": 9,
+     "shape": "vault"
+    },
+    {
+     "do": "dye",
+     "keep": 0.35,
+     "rgb": [
+      58,
+      78,
+      70
+     ]
+    },
+    {
+     "contrast": 6.6,
+     "detail": 2.8,
+     "do": "fit",
+     "rgb": [
+      58,
+      78,
+      70
+     ]
+    }
+   ],
    "seed": 1,
-   "sha256": "f236fee1668ef4e4d301bfd4b26f0cbe4efc5c8d4c7f54889f2f0a36f623c3f4",
-   "style": "5dc861e82eba3de0"
+   "sha256": "a0d3598c4d9fceb640398de371fb263d6d7a7d9163e1e185678d6dd0d1b5b41a",
+   "style": "2a4210c035b53b9b"
   },
   "water_doorframe_wall.png": {
    "accepted": "2026-12-25",
