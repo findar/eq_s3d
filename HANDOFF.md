@@ -31,7 +31,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 | Phase 5 | paused at its step 5; it holds the five paths in `AGENTS.md` | the release's work in those files |
 
 ## Next
-1. The batch over `00a9568c` (2026-12-27): corpus 47 of 47 and gate 889 clean; full 9610 passed, 1 failed, mended by [492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md), which also makes every run draw the same random cases. The next batch runs over that and [505 task 1](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md).
+1. The batch over `00a9568c` (2026-12-27): corpus 47 of 47 and gate 889 clean; full 9610 passed, 1 failed, mended by [492 task 5](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md), which also makes every run draw the same random cases. GitHub now runs the whole suite each night and on a pushed `batch-*` tag: its first run, over `1b5b1fda`, passed 9567 tests with none failed; two corpus cases differ there by the machine, being looked into. A batch here now needs only the whole corpus, the `timed` tests and the 60 that need an install. The next one runs over that and [505 task 1](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md).
 2. 40 stock textures stay in `assets/textures/kenney-retro-fantasy/`.
    They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
