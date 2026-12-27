@@ -10,16 +10,16 @@
   },
   "seed": 2134
  },
- "seconds": 4.8,
+ "seconds": 4.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2dce0fd1b79d841e",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "4760/4795/18968",
+  "faces": "4402/4441/18690",
   "failed": [],
-  "detail": "f8daee16aebe2eaa"
+  "detail": "785aa054aaedd41b"
  },
  "format": {
   "passed": true,
@@ -38,7 +38,7 @@
    "liquid_sea_water_f04.dds": "022ee95245f37993",
    "liquid_sea_water_f05.dds": "9896432610c51fe9",
    "lizardman_temple_ceiling.dds": "7e8fbb7a6572e4a2",
-   "ter_dungeon_vaulted.lit": "b194d4d5d753c644",
+   "ter_dungeon_vaulted.lit": "9dd8e4119611d900",
    "liquid_sea_water_f01.dds": "9896432610c51fe9",
    "liquid_sea_water_f03.dds": "afcf76c6a2f8fb08",
    "dungeon_vaulted.zon": "c372449c13c9bb54",
@@ -47,13 +47,13 @@
    "rail_clear.dds": "87a1bae81b4e74e0",
    "liquid_sea_water_f02.dds": "78dec1d6b6678d0f",
    "liquid_sea_water.dds": "022ee95245f37993",
-   "ter_dungeon_vaulted.ter": "a0598b39f6ab6668",
+   "ter_dungeon_vaulted.ter": "b2006ecdc330ca52",
    "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
    "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "lizardman_temple_floor.dds": "5d5059be6967d736",
-   "(the archive)": "da231ab12cbf4b51"
+   "(the archive)": "e0cf28c4750fc869"
   },
-  "dungeon_vaulted.glb": "d784a7acc051b836",
+  "dungeon_vaulted.glb": "b2a3cc1a0553d7e4",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
@@ -93,14 +93,14 @@
   "dungeon_vaulted.zone.json": {
    "name": "225d1ae07cf65b50",
    "bounds": "34dfd756d0e31821",
-   "metrics": "e7db4604dfc82b58",
+   "metrics": "9ee55b423ea8ee4e",
    "lights": "0bdcbfff69b51c71",
    "regions": "3acf1c42bf976dc4",
    "rooms": "b51ce1d12cc9dc25",
    "gates": "4f53cda18c2baa0c",
    "content": "8a71208e28559c2a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "b347171ed55b7f8f",
+   "textures": "66e49fd617dea193",
    "sockets": "70725cac22ca7562",
    "seeds": "eeeffa10ee5854b3",
    "layout": "50480686920b66c8",

@@ -10,7 +10,7 @@
   },
   "seed": 3
  },
- "seconds": 3.2,
+ "seconds": 2.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "e872a576418c51d8",
  "walk": {
@@ -33,7 +33,7 @@
   },
   "dungeon_rough.eqg": {
    "liquid_dark_water_f06.dds": "ee8e33a85a7b980e",
-   "ter_dungeon_rough.ter": "9adbef23bc5a5b8f",
+   "ter_dungeon_rough.ter": "0ed4bf7095135d43",
    "liquid_dark_water_f07.dds": "008fbd93b84d591a",
    "liquid_dark_water_f05.dds": "5e74647588729a8f",
    "liquid_dark_water_f04.dds": "6d535f2d714746da",
@@ -49,9 +49,9 @@
    "inside_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water.txt": "0757c9f601c552f1",
    "ter_dungeon_rough.lit": "cc44ac58b9ea18ae",
-   "(the archive)": "0749052a03f3aa3a"
+   "(the archive)": "fb8bc166a0c7ed5f"
   },
-  "dungeon_rough.glb": "34af062b5d181302",
+  "dungeon_rough.glb": "0af09cc7288c7c92",
   "dungeon_rough.rooms.json": {
    "recipe": "b91e603965161fcc",
    "rooms": "4f53cda18c2baa0c",

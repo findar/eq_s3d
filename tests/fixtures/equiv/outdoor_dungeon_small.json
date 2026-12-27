@@ -9,16 +9,16 @@
   },
   "seed": 2
  },
- "seconds": 3.2,
+ "seconds": 2.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "90ca3a1c796cee94",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "6/6",
-  "faces": "4675/5766/9437",
+  "faces": "4643/5740/9411",
   "failed": [],
-  "detail": "f53f2a4ba1093e88"
+  "detail": "2d57a0888c854897"
  },
  "format": {
   "passed": true,
@@ -34,7 +34,7 @@
    "site_monument_burial_mound_hide_canvas.mod": "50a7ad72b988a6e4",
    "veg_conifer_leaf.dds": "98db95b28e4bf212",
    "site_lean_to_hide_hide_canvas.mod": "6f0c8a4f29406a96",
-   "ter_outdoor_dungeon_small.ter": "9a53c8f7cd445b8f",
+   "ter_outdoor_dungeon_small.ter": "79984d1e1c9fc4ee",
    "wild_cliff.dds": "51e10742cd98e437",
    "site_timber.dds": "6547a130c9ed03c5",
    "veg_broadleaf_bark.dds": "85d9df79719cada2",
@@ -60,9 +60,9 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "2a49a4afef2d9d63",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "390fb22106496101"
+   "(the archive)": "8ab5d64c344e4196"
   },
-  "outdoor_dungeon_small.glb": "df795a9cc3a7ff07",
+  "outdoor_dungeon_small.glb": "33b5683365995f66",
   "outdoor_dungeon_small.rooms.json": {
    "recipe": "7824b71651aece71",
    "rooms": "4f53cda18c2baa0c",
