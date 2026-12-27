@@ -27,6 +27,9 @@ Two responsibilities (M0 design, "tests/conftest.py"):
 
 6. One pool of constants for the random draws, so a random-draw test draws
    the same cases whatever else its process has loaded (S-492-Req-5).
+
+7. ``--part <k>/<n>``: the test files of one of n parts, dealt by their
+   recorded seconds, so n machines share the suite (S-492-Req-3).
 """
 
 from __future__ import annotations
@@ -40,12 +43,15 @@ import os
 # worker of a parallel run loads this file. A test that needs the setting sets it itself.
 os.environ.pop("EQ_S3D_THEMES", None)
 
+import argparse
 import hashlib
 import importlib
 import inspect
+import json
 import os
 import pickle
 import socket
+import statistics
 import tempfile
 import time
 from dataclasses import asdict
@@ -629,3 +635,67 @@ def pytest_runtest_setup(item):
     first imported there would keep whatever the test had patched."""
     if _draws_at_random(item):
         _product_constants()
+
+
+# ---------------------------------------------------------------------------
+# 7. One part of the suite (S-492-Req-3): --part <k>/<n>
+# ---------------------------------------------------------------------------
+
+#: Each test file's seconds in a full run, written by ``scripts/tier.py parts``.
+PARTS_FILE = _ROOT / "tests" / "parts.json"
+
+
+def all_test_files() -> List[str]:
+    """Every test file as ``tests/.../test_x.py``, in the same order on every machine."""
+    tests = _ROOT / "tests"
+    found = {*tests.rglob("test_*.py"), *tests.rglob("*_test.py")}
+    return sorted(path.relative_to(_ROOT).as_posix() for path in found)
+
+
+def recorded_seconds() -> dict:
+    """``parts.json``: each recorded test file's seconds."""
+    return json.loads(PARTS_FILE.read_text(encoding="utf-8"))
+
+
+def deal(files: Sequence[str], seconds: dict, parts: int) -> List[List[str]]:
+    """The files dealt into ``parts`` lists: longest first, each to the part with
+    the fewest seconds so far (the earliest of equals). A file with no record
+    counts as the middle value of the records."""
+    middle = statistics.median(seconds.values()) if seconds else 1.0
+    cost = {name: seconds.get(name, middle) for name in files}
+    dealt: List[List[str]] = [[] for _ in range(parts)]
+    totals = [0.0] * parts
+    for name in sorted(files, key=lambda name: (-cost[name], name)):
+        lightest = totals.index(min(totals))
+        dealt[lightest].append(name)
+        totals[lightest] += cost[name]
+    return dealt
+
+
+def part_of(word: str) -> tuple:
+    """``"3/8"`` as ``(3, 8)``: the third of eight parts."""
+    k, _, n = word.partition("/")
+    if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+        raise argparse.ArgumentTypeError(f"{word!r} is not <k>/<n> with 1 <= k <= n")
+    return int(k), int(n)
+
+
+@lru_cache(maxsize=None)
+def _files_left_out(k: int, n: int) -> frozenset:
+    """The test files that are not in part k of n."""
+    files = all_test_files()
+    return frozenset(files) - set(deal(files, recorded_seconds(), n)[k - 1])
+
+
+def pytest_addoption(parser):
+    parser.addoption("--part", type=part_of, metavar="K/N",
+                     help="run only the test files of part K of N (tests/parts.json)")
+
+
+def pytest_ignore_collect(collection_path, config):
+    """Under ``--part``, leave out the other parts' test files, unimported."""
+    part = config.getoption("part", default=None)
+    if part is None or not collection_path.is_relative_to(_ROOT):
+        return None
+    name = collection_path.relative_to(_ROOT).as_posix()
+    return True if name in _files_left_out(*part) else None

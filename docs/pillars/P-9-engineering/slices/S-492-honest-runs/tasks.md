@@ -12,7 +12,7 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: M · Depends: —
   - Owns: `tests/conftest.py`, `pytest.ini`, `tests/pbt_helpers.py` (`floor_boundary_samples`, `_probe_uncovered`), and in any other file under `tests/`: the marker, splitting a test that checks a time and something else, and dropping a wider limit for parallel runs
 
-- [ ] 2. The whole suite on GitHub every night
+- [-] 2. The whole suite on GitHub every night
   - Card: [cards/02-nightly.md](cards/02-nightly.md)
   - Type: agent · Size: M · Depends: 6
   - Owns: `.github/workflows/nightly.yml` (new), `.github/workflows/tests.yml`, `tests/conftest.py`, `tests/parts.json` (new), `scripts/ci_report.py`, `scripts/tier.py`, `tests/test_tier.py`
