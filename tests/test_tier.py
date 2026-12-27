@@ -4,10 +4,15 @@ tests/test_tier.py
 One command a tier (S-492-Req-2, ``scripts/tier.py``): the commands it builds, what it reads
 from a junit file, the log it writes and reads, the split into timed and other tests on a folder
 of made-up tests, and the lock it takes once (``scripts/heavy.py``).
+
+And the nightly run (S-492-Req-3): the parts ``pytest --part`` deals the test files into
+(``tests/conftest.py``), and the verdict ``scripts/ci_report.py`` gives over their junit files.
 """
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import subprocess
 import sys
@@ -17,7 +22,9 @@ import pytest
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import ci_report  # noqa: E402
 import tier  # noqa: E402
+from tests import conftest  # noqa: E402
 
 #: How long a process that should end at once may take before the test calls it stuck.
 PATIENCE_S = 60.0
@@ -221,3 +228,109 @@ def test_a_run_on_another_lock_still_takes_it(tmp_path, monkeypatch):
     monkeypatch.setenv(tier.heavy.HELD_VARIABLE, f"whole|{tmp_path / 'elsewhere'}")
     assert "lock taken" in _nested(tmp_path, []).stdout
     assert os.environ[tier.heavy.HELD_VARIABLE].endswith("elsewhere")
+
+
+# -- The parts of the suite ---------------------------------------------------
+
+def test_the_parts_share_every_test_file_once():
+    files, seconds = conftest.all_test_files(), conftest.recorded_seconds()
+    assert "tests/test_tier.py" in files
+    parts = conftest.deal(files, seconds, 8)
+    assert len(parts) == 8 and all(parts)
+    assert sorted(name for part in parts for name in part) == files      # whole, none twice
+    again = conftest.deal(files[::-1], dict(reversed(seconds.items())), 8)
+    assert parts == again                                       # whatever order they come in
+
+
+def test_files_are_dealt_longest_first_to_the_lightest_part():
+    seconds = {"a": 8.0, "b": 5.0, "c": 4.0, "d": 1.0, "gone": 100.0}
+    assert conftest.deal(["a", "b", "c", "d"], seconds, 2) == [["a", "d"], ["b", "c"]]
+    # "new" has no record, so it counts as the middle value, 5: dealt with "b".
+    assert conftest.deal(["a", "b", "c", "d", "new"], seconds, 2) == [["a", "c"],
+                                                                     ["b", "new", "d"]]
+
+
+def test_part_leaves_out_the_other_parts_files():
+    class Config:
+        def getoption(self, name, default=None):
+            return conftest.part_of("2/8")
+
+    files = conftest.all_test_files()
+    kept = [name for name in files
+            if not conftest.pytest_ignore_collect(conftest._ROOT / name, Config())]
+    assert kept == sorted(conftest.deal(files, conftest.recorded_seconds(), 8)[1])
+    for wrong in ("0/8", "9/8", "8", "a/b"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            conftest.part_of(wrong)
+
+
+def test_each_files_seconds_are_written_from_both_junit_files(tmp_path):
+    junits = [tmp_path / "parallel.xml", tmp_path / "timed.xml"]
+    junits[0].write_text('<testsuites><testsuite>'
+                         '<testcase classname="tests.test_b" name="test_x" time="2.04"/>'
+                         '<testcase classname="tests.test_a.TestA" name="test_y" time="1.5"/>'
+                         '</testsuite></testsuites>', encoding="utf-8")
+    junits[1].write_text('<testsuites><testsuite>'
+                         '<testcase classname="tests.test_a" name="test_z" time="0.25"/>'
+                         '</testsuite></testsuites>', encoding="utf-8")
+    assert tier.write_parts(junits, tmp_path / "parts.json") == 0
+    written = json.loads((tmp_path / "parts.json").read_text(encoding="utf-8"))
+    assert written == {"tests/test_a.py": 1.8, "tests/test_b.py": 2.0}
+    assert tier.write_parts([tmp_path / "none.xml"], tmp_path / "parts.json") == 1
+
+
+# -- The nightly run's verdict ------------------------------------------------
+
+def _case(file: str, name: str, inside: str = "") -> str:
+    return f'<testcase classname="tests.{file}" name="{name}">{inside}</testcase>'
+
+
+def _skip(why: str) -> str:
+    return f'<skipped type="pytest.skip" message="{why}"/>'
+
+
+def _write_part(folder: Path, part: int, *cases: str) -> None:
+    (folder / f"junit-{part}.xml").write_text(
+        f"<testsuites><testsuite>{''.join(cases)}</testsuite></testsuites>", encoding="utf-8")
+
+
+@pytest.mark.parametrize("why", ["EQ_PATH is not set (no EQ install to read)",
+                                 "RoF2 install (gfaydark.s3d) not available"])
+def test_both_wordings_of_a_skip_for_want_of_an_install_are_listed(tmp_path, why):
+    _write_part(tmp_path, 1,
+                _case("test_all", "test_one[1]", _skip(why)),
+                _case("test_all", "test_one[2]", _skip(why)),
+                _case("test_some", "test_stock[a]", _skip(why)),
+                _case("test_some", "test_stock[b]", _skip(why)),
+                _case("test_some", "test_ours"),
+                _case("test_other", "test_left", _skip("no leg winds here")))
+    tests, missing = ci_report.read_parts(tmp_path, 1)
+    assert not missing
+    assert ci_report.run_here(tests) == ["tests/test_all.py", "tests/test_some.py::test_stock"]
+    out, code = ci_report.verdict(tmp_path, 1, "success", "success")
+    text = "\n".join(out)
+    assert code == 0 and "4 tests need an EverQuest install" in text
+    assert "pytest tests/test_all.py tests/test_some.py::test_stock -q" in text
+    assert "no leg winds here" in text
+
+
+def test_the_verdict_names_failures_and_parts_that_sent_nothing(tmp_path):
+    _write_part(tmp_path, 1, _case("test_a", "test_good"),
+                _case("test_a", "test_bad", '<failure message="assert 1 == 2&#10;more"/>'),
+                _case("test_a", "test_bad", '<error message="teardown"/>'),
+                _case("test_a", "test_known", '<skipped type="pytest.xfail" message="known"/>'))
+    (tmp_path / "junit-2.xml").write_text("<testsuites><testsu", encoding="utf-8")
+    out, code = ci_report.verdict(tmp_path, 3, "failure", "success")
+    text = "\n".join(out)
+    assert code == 1 and "2 passed, 1 failed, 1 of 3 parts" in text
+    assert "tests/test_a.py::test_bad: teardown" in text
+    assert "no result from part 2, 3 of 3" in text
+
+
+@pytest.mark.parametrize("suite, corpus", [("failure", "success"), ("success", "failure"),
+                                           ("success", "cancelled")])
+def test_a_job_that_did_not_pass_fails_the_verdict(tmp_path, suite, corpus):
+    _write_part(tmp_path, 1, _case("test_a", "test_good"))
+    assert ci_report.verdict(tmp_path, 1, "success", "success")[1] == 0
+    out, code = ci_report.verdict(tmp_path, 1, suite, corpus)
+    assert code == 1 and "not whole and green" in "\n".join(out)

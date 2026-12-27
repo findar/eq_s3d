@@ -1,0 +1,130 @@
+# The whole suite on GitHub (S-492-Req-3): every night, by hand, and on a pushed tag batch-*. The
+# suite runs in 8 parts (`pytest --part <k>/8`, dealt by tests/parts.json) and beside it the fast
+# corpus check. The last job reads every part's junit file and puts one verdict on the run as
+# annotations, which anyone can read. The tests marked `timed` are left out: they fail on a busy
+# or a slow machine. There is no EverQuest install here, so the tests that need one skip, and the
+# verdict names them with the command that runs them.
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+  push:
+    tags: ["batch-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_CORETYPE: Haswell    # as in tests.yml: the recorded hashes need it
+
+jobs:
+  # At night only: nothing runs if this commit has had a green run of this workflow. If the
+  # question can't be answered, the suite runs.
+  due:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    outputs:
+      skip: ${{ steps.green.outputs.skip }}
+    steps:
+      - name: Has master moved since the last green run
+        id: green
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $green = gh api "repos/$env:GITHUB_REPOSITORY/actions/workflows/nightly.yml/runs?head_sha=$env:GITHUB_SHA&status=success&per_page=1" --jq ".total_count"
+          if ($LASTEXITCODE -eq 0 -and [int]$green -gt 0) {
+            "skip=yes" >> $env:GITHUB_OUTPUT
+            "::notice::Nothing to run: $env:GITHUB_SHA already has a green run."
+          }
+          exit 0
+
+  suite:
+    needs: due
+    if: ${{ !cancelled() && needs.due.outputs.skip != 'yes' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # some tests read the history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: The frontend's packages, which the page's tests run on
+        working-directory: web
+        run: npm install --no-audit --no-fund
+
+      - name: One part of the suite
+        run: python -m pytest tests/ -q -n 4 -m "not timed" --part ${{ matrix.part }}/8 --junitxml=junit-${{ matrix.part }}.xml
+
+      - name: Send the result to the verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.part }}
+          path: junit-${{ matrix.part }}.xml
+
+  corpus:
+    needs: due
+    if: ${{ !cancelled() && needs.due.outputs.skip != 'yes' }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: The fast corpus
+        run: python scripts/equiv.py check --fast 2>&1 | Tee-Object -FilePath corpus.log
+
+      - name: Which cases differ
+        if: failure()
+        run: python scripts/ci_report.py log corpus.log "The corpus check failed"
+
+  verdict:
+    needs: [due, suite, corpus]
+    if: ${{ always() && needs.due.outputs.skip != 'yes' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Fetch every part's result
+        uses: actions/download-artifact@v4
+        continue-on-error: true       # with none to fetch, the next step says which are missing
+        with:
+          pattern: junit-*
+          path: junit
+          merge-multiple: true
+
+      - name: The verdict
+        run: python scripts/ci_report.py parts junit 8 --suite ${{ needs.suite.result }} --corpus ${{ needs.corpus.result }}

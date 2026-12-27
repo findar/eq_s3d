@@ -14,6 +14,11 @@ Usage::
     python scripts/tier.py quick|gate|full [-- <pytest arguments>]
     python scripts/tier.py log          # the last ten runs
     python scripts/tier.py last full    # the last full run with no failure
+    python scripts/tier.py parts [<junit.xml> ...]   # write tests/parts.json
+
+``parts`` records each test file's seconds, which ``pytest --part <k>/<n>``
+deals the files by (``tests/conftest.py``). With no file named it reads the two
+junit files of the last full run.
 
 Arguments after ``--`` go to both runs. A ``--basetemp`` gets a folder of its
 own for each run inside the one named, so the second doesn't wipe the first's.
@@ -44,6 +49,8 @@ TIERS = {
 }
 #: The two runs of a tier, in order.
 PARTS = ("parallel", "timed")
+#: Where ``parts`` writes each test file's seconds.
+PARTS_FILE = ROOT / "tests" / "parts.json"
 #: pytest's exit codes for a run that did its work: all passed, some failed, none collected.
 PASSED, FAILED, NONE_COLLECTED = 0, 1, 5
 #: Arguments that leave the tier whole: a run with any other is not "the last good run".
@@ -155,6 +162,35 @@ def totals(results: list[tuple[dict[str, str], str | None]]) -> dict:
         failures = ["no test ran"]
     return {"passed": outcomes.count("passed"), "failed": len(failures),
             "skipped": outcomes.count("skipped"), "failures": failures}
+
+
+# -- The seconds of each test file --------------------------------------------
+
+def file_seconds(junits: list[Path]) -> dict[str, float]:
+    """Each test file's seconds over the junit files, to a tenth."""
+    seconds: dict[str, float] = {}
+    for junit in junits:
+        for case in ElementTree.parse(junit).getroot().iter("testcase"):
+            file = test_name(case).partition("::")[0]
+            seconds[file] = seconds.get(file, 0.0) + float(case.get("time", 0))
+    return {file: round(total, 1) for file, total in sorted(seconds.items())}
+
+
+def junit_path(tier: str, part: str) -> Path:
+    """The junit file of one run of a tier."""
+    return ROOT / "output" / "tiers" / f"{tier}.{part}.xml"
+
+
+def write_parts(junits: list[Path], parts_file: Path = PARTS_FILE) -> int:
+    """Write ``tests/parts.json`` from a run's junit files."""
+    try:
+        seconds = file_seconds(junits)
+    except (OSError, ElementTree.ParseError) as problem:
+        print(f"tier: can't read a junit file: {problem}", file=sys.stderr)
+        return 1
+    parts_file.write_text(json.dumps(seconds, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"tier: {len(seconds)} test files, {sum(seconds.values()):.0f} s, in {parts_file}")
+    return 0
 
 
 # -- The checkout -------------------------------------------------------------
@@ -277,7 +313,7 @@ def show_last(tier: str) -> int:
 
 def run_part(tier: str, part: str, arguments: list[str]) -> tuple[dict[str, str], str | None]:
     """Run one of a tier's two pytest runs and read what it did."""
-    junit = ROOT / "output" / "tiers" / f"{tier}.{part}.xml"
+    junit = junit_path(tier, part)
     junit.parent.mkdir(parents=True, exist_ok=True)
     junit.unlink(missing_ok=True)                       # never read an earlier run's
     command = pytest_command(tier, part, arguments, junit)
@@ -317,11 +353,14 @@ def lock_and_run(tier: str, arguments: list[str]) -> int:
 
 
 def main(argv: list[str]) -> int:
-    """Read the command line: a tier, ``log`` or ``last <tier>``."""
+    """Read the command line: a tier, ``log``, ``last <tier>`` or ``parts``."""
     held = argv[:1] == ["--held"]                       # ``lock_and_run``'s own call
     argv = argv[1:] if held else argv
     if argv == ["log"]:
         return show_log()
+    if argv[:1] == ["parts"]:
+        junits = [Path(word) for word in argv[1:]]
+        return write_parts(junits or [junit_path("full", part) for part in PARTS])
     if len(argv) == 2 and argv[0] == "last" and argv[1] in TIERS:
         return show_last(argv[1])
     if argv and argv[0] in TIERS and argv[1:2] in ([], ["--"]):
