@@ -1082,6 +1082,23 @@ def frame_footprints(spec) -> list:
     return out
 
 
+def post_joints(spec) -> list:
+    """Where the posts of ``spec``'s doorway frames end under their beams (step 497), as
+    (x0, y0, x1, y1, z): the frame's footprint, out to its ends in the walls, and the beam's
+    underside."""
+    from generators.geometry import OPENING_INTO_WALL
+
+    out = []
+    for cor in spec.corridors:
+        t = cor.transition
+        if t is None or t.form != "frame":
+            continue
+        back = cor.width / 2 + OPENING_INTO_WALL
+        dx, dy = (t.depth, back) if t.along_x else (back, t.depth)
+        out.append((t.x - dx, t.y - dy, t.x + dx, t.y + dy, t.z + cor.height - t.lintel))
+    return out
+
+
 def face_inside(P, footprints) -> bool:
     """Whether the face with corners ``P`` lies wholly in one of ``footprints``."""
     return any((P[:, 0] >= x0 - 0.01).all() and (P[:, 0] <= x1 + 0.01).all()

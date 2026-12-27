@@ -14,6 +14,9 @@ Two measures over a build's wall faces (a vertical face of a wall material):
 - **seam**: two coplanar faces of one material sharing an edge whose ``(u, v)`` differ along
   it by other than a whole repeat: the texture breaks there.
 
+A doorway's timber post ends under its beam, and wears its planks upright where the beam's lie
+level (step 497): they are two timbers, so the picture breaks where they meet, and only there.
+
 A rock wall's picture is drawn wider or narrower along the wall, so that a whole number of
 pictures goes round its room, and round a pillar, plinth or dais in it (S-494-Req-7,
 ``FeatureMesh._width_round``). A boulder's faces are not walls here: its picture is one
@@ -36,7 +39,7 @@ import numpy as np
 import pytest
 
 from generators.stonework import TIMBER
-from tests.pbt_helpers import face_inside, frame_footprints, rail_footprints
+from tests.pbt_helpers import face_inside, frame_footprints, post_joints, rail_footprints
 
 #: A face whose texel scale differs from its material's by more than this is off.
 SCALE_TOL = 0.05
@@ -121,13 +124,15 @@ def _gradients(P, UV):
 
 
 def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rails=(),
-            rock=frozenset(), boulders=(), frames=(), framed=frozenset()) -> Tuple[list, list]:
+            rock=frozenset(), boulders=(), frames=(), framed=frozenset(),
+            joints=()) -> Tuple[list, list]:
     """(off-scale faces, broken seams) over a TER's wall faces: each off face as (index,
     material, u ratio, v ratio, centre), each seam as (index, index, material, edge midpoint,
     (du, dv) off a whole repeat). The walls in ``eased`` may be off by ``EASE_TOL`` up the wall,
     those in ``rock`` by ``ROUND_SCALE`` along it. The timber on ``rails`` (``rail_footprints``)
     isn't measured, nor what stands on ``frames`` (``frame_footprints``) in a material of
-    ``framed``."""
+    ``framed``. Nor is the timber's seam where a post meets its beam (``joints``,
+    ``post_joints``)."""
     faces = wall_faces(ter, densities, walls, rails, boulders, frames, framed)
     off, seams = [], []
     edges = defaultdict(list)
@@ -146,6 +151,8 @@ def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rai
                 A, B = faces[on[x]], faces[on[y]]
                 if A[1] != B[1] or A[4] @ B[4] < 0.999 or abs(A[2][0] @ A[4] - B[2][0] @ A[4]) > 0.05:
                     continue
+                if A[1] == TIMBER and _post_meets_beam(A[2], B[2], np.array([ka, kb]), joints):
+                    continue
                 worst = np.zeros(2)
                 for c in (np.array(ka), np.array(kb)):
                     d = _uv_at(A, c) - _uv_at(B, c)
@@ -154,6 +161,18 @@ def measure(ter, densities: Dict[str, float], walls: set, eased=frozenset(), rai
                     mid = ((np.array(ka) + np.array(kb)) / 2).round(1).tolist()
                     seams.append((A[0], B[0], A[1], mid, worst.round(3).tolist()))
     return off, seams
+
+
+def _post_meets_beam(P, Q, edge, joints) -> bool:
+    """Whether the edge two faces (corners ``P`` and ``Q``) share is where a post ends under its
+    beam: level at one of the ``joints``' undersides, one face below it and the other above."""
+    for x0, y0, x1, y1, z in joints:
+        foot = [(x0, y0, x1, y1)]
+        if (np.abs(edge[:, 2] - z) <= 0.02).all() and face_inside(P, foot) and face_inside(Q, foot):
+            low, high = sorted((P, Q), key=lambda face: face[:, 2].mean())
+            if low[:, 2].max() <= z + 0.02 and high[:, 2].min() >= z - 0.02:
+                return True
+    return False
 
 
 def _uv_at(face, c):
@@ -207,7 +226,8 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
     bones = {name for name in walls if (rec := resolve(name)) is not None and rec.family == "bones"}
     rock = {name for name in walls if (rec := resolve(name)) is not None and rec.family in NATURAL}
     off, seams = measure(ter, densities, walls, bones, rail_footprints(spec), rock, _boulder_boxes(spec),
-                         frame_footprints(spec), {cor.frames for cor in spec.corridors if cor.frames})
+                         frame_footprints(spec), {cor.frames for cor in spec.corridors if cor.frames},
+                         post_joints(spec))
     rings = _pillar_rings(spec)
     return [face for face in off if not _of_a_pillar(face, rings)], seams
 
@@ -293,3 +313,32 @@ def test_rough_leg_walls_run_on():
             for v in vs:
                 assert v.u == pytest.approx((v.x * right[0] + v.y * right[1]) / 64.0, abs=1e-9)
                 assert v.v == pytest.approx(-v.z / 64.0, abs=1e-9)
+
+
+def test_a_post_breaks_from_its_beam_and_nowhere_else():
+    """The joint of a post and its beam is let break (``_post_meets_beam``); a break part way up
+    the post, or between two of its faces side by side, is still a fault."""
+    def seams(split_z, joints, side_by_side=False):
+        ter = type("T", (), {})()
+        ter.materials = [type("M", (), {"name": TIMBER})()]
+        ter.vertices, ter.polygons = [], []
+
+        def face(y0, y1, z0, z1, shift):
+            base = len(ter.vertices)
+            for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1)):
+                ter.vertices.append(type("V", (), dict(x=0.0, y=y, z=z, u=y / 64 + shift, v=-z / 64))())
+            for k in (1, 2):
+                ter.polygons.append(type("P", (), dict(v1=base, v2=base + k, v3=base + k + 1, material=0))())
+
+        if side_by_side:
+            face(0.0, 1.0, 0.0, split_z, 0.0)
+            face(1.0, 2.0, 0.0, split_z, 0.3)
+        else:
+            face(0.0, 2.0, 0.0, split_z, 0.0)
+            face(0.0, 2.0, split_z, 14.0, 0.3)
+        return measure(ter, {TIMBER: 64.0}, {TIMBER}, joints=joints)[1]
+
+    joint = [(-1.0, 0.0, 1.0, 2.0, 10.0)]
+    assert seams(10.0, ()) and not seams(10.0, joint)
+    assert seams(5.0, joint)
+    assert seams(10.0, joint, side_by_side=True)
