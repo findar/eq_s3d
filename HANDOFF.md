@@ -36,7 +36,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
    They go once cities and open country are painted: both still draw them, and some geometry reads them.
    [Readings of the waiting looks](docs/acceptance/RESULTS-2026-12-27.md) by a cloud session, not the owner's answers: the mine's halls (488.1) read dug;
    both throne looks (426.2, 427.3) don't draw the eye to the throne, which stands off the middle. That goes with the throne fixes 426.2 and 427.1.
-3. The second blind look (498 task 4) runs under the name `look2`, built from `00a9568c`, the ten themes that have not passed; then the closes;
+3. [The second blind look](docs/acceptance/RESULTS-2026-12-27-blind.md): six of twelve themes pass. Next is the shape of bare rock ([P-5-409](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-409)): readers measure real caves first, then a slice; then the closes;
    `leadcheck\briefs\fixed_later.txt` has the items for "Fixed".
 4. Workers' briefs: `F:\Dev Projects\eq_s3d-scratch\leadcheck\briefs\*.full.md` (`mk.py` there holds what they share);
    `python -B base.py <brief>` puts in master's hash. An agent that writes code, a trial's draft too, runs on Sonnet or Haiku. A branch that changes a build runs the byte pins before it is
@@ -44,7 +44,7 @@ Worktrees are in `F:\Dev Projects\eq_s3d-worktrees\`. A worker may have been cut
 
 ## Waiting on the owner
 No question is open. The top edge of platforms is settled (2026-12-27): version a, upright stones over a thin slant, which is in as `a91ff7bc`.
-The judges of the second blind look are at work in a session opened in `F:\pictures\look2`, with the owner's yes; the folder goes once their answers are scored.
+
 One level is ready to load in the client, if the owner wants to: `output/client_light/`, its steps in `INSTALL.txt`.
 Looks: [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md).
 
