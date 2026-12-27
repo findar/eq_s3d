@@ -12,7 +12,9 @@ builder and the walk gate share it.
 from __future__ import annotations
 
 import math
-from typing import Optional, TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING, List, Optional, Tuple
+
+import numpy as np
 
 if TYPE_CHECKING:
     from ..geometry import StairLayout
@@ -306,6 +308,65 @@ def _vwall_sloped(mb, p, q, lo, hi_p, hi_q, n, wall_mat, run=None):
                  (n[0], n[1], 0.0), wall_mat)
 
 
+#: The most a spiral's underside may lean more at one band's inner edge than at its outer
+#: (radians): a screw is steeper the nearer its middle, and one face from the newel to the
+#: stairwell's square shows that as two faces leaning by turns (S-493-Req-8).
+SOFFIT_BAND_TURN = math.radians(21.0)
+#: The angle round the newel over which a spiral's underside eases from one lean into the
+#: next: its planned lid turns sharply at each end of a flight. Bounded on both sides by
+#: the underside's picture, which may be drawn out by a fifth at most
+#: (``test_the_underside_of_a_spiral_is_the_walls_stone_and_unbroken``): at 56 degrees the
+#: lean still changes fast enough to draw one face of the descending spiral out 1.26 times,
+#: and at 70 the longer average needs more lift over the lid, which draws one face of each
+#: spiral out past 1.2 (1.24, 1.21). 63 gives 1.20. Run that test before moving it.
+SOFFIT_EASE = math.radians(63.0)
+#: The least lintel (u) between a spiral's underside, which leans, and the level ceiling of
+#: its doorway, so that the two never meet on an edge.
+SOFFIT_LINTEL = 0.5
+#: The least height (u) the eased underside is held below a tread of the turn above, where
+#: the planned lid leaves that much: its flat triangles stand a little off its arc.
+SOFFIT_UNDER_FLOOR = 0.6
+
+
+def _spiral_soffit(lid, wedges, first: float, end: float, up: float):
+    """The underside of a spiral over its stair: ``(under, steepest)``, its height at an
+    angle and the most it falls or climbs a radian. It is ``spiral_lid`` averaged over
+    ``SOFFIT_EASE``, so its lean changes a little from wedge to wedge and not all at once
+    where a flight meets a landing, then raised to stand nowhere lower than the lid, and at
+    each doorway at least ``SOFFIT_LINTEL`` over the level ceiling. It is held under the
+    treads of the turn above (``up``, a turn the way the stair climbs), never below the lid."""
+    angles = sorted({phi for a, b, _z in wedges if first - 1e-9 <= a and b <= end + 1e-9
+                     for phi in (a, b)})
+    planned = [lid(phi) for phi in angles]
+    # Past each end the lid is carried straight on (turned about its end point), so the
+    # average does not sag or swell there.
+    at_angle, height = np.array(angles), np.array(planned)
+    spread = np.concatenate([2 * at_angle[0] - at_angle[:0:-1], at_angle,
+                             2 * at_angle[-1] - at_angle[-2::-1]])
+    carried = np.concatenate([2 * height[0] - height[:0:-1], height,
+                              2 * height[-1] - height[-2::-1]])
+    around = np.linspace(-SOFFIT_EASE / 2, SOFFIT_EASE / 2, 65)
+    eased = [float(np.interp(phi + around, spread, carried).mean()) for phi in angles]
+    lift = max([p - e for p, e in zip(planned, eased)]
+               + [planned[k] + SOFFIT_LINTEL - eased[k] for k in (0, -1)])
+    at = {}
+    for k, (phi, e, p) in enumerate(zip(angles, eased, planned)):
+        near = angles[max(k - 1, 0)] + up, angles[min(k + 1, len(angles) - 1)] + up
+        treads = [z for a, b, z in wedges if a < near[1] - 1e-9 and b > near[0] + 1e-9]
+        cap = min(treads, default=math.inf) - SOFFIT_UNDER_FLOOR
+        at[phi] = max(p, min(e + lift, cap))
+    steepest = max(abs(at[b] - at[a]) / (b - a) for a, b in zip(angles, angles[1:]))
+    return at.__getitem__, steepest
+
+
+def _soffit_rings(steepest: float, newel: float, half: float) -> List[float]:
+    """The radii between the newel and the stairwell's square where a spiral's underside is
+    cut into bands, spaced so its lean turns evenly from band to band."""
+    inner, outer = math.atan(steepest / newel), math.atan(steepest / half)
+    bands = max(1, math.ceil((inner - outer) / SOFFIT_BAND_TURN))
+    return [steepest / math.tan(inner - (inner - outer) * k / bands) for k in range(1, bands)]
+
+
 def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
                       wall_mat, ceiling_mat, front=None):
     """Build a spiral (``_layout_spiral``): the leg's two squares (a
@@ -315,7 +376,9 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     wedges open onto the leg) and at the newel; a riser and a ceiling
     step between wedges at two heights, and the dividing wall. The wedges' ceilings, the
     underside of the turn above, wear the wall's stone, their picture relaxed as one piece
-    from the foot to the top (S-493-Req-7)."""
+    from the foot to the top (S-493-Req-7). Over the stair that underside is eased
+    (``_spiral_soffit``) and cut into bands round the newel, so no two of its faces turn
+    sharply (S-493-Req-8); it stops at a lintel over each doorway."""
     from ..geometry import (_spiral_axis, _spiral_opening, _uv_to_xy, spiral_lid, spiral_outer,
                             spiral_point, spiral_steps)
     along_x = lay.along_x
@@ -363,6 +426,18 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
     first = _spiral_opening(lane, lay.half)
     end = 2 * math.pi * lay.turns - first
     lid = spiral_lid(lay, height)
+    under, steepest = _spiral_soffit(lid, wedges, first, end,
+                                    math.copysign(2 * math.pi, z1 - z0))
+    rings = _soffit_rings(steepest, lay.newel, lay.half)
+
+    def spoke(phi):             # the points from the newel to the square at ``phi``
+        return [spiral_point(lay, phi, r) for r in (lay.newel, *rings)] + [spiral_outer(lay, phi)]
+
+    def spoke_wall(phi, lo, hi, n):     # a wall along a spoke, cut where the underside is
+        points = spoke(phi)
+        for p, q in zip(points, points[1:]):
+            mb._vwall(p, q, lo, hi, n, wall_mat)
+
     # The distance round the newel and round the well at each wedge's start (step 435):
     # each wall's texture runs on from wedge to wedge.
     n_run, o_run = [0.0], [0.0]
@@ -380,13 +455,21 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
         if area < 0:
             ring.reverse()
         stair = first - 1e-9 <= a and b <= end + 1e-9
-        ca, cb = (lid(a), lid(b)) if stair else (lid(a, exit_=True), lid(b, exit_=True))
-        ceil = {a: ca, b: cb}
+        ca, cb = (under(a), under(b)) if stair else (lid(a, exit_=True), lid(b, exit_=True))
         mb.add_quad(*[(x, y, z) for (x, y), _ in ring], normal=(0, 0, 1),
                     material=floor_mat)
-        mb.add_quad(*[(x, y, ceil[p]) for (x, y), p in reversed(ring)],
-                    normal=(0, 0, -1), material=wall_mat)
-        lid_faces += [len(mb.polygons) - 2, len(mb.polygons) - 1]
+        start = len(mb.polygons)
+        spokes = spoke(a), spoke(b)
+        for k_in in range(len(rings) + 1):
+            corners = [(*spokes[0][k_in], ca), (*spokes[0][k_in + 1], ca),
+                       (*spokes[1][k_in + 1], cb), (*spokes[1][k_in], cb)]
+            if area >= 0:
+                corners.reverse()
+            # The diagonal turns over from wedge to wedge, so two triangles that meet on a
+            # spoke both run along the same arc and lean alike.
+            corners = corners[k % 2:] + corners[:k % 2]
+            mb.add_quad(*corners, normal=(0, 0, -1), material=wall_mat)
+        lid_faces += range(start, len(mb.polygons))
         if stair:
             mb._vwall_sloped(oa, ob, z, ca, cb, facing(oa, ob, centre), wall_mat,
                              run=(o_run[k], o_run[k + 1]))
@@ -408,15 +491,14 @@ def _add_spiral_stair(mb, lay: StairLayout, hw, height, floor_mat,
             # doorway: a lintel down to the doorway's ceiling.
             nxt = wedges[k + 1]
             n_stair = first - 1e-9 <= nxt[0] and nxt[1] <= end + 1e-9
-            cn = lid(b) if n_stair else lid(b, exit_=True)
+            cn = under(b) if n_stair else lid(b, exit_=True)
             if abs(cn - cb) > 1e-9:
                 lo, hi = min(cb, cn), max(cb, cn)
                 away = t if cn > cb else (-t[0], -t[1])   # toward the lower lid
-                mb._vwall(p, q, lo, hi, away, wall_mat)
+                spoke_wall(b, lo, hi, away)
     # The dividing wall, newel to leg: the entry's face and the exit's.
-    p, q = spiral_point(lay, 0.0, lay.newel), spiral_outer(lay, 0.0)
     t = tangent(0.0)
-    mb._vwall(p, q, z0, z0 + height, t, wall_mat)
-    mb._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
+    spoke_wall(0.0, z0, z0 + height, t)
+    spoke_wall(0.0, z1, z1 + height, (-t[0], -t[1]))
     chosen = set(lid_faces)
     mb._relax_pictures(first_face, [k in chosen for k in range(first_face, len(mb.polygons))])

@@ -13,6 +13,7 @@
 | 14 | `273e5370`, merged in `4120beea` | The laid, carved and bone pictures as quiet as the real game's, and an ice keep of soft folds with a roof of its own |
 | 15 | `bd6c0459`, `2b76727a`, `496d5078`, `84c40723`, merged in `b07763cd` | Raw rock stands on rock floors in the tomb, the ice keep and the wizard's lair; a dungeon's unpainted pools are laid as large as the painted ones; fallen rock in a brick room is rock; a flooded room keeps its dungeon's stone |
 | 16 | `e857f233`, `bdacc8b8`, merged in `b07763cd` | A lava fall comes out of a kinked crack in the rock, puddles and drips into the pool, where it was a flat orange strip; a crack in the floor shows the lava in it from across the room |
+| 17 | `b98df54e`, `a0524afc`, `fa02f597`, merged in `8813fa8b` and `fdff20fa` | The last five floors, the ruin's water, an ice wall, the ruin's roof and nine special liquids, all painted; 13 pictures mended |
 
 Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.md)'s task 13.
 
@@ -47,10 +48,13 @@ Tasks 1 to 3 merged in `b976d916`, with [step 497](../S-497-picked-shapes/tasks.
 27. 2026-12-26: the sunken ruin gets a new roof, which decision by default had left brown because nobody had picked one.
 28. 2026-12-26 (task 17): the temple asks for `sea_water` by name, where decision 9 gave it a lake's. A pack's `liquid_lake_water` is also what a wilderness and an outdoor dungeon ask for, and nobody picked a new lake for them.
 29. 2026-12-26: the ruin's new roof is dressed stone in the walls' colour (a of five). The other special liquids are painted too, picked from five each; blood, bog mud and acid follow their theme, so an outdoor sanctum, an outdoor warren and a mine city show them as well.
+30. Picked 2026-12-26, one of five each: icy water b, swamp water b, blood a, acid a, mana a, void b, ectoplasm a, mithril a, bog mud a made half green. Tar a and venom d are picked too but not in the pack: no plan asks for them. All six falls accepted.
 
 ## Follow-ups
 
 ## Notes
+
+- The painted liquids (2026-12-26) take the installed package and the page's first download from 28 to 38 MB. The files can't be packed much smaller without loss (4% as PNG). If the page should start faster, its liquids' later pictures and the prop pack (11 MB, used only with decorations) can be fetched when a zone asks for them.
 
 - In one of the twelve zones, the tomb, the rock's picture jumps at a level line where a bridge's shaft meets the wall of `room_14`, twice. `_add_bridge_span` ([`mesh/passage/bridge.py`](../../../../../generators/mesh/passage/bridge.py)) could take where the picture runs from `ctx.plane_runs`. No judge saw it.
 - A frame is still hung at the wrong end in two cases task 2 leaves: a link between races of two sizes, and a passage that ends in a drop at the end that wants the door.

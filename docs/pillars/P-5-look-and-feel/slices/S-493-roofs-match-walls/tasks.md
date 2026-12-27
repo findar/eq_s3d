@@ -46,7 +46,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_spiral_stair` in `generators/mesh/stairs.py`, one call in `add_room` in `generators/mesh/rooms.py`, and what is new
   - Owns: `generators/shapes/relax.py` (new), `generators/mesh/floors.py` (one new function), `generators/mesh/rooms.py`, `generators/mesh/stairs.py`, `generators/geometry.py` (the method table's line for it), `scripts/parts.toml`, `tests/test_roof_picture.py` (new), `tests/test_stair_geometry.py`; the corpus and pins, re-recorded
 
-- [ ] 8. A room's roof meets its passage's, and a smooth stair underside
+- [x] 8. A room's roof meets its passage's, and a smooth stair underside
   - Card: [cards/08-roof-heights.md](cards/08-roof-heights.md)
   - Type: agent · Size: M · Depends: 7, S-497/20, S-502/5
   - Held: allowed by the lead, in the gap before phase 5's step 5

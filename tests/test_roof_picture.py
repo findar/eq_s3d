@@ -121,3 +121,40 @@ def test_the_picture_keeps_the_way_round_it_is_read():
         out = relax(corners, places * mirror)
         turn = lambda p: np.sign(np.linalg.det(np.stack([p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]], 2)))
         assert (turn(out) == turn(places * mirror)).all()
+
+
+def wall_over(tris, axis, plane, along, floor):
+    """How tall the wall is that stands at ``along`` on a door's plane (``axis`` at
+    ``plane``), 2 u or more over ``floor``: what shows between the doorway and the roof."""
+    on = tris[np.all(np.abs(tris[:, :, axis] - plane) < 0.01, axis=1)]
+    spans = []
+    for tri in on:
+        points = [(c[1 - axis], c[2]) for c in tri]
+        heights = [za + (zb - za) * (along - a) / (b - a)
+                   for (a, za), (b, zb) in zip(points, points[1:] + points[:1])
+                   if min(a, b) <= along < max(a, b)]
+        if heights and max(heights) - min(heights) > 1e-6 and max(heights) > floor + 2.0:
+            spans.append((max(min(heights), floor + 2.0), max(heights)))
+    return sum(hi - lo for lo, hi in spans)
+
+
+@pytest.mark.parametrize("theme, seed", [("cave", 1783534785), ("warren", 327398529),
+                                         ("mine_delve", 2038354559), ("lava_forge", 2077877826)])
+def test_no_room_roof_stands_a_hair_over_its_passage(theme, seed):
+    """S-493-Req-8: at every door the room's roof is level with the passage's or a u or more
+    higher, so no sliver of wall crosses the ceiling."""
+    spec = cave_spec(theme, seed)
+    mb = G.build_mesh(spec)
+    tris = np.array([[(v.x, v.y, v.z) for v in (mb.vertices[p.v1], mb.vertices[p.v2],
+                                                mb.vertices[p.v3])] for p in mb.polygons])
+    hairs, doors = [], 0
+    for room in spec.rooms:
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        for cor, end, side, c0, c1, _top, floor in G._corridor_openings(room, spec):
+            plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+            strip = wall_over(tris, 0 if side in "EW" else 1, plane, (c0 + c1) / 2 + 0.013, floor)
+            doors += 1
+            if 0.02 < strip < 1.0:
+                hairs.append((room.id, cor.id, end, round(float(strip), 2)))
+    assert doors > 20
+    assert not hairs

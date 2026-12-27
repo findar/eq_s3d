@@ -1101,6 +1101,10 @@ def _dais_typed(options: Sequence[str], picked: str, kind: Optional[str]) -> str
     return options[-best[0][1]] if best else picked
 
 
+#: The least step (u) from a passage's roof up to a room's that reads as a step.
+ROOF_STEP_LEAST = 1.0
+
+
 def _apply_shape(room: RoomSpec, rt: RoomType, race: str) -> None:
     """
     Compose the semantic-type shape bias with the pacing role scale already on
@@ -1141,6 +1145,11 @@ def _apply_shape(room: RoomSpec, rt: RoomType, race: str) -> None:
     room.width = room.width * fw
     room.depth = room.depth * fd
     room.height = room.height * rt.ceiling
+    # A roof a hair over its passage's shows as a strip of wall across the ceiling
+    # (S-493-Req-8): it is level with it instead. The passage is as tall as the lowest room.
+    passage = corridor_size(race)[1]
+    if passage < room.height < passage + ROOF_STEP_LEAST:
+        room.height = passage
 
     # Elevation character: nudge the floor height (sunken/raised), in H. This
     # is a hint on the base floor_z; _assign_elevation still runs afterward

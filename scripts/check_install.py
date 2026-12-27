@@ -38,7 +38,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_WHEEL_MB = 30.0
+#: Our own limit, so that nothing slips into the package by accident. It was 28 MB before the
+#: painted liquids (S-500 task 17) and is 38 with them: each is a loop of 8 or 16 pictures.
+MAX_WHEEL_MB = 45.0
 #: The top-level names of the installed modules; ``server`` and ``scripts`` are not installed.
 OURS = ("main", "ai", "analyzer", "core", "exporters", "generators", "packs", "scene", "rules",
         "styles", "assets", "server", "scripts")

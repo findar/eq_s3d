@@ -156,8 +156,9 @@ BEFORE = {
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
+    # S-493 task 8: a roof a hair over its passage's is set level with it.
     ('warren', 16, 2, ()):
-        "56385c4154118fd04bd8a63fc16c4d3ec27b58c9da7654868e3384ae77d9c3ed",
+        "566acc8e8981679a92ccba2150afd9102a87bd8e5cfc957bcf1a11562431388a",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.

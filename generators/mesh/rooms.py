@@ -917,6 +917,19 @@ def _posts_over_floor(jamb, along, c0: float, c1: float, floor: float, tol: floa
     return tuple(posts), under
 
 
+def _shared_head(heads, side: str, lo: float, hi: float, top: float, zhi: float, reach: float):
+    """The head already laid on ``side`` of the room that a frame from ``lo`` to ``hi``,
+    over a door ``top`` high with its own head at ``zhi``, comes within ``reach`` of:
+    ``(its head's top, whether it broke the cornice)``, or None. Two such heads are one
+    lintel, so they end at one height (S-494-Req-8); a head at another storey is no
+    neighbour."""
+    for other_side, other_lo, other_hi, other_top, other_zhi, broke in heads:
+        if (other_side == side and lo - reach <= other_hi and other_lo <= hi + reach
+                and other_zhi > top and zhi > other_top):
+            return other_zhi, broke
+    return None
+
+
 def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     """A dressed stone surround round each doorway in a finished wall (S-453), as an
     opening in laid brick or stone is framed: jambs beside it and a head over it, painted
@@ -956,6 +969,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     tol = 0.05
     corners = set()
     cut_planes = set()
+    heads = []
     changed = False
     for _cor, _end, side, c0, c1, top, floor in _corridor_openings(room, spec):
         if side not in planes or c1 - c0 < 1.0:
@@ -1089,6 +1103,10 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             elo, ehi = snap(elo, ss, -1), snap(ehi, ss, +1)
             lo, hi = snap(lo, ss, -1), snap(hi, ss, +1)
             lo, hi = max(lo, elo), min(hi, ehi)
+        shared = _shared_head(heads, side, elo, ehi, top, zhi, SURROUND_SNAP * w)
+        if shared:
+            zhi, break_cap = shared
+        heads.append((side, elo, ehi, top, zhi, break_cap))
         u_course = None
         joints: List[float] = []
         if courses:

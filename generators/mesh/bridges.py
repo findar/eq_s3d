@@ -12,11 +12,13 @@ inside its functions, when they run.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Tuple
 
 #: A rail stretch shorter than this along its line gets nothing (u).
 SHORTEST_RAIL = 0.05
+#: How far beside a well's rail line its floors are looked for (u).
+RAIL_PROBE = 0.2
 
 
 # Where a rail runs
@@ -354,13 +356,37 @@ def _rail_look(mb, cor, spec, rooms):
     return mb.material_id(spec.materials[named]), timber
 
 
+def _floor_side(mb, line: RailLine, ch) -> int:
+    """The side of ``line`` (-1 or 1) a well's higher floor lies on: where more of its
+    stretches ``ch`` have a floor built just beside them at their top's height. 0 where
+    neither side has more."""
+    probes = [((w0 + w1) / 2, top) for w0, w1, top, *_ in ch]
+    found = {-1: set(), 1: set()}
+    for poly in mb.polygons:
+        a, b, c = (mb.vertices[i] for i in (poly.v1, poly.v2, poly.v3))
+        if not mb._faces_up(poly):
+            continue
+        for k, (along, top) in enumerate(probes):
+            if max(abs(a.z - top), abs(b.z - top), abs(c.z - top)) > 0.01:
+                continue
+            for side in (-1, 1):
+                x, y, _z = line.point(along, side * RAIL_PROBE, top)
+                turns = [(q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x)
+                         for p, q in ((a, b), (b, c), (c, a))]
+                if min(turns) >= -1e-9 or max(turns) <= 1e-9:
+                    found[side].add(k)
+    return (len(found[1]) > len(found[-1])) - (len(found[1]) < len(found[-1]))
+
+
 def _well_rail(mb, um, along_x, ch, vs, zs, h, look) -> None:
     """The rail a player sees on a well's clear panel (step 322, S-322-Req-1): one of
     ``_rail_chains``' rails, its stretches ``ch`` along the plane ``u = um``, the line of its
     top through ``vs``, ``zs``, at the race's H ``h``. Each stretch carries, after its own,
     the ceiling of the lane on either side (at its two ends). Where a ceiling is close over
-    the line the top stays ``RAIL_LID`` under it, so that ceiling keeps anyone off it."""
-    from ..geometry import RAIL_LID, _uv_to_xy
+    the line the top stays ``RAIL_LID`` under it, so that ceiling keeps anyone off it.
+    It stands half a post in from the plane, on the higher floor, so that no post hangs over
+    the drop (S-494-Req-8)."""
+    from ..geometry import DEFAULT_RACE_HEIGHT, RAIL_LID, RAIL_POST_W, _uv_to_xy
 
     def lowest(v):
         """The lowest ceiling over ``v``: of both stretches where two meet there."""
@@ -377,7 +403,14 @@ def _well_rail(mb, um, along_x, ch, vs, zs, h, look) -> None:
     zs = [min(z, lowest(v) - RAIL_LID) for v, z in zip(vs, zs)]
     floors = tuple((w0, w1, top, top) for w0, w1, top, _c0, _c1, _lanes in ch)
     turned = _uv_to_xy(along_x, 0.0, 1.0) == (0.0, 1.0)
-    _add_rail(mb, RailLine(turned, um, tuple(vs), tuple(zs), floors, ceiling), h, look)
+    line = RailLine(turned, um, tuple(vs), tuple(zs), floors, ceiling)
+    inset = _floor_side(mb, line, ch) * RAIL_POST_W * h / DEFAULT_RACE_HEIGHT / 2
+    _add_rail(mb, replace(line, across=um + inset), h, look)
+    if inset:
+        # Each lane's ceiling ends at the plane, not at the rail's middle: a ridge on the
+        # plane covers the part of the top between the two.
+        for corners in _ridge(line, 2 * abs(inset)):
+            _add_clear(mb, corners)
 
 
 def _bridge_rails(mb, bl, height, wall_mat, passage) -> None:

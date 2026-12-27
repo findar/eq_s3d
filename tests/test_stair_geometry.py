@@ -31,10 +31,10 @@ from tests.pbt_helpers import scaled
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
-from generators.geometry import (AUTO_STAIRS, MIN_LANE, RAIL_COPING_W, RISER_CAP,
+from generators.geometry import (AUTO_STAIRS, MIN_LANE, RAIL_COPING_W, RAIL_POST_W, RISER_CAP,
                                  TREAD_DEPTH, _overlap_area, _room_rects, build_mesh,
-                                 corridor_body_h, lane_edges, stair_layout, stair_plan)
-from generators.semantics import DEFAULT_RACE_HEIGHT
+                                 corridor_body_h, lane_edges, stair_layout, stair_plan, spiral_lid, spiral_point)
+from generators.semantics import DEFAULT_RACE_HEIGHT, corridor_size
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -79,8 +79,43 @@ def stair_spec(rise, run, width=40.0, height=50.0, *, along_x=True,
 
 
 def rail_half_width(cor):
-    """How far a stairwell's rail reaches into each lane."""
-    return RAIL_COPING_W / 2 * corridor_body_h(cor.height) / DEFAULT_RACE_HEIGHT
+    """The most a stairwell's rail reaches from the plane between its lanes, which is into
+    the higher lane: it stands half a post in, on the higher floor, so its coping reaches
+    that and half its own width (S-494-Req-8). Into the lower lane it reaches less, but which
+    lane is the higher differs from rail to rail, so the bound holds on both sides of the
+    plane. ``test_the_narrowest_railed_stair_keeps_its_free_width`` measures the built rail."""
+    return (RAIL_POST_W + RAIL_COPING_W) / 2 * corridor_body_h(cor.height) / DEFAULT_RACE_HEIGHT
+
+
+def test_the_narrowest_railed_stair_keeps_its_free_width(monkeypatch):
+    """S-494-Req-8: the rail stands on the higher floor, so it takes more of that lane than a
+    centred one did. On the narrowest railed stair the planner makes (the smallest race's
+    corridor on a leg that only just holds two lanes, stock's narrowest), each lane keeps
+    ``MIN_LANE`` beside the built rail."""
+    import generators.geometry as geo
+    import generators.shapes.stairs as stairs
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    monkeypatch.setattr(stairs, "well_pick", lambda waypoints: "railed")    # stair_layout's own
+    built = []
+    draw = geo.MeshBuilder._well_rail
+
+    def recorded(mb, *args):
+        first = len(mb.polygons)
+        draw(mb, *args)
+        built.extend(mb.vertices[i] for p in mb.polygons[first:] for i in (p.v1, p.v2, p.v3))
+
+    monkeypatch.setattr(geo.MeshBuilder, "_well_rail", recorded)
+    width, height = corridor_size("kobold")
+    spec = stair_spec(30.0, 16.7, width, height)
+    cor = spec.corridors[0]
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    assert lay.well == "railed" and not lay.cramped
+    assert lay.lane == pytest.approx(geo.least_lane(width / 2, height), abs=0.05)
+    build_mesh(spec)
+    um = lane_edges(lay)[1]
+    off = [(v.x if lay.along_x else v.y) - um for v in built]
+    assert off and max(-min(off), max(off)) <= rail_half_width(cor) + 1e-6
+    assert lay.lane - max(off) >= geo.MIN_LANE and lay.lane + min(off) >= geo.MIN_LANE
 
 
 class Mesh:
@@ -1336,3 +1371,85 @@ def test_the_underside_of_a_spiral_is_the_walls_stone_and_unbroken(spec):
         size = np.linalg.svd(picture @ np.linalg.inv(surface), compute_uv=False)
         worst = max(worst, 1 / size.min())
     assert worst <= 1.2
+
+
+@pytest.mark.parametrize("spec", [SPIRALS[0], SPIRALS[1], TALL_SPIRALS[0], TALL_SPIRALS[1]],
+                         ids=["up", "down-y", "tall", "tall-down"])
+def test_the_underside_of_a_spiral_turns_gently(spec):
+    """S-493-Req-8: two faces of the underside that share an edge turn by 25 degrees at
+    most, and it stands nowhere lower than the lid its headroom was planned by
+    (``spiral_lid``)."""
+    lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
+    mb = build_mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    lid = spiral_lid(lay, spec.corridors[0].height)
+    centre = np.array(spiral_point(lay, 0.0, 0.0))
+    first = math.atan2(lay.lane, lay.half)      # the angle each doorway spans
+    zero = np.array(spiral_point(lay, 0.0, 1.0)) - centre
+    quarter = np.array(spiral_point(lay, math.pi / 2, 1.0)) - centre
+    edges, normals, low = {}, [], 0.0
+    for p in mb.polygons:
+        c = np.array([(v.x, v.y, v.z) for v in (mb.vertices[p.v1], mb.vertices[p.v2],
+                                                mb.vertices[p.v3])])
+        n = np.cross(c[1] - c[0], c[2] - c[0])
+        mx, my = c[:, :2].mean(axis=0)
+        if not (x0 < mx < x1 and y0 < my < y1 and n[2] < -1e-6 * np.linalg.norm(n)):
+            continue
+        normals.append(n / np.linalg.norm(n))
+        keys = [tuple(np.round(q, 3)) for q in c]
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            edges.setdefault(frozenset((keys[i], keys[j])), []).append(len(normals) - 1)
+        for q in c:
+            off = q[:2] - centre
+            phi = math.atan2(off @ quarter, off @ zero) % (2 * math.pi)
+            # The doorways' ceilings are level, not the underside.
+            height = spec.corridors[0].height
+            if (min(phi, 2 * math.pi - phi) < first + 1e-3
+                    and min(abs(q[2] - lay.from_z - height), abs(q[2] - lay.to_z - height)) < 1e-3):
+                continue
+            last = 2 * math.pi * lay.turns - first + 1e-3
+            turns = [lid(a) for a in (phi + 2 * math.pi * k for k in range(lay.turns)) if a <= last]
+            low = min(low, q[2] - min(turns, key=lambda z: abs(q[2] - z), default=q[2]))
+    pairs = [f for f in edges.values() if len(f) == 2]
+    worst = max(math.degrees(math.acos(min(1.0, float(normals[a] @ normals[b])))) for a, b in pairs)
+    assert len(pairs) > len(normals) / 2
+    assert worst <= 25.0
+    assert low >= -1e-3
+
+
+def test_a_dungeons_spiral_keeps_its_headroom():
+    """S-493-Req-8: the eased underside is the slab of the turn above, so it may not rise
+    through that turn's treads. Cave, seed 3: a three-turn spiral with little to spare."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    plan = ZonePlan(name="sw", zone_type="dungeon", layout="graph", room_count=16,
+                    dungeon_theme="cave").validate()
+    spec = plan_to_spec(plan, seed=3)
+    cor = next(c for c in spec.corridors if c.id == "corr_11")
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    assert lay.spiral and lay.turns > 1
+    mb = build_mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    faces = np.array([[(v.x, v.y, v.z) for v in (mb.vertices[p.v1], mb.vertices[p.v2],
+                                                 mb.vertices[p.v3])] for p in mb.polygons])
+    centres = faces.mean(axis=1)
+    faces = faces[(centres[:, 0] > x0) & (centres[:, 0] < x1)
+                  & (centres[:, 1] > y0) & (centres[:, 1] < y1)]
+    normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+    treads = faces[(normals[:, 2] > 0) & (np.ptp(faces[:, :, 2], axis=1) < 1e-6)]
+    weights = np.array([(a, b, 8 - a - b) for a in range(1, 7) for b in range(1, 8 - a)]) / 8
+    points = np.einsum("wc,tcx->twx", weights, treads).reshape(-1, 3)
+    under = faces[normals[:, 2] < -1e-6]
+    a, ab, ac = under[:, 0], under[:, 1] - under[:, 0], under[:, 2] - under[:, 0]
+    area = ab[:, 0] * ac[:, 1] - ab[:, 1] * ac[:, 0]
+    low = math.inf
+    for point in points:
+        off = point[:2] - a[:, :2]
+        s = (off[:, 0] * ac[:, 1] - off[:, 1] * ac[:, 0]) / area
+        t = (ab[:, 0] * off[:, 1] - ab[:, 1] * off[:, 0]) / area
+        z = a[:, 2] + s * ab[:, 2] + t * ac[:, 2] - point[2]
+        over = z[(s >= 0) & (t >= 0) & (s + t <= 1) & (z > 1e-6)]
+        low = min(low, over.min(initial=math.inf))
+    assert low >= AGENT.player_height
+
