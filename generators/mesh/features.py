@@ -76,7 +76,8 @@ def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> N
     faces = platform(feat.plan, room.floor_z, feat.height, riser, stone, top, room_rng(room, feat.plan))
     (x0, y0, _), (x1, y1, _) = room.bounds
     walls = ((x0, x1), (y0, y1))
-    _add_stone_faces(mb, faces, material, floor_mat, walls)
+    unseen = [side for side, shows in zip(zip(points, points[1:] + points[:1]), seen) if not shows]
+    _add_stone_faces(mb, faces, material, floor_mat, walls, unseen)
     if flight:
         mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat, walls)
 
@@ -137,15 +138,25 @@ def _cut_stone(name: str, room: RoomSpec, spec: ZoneSpec):
                     margin=numbers["plain_margin"])
 
 
-def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=()) -> None:
-    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those that
-    lie in one of ``walls`` (the room's Box, its two x planes and its two y planes): nobody sees
-    them, and in the stone of a door's frame they would read as part of the frame."""
+def _add_stone_faces(mb, faces, material: int, floor: int = -1, walls=(), unseen=()) -> None:
+    """Lay the faces of a shape in ``material``, those ``on_floor`` in ``floor``. So are those
+    nobody sees: in one of ``walls`` (the room's Box, its two x planes and its two y planes),
+    where in the stone of a door's frame they would read as part of the frame, or on one of the
+    ``unseen`` sides of a platform (its two ends in plan), where in the wall's stone Decor would
+    read them as more wall."""
     for face in faces:
-        hidden = face.on_floor or any(all(abs(c[axis] - at) < 0.05 for c in face.corners)
-                                      for axis, planes in enumerate(walls) for at in planes)
+        hidden = face.on_floor or _in_a_wall(face.corners, walls, unseen)
         mb._add_face(list(face.corners), list(face.uv), _facing(face.corners),
                      floor if hidden else material)
+
+
+def _in_a_wall(corners, walls, unseen) -> bool:
+    """Whether a face with ``corners`` lies whole in a plane of ``walls`` or on a side of
+    ``unseen``."""
+    from ..shapes.courses import to_segment
+    return (any(all(abs(c[axis] - at) < 0.05 for c in corners)
+                for axis, planes in enumerate(walls) for at in planes)
+            or any(all(to_segment(c[:2], a, b) < 0.05 for c in corners) for a, b in unseen))
 
 
 def _add_boulder(mb, feat, room: RoomSpec, material: int) -> None:

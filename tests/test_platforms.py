@@ -24,7 +24,7 @@ from generators.shapes.platform import Top, flight_of, platform, steps
 from core.ter import TerFile
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, feature_top_faces
 from generators.room_context import contexts
-from generators.mesh.features import _add_platform
+from generators.mesh.features import _add_platform, _side_seen
 from generators.room_features import DAIS, PLINTH
 from generators.shapes.courses import corners_of
 from generators.stonework import DRESSED, stone_of, stone_size
@@ -82,6 +82,13 @@ def _within(points, ring):
     return (spans & (x < a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / rise)).sum(axis=1) % 2 == 1
 
 
+def _on_side(points, a, b):
+    """(N,) bool: which XY points lie on the side from ``a`` to ``b``."""
+    way = np.subtract(b, a)
+    share = np.clip((points - a) @ way / (way @ way), 0.0, 1.0)
+    return np.linalg.norm(points - (np.asarray(a) + share[:, None] * way), axis=1) < 0.05
+
+
 def test_it_is_closed_and_turned_out(zone):
     spec, _ter = zone
     seen = 0
@@ -108,12 +115,16 @@ def test_no_side_wears_the_wall_and_the_edge_of_the_top_differs_from_its_middle(
             continue
         normals = _normals(tri)
         sides = np.abs(normals[:, 2]) < 0.9
-        # An end that lies in a plane of the room's Box is in the wall, where nobody sees it: it
-        # wears the floor's picture, not the stone a door's frame there is cut from.
+        # What lies in a plane of the room's Box, or on a side of the platform against a wall, is
+        # in the wall, where nobody sees it: it wears the floor's picture, not a wall's stone.
         (x0, y0, _), (x1, y1, _) = room.bounds
         buried = np.zeros(len(tri), bool)
         for axis, at in ((0, x0), (0, x1), (1, y0), (1, y1)):
             buried |= (np.abs(tri[:, :, axis] - at) < 0.05).all(axis=1)
+        points = corners_of(feat.plan)
+        for a, b in zip(points, points[1:] + points[:1]):
+            if not _side_seen(room, a, b):
+                buried |= np.all([_on_side(tri[:, i, :2], a, b) for i in range(3)], axis=0)
         assert set(names[sides & ~buried]) == {cut}, (room.id, "a side or a step's front")
         assert set(names[sides & buried]) <= {floor}, (room.id, "an end in the wall")
         top = (np.abs(tri[:, :, 2] - (room.floor_z + feat.height)) < 0.01).all(axis=1) & (normals[:, 2] > 0)
@@ -167,15 +178,32 @@ def test_a_step_front_shows_whole_stones(zone):
             assert face[:, 1].min() == pytest.approx(0.0, abs=1e-6), (room.id, "a course cut across")
 
 
-def test_no_side_of_a_block_or_a_platform_is_a_wall_for_decor(zone):
-    """Their sides lean: nothing is hung on one. The room contexts Decor reads have the same walls
-    with them built and left out."""
-    spec, _ter = zone
+def _assert_no_wall_of_theirs(spec):
+    """The room contexts Decor reads have the same walls with the blocks and platforms built and
+    left out."""
     bare = copy.deepcopy(spec)
     for room in bare.rooms:
         room.features = [f for f in room.features if f.kind not in (PLINTH, DAIS)]
     walls = {c.id: c.to_dict()["walls"] for c in contexts(bare, build_mesh(bare))}
     assert {c.id: c.to_dict()["walls"] for c in contexts(spec, build_mesh(spec))} == walls
+
+
+def test_no_side_of_a_block_or_a_platform_is_a_wall_for_decor(zone):
+    """Their sides lean: nothing is hung on one."""
+    _assert_no_wall_of_theirs(zone[0])
+
+
+def test_a_platforms_side_up_a_slanted_wall_is_no_wall_for_decor():
+    """A side against a wall stands upright on the wall's own line (task 21). Where that wall
+    doesn't run along the room's Box, the side still wears the floor's picture: in the wall's it
+    was read as more wall, and Decor moved its props."""
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, districts=True, rooms_seed=105,
+                    decor_seed=205,
+                    district_plan=[{"purpose": "fortress"}, {"purpose": "warren", "race": "goblin"}],
+                    district_relationship="intrusion", decor="normal").validate()
+    spec = plan_to_spec(plan, seed=5)
+    _ensure_materials(spec)
+    _assert_no_wall_of_theirs(spec)
 
 
 def test_the_walk_gate_climbs_it_and_its_top_is_floor(zone):
