@@ -168,3 +168,47 @@ def test_a_rock_walls_picture_is_unbroken_round_its_room(theme):
     assert rock, "the seed has no shaped room of rock"
     broken = {room.id: breaks_round(room, spec, mesh) for room in rock}
     assert not any(broken.values()), {k: v[:3] for k, v in broken.items() if v}
+
+
+@lru_cache(maxsize=None)
+def packed(theme: str, seed: int):
+    """``built``'s dungeon with its pictures as dense as a texture pack's (24 pixels a u),
+    which sizes the frames' stones as the judged builds had them."""
+    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme=theme,
+                    layout="graph", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    for material in spec.materials.values():
+        material.texel_density = 24.1
+    return spec, geometry.build_mesh(spec)
+
+
+def threshold_depth(theme, seed, rid, cid):
+    """How far out of ``rid``'s door of ``cid`` the passage's floor wears the frame's stone
+    (u), 0 with no threshold; the door must have its frame."""
+    spec, mesh = packed(theme, seed)
+    at, _pictures, names = faces(mesh)
+    room = next(r for r in spec.rooms if r.id == rid)
+    (_cor, _end, side, c0, c1, _top, floor), = [
+        o for o in _corridor_openings(room, spec) if o[0].id == cid]
+    axis, plane = door_plane(room, side)
+    outward = 1.0 if side in "EN" else -1.0
+    stone = names == room.door_surround
+    framed = stone & np.all(np.abs(at[:, :, axis] - plane) < TOL, axis=1)
+    middle = at.mean(axis=1)
+    assert room.door_surround and (framed & (middle[:, 1 - axis] > c0 - 40.0)
+                                   & (middle[:, 1 - axis] < c1 + 40.0)).any()
+    sill = (stone & np.all(np.abs(at[:, :, 2] - floor) < 0.5, axis=1)
+            & (middle[:, 1 - axis] > c0 - 0.5) & (middle[:, 1 - axis] < c1 + 0.5)
+            & (outward * (middle[:, axis] - plane) > 0.0) & (outward * (middle[:, axis] - plane) < 40.0))
+    return float((outward * (at[sill][:, :, axis] - plane)).max()) if sill.any() else 0.0
+
+
+def test_a_floor_far_below_a_door_leaves_it_its_threshold():
+    """S-494-Req-8: tomb room_13's passage turns 10 u out; a floor 97 u under it and far to
+    the side used to end its straight run 3 u out, so it had no threshold."""
+    assert threshold_depth("tomb", 1806349952, "room_13", "corr_9") > geometry.SILL_MIN
+
+
+def test_a_passage_that_turns_at_once_takes_no_threshold():
+    """Tomb room_7's passage turns under 1 u out of its door."""
+    assert threshold_depth("tomb", 1806349952, "room_7", "corr_12") == 0.0
