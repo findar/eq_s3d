@@ -17,7 +17,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "4115/4150/18124",
+  "faces": "4164/4199/18173",
   "failed": [],
   "detail": "10122aecb8626ff8"
  },
@@ -47,13 +47,13 @@
    "rail_clear.dds": "87a1bae81b4e74e0",
    "liquid_sea_water_f02.dds": "78dec1d6b6678d0f",
    "liquid_sea_water.dds": "022ee95245f37993",
-   "ter_dungeon_vaulted.ter": "5a1c66cf761a4b7c",
+   "ter_dungeon_vaulted.ter": "74c8d0c001d41c25",
    "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
    "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "lizardman_temple_floor.dds": "5d5059be6967d736",
-   "(the archive)": "3d3db81624e940b5"
+   "(the archive)": "e818a3a1c248a3fb"
   },
-  "dungeon_vaulted.glb": "22dd3f74fe8b3aab",
+  "dungeon_vaulted.glb": "b2b4da473f909a32",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",

@@ -10,14 +10,14 @@
   },
   "seed": 3
  },
- "seconds": 3.2,
+ "seconds": 2.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "c376b2558930342a",
+ "planned": "e872a576418c51d8",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "8/8",
-  "faces": "3389/3389/11049",
+  "faces": "3389/3389/11002",
   "failed": [],
   "detail": "2a6ee07a206d2f42"
  },
@@ -28,17 +28,17 @@
  "warnings": [],
  "files": {
   "dungeon_rough.attach.json": {
-   "attachments": "3e8a969cdc8ee0d1",
+   "attachments": "d69c11ddcc3893b9",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_rough.eqg": {
    "liquid_dark_water_f06.dds": "ee8e33a85a7b980e",
-   "ter_dungeon_rough.ter": "2aaeb18246359a63",
+   "ter_dungeon_rough.ter": "c893006385a7e166",
    "liquid_dark_water_f07.dds": "008fbd93b84d591a",
    "liquid_dark_water_f05.dds": "5e74647588729a8f",
    "liquid_dark_water_f04.dds": "6d535f2d714746da",
    "cave_floor.dds": "892942ea71a2c38a",
-   "dungeon_rough.zon": "32302b9d4618281b",
+   "dungeon_rough.zon": "34d1754a9455dabc",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "inside_cave_ceiling.dds": "631605d89fa58758",
@@ -48,10 +48,10 @@
    "cave_wall.dds": "e71abddb29725768",
    "inside_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water.txt": "0757c9f601c552f1",
-   "ter_dungeon_rough.lit": "501131e87ce50060",
-   "(the archive)": "db3359d1e1c33db0"
+   "ter_dungeon_rough.lit": "97984a5095ce3c04",
+   "(the archive)": "313246d1d92091de"
   },
-  "dungeon_rough.glb": "dd15541357b0cf4e",
+  "dungeon_rough.glb": "1caccf4c7644133e",
   "dungeon_rough.rooms.json": {
    "recipe": "b91e603965161fcc",
    "rooms": "4f53cda18c2baa0c",
@@ -68,9 +68,9 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "507b1c341f43623a",
    "materials": "94e9f5fbc6cc4403",
-   "rooms": "ce458ab81c1ef02e",
+   "rooms": "4f4ad62c19702a9f",
    "corridors": "c01b19ab097f8477",
-   "lights": "10a6f50023601b13",
+   "lights": "d06af50630551e7a",
    "regions": "7cc0184d33f81737",
    "gates": "4f53cda18c2baa0c",
    "layout": "eaf660fecaa53007",
@@ -91,14 +91,14 @@
   "dungeon_rough.zone.json": {
    "name": "23274171cbbc1c11",
    "bounds": "aeed17e94cb95f1f",
-   "metrics": "1fb36c0d71730252",
-   "lights": "ef48e46f437a8ca7",
+   "metrics": "d80e80b93d04581a",
+   "lights": "4db4b8d7ec3141f9",
    "regions": "f83b484132d6cdfe",
    "rooms": "cbdbe3e0f7aa367f",
    "gates": "4f53cda18c2baa0c",
    "content": "5fe01b58c4b59977",
    "zone_type": "fa91629af8d2220d",
-   "textures": "e5f7edd3fc3afd17",
+   "textures": "be8936a79ed50482",
    "sockets": "e0e7ae68acd56877",
    "seeds": "9b68206a62dcef36",
    "layout": "08278b275622e4ea"
