@@ -75,8 +75,8 @@ Expected merges into master: 4.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/geometry.py` (`_mouth_draws`, `room_mouths` and the `MOUTH_` numbers only), `generators/mesh/rooms.py` (`_surround_doors`, `add_outline_room`, `_wall_over_door` only), `tests/test_door_slips.py` (new), `tests/test_floor_joins.py`, `tests/test_closed.py`; the corpus and pins, re-recorded
 
-- [ ] 13. Sills, stair rails and twin doorways
+- [x] 13. Sills, stair rails and twin doorways
   - Card: [cards/13-sills-rails-lintels.md](cards/13-sills-rails-lintels.md)
   - Type: agent · Size: M · Depends: 12, S-497/20, S-502/5
   - Held: allowed by the lead, in the gap before phase 5's step 5
-  - Owns: `generators/mesh/floors.py` (`_cut_sill` only), `generators/mesh/bridges.py` (`_well_rail` only), `generators/mesh/rooms.py` (`_surround_doors` only), `tests/test_door_slips.py`; the corpus and pins, re-recorded
+  - Owns: `generators/mesh/floors.py` (`_cut_sill` only), `generators/mesh/bridges.py` (`_well_rail` only), `generators/mesh/rooms.py` (`_surround_doors` only), `tests/test_door_slips.py`, `tests/test_stair_geometry.py` (the rail's width helper and its test, allowed by the lead on 2026-12-26); the corpus and pins, re-recorded

@@ -262,19 +262,30 @@ def _cut_sill(mb, start: int, axis: int, plane: float, outward: float, c0: float
                     or mid < c0 - SILL_SLACK or mid > c1 + SILL_SLACK
                     or any(dk < depth and abs(v.z - floor) > rise for dk, v in zip(d, vs)))
 
+    def run_end(poly) -> float:
+        """How far out of the door the face ``poly`` ends the straight run. It does where it
+        lies on the door's floor and leads off past one of the opening's ends from that end:
+        at the nearest of its corners past that end. A floor at another height, or
+        one that doesn't reach the door's strip, ends nothing."""
+        vs = [mb.vertices[i] for i in (poly.v1, poly.v2, poly.v3)]
+        if not mb._faces_up(poly):
+            return math.inf
+        end = math.inf
+        for low, high, turn in ((c0, c1, 1.0), (-c1, -c0, -1.0)):
+            sides = [turn * across(v) for v in vs]
+            if low - SILL_SLACK > min(sides) or min(sides) > high + SILL_SLACK \
+                    or max(sides) <= high + SILL_SLACK:
+                continue
+            end = min([end, *(dist(v) for v, side in zip(vs, sides)
+                              if side > high + SILL_SLACK and dist(v) > DOOR_TRIM_EPS
+                              and abs(v.z - floor) <= rise)])
+        return end
+
     polys = mb.polygons[start:]
     # The straight run out of the door: a floor corner past the opening's ends (a bend, a
     # jog leg crossing in front of the door) ends it, and the sill stays inside it.
     reach = sill_depth + SILL_SNAP
-    run = reach
-    for p in polys:
-        if not mb._faces_up(p):
-            continue
-        for i in (p.v1, p.v2, p.v3):
-            v = mb.vertices[i]
-            d = dist(v)
-            if DOOR_TRIM_EPS < d < run and not c0 - SILL_SLACK <= across(v) <= c1 + SILL_SLACK:
-                run = d
+    run = min([reach, *(run_end(p) for p in polys)])
     depth = min(sill_depth, run)
     near = [dist(mb.vertices[i]) for p in polys if is_floor(p, run + DOOR_TRIM_EPS)
             for i in (p.v1, p.v2, p.v3)]
