@@ -1,5 +1,5 @@
-"""Cut stone laid in courses (step 497): what a block and a platform share, and later a rim
-round a drop and a step's front.
+"""Cut stone laid in courses (step 497): what a block and a platform share, the rim round a
+drop, and later a step's front.
 
 A shape is a list of faces. A face has its corners counter-clockwise from the front, where each
 sits on its picture (in tiles, ``v`` down the picture) and whether it wears the floor's picture
@@ -13,7 +13,7 @@ stone). ``hewn`` says which of the two shapes to build: even and coursed, or rou
 from __future__ import annotations
 
 import math
-from typing import List, NamedTuple, Sequence, Tuple
+from typing import Callable, List, NamedTuple, Sequence, Tuple
 
 Flat = Tuple[float, float]
 Point = Tuple[float, float, float]
@@ -257,3 +257,137 @@ def rough_ring(points: Sequence[Flat], out: float, z: float, rng, wobble: float,
             pull = min(pull, most_out - math.dist((ox, oy), (x, y)))
         ring.append((x + (x - middle[0]) / reach * pull, y + (y - middle[1]) / reach * pull, z))
     return ring
+
+
+# A course round a hole (step 497, S-497-Req-8)
+# ---------------------------------------------------------------------------
+
+class RimCell(NamedTuple):
+    """A convex, counter-clockwise part of the course round a hole, and where a plan point on it
+    sits on the stone's picture."""
+
+    corners: Tuple[Flat, ...]
+    place: Callable[[float, float], Flat]
+
+
+def rim_corners(rim: Sequence[Flat]) -> List[Flat]:
+    """The corners of the counter-clockwise ``rim`` where it turns: a point given twice, or in the
+    middle of a straight side, is left out, so a side's stones are fitted to the whole side."""
+    points = [(float(p[0]), float(p[1])) for p in rim]
+    points = [p for i, p in enumerate(points) if math.dist(p, points[i - 1]) > 1e-6]
+    return [p for i, p in enumerate(points)
+            if abs(turn(points[i - 1], p, points[(i + 1) % len(points)])) > 1e-4]
+
+
+def _outward(a: Flat, b: Flat) -> Flat:
+    """The way out of a counter-clockwise outline across its side from ``a`` to ``b``."""
+    size = math.dist(a, b)
+    return (b[1] - a[1]) / size, -(b[0] - a[0]) / size
+
+
+def _turn_at(points: Sequence[Flat], i: int) -> float:
+    """By how many radians the outline turns at corner ``i``."""
+    (ax, ay) = _outward(points[i - 1], points[i])
+    (bx, by) = _outward(points[i], points[(i + 1) % len(points)])
+    return math.acos(max(-1.0, min(1.0, ax * bx + ay * by)))
+
+
+def mitre_reach(points: Sequence[Flat]) -> float:
+    """How far the farthest corner of a course one unit wide stands from its corner of the
+    convex outline ``points``: more than one, as the two sides' outer edges meet past it."""
+    return max(1.0 / math.cos(_turn_at(points, i) / 2) for i in range(len(points)))
+
+
+def _side_cell(points: Sequence[Flat], i: int, wide: float, stone: CutStone, long_stone: float,
+               ends: Tuple[float, float]) -> RimCell:
+    """The course along the side from corner ``i``, in whole stones. ``ends`` says for its two
+    corners how far the side's end leans out along it per unit across: the mitre's slant, or
+    nothing where the stones stop square."""
+    a, b = points[i], points[(i + 1) % len(points)]
+    length = math.dist(a, b)
+    way = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+    out = _outward(a, b)
+    start, stop = ends
+    stones = max(1, round((length + wide * (start + stop) / 2) / long_stone))
+
+    def place(x: float, y: float) -> Flat:
+        run = (x - a[0]) * way[0] + (y - a[1]) * way[1]
+        across = (x - a[0]) * out[0] + (y - a[1]) * out[1]
+        # The share of the way from one end's line to the other's, so a joint lies on each.
+        share = (run + across * start) / (length + across * (start + stop))
+        return stone.on_side(share * length, across / wide, wide, length / stones)
+
+    near = (a[0] + out[0] * wide - way[0] * start * wide, a[1] + out[1] * wide - way[1] * start * wide)
+    far = (b[0] + out[0] * wide + way[0] * stop * wide, b[1] + out[1] * wide + way[1] * stop * wide)
+    return RimCell((a, near, far, b), place)
+
+
+def _affine(corners: Sequence[Flat], places: Sequence[Flat]) -> Callable[[float, float], Flat]:
+    """The places over a triangle whose three corners sit at ``places``."""
+    (ax, ay), (bx, by), (cx, cy) = corners
+    whole = turn(corners[0], corners[1], corners[2])
+
+    def place(x: float, y: float) -> Flat:
+        second = turn((ax, ay), (x, y), (cx, cy)) / whole
+        third = turn((ax, ay), (bx, by), (x, y)) / whole
+        return tuple(places[0][k] + second * (places[1][k] - places[0][k])
+                     + third * (places[2][k] - places[0][k]) for k in (0, 1))
+
+    return place
+
+
+def _corner_stone(corner: Flat, first: Flat, point: Flat, second: Flat, wide: float,
+                  stone: CutStone) -> List[RimCell]:
+    """The one whole stone that fills a sharp corner, between the square ends of the two sides'
+    stones (``first`` and ``second``) and their outer edges' meeting ``point``. Its four edges
+    are the four edges of one stone of the picture."""
+    ring = (corner, first, point, second)
+    places = [stone.on_side(run, high, wide, 1.0) for run, high in ((0, 0), (0, 1), (1, 1), (1, 0))]
+    return [RimCell(tuple(ring[k] for k in three), _affine([ring[k] for k in three],
+                                                          [places[k] for k in three]))
+            for three in ((0, 1, 2), (0, 2, 3))]
+
+
+def rim_course(points: Sequence[Flat], wide: float, stone: CutStone, long_stone: float,
+               blunt: float) -> Tuple[List[Flat], List[RimCell]]:
+    """A course ``wide`` across round the hole whose corners are ``points`` (:func:`rim_corners`,
+    a convex outline): its outer ring, and the cells that share out all the ground between the
+    two. Each side shows whole stones about ``long_stone`` long. At a turn of at most ``blunt``
+    degrees a joint lies on the mitre; at a sharper one the two sides' stones stop square and one
+    whole stone fills the corner."""
+    stone = stone._replace(course=wide)                     # one course across
+    count = len(points)
+    turns = [_turn_at(points, i) for i in range(count)]
+    sharp = [turned > math.radians(blunt) + 1e-6 for turned in turns]
+    lean = [0.0 if sharp[i] else math.tan(turns[i] / 2) for i in range(count)]
+    sides = [_side_cell(points, i, wide, stone, long_stone, (lean[i], lean[(i + 1) % count]))
+             for i in range(count)]
+    ring: List[Flat] = []
+    cells: List[RimCell] = []
+    for i, corner in enumerate(points):
+        first, second = sides[i - 1].corners[2], sides[i].corners[1]
+        if sharp[i]:
+            (ax, ay), (bx, by) = _outward(points[i - 1], corner), _outward(corner, points[(i + 1) % count])
+            scale = wide / (1 + ax * bx + ay * by)
+            point = (corner[0] + (ax + bx) * scale, corner[1] + (ay + by) * scale)
+            cells += _corner_stone(corner, first, point, second, wide, stone)
+            ring += [first, point, second]
+        else:
+            ring.append(second)
+        cells.append(sides[i])
+    return ring, cells
+
+
+def to_segment(point: Flat, a: Flat, b: Flat) -> float:
+    """How far ``point`` is from the line from ``a`` to ``b``, its ends included."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    share = ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / (dx * dx + dy * dy or 1.0)
+    share = max(0.0, min(1.0, share))
+    return math.dist(point, (a[0] + dx * share, a[1] + dy * share))
+
+
+def between(a: Sequence[Flat], b: Sequence[Flat]) -> float:
+    """The shortest way between two outlines that don't cross."""
+    return min(to_segment(point, start, end)
+               for first, second in ((a, b), (b, a)) for point in first
+               for start, end in zip(second, list(second[1:]) + list(second[:1])))

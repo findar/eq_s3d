@@ -131,9 +131,25 @@ def has_rail(corridor, rooms) -> bool:
 
 def add_stone_materials(spec) -> None:
     """Name in ``spec.materials`` what the zone's built shapes are cut from, so that a build draws
-    its picture: the rails' first, then the blocks' and platforms'."""
+    its picture: the rails' first, then the blocks' and platforms', then the drops' rims."""
     _add_rails_materials(spec)
     _add_block_materials(spec)
+    _add_rim_materials(spec)
+
+
+def _add_rim_materials(spec) -> None:
+    """The cut stone of the course round a drop, where a laid floor has one: a sunken floor, a
+    pit or a pool, not a crack."""
+    from .room_features import CUT_KINDS
+    from .semantics import lava_pools
+    pooled = {pool.room for pool in lava_pools(spec) if pool.form != "fissure"}
+    for room in spec.rooms:
+        holed = room.id in pooled or any(feature.kind in CUT_KINDS and feature.height < 0
+                                         for feature in room.features)
+        if holed:
+            name = dressed_of(room.floor_material, room.wall_material, room.door_surround)
+            if name and name not in spec.materials:
+                _add_frame_stone(spec, name, room.wall_material)
 
 
 def _add_block_materials(spec) -> None:
