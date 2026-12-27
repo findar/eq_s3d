@@ -1836,6 +1836,17 @@ def _inside_slot(poly, slots: Sequence[Rect]) -> bool:
                for r in slots)
 
 
+def _left(verts: list, c: List[int], before: List[List[int]], keep_still: Sequence[Rect]) -> bool:
+    """Is ``c`` still a Cell after a cut? One of next to no area is not, but for a slot's hair
+    (``_weld``) the cut left as it was: dropped, it left a pinhole in the floor, and every
+    cut of the room was refused for it."""
+    if len(c) < 3:
+        return False
+    poly = [verts[i] for i in c]
+    area = _area(poly)
+    return area >= 1e-2 or area >= SLOT_HAIR and c in before and _inside_slot(poly, keep_still)
+
+
 def _split_long_edges(verts: list, cells: list) -> Tuple[list, list]:
     """Every wall edge over ``EDGE_MAX`` cut evenly. Only walls: edges inside the floor
     stay whole, since every floor triangle is work for the walk gate."""
@@ -2446,7 +2457,7 @@ def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -
                     continue
                 cut_cells = [touched.get(ci, c) if ci in touched else _weld_onto(verts, c, fresh, tol)
                              for ci, c in enumerate(cells)]
-                cut_cells = [c for c in cut_cells if len(c) >= 3 and _area([verts[i] for i in c]) >= 1e-2]
+                cut_cells = [c for c in cut_cells if _left(verts, c, cells, keep_still)]
                 # A sliver the cut leaves without area drops out; the gap it leaves must not
                 # be a pinhole in the floor (step 95: a second wall loop of 0.004 u^2).
                 if len(Outline(verts=verts, cells=cut_cells, core=(0, 0, 0, 0)).wall_loops()) > len(loops):
@@ -2819,7 +2830,7 @@ def _shave_fingers(verts: list, cells: List[List[int]], keep_still: List[Rect]) 
                    for ci, c in enumerate(cells)]
             if not all(len(c) < 3 or _fans_sound(verts, c) for c in new):
                 return None
-            new = [c for c in new if len(c) >= 3 and _area([verts[j] for j in c]) >= 1e-2]
+            new = [c for c in new if _left(verts, c, cells, keep_still)]
             if len(Outline(verts=verts, cells=new, core=(0, 0, 0, 0)).wall_loops()) != loops:
                 return None
             return new

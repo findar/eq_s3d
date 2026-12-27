@@ -302,3 +302,17 @@ def test_a_shaved_tooth_leaves_no_lip_by_a_door():
         slots=[(1.5, 1.5, 0.0, 0.0)], seed=0)
     assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                 if b.rule == "lip"]
+
+
+def test_a_slots_hair_refuses_no_cut():
+    """S-433: a dog bone's slot keeps 0.005 u2 of floor in its corner (``outline._weld``). The
+    corner cut and the shave dropped it as a cell with no area, read the pinhole it left, and
+    refused every cut of the room: two fingers of floor stayed ("sliver")."""
+    from generators.shape_templates import template
+    shape = list(template("bone").corners())[1]
+    outline, box, doors, slots, h, height = draw_case(
+        shape=shape, complex="voronoi", h=6.0, w_h=26.0, aspect=26.0 / 19.4807621314976,
+        across=False, height_h=7.789205733934408, finish_t=0.0, doors=[("W", 0.6091640044040808)],
+        slots=[(3.909407111388593, 3.551574225453228, 0.8651391941715283, 0.68)], seed=3053)
+    assert not [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
+                if b.rule in ("sliver", "slot_floor")]
