@@ -11,6 +11,7 @@ from ai.themes import themes
 from generators.geometry import _corridor_openings, build_mesh, room_water_line
 from generators.materials import mouth_stone
 from generators.semantics import FLOOD_MATERIAL
+from generators.textures.recipes import INSIDE_PREFIX
 from generators.zone_spec import RegionSpec
 from tests.test_bridges import DECK_Z, bridge_spec
 
@@ -83,3 +84,35 @@ THEMES = sorted(t.name for t in themes())
 def test_no_laid_passage_opens_bare_into_a_rock_wall(theme):
     spec = _plan(theme, 1)
     assert _bare_mouths(spec, build_mesh(spec)) == []
+
+
+def _triangle(mesh, polygon):
+    """The three vertices of *polygon*, their places (3, 3) and its unit normal."""
+    vertices = [mesh.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3)]
+    points = np.array([(v.x, v.y, v.z) for v in vertices])
+    normal = np.cross(points[1] - points[0], points[2] - points[0])
+    length = np.linalg.norm(normal)
+    return vertices, points, normal / length if length > 1.0 else None
+
+
+def _drawn_out(mesh, polygon):
+    """The most and the least the face shows its picture at, over the size the picture has."""
+    vertices, points, _normal = _triangle(mesh, polygon)
+    places = np.array([(v.u, v.v) for v in vertices]) / mesh._uv_scale[polygon.material]
+    _turn, flat = np.linalg.qr(np.array([points[1] - points[0], points[2] - points[0]]).T)
+    sides = np.array([places[1] - places[0], places[2] - places[0]]).T
+    sizes = np.linalg.svd(sides @ np.linalg.inv(flat), compute_uv=False)
+    return sizes[0], sizes[1]
+
+
+@pytest.mark.parametrize("theme, seed", [("mine_delve", 2), ("corrupted_sanctum", 1)])
+def test_a_rock_passages_sloping_roof_keeps_its_pictures_size(theme, seed):
+    """No piece of a dug passage's roof shows its picture drawn out by a third (P-5-422)."""
+    mesh = build_mesh(_plan(theme, seed))
+    roofs = [p for p in mesh.polygons
+             if mesh.materials[p.material].name.startswith(INSIDE_PREFIX)
+             and mesh.materials[p.material].name.endswith("_ceiling")]
+    roofs = [p for p in roofs if (n := _triangle(mesh, p)[2]) is not None and n[2] < 0]
+    assert len(roofs) > 100
+    drawn = [_drawn_out(mesh, p) for p in roofs]
+    assert [(big, small) for big, small in drawn if big > 1.3 or small < 1 / 1.3] == []

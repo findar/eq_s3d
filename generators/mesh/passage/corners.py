@@ -95,6 +95,22 @@ def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> N
             _run_out_behind(mb, cor, faces, corner, corners, wall)
 
 
+def keep_roof_picture(mb, cor: CorridorSpec, start: int) -> None:
+    """A rock passage's roof keeps its picture's size where it slopes, by the rule a room's
+    roof has (S-493-Req-6): the faces laid from ``start`` that look down and wear a natural
+    ceiling are relaxed over their surface, each joined piece as one."""
+    from ...textures.recipes import plain_rock
+    from ..floors import _faces_down
+    ceilings = [cor.ceiling_material]
+    if cor.transition is not None and cor.transition.ceiling_material:
+        ceilings.append(cor.transition.ceiling_material)
+    roofs = {mb._material_index[name] for name in ceilings
+             if name in mb._material_index and _natural(plain_rock(name))}
+    if roofs:
+        mb._relax_pictures(start, [p.material in roofs and _faces_down(mb, p)
+                                   for p in mb.polygons[start:]])
+
+
 # What is read from the passage as laid
 # ---------------------------------------------------------------------------
 
