@@ -9,6 +9,7 @@
 | 11 | `cb4d1eec`, `2e6e8481`, `f0a61727`, `a0447ab4` | Rails: a low stone wall under a coping over laid floors, timber posts and beams over rock, clay and ice; none between two floors of one height. `generators/stonework.py` says what a shape is cut from |
 | 18 | `e2058316`, `cc48f43e` | A boulder has a wide shoulder, a low crown and a blunt top, where it had read as folded paper or a tent; and its picture is cut once and spread flat over it |
 | 20 | `61daf4da`, `583a72ae` | A long, straight, level stretch of a passage has its doorway's frame at even steps: stone about every 48 u, pit props about every 24 u |
+| 10, 12, 19 | `d8a047f5` (recorded), merged in `fdff20fa` | Blocks and platforms with leaning sides and a moulded cap, in whole stones over a laid floor and hewn from the rock elsewhere; pillars of the wall's brick between a stone foot and cap, of plates between casings in the iron city, and of natural rock, wider at both ends, in rock and ice |
 
 Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b07763cd`, task 20 in `2812d55c`.
 

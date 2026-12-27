@@ -419,6 +419,8 @@ the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`)
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
 
+**A block, a platform and a pillar** are cut from their room ([step 497](slices/S-497-picked-shapes/tasks.md), `stone_of` in `generators/stonework.py`). Over a laid floor a block and a platform have leaning sides of whole stones and a moulded cap, in the stone of the room's door frame; between iron walls they wear the floor's stone; on rock, earth or ice they are hewn from it. A pillar is its wall's brick between a stone foot and cap, plates between riveted casings in the iron city, and in rock or ice a natural column, wider at both ends.
+
 **A doorway in rock** has its top corners cut off, and so has a long rock passage behind it. The passage wears its rock's own picture with 0.65 of its light (`inside.share` in the texture sheet), so an opening reads as an opening. A doorway beside a painted stone frame keeps square corners ([step 502](slices/S-502-doorways-and-halls/tasks.md)).
 
 No large hall stands bare, and nothing stands before a door ([step 502](slices/S-502-doorways-and-halls/tasks.md)).

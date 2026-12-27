@@ -23,5 +23,6 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - `tests/conftest.py` puts the test processes at below-normal priority and takes 80% of the cores: keep both.
 - A `timed` test run beside others may now fail, since its wide limit is gone. That is expected until every caller uses [task 6](06-tier.md)'s command; say so in the commit body.
 - Collecting the whole suite takes about 85 s.
+- `test_y7_recipe_textures_add_at_most_2s` takes a build with plain textures away from one with painted ones. Since the laid pillars read their wall's joints from its picture (S-497/19), the plain build paints 34 pictures too, so the difference fell from 1.9 to 0.8 s with nothing faster. Measure the painted build's own time instead, or the drawing alone.
 
 ## Result
