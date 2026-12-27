@@ -286,7 +286,7 @@ def test_the_committed_pack_has_the_picked_liquids_as_accepted():
     loops = {name: (1 + len(n.frames), n.frame_ms, n.repeat) for name, n in named.items() if n.slot == "liquid"}
     waters = ("dark_water", "sea_water", "swamp_water", "icy_water", "ectoplasm", "mana", "void", "mithril")
     assert loops == {"liquid_lava": (16, 220, 40), "liquid_slime": (8, 240, 40),
-                     **{f"liquid_{k}": (8, 260, 40) for k in waters + ("blood", "bog_mud", "acid")},
+                     **{f"liquid_{k}": (8, 260, 40) for k in waters + ("blood", "bog_mud", "acid", "venom")},
                      **{f"liquid_{k}_fall": (16, 130, 40) for k in waters}}
     for name in loops:
         row = ledger[f"{name}.png"]
