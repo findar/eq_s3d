@@ -199,10 +199,88 @@ def _steps_run_shift(room: RoomSpec, pool, runs: List[float]) -> float:
     return 0.0
 
 
+def _cut_rims(mb, room: RoomSpec, spec: ZoneSpec, pools, pieces):
+    """A course of cut stone round every hole in a laid floor (step 497, S-497-Req-8), cut out
+    of the floor's ``pieces`` themselves, so it lies flush and no floor is laid twice: (the
+    pieces left to the floor, the course's faces as (corners, uvs, material)). Natural ground
+    keeps its raw edge, a crack its broken one, and so does a floor whose zone names no stone."""
+    from ..geometry import _tri_less_rim
+    from ..semantics import room_race, texture_scale
+    from ..shapes.courses import rim_corners, rim_course
+    from ..stonework import dressed_of
+    from ..textures.sheet import load_sheet
+    from .features import _cut_stone
+    name = dressed_of(room.floor_material, room.wall_material, room.door_surround)
+    if name not in spec.materials:
+        return pieces, []
+    numbers, scale = load_sheet()["rim"], texture_scale(room_race(spec, room))
+    long_stone = load_sheet()["blocks"]["edge_stone"] * scale
+    stone, material = _cut_stone(name, room, spec), mb.material_id(spec.materials[name])
+    faces = []
+    for pool in pools:
+        if pool.form == "fissure":
+            continue
+        points = rim_corners(pool.rim)
+        wide = _rim_width(room, points, [other.rim for other in pools if other is not pool], scale)
+        if not wide:
+            continue
+        ring, cells = rim_course(points, wide, stone, long_stone, numbers["blunt_turn"])
+        for cell in cells:
+            for piece in pieces:
+                part = _within(piece, cell.corners)
+                if part:
+                    faces.append((part, [cell.place(x, y) for x, y, _z in part], material))
+        pieces = [rest for piece in pieces for rest in _tri_less_rim(piece, ring)]
+    return pieces, faces
+
+
+def _within(piece, cell):
+    """The part of the floor triangle ``piece`` inside the convex ``cell``, or [] where they
+    only touch."""
+    from ..geometry import _clip
+    xs, ys = [p[0] for p in piece], [p[1] for p in piece]
+    cx, cy = [p[0] for p in cell], [p[1] for p in cell]
+    if max(xs) <= min(cx) or min(xs) >= max(cx) or max(ys) <= min(cy) or min(ys) >= max(cy):
+        return []
+    part = [tuple(float(c) for c in p) for p in piece]
+    for a, b in zip(cell, cell[1:] + cell[:1]):
+        part = _clip(part, a, b, left=True)
+        if len(part) < 3:
+            return []
+    # However small a part is kept: left out, it is a slit in the floor.
+    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(part, part[1:] + part[:1]))
+    return part if abs(area) > 1e-12 else []
+
+
+def _rim_width(room: RoomSpec, points, other_holes, scale: float) -> float:
+    """How wide the course round the hole ``points`` is laid: the sheet's width at the race's
+    ``scale``, narrower where a wall or another hole is near, and 0 where that would be too
+    narrow to read as stone."""
+    from ..shapes.courses import between, mitre_reach
+    from ..textures.sheet import load_sheet
+    numbers = load_sheet()["rim"]
+    space = _to_wall(room, points) - numbers["wall_clear"]
+    for other in other_holes:
+        # Half the way each, less a hair, so two courses never share an edge.
+        space = min(space, between(points, [tuple(p) for p in other]) / 2 - 0.05)
+    wide = min(numbers["width"] * scale, space / mitre_reach(points))
+    return wide if wide >= numbers["narrowest"] * scale else 0.0
+
+
+def _to_wall(room: RoomSpec, points) -> float:
+    """The shortest way from the outline ``points`` to the room's walls."""
+    from ..shapes.courses import between
+    if room.outline is None:
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        return min(min(x - x0, x1 - x, y - y0, y1 - y) for x, y in points)
+    walls = room.outline
+    return min(between(points, [tuple(walls.verts[i][:2]) for i in loop]) for loop in walls.wall_loops())
+
+
 def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -> None:
     """The room's floor ``tris`` (each three (x, y, z) corners, counter-clockwise from
-    above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
-    each pool's pit: sides of the room's stone (``_stone_name``) from the floor's rim down to
+    above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, a laid
+    floor's holes rimmed with cut stone (``_cut_rims``), then each pool's pit: sides of the room's stone (``_stone_name``) from the floor's rim down to
     the bed, their picture running on round the rim as a room's walls do, the bed, the
     passable lava sheet and its vent (``_add_vent``)."""
     from ..geometry import FLAG_PASSABLE, Polygon, VENT_RISE, Vertex, _tri_less_rim
@@ -229,11 +307,19 @@ def _add_lava(mb, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -
     pieces = [list(t) for t in tris]
     for pool in pools:
         pieces = [q for p in pieces for q in _tri_less_rim(p, pool.rim)]
+    pieces, rims = _cut_rims(mb, room, spec, pools, pieces)
+    began = len(mb.polygons)
     for piece in pieces:
         ids = [vertex(p) for p in piece]
         for k in range(1, len(ids) - 1):
             if len({ids[0], ids[k], ids[k + 1]}) == 3:
                 mb.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], floor_mat, 0))
+    for corners, uvs, material in rims:
+        exact.extend(corners)           # the sides below split where the course's stones do
+        mb._add_face(corners, uvs, (0.0, 0.0, 1.0), material)
+    if rims:
+        # Cuts a hair apart leave faces with two corners the walk gate reads as one.
+        mb._drop_slivers(began)
 
     lava = spec.materials.get(LAVA_MATERIAL)
     lava_mat = mb.material_id(lava) if lava is not None else floor_mat

@@ -14,7 +14,7 @@ from typing import Optional, Tuple
 
 from .textures.factory import cut_frame_wall
 from .textures.library import DOORWAY_PREFIX
-from .textures.recipes import DOORFRAME_SUFFIX, NATURAL, resolve
+from .textures.recipes import DOORFRAME_SUFFIX, NATURAL, frame_params, resolve
 
 #: What a shape is: cut from the rock it stands on or by, or laid in dressed stone.
 HEWN, DRESSED = "hewn", "dressed"
@@ -131,9 +131,70 @@ def has_rail(corridor, rooms) -> bool:
 
 def add_stone_materials(spec) -> None:
     """Name in ``spec.materials`` what the zone's built shapes are cut from, so that a build draws
-    its picture: the rails' first, then the blocks' and platforms'."""
+    its picture: the rails' first, then the blocks' and platforms', the drops' rims and the
+    steps' fronts."""
     _add_rails_materials(spec)
     _add_block_materials(spec)
+    _add_rim_materials(spec)
+    _add_step_materials(spec)
+
+
+def has_steps(corridor, rooms) -> bool:
+    """Whether ``corridor`` builds steps: a planned stair's flights or a spiral (not a ramp, and
+    not a water column's or a ladder's dry shaft), or a hand-counted stair. ``rooms`` maps room
+    id to room."""
+    from .shafts import shaft_fits
+    from .shapes.stairs import stair_layout
+    if corridor.steps > 0:
+        return abs(corridor.to_z - corridor.from_z) > 0.01
+    layout = stair_layout(corridor, rooms)
+    if layout is None or layout.dug_ramp or layout.pit:
+        return False
+    column = corridor.shaft or corridor.ladder
+    return not (column and shaft_fits(layout))
+
+
+def stone_size(name: str) -> Tuple[float, float]:
+    """How many pixels one stone of the cut stone ``name`` is along and across its picture: a
+    door frame's strips, or the whole blocks of a picture cut from a floor."""
+    recipe = resolve(name)
+    if cut_frame_wall(name) is not None:
+        return recipe.params["block"][0], recipe.params["block"][1]
+    frame = recipe.params.get("frame") or frame_params(recipe.family, recipe.params)
+    return frame["along"], frame["band"]
+
+
+def _add_step_materials(spec) -> None:
+    """The cut stone of the fronts of the steps on a laid floor: the passages' stairs', then the
+    steps' into the sunken floors. Natural ground's fronts wear the floor, which the zone names
+    already."""
+    from .room_features import SUNKEN
+    rooms = {room.id: room for room in spec.rooms}
+    for corridor in spec.corridors:
+        if has_steps(corridor, rooms):
+            name = dressed_of(corridor.floor_material, corridor.wall_material)
+            if name and name not in spec.materials:
+                _add_frame_stone(spec, name, corridor.wall_material)
+    for room in spec.rooms:
+        if any(feature.kind == SUNKEN for feature in room.features):
+            name = dressed_of(room.floor_material, room.wall_material, room.door_surround)
+            if name and name not in spec.materials:
+                _add_frame_stone(spec, name, room.wall_material)
+
+
+def _add_rim_materials(spec) -> None:
+    """The cut stone of the course round a drop, where a laid floor has one: a sunken floor, a
+    pit or a pool, not a crack."""
+    from .room_features import CUT_KINDS
+    from .semantics import lava_pools
+    pooled = {pool.room for pool in lava_pools(spec) if pool.form != "fissure"}
+    for room in spec.rooms:
+        holed = room.id in pooled or any(feature.kind in CUT_KINDS and feature.height < 0
+                                         for feature in room.features)
+        if holed:
+            name = dressed_of(room.floor_material, room.wall_material, room.door_surround)
+            if name and name not in spec.materials:
+                _add_frame_stone(spec, name, room.wall_material)
 
 
 def _add_block_materials(spec) -> None:

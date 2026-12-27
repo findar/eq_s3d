@@ -197,8 +197,9 @@ def _trim_breach_head(mb, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None
 def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     """A frame or breach: closed solids across the corridor at the Transition's line. Their
     feet and heads stand past the floor and ceiling, as a Feature's do, and the floor runs
-    on under them, so it stays flush. A frame's jambs match and carry a lintel. A breach's
-    are broken and uneven, with nothing over them."""
+    on under them, so it stays flush. A frame's jambs match and carry a lintel; timber jambs
+    stand their planks upright and stop under it. A breach's are broken and uneven, with
+    nothing over them."""
     from ...geometry import OPENING_INTO_WALL, breach_drop, breach_outline, breach_slant
     t = cor.transition
     mat = mb.material_id(spec.materials[t.material])
@@ -215,12 +216,28 @@ def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
 
     foot, head = t.z - t.depth - 1.0, t.z + cor.height + t.depth + 1.0
     if t.form == "frame":
+        from ...shapes.passage_frames import TIMBER
+        from .frames import _strip_of
+        under = t.z + cor.height - t.lintel
+        timber = t.material == TIMBER
+        casing = _strip_of(t.material)
+        casing = casing if casing.widths else None          # a moulded band, as iron's
+        # A post of timber or of casing stops under the beam: run on behind it, their faces
+        # would lie on the same planes with their pictures turned two ways, and flicker.
+        post_head = under if timber or casing else head
+        dress = _upright_planks(mat) if timber else None
         for sign in (-1, 1):
             inner = sign * (hw - t.jamb)
+            first = len(mb.vertices)
             mb._add_solid(plan([(lo, inner), (hi, inner), (hi, sign * back), (lo, sign * back)]),
-                          foot, head, mat, mat)
+                          foot, post_head, mat, mat, dress=dress)
+            if casing:
+                _lay_casing(mb, first, cor, casing, beam=False)
+        first = len(mb.vertices)
         mb._add_solid(plan([(lo, -back), (hi, -back), (hi, back), (lo, back)]),
-                      t.z + cor.height - t.lintel, head, mat, mat)
+                      under, head, mat, mat)
+        if casing:
+            _lay_casing(mb, first, cor, casing, beam=True)
         return
     rng = random.Random(f"{t.x:.2f},{t.y:.2f}")
     reaches = ((-1, t.jamb), (1, t.jamb * rng.uniform(0.3, 0.8)))
@@ -246,6 +263,46 @@ def _add_opening(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     mb._add_broken_piece(world, along, t.depth, -t.depth, (-back, back, foot, head), front, rear, m,
                          across)
     mb._add_breach_rim(cor, spec, dict(reaches), breach_drop(cor, spec, sloped=False), mat, rng)
+
+
+def _upright_planks(material: int):
+    """How ``_add_solid`` lays a timber post's sides (step 497): the picture's level planks
+    turned to run up the post, at the picture's own scale, a plank starting at the corner to a
+    viewer's left."""
+
+    def dress(mb, a, b, low, high, normal, row) -> bool:
+        scale = mb._uv_scale[material]
+        right = math.dist(a, b) * scale
+        mb._add_face([(a[0], a[1], low), (a[0], a[1], high), (b[0], b[1], high), (b[0], b[1], low)],
+                     [(low * scale, right), (high * scale, right), (high * scale, 0.0), (low * scale, 0.0)],
+                     normal, material)
+        return True
+
+    return dress
+
+
+def _lay_casing(mb, first: int, cor: CorridorSpec, strip, beam: bool) -> None:
+    """Lay a casing's band along one bar of a frame (step 497), over the vertices from
+    ``first`` on: across each face of the bar the picture's height fills the face's width, and
+    along it the picture repeats every ``strip.widths`` such widths, so a rivet is round on
+    every face. ``strip`` is the casing's (``frames._strip_of``); a ``beam`` runs across the
+    passage, a post up it."""
+    t = cor.transition
+    line, middle = (t.x, t.y) if t.along_x else (t.y, t.x)
+    half = cor.width / 2
+    for vertex in mb.vertices[first:]:
+        place = (vertex.x, vertex.y) if t.along_x else (vertex.y, vertex.x)
+        normal = (vertex.nx, vertex.ny) if t.along_x else (vertex.ny, vertex.nx)
+        ahead, aside = place[0] - line, place[1] - middle
+        up = vertex.z - t.z
+        faces_along = abs(normal[0]) > 0.7                  # a bar's face a walker meets
+        if beam:
+            run, total = aside + half, 2 * half
+            across, wide = (cor.height - up, t.lintel) if faces_along else (ahead + t.depth, 2 * t.depth)
+        else:
+            run, total = up, cor.height - t.lintel
+            across, wide = (half - abs(aside), t.jamb) if faces_along else (ahead + t.depth, 2 * t.depth)
+        vertex.u, vertex.v = strip.uv(run, total, across, wide, 1.0)
 
 
 def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float, mat: int,

@@ -548,6 +548,16 @@
   ]
  },
  "corrupted_sanctum+ice": {
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_ice_wall": [
    "doorway_ice_wall.dds",
    [
@@ -1152,6 +1162,16 @@
   ]
  },
  "fortress+ice": {
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -4486,6 +4506,16 @@
    "pack",
    "1b4c1803e4585517"
   ],
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_ice_wall": [
    "doorway_ice_wall.dds",
    [
@@ -5280,6 +5310,16 @@
   ]
  },
  "war_city+ice": {
+  "doorway_ice_floor_wall": [
+   "doorway_ice_floor_wall.dds",
+   [
+    150,
+    165,
+    180
+   ],
+   "pack",
+   "078b011b537cc79e"
+  ],
   "doorway_wall_wood_trimsheet_wall": [
    "doorway_wall_wood_trimsheet_wall.dds",
    [
@@ -5506,16 +5546,6 @@
    "pack",
    "1abc43e896094374"
   ],
-  "doorway_wall_wood_trimsheet_wall": [
-   "doorway_wall_wood_trimsheet_wall.dds",
-   [
-    90,
-    72,
-    61
-   ],
-   "pack",
-   "70ece3b7b4032c7d"
-  ],
   "doorway_war_city_floor_wall": [
    "doorway_war_city_floor_wall.dds",
    [
@@ -5657,16 +5687,6 @@
    ],
    "pack",
    "d29e994b30ca6ce8"
-  ],
-  "doorway_wall_wood_trimsheet_wall": [
-   "doorway_wall_wood_trimsheet_wall.dds",
-   [
-    90,
-    72,
-    61
-   ],
-   "pack",
-   "70ece3b7b4032c7d"
   ],
   "giant_war_city_ceiling": [
    "giant_war_city_ceiling.dds",

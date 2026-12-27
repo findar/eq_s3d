@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 8.6,
+ "seconds": 7.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5086d2664789ed2d",
  "walk": {
@@ -56,11 +56,11 @@
    "liquid_lava.txt": "e5777a2103322c2e",
    "inside_lava_ceiling.dds": "9e5790f16d76ed38",
    "doorway_lava_wall.dds": "99a917e5fc73784d",
-   "ter_tint_lava.ter": "4644943b29115bee",
+   "ter_tint_lava.ter": "1c166e30a9127128",
    "lava_floor.dds": "e562d35ec042b898",
-   "(the archive)": "79951544898bbb39"
+   "(the archive)": "84e051595a3d619f"
   },
-  "tint_lava.glb": "44a3daaba0d9dd36",
+  "tint_lava.glb": "2c78e6609f35fd1c",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
@@ -107,7 +107,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "0639900042a7030a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "564f1be0b1d06ebb",
+   "textures": "4c8bdef03ad735b8",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "cf27a48561229170",
    "layout": "65ffee36296de0c4"

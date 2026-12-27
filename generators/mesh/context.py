@@ -68,6 +68,9 @@ class PassageContext:
     rail: Optional[tuple] = None
     #: The passage's frames (``shapes.passage_frames.PassageFrame``, step 497).
     frames: Sequence[object] = ()
+    #: (corridor, spec), from which its steps' fronts are worked out (``stairs.passage_front``,
+    #: step 497).
+    steps_of: Optional[tuple] = None
 
 
 #: No corridor in flight: the values a reader saw before the first corridor or after one.

@@ -10,6 +10,8 @@
 | 18 | `e2058316`, `cc48f43e` | A boulder has a wide shoulder, a low crown and a blunt top, where it had read as folded paper or a tent; and its picture is cut once and spread flat over it |
 | 20 | `61daf4da`, `583a72ae` | A long, straight, level stretch of a passage has its doorway's frame at even steps: stone about every 48 u, pit props about every 24 u |
 | 10, 12, 19 | `d8a047f5` (recorded), merged in `fdff20fa` | Blocks and platforms with leaning sides and a moulded cap, in whole stones over a laid floor and hewn from the rock elsewhere; pillars of the wall's brick between a stone foot and cap, of plates between casings in the iron city, and of natural rock, wider at both ends, in rock and ice |
+| 14 | `3d48de22`, `457b6eab` | A course of cut stone runs round every sunken floor, pit and pool of a laid floor, flush with it |
+| 15 | `794a8283`, `1ff5a5ae`, `737ec374`, `088eef53`, `3a05ffe5`, `457b6eab` | A step's front is one course of whole cut stones over a laid floor and the floor's own picture in rock and ice, each step beginning at another stone; a timber post wears its planks upright; a frame across a passage in an iron wall wears the iron casing. A platform's steps (task 12) still each begin with the same stone |
 
 Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b07763cd`, task 20 in `2812d55c`.
 
@@ -32,6 +34,9 @@ Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b
 15. **Whole stones have one exception** (task 10): a shape cut from the floor wears a running-bond picture, so a face of more than one course has half stones at its ends on alternate courses.
 16. Between iron walls (for rails also a laid floor between ice walls) a shape is cut from the floor's stone (`doorway_<floor>_wall`), never the door frame's, and no shape takes a passage's dark copy of a rock (tasks 10 and 12).
 17. A pillar's brick is measured on the wall's recipe picture even in a placeholder build, so its shape is the painted build's (task 19); such a build paints more pictures.
+18. **A rim is the floor's own triangles, cut** (task 14): flush, so it trips nobody; 3 u at a human's size, narrowed beside a wall or another hole and left out under 1.5 u. Natural ground and cracks keep a raw edge.
+19. **One function lays a step's front** (`lay_step_front`, task 15). Which stone a front begins with goes by how high it stands, with no random draw, so stones don't line up into coloured stripes. A platform's steps don't share the function and still all begin alike.
+20. `casing` in a theme's `[doorways]` list is a word, not a picture: the casing of the doorways of the wall the frame stands in. Anything that lists doorway pictures skips it (task 15).
 
 ## Follow-ups
 
