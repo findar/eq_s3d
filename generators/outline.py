@@ -310,6 +310,10 @@ FACET_CLEAR = 1.0
 #: samples (random placement task 12: warren graph flat 17, seed 597651992, room_10's finger
 #: joined by a 4.8 u edge read as walled off). Growth across thinner edges strands floor.
 PASS_MIN = LINK_MIN + 2.0
+#: The shortest a slot's link is made (u), a body's radius: the gate reads a Throat at least
+#: this wide (``analyzer.traverse.THROAT_READ``) and room layouts keep floor in it on cells this
+#: size, so a shallower one can lose every face of its own to a dais beside it.
+LINK_DEPTH = LINK_MIN / 2
 #: Floor stranded behind a sliver this big (u^2) is dropped and regrown: the gate's
 #: "floor walled off" pocket (``analyzer.traverse.WALLED_OFF``).
 STRANDED_POCKET = 64.0
@@ -1325,20 +1329,40 @@ def _overlap(a: Rect, b: Rect, axis: int) -> float:
     return min(a[axis + 2], b[axis + 2]) - max(a[axis], b[axis])
 
 
-def _link(r: Rect, core: Rect, width: float) -> List[Rect]:
+def _deepened(link: Rect, axis: int, into: Rect, depth: float) -> Rect:
+    """``link`` at least ``depth`` long on ``axis``, grown away from the Core into ``into``,
+    the floor it starts from. A link over a narrower gap held no floor of its own: a dais beside
+    it buried every face the gate reads there (sunken ruin seed 5's room_10, a slot 0.12 u off
+    the Core, "no walkable path from the core to throat")."""
+    lo, hi = link[axis], link[axis + 2]
+    if hi - lo >= depth:
+        return link
+    if into[axis] + into[axis + 2] > lo + hi:       # ``into`` is on the high side
+        hi = max(hi, min(into[axis + 2], lo + depth))
+    else:
+        lo = min(lo, max(into[axis], hi - depth))
+    grown = list(link)
+    grown[axis], grown[axis + 2] = lo, hi
+    return tuple(grown)
+
+
+def _link(r: Rect, core: Rect, width: float, depth: float = 0.0) -> List[Rect]:
     """The rects joining ``r`` to the Core, none if they already touch: straight
     across when they share a range on one axis wide enough to walk (``LINK_MIN``),
     otherwise an L. A gap under ``SNAP`` (one vertex apart) is touching: linked, it
-    made a hairline Throat the gate couldn't read floor in (winding control task 10)."""
+    made a hairline Throat the gate couldn't read floor in (winding control task 10).
+    No straight link, and no L's run to the Core, is shorter than ``depth``."""
     ox, oy = _overlap(r, core, 0), _overlap(r, core, 1)
     if ox > 1e-6 and oy >= -SNAP or oy > 1e-6 and ox >= -SNAP:
         return []
     # A shared range thinner than a player made a hairline "straight" link the gate
     # can't walk (zone-generator-cave task 6: a 0.006 u strip); take the L instead.
     if ox >= LINK_MIN:
-        return [(max(r[0], core[0]), min(r[3], core[3]), min(r[2], core[2]), max(r[1], core[1]))]
+        across = (max(r[0], core[0]), min(r[3], core[3]), min(r[2], core[2]), max(r[1], core[1]))
+        return [_deepened(across, 1, r, depth)]
     if oy >= LINK_MIN:
-        return [(min(r[2], core[2]), max(r[1], core[1]), max(r[0], core[0]), min(r[3], core[3]))]
+        across = (min(r[2], core[2]), max(r[1], core[1]), max(r[0], core[0]), min(r[3], core[3]))
+        return [_deepened(across, 0, r, depth)]
     # An L: along Y from ``r`` to the Core's middle, then along X into the Core.
     mx, my = (r[0] + r[2]) / 2, (core[1] + core[3]) / 2
     w = min(width, r[2] - r[0], core[3] - core[1]) / 2
@@ -1348,6 +1372,8 @@ def _link(r: Rect, core: Rect, width: float) -> List[Rect]:
     elif r[1] > my + w:
         leg = (mx - w, my - w, mx + w, r[1])
     run = (mx + w, my - w, core[0], my + w) if mx < core[0] else (core[2], my - w, mx - w, my + w)
+    if run[2] - run[0] > SNAP:
+        run = _deepened(run, 0, leg, depth)
     # A leg already reaching into the Core (``r`` shares a sliver of its range) needs no run.
     return [leg] + ([run] if run[2] >= run[0] else [])
 
@@ -3008,7 +3034,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         door_ways += _door_throats(box, door, core)
     throats += door_ways
     for s in slots:
-        throats += [s] + _link(s, core, max(door_width, 6.0))
+        throats += [s] + _link(s, core, max(door_width, 6.0), LINK_DEPTH)
 
     def in_box(rects: List[Rect]) -> List[Rect]:
         rects = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in rects]
