@@ -18,12 +18,19 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 - [ ] 5. Seed 1's throne room gets its stage back
   - Card: [cards/05-stage-back.md](cards/05-stage-back.md)
-  - Type: agent · Size: M · Depends: —
+  - Type: agent · Size: M · Depends: S-505/7, S-427/6
+  - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml`, their tests, the 426.2 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
+
+- [ ] 6. A throne is what the room is about
+  - Card: [cards/06-throne.md](cards/06-throne.md)
+  - Type: agent · Size: M · Depends: 5
+  - Held: allowed by the lead: `generators/room_layouts.py`
+  - Owns: `generators/room_layouts.py`, `generators/decor/placement.py`, the rule data that places and sizes a throne (name it in the commit), their tests, the 426.2 and 427.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
 - [ ] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
-  - Type: human · Depends: 2, 5
+  - Type: human · Depends: 2, 5, 6
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

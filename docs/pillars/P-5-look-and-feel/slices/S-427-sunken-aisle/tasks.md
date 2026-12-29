@@ -23,12 +23,13 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 - [ ] 6. A raised side reaches the wall, in one piece
   - Card: [cards/06-aisle-sides-reach.md](cards/06-aisle-sides-reach.md)
-  - Type: agent · Size: M · Depends: —
+  - Type: agent · Size: M · Depends: S-505/7
+  - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: `generators/room_layouts.py`, their tests, the 427.1 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
 - [ ] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
-  - Type: human · Depends: 3, 6
+  - Type: human · Depends: 3, 6, S-426/6
 
 - [ ] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)

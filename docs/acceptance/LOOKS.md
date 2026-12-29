@@ -124,6 +124,9 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
+**Answered 2026-12-29: no.** The raised north side stands at two heights, with a gap at walkway level. Look again after
+[task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md).
+
 Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
 one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway.
@@ -135,6 +138,9 @@ down to the walkway.
 - [ ] **[MUST]** Can you walk up the steps onto each raised side, and back down?
 
 #### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
+
+**Answered 2026-12-29: no.** The throne stands well off the walkway's middle and a pillar is in the way. Look again after
+[step 426 task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md).
 
 Go to **room_11**, the ogres' throne room. Its walkway runs east to west, from its one door in
 the east wall, with raised floor on the north and south sides (the south side a narrow ledge,
@@ -242,6 +248,9 @@ Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the
 each test.
 
 #### 426.2 A sarnak throne room's stage: the throne (seed 3)
+
+**Answered 2026-12-29: no.** From the door the throne is too small to draw the eye, and it stands beside its plinth. Look
+again after [task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md).
 
 The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
 seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
