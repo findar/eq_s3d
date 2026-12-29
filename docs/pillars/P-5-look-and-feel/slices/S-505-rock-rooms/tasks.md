@@ -46,7 +46,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/room_features.py`, `generators/room_layouts.py`, `generators/shapes/` (a new file, `boulder.py`), `generators/mesh/features.py`
   - Owns: those, `rules/rooms/layouts.toml`, `analyzer/traverse.py` and `generators/decor/placement.py` (where they read a platform), `tests/test_rock_floors.py` (new); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
-- [ ] 9. The new mouths hold in every dungeon
+- [-] 9. The new mouths hold in every dungeon
   - Card: [cards/09-mouth-faults.md](cards/09-mouth-faults.md)
   - Type: agent · Size: M · Depends: 4
   - Held: allowed by the lead: the files of task 4

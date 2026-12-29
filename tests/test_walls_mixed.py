@@ -147,7 +147,9 @@ from generators.layout import room_links
 # S-502 task 10: the passages' relaxed roofs (both), and a corner left square under a low roof (hewn).
 # Rough and hewn recaptured by S-505 task 4 (a bare rock mouth is the cave going on): the terrain
 # and its light alone. Built has no bare rock mouth and keeps its hash.
-NAMED = {"rough": "d4a123d4c959c1d76e6f0a9077cbad880bfc747dc1eafc56b4cf03c1bde5d24d", "hewn": "0251a976b95017f8f47303a4f4fdddad2fb4b38f56856a3840abdbbf99b2cfb0", "built": "1e3ac86b5de4ce75114368dd3cdbd723d1a2b42cd7edb683667e4fe63cc78e5e"}
+# Rough and hewn recaptured by S-505 task 9 (the pictures round a mouth meet the walls beside it):
+# the terrain's UVs, the wall cut where its pieces join, and the light on those new corners.
+NAMED = {"rough": "f5fc32b8e5a12417c1c224a722a06abad2c5c9b15af30afcceac220ee5e733f8", "hewn": "c99071e1ca2a4ffeca114eec6476b2f13cac0ef517c2cb6652f4e5a738fef7dc", "built": "1e3ac86b5de4ce75114368dd3cdbd723d1a2b42cd7edb683667e4fe63cc78e5e"}
 
 
 def _plan(**fields):
