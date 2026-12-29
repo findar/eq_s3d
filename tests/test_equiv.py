@@ -20,6 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import ci_report  # noqa: E402
 import equiv  # noqa: E402
 
 #: Two rooms and no Props: a quick build.
@@ -94,6 +95,27 @@ def test_record_replaces_only_when_forced(corpus, capsys):
     assert "tiny" in capsys.readouterr().err and equiv.fixture(TINY).read_bytes() == before
     assert equiv.record([TINY], corpus, force=True) == 0
     assert equiv.check([TINY], corpus) == 0
+
+
+@pytest.mark.parametrize("made, code", [
+    ({"files": {"a": "2"}}, 0),                              # a hash alone
+    ({"files": {"a": "1"}, "faults": ["refused"]}, 1),       # faults, the same hashes
+    ({"error": "ValueError: boom"}, 1),                      # can't be built
+    (None, 1),                                               # no record
+])
+def test_elsewhere_a_differing_hash_alone_fails_nothing(tmp_path, monkeypatch, capsys, made, code):
+    """Made-up records, no build. The notice names a differing case either way."""
+    record = {"case": "tiny", "seconds": 1.0, "made_with": "x", "files": {"a": "1"}}
+    monkeypatch.setattr(equiv, "FIXTURES", tmp_path / "equiv")
+    if made is not None:
+        equiv.save(record)
+    new = {**record, **(made if made is not None else {})}
+    monkeypatch.setattr(equiv, "run_case", lambda case, work: copy.deepcopy(new))
+    assert equiv.check([TINY], tmp_path, elsewhere=True) == code
+    out = capsys.readouterr().out
+    assert "DIFFERS" in out and ("BROKEN: tiny" in out) == bool(code)
+    assert ci_report.differ_notice(out).endswith("::tiny")
+    assert equiv.check([TINY], tmp_path) == 1, "without the flag any difference fails"
 
 
 def test_a_failed_build_is_a_difference(corpus, monkeypatch, capsys):

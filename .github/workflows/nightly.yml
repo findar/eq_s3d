@@ -1,6 +1,8 @@
 # The whole suite on GitHub (S-492-Req-3): every night, by hand, and on a pushed tag batch-*. The
 # suite runs in 8 parts (`pytest --part <k>/8`, dealt by tests/parts.json) and beside it the fast
-# corpus check. The last job reads every part's junit file and puts one verdict on the run as
+# corpus check, with `--elsewhere`: some hashes can't match on this Windows (docs/LESSONS.md), so
+# a differing case is named in a notice, and the job fails only if one can't be built, has no
+# record, is refused or lacks what it holds. The last job reads every part's junit file and puts one verdict on the run as
 # annotations, which anyone can read. The tests marked `timed` are left out: they fail on a busy
 # or a slow machine. There is no EverQuest install here, so the tests that need one skip, and the
 # verdict names them with the command that runs them.
@@ -100,9 +102,14 @@ jobs:
       - run: pip install -r requirements-dev.txt
 
       - name: The fast corpus
-        run: python scripts/equiv.py check --fast 2>&1 | Tee-Object -FilePath corpus.log
+        id: fast
+        run: python scripts/equiv.py check --fast --elsewhere 2>&1 | Tee-Object -FilePath corpus.log
 
       - name: Which cases differ
+        if: ${{ !cancelled() && steps.fast.outcome != 'skipped' }}
+        run: python scripts/ci_report.py differ corpus.log
+
+      - name: Why the corpus check failed
         if: failure()
         run: python scripts/ci_report.py log corpus.log "The corpus check failed"
 

@@ -5,6 +5,7 @@ is read from GitHub's public API. It reads the files ``pytest --junitxml`` wrote
 
     python scripts/ci_report.py <junit.xml>                     # one run
     python scripts/ci_report.py log <file> <title>              # a command that failed
+    python scripts/ci_report.py differ <file>       # the cases an ``equiv.py check`` log names
     python scripts/ci_report.py parts <folder> <n> [--suite <result>] [--corpus <result>]
 
 ``parts`` is the nightly run's verdict over ``<folder>/junit-1.xml`` to ``junit-<n>.xml``. It
@@ -77,6 +78,15 @@ def report(path: str) -> list:
     if failed:
         out.append(annotation("error", f"{len(failed)} failed", failed))
     return out
+
+
+def differ_notice(log: str) -> str | None:
+    """The cases an ``equiv.py check`` log says differ, as one notice, or None."""
+    names = [name for line in log.splitlines() if line.startswith("DIFFERENT: ")
+             for name in line.removeprefix("DIFFERENT: ").split(", ")]
+    if not names:
+        return None
+    return annotation("notice", f"{len(names)} corpus cases differ from their records", names)
 
 
 # -- The nightly run's verdict -------------------------------------------------
@@ -170,6 +180,11 @@ def main(argv: list[str]) -> int:
         file, title = argv[1:]
         text = Path(file).read_text(encoding="utf-8", errors="replace")
         print(annotation("error", title, [text[-LIMIT:]]))
+        return 0
+    if argv[:1] == ["differ"]:
+        notice = differ_notice(Path(argv[1]).read_text(encoding="utf-8", errors="replace"))
+        if notice:
+            print(notice)
         return 0
     if argv[:1] == ["parts"]:
         parser = argparse.ArgumentParser(prog="ci_report.py parts")

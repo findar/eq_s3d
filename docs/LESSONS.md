@@ -146,7 +146,8 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   Another Windows version has another C maths library too (`sin`, `cos`, `tan`, `exp`): the
   Server one GitHub runs parts 2 of the 38 fast cases, the same way every run. Most of that is
   the last digit of a float, which a hash of the spec or of a `.ter` shows and no mend removes.
-  `python scripts/equiv.py check` is exact on the home machine only. One part is a real tie:
+  `python scripts/equiv.py check` is exact on the home machine only; the night run there adds
+  `--elsewhere`, under which a differing hash fails nothing. One part is a real tie:
   `_lace` in `generators/shapes/boulder.py` picks among equal lacings of a boulder by the last
   digit of their sums. To try another library here, call `ctypes.CDLL("ucrtbase")._set_FMA3_enable(0)`
   before the imports: 14 of the 38 fast cases part (S-492 task 2, 2026-12-29).

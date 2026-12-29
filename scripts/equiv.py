@@ -8,6 +8,7 @@ change meant only to move code can prove it changed nothing. The plan is
     python scripts/equiv.py check --fast          # before every Move: commit
     python scripts/heavy.py run -- python scripts/equiv.py check     # the full list
     python scripts/equiv.py check city_small cave_rough              # some cases, alone
+    python scripts/equiv.py check --fast --elsewhere   # on a machine the records weren't made on
     python scripts/equiv.py list                  # the cases, their lists and why they are there
     python scripts/equiv.py record <case> ...     # record new cases (--force to overwrite)
     python scripts/equiv.py stable <case> ...     # build a candidate 3 times and compare
@@ -1272,16 +1273,23 @@ def _records(cases: Sequence[Case], work: Path, jobs: int = 1) -> Iterator[dict]
         yield from pool.imap(_run_named, todo, chunksize=1)
 
 
-def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) -> int:
+def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True,
+          elsewhere: bool = False) -> int:
     """Build each case and compare it with its record. 1 on any difference. The speed guard
-    is for a ``whole`` list: a case run alone also pays for loading what the others share."""
+    is for a ``whole`` list: a case run alone also pays for loading what the others share.
+
+    ``elsewhere`` is for a machine the records weren't made on, where some hashes can't match:
+    a difference is printed and counted as ever, but it is 1 only if a case can't be built,
+    has no record or has ``faults``."""
     if not cases:
         print("equiv: no cases to check", file=sys.stderr)
         return 2
     began = time.perf_counter()
-    bad, took, recorded = [], 0.0, 0.0
+    bad, broken, took, recorded = [], [], 0.0, 0.0
     for case, new in zip(cases, _records(cases, work, jobs)):
         old = load(case)
+        if "error" in new or old is None or new.get(FAULTS):
+            broken.append(case.name)
         if "error" in new:
             lines = [f"the build failed: {new['error']}"]
         elif old is None:
@@ -1312,7 +1320,9 @@ def check(cases: Sequence[Case], work: Path, jobs: int = 1, whole: bool = True) 
               "cause before going on (docs/REARCHITECTURE.md, \"Speed\").")
     if bad:
         print("DIFFERENT: " + ", ".join(bad))
-    return 1 if bad else 0
+    if elsewhere and broken:
+        print("BROKEN: " + ", ".join(broken))     # last, where a cut log still has it
+    return 1 if (broken if elsewhere else bad) else 0
 
 
 def record(cases: Sequence[Case], work: Path, force: bool = False) -> int:
@@ -1395,6 +1405,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("command", choices=("check", "record", "stable", "list"))
     ap.add_argument("cases", nargs="*", metavar="case", help="these cases only (default: all)")
     ap.add_argument("--fast", action="store_true", help="the fast list")
+    ap.add_argument("--elsewhere", action="store_true",
+                    help="check: a differing hash is printed but fails nothing")
     ap.add_argument("--jobs", type=int, default=1,
                     help=f"check: builds side by side, at most {MAX_JOBS}")
     ap.add_argument("--force", action="store_true", help="record: overwrite existing records")
@@ -1409,7 +1421,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return record(cases, work, args.force)
     if args.command == "stable":
         return stable(cases, work)
-    return check(cases, work, args.jobs, whole=not args.cases)
+    return check(cases, work, args.jobs, whole=not args.cases, elsewhere=args.elsewhere)
 
 
 if __name__ == "__main__":
