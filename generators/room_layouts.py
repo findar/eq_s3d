@@ -73,6 +73,7 @@ class Placed:
     pois: List[POI] = field(default_factory=list)
     dropped: List[str] = field(default_factory=list)
     bare_pillars: int = 0    # pillars a bare floor took (``_break_up``), the last of ``features``
+    left_rocks: List[Feature] = field(default_factory=list)    # boulders drawn, then left out
 
 
 def _in_rim(rim, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -1534,6 +1535,7 @@ def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: 
     the floor. Every other feature stays where it was drawn."""
     rocks = [i for i, f in enumerate(placed.features) if f.kind == BOULDER]
     placed.bare_pillars -= sum(i >= len(placed.features) - placed.bare_pillars for i in rocks)
+    placed.left_rocks = [placed.features[i] for i in rocks]
     _drop_features(placed, rocks)
     holes = [list(rim) for rim in lava]     # a Bridge slot is in the roof: no hole in the floor
     gone = []
@@ -2024,6 +2026,20 @@ def _add_rubble_material(spec, room) -> None:
                       description="rough cave rock wall")    # its words as a hewn room has them
 
 
+def _headroom_lift(spec, room, rocks: Sequence[Feature], body_height: float) -> float:
+    """A boulder left out of ``room`` may have stood it taller, as a pillar's stump. Without it
+    the room keeps its plain height, except where its raised floor would then leave less than
+    its race's headroom: there it keeps as much of the boulder's height as the headroom needs."""
+    from .semantics import pillar_lift
+    from .wall_styles import MIN_HEAD, MIN_HEAD_H
+    raised = max(room.outline.lift, default=0.0) if room.outline is not None and room.outline.lift else 0.0
+    short = max(MIN_HEAD_H * body_height, MIN_HEAD) + raised - room.height
+    if short <= 0:
+        return 0.0
+    with_rocks = replace(room, features=room.features + list(rocks))
+    return min(short, pillar_lift(spec, with_rocks, room.height))
+
+
 def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DENSITY,
                    extra_doors=None) -> None:
     """Stand each room's recipe in it, last, after its walls. Each room draws from its own
@@ -2092,6 +2108,8 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
             record["bare_pillars"] = placed.bare_pillars
         # Any pillar: the room stands taller, so the pillars hold up a roof (S-436-Req-1).
         lift = pillar_lift(spec, room, room.height)
+        if lift <= 0 and placed.left_rocks:
+            lift = _headroom_lift(spec, room, placed.left_rocks, height)
         if lift > 0:
             plain = room.height
             room.height = plain + lift

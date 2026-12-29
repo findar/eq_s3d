@@ -206,14 +206,15 @@ def test_what_stands_on_a_stage_stands_on_its_floor():
     a stage's corners crowd along a wandering wall, and lizardman seed 13's shrine altar stood
     through that wall, the gate finding an open seam at its foot (S-426). The wing layers
     (rules/topology/layers) changed that build; seed 1's room_5 is a shrine stage that spans
-    its walls the same way."""
+    its walls the same way. Seed 3's room_6 since S-505 task 7: seed 1's room_5 stands on raw
+    rock, where the platform is a mound."""
     import numpy as np
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.geometry import spans_walls
     spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race="lizardman",
-                                 verticality="moderate").validate(), seed=1)
-    room = next(r for r in spec.rooms if r.id == "room_5")
+                                 verticality="moderate").validate(), seed=3)
+    room = next(r for r in spec.rooms if r.id == "room_6")
     stage, altar = room.features[:2]
     assert spans_walls(stage, room) and altar.kind == "plinth"
     assert room.outline.contains(np.array(altar.plan)).all()

@@ -13,6 +13,7 @@ from hypothesis import given, settings, strategies as st
 from tests.pbt_helpers import scaled
 
 from analyzer.traverse import AgentModel, build_walk_surface, check_features, check_outline
+from generators import geometry
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, room_doors, step_plans
 from generators.mesh.features import _add_features
 from generators.outline import add_relief, draw_outline
@@ -156,8 +157,11 @@ def test_a_low_dais_needs_no_steps_and_walks():
     assert all(v.ok for v in _checks(_spec([low])))
 
 
-def test_the_gate_sees_a_dais_with_no_steps():
-    no_way = Feature(DAIS, A_DAIS.plan, height=8.0, steps_side="")
+def test_the_gate_sees_a_dais_with_no_steps(monkeypatch):
+    """A built platform with its steps left off. One with no steps side is a mound (S-505 task
+    7), so this one keeps its side and is given no step."""
+    monkeypatch.setattr(geometry, "dais_steps", lambda height: 0)
+    no_way = Feature(DAIS, A_DAIS.plan, height=8.0, steps_side="S")
     v = _checks(_spec([no_way]))[0]
     assert not v.ok and "can't be walked onto" in v.reason
 

@@ -160,8 +160,9 @@ BEFORE = {
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-493 task 8: a roof a hair over its passage's is set level with it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 7: and one keeps a left-out boulder's height, for the headroom over its floor.
     ('warren', 16, 2, ()):
-        "c2616eb42021376509ce00165b95445f01ebea486466c7c9b2491f6ff2f759b1",
+        "a9c36b7c80c471e2b11a4868be9b5ab363dec7c3237f858f2a6c5de285b585a3",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
