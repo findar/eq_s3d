@@ -346,6 +346,47 @@ def test_every_raised_side_reaches_its_wall_in_one_height(monkeypatch):
     assert [f for f in found if f[2]] == []
 
 
+def _drawn_stages(monkeypatch, seed):
+    """The built rooms of the 426.2 link's sarnak dungeon at ``seed`` whose dais line drew a
+    stage, each with whether its platform runs wall to wall. Rooms of raw rock are left out:
+    their platform is a mound (S-505)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import room_layouts as R
+    from generators.geometry import spans_walls
+    drawn, lay = set(), R._stage
+
+    def spy(grid, ask, axes=(), any_depth=False):
+        if any_depth:                       # asked so only where a built room's line drew one
+            drawn.add(grid.room.id)
+        return lay(grid, ask, axes, any_depth)
+    with monkeypatch.context() as patch:
+        patch.setattr(R, "_stage", spy)
+        spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race="sarnak",
+                                     layout="graph", verticality="moderate", decor="normal").validate(),
+                            seed=seed)
+    found = []
+    for room in spec.rooms:
+        if room.id in drawn:
+            found.append((room.id, [spans_walls(f, room) for f in room.features if f.kind == DAIS]))
+    return found
+
+
+def test_a_drawn_stage_is_found_past_a_walls_jog(monkeypatch):
+    """Sarnak seed 6's throne room: at the depth its share gives, every end's front meets a jog in
+    the wall, and it used to take an ordinary dais instead (S-426-Req-2)."""
+    assert _drawn_stages(monkeypatch, 6) == [("room_11", [True])]
+
+
+@pytest.mark.slow
+def test_every_drawn_stage_runs_wall_to_wall(monkeypatch):
+    """Over seeds 0-19 at the 426.2 link's settings (S-426-Req-2)."""
+    found = [(seed, room, spans) for seed in range(20)
+             for room, spans in _drawn_stages(monkeypatch, seed)]
+    assert len(found) >= 4
+    assert [f for f in found if f[2] != [True]] == []
+
+
 def test_a_room_drawn_a_dais_room_takes_its_dais():
     """A room the layout drew a dais room (and sized for one) puts it up: its line's chance was
     the draw, so it rolls no second time (S-427-Req-2); a room drawn none takes none."""

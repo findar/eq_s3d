@@ -739,6 +739,8 @@ STAGE_MIN_DEEP_H = 2.0
 STAGE_MOST = 0.4
 #: A stage's front runs at least this share of the room across: it reads as the room's end.
 STAGE_FRONT_MIN = 0.5
+#: Where a drawn stage's own depth holds none, the depths tried instead stand this far apart (u).
+STAGE_DEPTH_STEP = 4.0
 
 
 def _floor_ring(room) -> Optional[List[Tuple[float, float]]]:
@@ -811,16 +813,25 @@ def _fans(plan) -> bool:
                for a, b in zip(pts, pts[1:] + pts[:1]))
 
 
-def _stage(grid: RoomGrid, ask: Ask,
-           axes: Sequence[Tuple[float, float]] = ()) -> Optional[Feature]:
+def _other_depths(drawn: float, least: float, most: float) -> List[float]:
+    """The depths from ``least`` to ``most``, ``STAGE_DEPTH_STEP`` apart, nearest ``drawn``
+    first."""
+    steps = int(max(most - least, 0.0) // STAGE_DEPTH_STEP) + 1
+    return sorted((least + k * STAGE_DEPTH_STEP for k in range(steps)), key=lambda d: (abs(d - drawn), d))
+
+
+def _stage(grid: RoomGrid, ask: Ask, axes: Sequence[Tuple[float, float]] = (),
+           any_depth: bool = False) -> Optional[Feature]:
     """A stage (S-426-Req-2): a dais across the whole of one end of the room, wall to wall,
     its steps across its whole front, as a playhouse's. It is the room's own floor beyond a
     straight front, so it meets the walls however they run; it takes ``ask.share`` of the floor
     (at least ``STAGE_MIN_DEEP_H`` deep, at most ``STAGE_MOST`` of the room's length), at the
     end furthest from the doors that holds one: one piece, its front at least
     ``STAGE_FRONT_MIN`` of the room across, its steps on floor, no door's way, nothing placed,
-    no cut's way in and no lava on it or its steps, and the doors still joined. None when no
-    end holds one; a room with a basin set square in it (``axes``) takes none, as its dais
+    no cut's way in and no lava on it or its steps, and the doors still joined. ``any_depth``,
+    for a built room whose line drew this form: where no end holds one that deep (a wall's jog in the
+    way of its front), the ends are tried again at the other depths it may have, nearest first.
+    None when no end holds one; a room with a basin set square in it (``axes``) takes none, as its dais
     lines up on the basin instead."""
     if axes:
         return None
@@ -839,10 +850,17 @@ def _stage(grid: RoomGrid, ask: Ask,
         return float(min(abs(x - v) for v in door_x))
 
     floor_area = float(grid.floor.sum()) * CELL * CELL
-    for far in sorted("NSEW", key=lambda f: (-clearance(f), f)):
-        length = (grid.y1 - grid.y0) if far in "NS" else (grid.x1 - grid.x0)
-        across = (grid.x1 - grid.x0) if far in "NS" else (grid.y1 - grid.y0)
-        deep = max(STAGE_MIN_DEEP_H * grid.h, ask.share * floor_area / max(across, 1e-6))
+    least = STAGE_MIN_DEEP_H * grid.h
+    wide, tall = grid.x1 - grid.x0, grid.y1 - grid.y0
+    spans = {far: (tall, wide) if far in "NS" else (wide, tall) for far in "NSEW"}   # along, across
+    ends = sorted("NSEW", key=lambda f: (-clearance(f), f))
+    deeps = {far: max(least, ask.share * floor_area / max(spans[far][1], 1e-6)) for far in ends}
+    tries = [(far, deeps[far]) for far in ends]
+    if any_depth:
+        tries += [(far, d) for far in ends
+                  for d in _other_depths(deeps[far], least, STAGE_MOST * spans[far][0])]
+    for far, deep in tries:
+        length, across = spans[far]
         if deep > STAGE_MOST * length:
             continue
         piece = _end_piece(ring, far, deep)
@@ -1703,7 +1721,8 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
             feat, stage = None, False
             if not sides:
                 tried_stage = ask.stage > 0 and rng.random() < ask.stage
-                feat = _stage(grid, ask, axes) if tried_stage else None
+                # (In raw rock the platform is worn to a mound, so no depth gets it to the walls.)
+                feat = _stage(grid, ask, axes, any_depth=not natural) if tried_stage else None
                 stage = feat is not None
                 if feat is None:
                     feat = _dais(grid, ask, form, rng, axes)

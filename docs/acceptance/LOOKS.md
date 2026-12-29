@@ -229,9 +229,9 @@ The throne is our own model now, so the site shows it. The link asks for Decor n
 [P-5-339](../pillars/P-5-look-and-feel/OPEN.md#p-5-339)). Waiting on your look
 ([task 3](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/03-look.md)).
 
-**Hold off for now:** in the [23 December run](RESULTS-2026-12-23.md) seed 1's throne room had an ordinary dais and no stage.
-[Task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) brings the
-stage back and re-points the seed.
+**The stage is back:** in the [23 December run](RESULTS-2026-12-23.md) a throne room had an ordinary dais and no stage.
+[Task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/05-stage-back.md) fixed that: a
+jog in a wall no longer stops a room's stage. The link below stays on seed 3, which has its stage.
 
 #### What changed
 
