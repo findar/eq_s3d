@@ -19,6 +19,7 @@
 7. Task 6: `tier.py` takes the lock itself; `heavy.py run -- python scripts/tier.py <tier>` also works, but not with `--small`, and not from a `heavy.py` older than task 6, which would wait for itself. Each run's junit files are `output/tiers/<tier>.parallel.xml` and `.timed.xml`.
 8. Task 5: a random-draw test now draws from the constants of the whole product, so a change to any product constant can change the draws of every such test. A new failure after a product change may be an old fault; run its printed example on the commit before.
 9. Task 2: after a full run, `python scripts/tier.py parts` rewrites `tests/parts.json` from it. The nightly verdict counts a skip as wanting an install only if its message holds `EQ_PATH` or `RoF2 install`, so a new such skip must say one of them.
+10. Task 2 (2026-12-29): the corpus's exact hashes can't match across Windows versions (last digits, everywhere), so the night run needs a comparison that rounds; `tint_ice` alone is a tie, in `boulder.py`'s `_lace`, and its mend re-records builds.
 
 ## Follow-ups
 
