@@ -38,6 +38,7 @@ Task 3 merged in `bb65f66e` and `87ba719d`, task 11 in `08a3ee3b`, task 18 in `b
 19. **One function lays a step's front** (`lay_step_front`, task 15). Which stone a front begins with goes by how high it stands, with no random draw, so stones don't line up into coloured stripes. A platform's steps don't share the function and still all begin alike.
 20. `casing` in a theme's `[doorways]` list is a word, not a picture: the casing of the doorways of the wall the frame stands in. Anything that lists doorway pictures skips it (task 15).
 21. **A platform's cap stands upright over a short slant, a fifth of the cap** (the owner's pick, 2026-12-27, of four on a sheet; task 21), in a commit of its own (a91ff7bc) that can be taken back alone. A block of 7 or more corners may take 44 + 2 triangles a corner. A pillar's stone ends stop `joint_clear` (the texture sheet) short of the picture's joints. A platform's side against a wall goes straight up it and wears the floor's picture, so Decor doesn't read it as wall.
+22. **A stair's wall is laid level; a bridge's rail is not changed** (task 22). The body's course is a level rail's body height and its foot runs through the treads' inner corners. A sloped bridge rail keeps its leaning stones (12 faces each in the second blind look's temple and sanctum), and a level rail's coping is still squeezed about 8 to 1.
 
 ## Follow-ups
 
