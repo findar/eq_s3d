@@ -10,7 +10,7 @@
   },
   "seed": 2669
  },
- "seconds": 10.5,
+ "seconds": 10.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "0206169d3bedb265",
  "walk": {
@@ -61,7 +61,7 @@
    "decor_0055.lit": "7d071ce0369d17be",
    "decor_0000.lit": "4b178666f5c1a55e",
    "decor_0085.lit": "5a8ea412fb6821a9",
-   "ter_dungeon_warren.ter": "417550c5403f38c8",
+   "ter_dungeon_warren.ter": "4b900906da6c227d",
    "prop_fixture_727cad14f7.dds": "003813475a6d5524",
    "decor_0038.lit": "ca37b7163ef5412e",
    "decor_0092.lit": "8c20a2104f6bbc57",
@@ -197,9 +197,9 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "b6534bc76b5e9e7f",
    "decor_0072.lit": "88e7ac38adc487a9",
-   "(the archive)": "ae50b46d2597178e"
+   "(the archive)": "63825b9542cec383"
   },
-  "dungeon_warren.glb": "20c5305fd34f6dba",
+  "dungeon_warren.glb": "4a46963fe573cf59",
   "dungeon_warren.rooms.json": {
    "recipe": "99068e1315485a34",
    "rooms": "6145ba438b17286a",

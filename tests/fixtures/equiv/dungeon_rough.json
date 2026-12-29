@@ -32,7 +32,7 @@
    "version": "d4735e3a265e16ee"
   },
   "dungeon_rough.eqg": {
-   "ter_dungeon_rough.ter": "2f97b92b47cc05c8",
+   "ter_dungeon_rough.ter": "59af70208096f571",
    "cave_floor.dds": "892942ea71a2c38a",
    "dungeon_rough.zon": "34d1754a9455dabc",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
@@ -45,9 +45,9 @@
    "inside_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water.txt": "e3221fcf6b51c357",
    "ter_dungeon_rough.lit": "8b0788d2b6ca7bac",
-   "(the archive)": "e8cb00d9ec8d956d"
+   "(the archive)": "d432f4c8fe08703e"
   },
-  "dungeon_rough.glb": "7bddddebbf9eeae4",
+  "dungeon_rough.glb": "c15846b4a505ef2f",
   "dungeon_rough.rooms.json": {
    "recipe": "b91e603965161fcc",
    "rooms": "4f53cda18c2baa0c",
