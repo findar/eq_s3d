@@ -24,7 +24,7 @@ Expected merges into master: 3.
   - Card: [cards/03-pick-mouth.md](cards/03-pick-mouth.md)
   - Type: human · Size: S · Depends: 2
 
-- [ ] 4. The picked mouth
+- [x] 4. The picked mouth
   - Card: [cards/04-mouth.md](cards/04-mouth.md)
   - Type: agent · Size: M · Depends: 1, 3
   - Held: allowed by the lead: `generators/geometry.py` (`room_mouths`, `mouth_strips`), `generators/mesh/rooms.py` and `generators/mesh/passage/`

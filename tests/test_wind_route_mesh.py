@@ -15,6 +15,7 @@ from core.ter import FLAG_PASSABLE
 from generators.geometry import (MAX_SEG_RISE, MeshBuilder, _corridor_openings, _ensure_materials, drop_end,
                                  room_mouths)
 from generators.layout import ENTRY_MAX
+from generators.mesh.passage import mouth as cave_mouth
 from generators.routing import strip_corners
 
 #: (theme, seed, rooms, verticality): 10 cave and 5 warren graph builds, 8-30 rooms, each verticality.
@@ -52,7 +53,13 @@ def _floor_tris(spec, cor):
     return out
 
 
+#: These checks are of a passage that reaches its door's plane, as one without a cave's mouth does
+#: (S-505-Req-2; a new mouth is tested in test_rock_mouths.py).
+NO_CAVE_MOUTH = patch.object(cave_mouth, "plan_mouth", lambda *args, **kwargs: None)
+
+
 @pytest.mark.parametrize("case", BUILDS, ids=IDS)
+@NO_CAVE_MOUTH
 def test_path_strip_pieces_and_ends(case):
     """Every path corridor's floor is one strip: no piece rises more than MAX_SEG_RISE, its
     ends are the straight route's square doorway ends at the rooms' heights, and nothing of it

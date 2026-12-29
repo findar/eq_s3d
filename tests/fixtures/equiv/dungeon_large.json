@@ -10,16 +10,16 @@
   },
   "seed": 2
  },
- "seconds": 21.4,
+ "seconds": 21.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "4394a25edb9c0fa6",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "40/40",
-  "faces": "14202/14245/46172",
+  "faces": "14553/14614/46747",
   "failed": [],
-  "detail": "946695d0b80f9773"
+  "detail": "f5fd7222371b0cee"
  },
  "format": {
   "passed": true,
@@ -35,22 +35,22 @@
    "warren_wall.dds": "9c04e81ad0cb6400",
    "warren_floor.dds": "04ff9f9367656b8d",
    "inside_warren_wall.dds": "f1a9055983d7a3ee",
-   "ter_dungeon_large.lit": "23756baeaf6e7ba8",
+   "ter_dungeon_large.lit": "8853c3810c0531ec",
    "liquid_bog_mud.dds": "c70b6423df1343dc",
    "inside_warren_ceiling.dds": "b898fb890c6511a4",
    "obj_eqsdoor_084.mod": "53fb8745465d9c7f",
    "warren_ceiling.dds": "f4fc72765a5061df",
    "liquid_bog_mud.txt": "eb1f0694ac456a59",
-   "ter_dungeon_large.ter": "528b743e128fd8e3",
+   "ter_dungeon_large.ter": "5315147a6d2aeb3e",
    "liquid_bog_mud_f01.dds": "f9891943c7d61303",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "liquid_bog_mud_f02.dds": "970248f2d7813072",
    "eqs_door_warren.dds": "4df92090323f663d",
    "dungeon_large.zon": "1d2ec51aac7a9b65",
    "liquid_bog_mud_f03.dds": "41b5f630dd0bd868",
-   "(the archive)": "d62afaaf4b40d0dd"
+   "(the archive)": "968e0418d781765e"
   },
-  "dungeon_large.glb": "56f13ea2a6cd17cb",
+  "dungeon_large.glb": "f887aff9a35773b9",
   "dungeon_large.rooms.json": {
    "recipe": "d44b2d4cc1774de3",
    "rooms": "4f53cda18c2baa0c",
@@ -90,14 +90,14 @@
   "dungeon_large.zone.json": {
    "name": "2cae3a15e7593232",
    "bounds": "d4b335a862e589e5",
-   "metrics": "a3784bf666cb9b9c",
+   "metrics": "9c53a2ca48e17aa1",
    "lights": "609845ccd82e9aae",
    "regions": "1a97cc289461a1df",
    "rooms": "0dfcd1ca5a0eecbc",
    "gates": "f856ea82212f90eb",
    "content": "31fe2bdd376a0a8a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "4473916b58d652f8",
+   "textures": "2e4fc5b8e3acd2ed",
    "sockets": "a56131c029b62f44",
    "seeds": "cf27a48561229170",
    "layout": "ef53e9716dd02257"

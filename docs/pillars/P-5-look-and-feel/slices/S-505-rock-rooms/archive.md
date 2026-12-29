@@ -8,6 +8,9 @@
 2. Task 1: only the room's shape, floor and roof go by `hewn` (`wall_styles.geometry_style`); its corridors and transitions still go by the finish it drew.
 3. The mouth is **d with the room's light** (picked 2026-12-27 from eight): open to the roof, one side flared, the room's rock and light 6 to 8 u in. In the trial it was the nearest to the real ones, at about 5% more triangles. Where there is no wall for the flare, the same without it.
 4. Pits, pools and cracks stay straight-sided (2026-12-29): a player has to get out of them, and the classic game's water is cut the same way. A platform in bare rock is a swell of the floor, or nothing where that can't stand; no boulders there, as none show in the real ones.
+5. Task 4: `mouth.plan_mouth` says a cave mouth's shape (`geometry.room_mouths` gives it as a `RockMouth`); code that
+   wants a passage reaching the door's plane meets it only where no mouth is taken. The long flare is held near 6 u
+   by the outline's door collar; `outline.py` is unchanged.
 
 ## Follow-ups
 
