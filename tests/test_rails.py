@@ -8,6 +8,7 @@ import pytest
 
 import analyzer.traverse as T
 import generators.geometry as geometry
+import generators.mesh.bridges as rails
 import generators.shapes.stairs as stairs
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
@@ -200,6 +201,49 @@ def test_a_stairwells_rail(ground, monkeypatch):
     assert not _open_edges(built.tris[rail])
     _pictured_along(built, rail, material)
     _no_one_stands_on(built, rail)
+
+
+def _stair_walls(spec, monkeypatch):
+    """The triangles of the low walls beside ``spec``'s stairs: their corners and their uvs, and
+    which of them stand upright."""
+    walls = []
+    add_rail = rails._add_rail
+
+    def watch(mb, line, h, look):
+        first = len(mb.polygons)
+        add_rail(mb, line, h, look)
+        heights = [z for _a, _b, za, zb in line.floors for z in (za, zb)]
+        if not look[1] and not line.outward and max(heights) - min(heights) > 1e-6:
+            walls.append((look[0], mb.polygons[first:]))
+
+    monkeypatch.setattr(rails, "_add_rail", watch)
+    mb = build_mesh(spec)
+    # A later pass may take polygons out, so a wall's faces are known by themselves, not by place.
+    mine = {id(p) for material, faces in walls for p in faces if p.material == material}
+    faces = [p for p in mb.polygons if id(p) in mine]
+    corners = [[mb.vertices[i] for i in (p.v1, p.v2, p.v3)] for p in faces]
+    tris = np.array([[(v.x, v.y, v.z) for v in face] for face in corners])
+    uvs = np.array([[(v.u, v.v) for v in face] for face in corners])
+    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    upright = np.abs(normals[:, 2]) < 0.5 * np.linalg.norm(normals, axis=1)
+    return tris, uvs, upright
+
+
+@pytest.mark.parametrize("theme, seed", [("temple", 1443010777), ("corrupted_sanctum", 2)])
+def test_the_stones_of_a_stairs_wall_neither_lean_nor_squeeze(theme, seed, monkeypatch):
+    """On every upright face the picture's two directions stay near square and near one scale
+    (P-5-425), and each wall is closed. The temple is the second blind look's."""
+    tris, uvs, upright = _stair_walls(_dungeon(theme, seed), monkeypatch)
+    assert upright.any()
+    assert not _open_edges(tris)
+    edges = tris[upright][:, 1:] - tris[upright][:, :1]
+    steps = uvs[upright][:, 1:] - uvs[upright][:, :1]
+    across, down = np.moveaxis(np.linalg.solve(steps, edges), 1, 0)     # u to a repeat
+    long_u, long_v = np.linalg.norm(across, axis=1), np.linalg.norm(down, axis=1)
+    angle = np.degrees(np.arccos(np.abs((across * down).sum(axis=1)) / long_u / long_v))
+    assert angle.min() >= 75, angle.min()
+    ratio = np.maximum(long_u, long_v) / np.minimum(long_u, long_v)
+    assert ratio.max() <= 1.5, ratio.max()
 
 
 def test_a_zone_that_names_no_rail_material_wears_its_walls():
