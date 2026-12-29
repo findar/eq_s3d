@@ -2029,15 +2029,16 @@ def _add_rubble_material(spec, room) -> None:
 def _headroom_lift(spec, room, rocks: Sequence[Feature], body_height: float) -> float:
     """A boulder left out of ``room`` may have stood it taller, as a pillar's stump. Without it
     the room keeps its plain height, except where its raised floor would then leave less than
-    its race's headroom: there it keeps as much of the boulder's height as the headroom needs."""
-    from .semantics import pillar_lift
+    its race's headroom: there it keeps as much of the boulder's height as the headroom needs,
+    and no less than a roof's step, so no hair of wall shows over a passage (S-493-Req-8)."""
+    from .semantics import ROOF_STEP_LEAST, pillar_lift
     from .wall_styles import MIN_HEAD, MIN_HEAD_H
     raised = max(room.outline.lift, default=0.0) if room.outline is not None and room.outline.lift else 0.0
     short = max(MIN_HEAD_H * body_height, MIN_HEAD) + raised - room.height
     if short <= 0:
         return 0.0
     with_rocks = replace(room, features=room.features + list(rocks))
-    return min(short, pillar_lift(spec, with_rocks, room.height))
+    return min(max(short, ROOF_STEP_LEAST), pillar_lift(spec, with_rocks, room.height))
 
 
 def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DENSITY,

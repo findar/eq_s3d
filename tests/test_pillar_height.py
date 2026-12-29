@@ -142,10 +142,11 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                     lifted.append((key, room.height, seed, room.id))
             elif "pillar_lift" in rec:
                 # A boulder left out of a raw rock room (S-505 task 7): the room keeps only as
-                # much of its height as the headroom over its raised floor needs.
+                # much of its height as the headroom over its raised floor needs, or a roof's step.
                 assert resolve(room.wall_material).family in NATURAL, (seed, room.id)
                 head = max(MIN_HEAD_H * semantics.body_height(key[0]), MIN_HEAD) + max(room.outline.lift)
-                assert base < room.height <= head + 1e-6, (seed, room.id, room.height, base)
+                most = max(head, base + semantics.ROOF_STEP_LEAST)
+                assert base < room.height <= most + 1e-6, (seed, room.id, room.height, base)
             # Nor is a climax a plain peer: its type's ceiling (1.3 to 1.6, a throne's or
             # inner sanctum's 1.5) stands it at the top of the band as a dais room's draw does.
             elif not rec.get("dais_room") and room.role != "climax":
