@@ -30,20 +30,21 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/geometry.py` (`room_mouths`, `mouth_strips`), `generators/mesh/rooms.py` and `generators/mesh/passage/`
   - Owns: those, `generators/outline.py` (the collar round a door), `tests/test_rock_mouths.py` (new); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
-- [ ] 5. Pits, steps and boulders to pick from
+- [x] 5. Pits, steps and boulders to pick from
   - Card: [cards/05-floor-sheet.md](cards/05-floor-sheet.md)
   - Type: agent · Size: M · Depends: 1
   - Held: allowed by the lead: `generators/room_features.py`, `generators/mesh/pits.py`, `generators/mesh/liquids.py`, `generators/shapes/boulder.py`, on a trial branch that is not merged
   - Owns: a trial branch; nothing on master
 
-- [ ] 6. Pick them
+- [x] 6. Pick them
   - Card: [cards/06-pick-floor.md](cards/06-pick-floor.md)
   - Type: human · Size: S · Depends: 5
 
-- [ ] 7. The picked pits, steps and boulders
+- [ ] 7. Mounds for platforms, no boulders
   - Card: [cards/07-floor.md](cards/07-floor.md)
-  - Type: agent · Size: M · Depends: 4, 6
-  - Waits: the lead finishes the card once they are picked
+  - Type: agent · Size: M · Depends: 6
+  - Held: allowed by the lead: `generators/room_features.py`, `generators/room_layouts.py`, `generators/shapes/` (a new file, `boulder.py`), `generators/mesh/features.py`
+  - Owns: those, `rules/rooms/layouts.toml`, `analyzer/traverse.py` and `generators/decor/placement.py` (where they read a platform), `tests/test_rock_floors.py` (new); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
 - [ ] 8. The third blind look, and the close
   - Card: [cards/08-close.md](cards/08-close.md)
