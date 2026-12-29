@@ -46,8 +46,14 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/room_features.py`, `generators/room_layouts.py`, `generators/shapes/` (a new file, `boulder.py`), `generators/mesh/features.py`
   - Owns: those, `rules/rooms/layouts.toml`, `analyzer/traverse.py` and `generators/decor/placement.py` (where they read a platform), `tests/test_rock_floors.py` (new); the corpus, the room recordings and pins, re-recorded, and tests that hold the old shape
 
+- [ ] 9. The new mouths hold in every dungeon
+  - Card: [cards/09-mouth-faults.md](cards/09-mouth-faults.md)
+  - Type: agent · Size: M · Depends: 4
+  - Held: allowed by the lead: the files of task 4
+  - Owns: `generators/mesh/passage/`, `generators/mesh/rooms.py`, `generators/geometry.py` (the mouths), `tests/test_rock_mouths.py`; the corpus, the room recordings and pins, re-recorded
+
 - [ ] 8. The third blind look, and the close
   - Card: [cards/08-close.md](cards/08-close.md)
-  - Type: agent · Size: M · Depends: 1, 4, 7
+  - Type: agent · Size: M · Depends: 1, 4, 7, 9
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/
   - Where: MAIN checkout
