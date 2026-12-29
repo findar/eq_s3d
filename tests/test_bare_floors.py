@@ -1,6 +1,7 @@
 """No large room of a dungeon stands as one empty box: a floor still bare after its recipe is broken up
 by pillars and fallen rocks (``room_layouts._break_up``). A room of raw rock has no fallen rock
-(S-505 task 7), so the width is held only in rooms of laid walls. And what stands in a room hides no doorway,
+(S-505 task 7), so the width is held only in rooms of laid walls: 16 of the 102 raw rock rooms of
+the twelve themes at seed 1 are over it. And what stands in a room hides no doorway,
 and a pillar in raw rock is no square box. Plans only, about 2 s each."""
 
 from dataclasses import asdict
