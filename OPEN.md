@@ -175,6 +175,7 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-423](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-423) | Small faults at doors and their frames | parked (low value) | [the look for faults, 2026-12-26](docs/acceptance/RESULTS-2026-12-26-faults.md) |
 | [P-5-424](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-424) | Rare faults of drawn bones and clovers | parked (low value) | the full run of 2026-12-27 |
 | [P-5-425](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-425) | The wall beside a stair is laid askew | in flight ([step 497 task 22](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | [the second blind look, 2026-12-27](docs/acceptance/RESULTS-2026-12-27-blind.md) |
+| [P-5-426](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-426) | About 1 pinned seed in 55 gives an error, not a dungeon | open | [step 505 task 1](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) |
 
 ### P-6 Iterative feedback
 
