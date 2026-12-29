@@ -23,6 +23,7 @@ from scipy.ndimage import binary_dilation, distance_transform_edt, label
 from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
                             CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
+from .shapes import mound
 from .textures.recipes import NATURAL, resolve as resolve_recipe
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
@@ -1420,6 +1421,149 @@ def _break_up(grid: RoomGrid, form: str, rng: random.Random, placed: Placed, roc
     return out
 
 
+# ---------------------------------------------------------------------------
+# A room of raw rock, earth or ice (S-505-Req-3): no boulders, and a swell of the floor
+# (``shapes.mound``) where a built room has a platform
+# ---------------------------------------------------------------------------
+
+#: A mound's flat top is its platform drawn in to this share of itself, and out again round
+#: what stands on it, with this much room about each of its corners and POIs.
+MOUND_TOP = 0.55
+MOUND_MARGIN = 1.5
+#: A mound's foot stays this far off a doorway, and this far off a block, a cut or a pool; its
+#: top stays as far off a pillar.
+MOUND_OFF_DOOR = 4.0
+MOUND_OFF_SOLID = 1.0
+#: What the record says of a platform whose room holds no whole mound.
+NO_MOUND = "dais: no whole mound"
+
+
+def _drop_features(placed: Placed, gone: Sequence[int]) -> None:
+    """Take the features numbered ``gone`` out, and number the POIs' features again."""
+    for poi in placed.pois:
+        if poi.feature is not None:
+            poi.feature = None if poi.feature in gone else poi.feature - sum(i < poi.feature for i in gone)
+    placed.features = [f for i, f in enumerate(placed.features) if i not in gone]
+
+
+def _stands_on_dais(feat: Feature, dais: Feature) -> bool:
+    """Whether the solid ``feat`` stands on the platform ``dais``."""
+    if feat.kind in CUT_KINDS or feat.kind == DAIS or feat.height <= dais.height:
+        return False
+    return bool(_inside_plan(dais.plan, *np.array(feat.plan).mean(axis=0)))
+
+
+def _inside_plan(plan, x: float, y: float) -> bool:
+    """Whether (x, y) lies inside the outline ``plan``."""
+    inside = False
+    for (ax, ay), (bx, by) in zip(plan, list(plan[1:]) + list(plan[:1])):
+        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
+            inside = not inside
+    return inside
+
+
+def _door_lines(room, doors: Sequence) -> List[List[Tuple[float, float]]]:
+    """Each door ``(side, c0, c1)`` as the two ends of its line in plan."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return [[(c0, y1 if side == "N" else y0), (c1, y1 if side == "N" else y0)] if side in "NS"
+            else [(x1 if side == "E" else x0, c0), (x1 if side == "E" else x0, c1)]
+            for side, c0, c1 in doors]
+
+
+def _cells_in(grid: RoomGrid, plan) -> np.ndarray:
+    """The grid's cells whose middles lie inside the outline ``plan``, convex or not."""
+    inside = np.zeros(grid.gx.shape, bool)
+    for (ax, ay), (bx, by) in zip(plan, list(plan[1:]) + list(plan[:1])):
+        if ay != by:
+            inside ^= ((ay > grid.gy) != (by > grid.gy)) & (grid.gx < ax + (grid.gy - ay) * (bx - ax) / (by - ay))
+    return inside
+
+
+def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence) -> bool:
+    """With the floor under a mound (``ground``) and the ``solids`` both left out, are the doors
+    still joined, and no floor behind either cut off? A mound could be walked over, but the walk
+    reads the floor under it as taken. Read as the walk gate reads floor (``RoomGrid._loose``)."""
+    taken = _cells_in(grid, ground)
+    for plan in solids:
+        taken |= _cells_in(grid, plan)
+    loose = grid._loose(taken)
+    labels, count = label(loose)
+    doors = {int(labels[cell]) for cell in grid.door_cells} - {0}
+    sizes = np.bincount(labels[loose & ~grid.cut_loose], minlength=count + 1)
+    return len(doors) <= 1 and not any(sizes[k] * CELL * CELL >= LOOSE_POCKET
+                                       for k in range(1, count + 1) if k not in doors)
+
+
+def _mound_top(grid: RoomGrid, placed: Placed, dais: Feature, doors: Sequence, holes: Sequence
+               ) -> Optional[List[Tuple[float, float]]]:
+    """The flat top of the mound that takes the platform ``dais``'s place, or None where none
+    stands whole: its top on the floor, its foot clear of every doorway, of ``holes`` (the
+    pools' rims), of every cut and of every block that isn't on it, and
+    no floor shut off behind it. A pillar may rise out of its slope, as out of any floor, but
+    not out of its top."""
+    room = grid.room
+    on = [f for f in placed.features if _stands_on_dais(f, dais)]
+    standing = [p for p in placed.pois if _on_dais(p, dais, room.floor_z)]
+    m = MOUND_MARGIN
+    points = [(q[0] + dx, q[1] + dy) for q in [c for f in on for c in f.plan] + [(p.x, p.y) for p in standing]
+              for dx, dy in ((-m, -m), (m, -m), (m, m), (-m, m))]
+    top = mound.top_of(dais.plan, MOUND_TOP, points)
+    if top is None or not mound.top_in_room(room, top):
+        return None
+    ground = mound.foot(room, top, dais.height)
+    if not all(mound.clear_of(ground, line, MOUND_OFF_DOOR) for line in _door_lines(room, doors)):
+        return None
+    pillars = [f.plan for f in placed.features if f.kind == PILLAR]
+    others = [f.plan for f in placed.features if f.kind not in (DAIS, PILLAR) and f not in on]
+    if not all(mound.clear_of(ground, plan, MOUND_OFF_SOLID) for plan in [*others, *holes]):
+        return None
+    if not all(mound.clear_of(top, plan, MOUND_OFF_SOLID) for plan in pillars):
+        return None
+    return top if _leaves_no_pocket(grid, ground, [*others, *pillars]) else None
+
+
+def _on_dais(poi: POI, dais: Feature, floor_z: float) -> bool:
+    """Whether ``poi`` is on the platform's top."""
+    return abs(poi.z - floor_z - dais.height) < 0.01 and _inside_plan(dais.plan, poi.x, poi.y)
+
+
+def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Sequence,
+                  body_height: float) -> None:
+    """In a room of raw rock, earth or ice: leave out every boulder, and make each platform a
+    mound, or nothing where no mound stands whole. What stood on a platform left out stands on
+    the floor. Every other feature stays where it was drawn."""
+    rocks = [i for i, f in enumerate(placed.features) if f.kind == BOULDER]
+    placed.bare_pillars -= sum(i >= len(placed.features) - placed.bare_pillars for i in rocks)
+    _drop_features(placed, rocks)
+    holes = [list(rim) for rim in lava]     # a Bridge slot is in the roof: no hole in the floor
+    gone = []
+    for i, dais in enumerate(placed.features):
+        if dais.kind != DAIS:
+            continue
+        top = _mound_top(RoomGrid(room, doors, slots, body_height, lava), placed, dais, doors, holes)
+        if top is not None:
+            dais.plan, dais.steps_side = top, ""
+            continue
+        for f in placed.features:
+            if _stands_on_dais(f, dais):
+                f.height = round(_local_lift(room, f.plan) + f.height - dais.height, 3)
+        for poi in placed.pois:
+            if _on_dais(poi, dais, room.floor_z):
+                poi.z = room.floor_z + _lift_at(room, poi.x, poi.y)
+        gone.append(i)
+        placed.dropped.append(NO_MOUND)
+    _drop_features(placed, gone)
+
+
+def _rest_on_mounds(room) -> None:
+    """Stand each POI of ``room`` on the mound under it, where one rises over its height."""
+    for feat in room.features:
+        if feat.kind == DAIS and not feat.steps_side:
+            for poi in room.pois:
+                over = mound.height_at(room, feat.plan, feat.height, poi.x, poi.y)
+                poi.z = max(poi.z, room.floor_z + over)
+
+
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
           form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
           cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = (),
@@ -1440,7 +1584,9 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     S-502-Req-1); ``natural``: whether the room's wall is raw rock, earth or ice, which makes
     every pillar an uneven column whatever ``form`` the room drew (S-502-Req-6); ``rocks``:
     whether a rough room's bare floor may take fallen rocks. No pillar, block or boulder stands
-    ahead of a doorway (``RoomGrid.hides_a_door``), but for what stands on a dais."""
+    ahead of a doorway (``RoomGrid.hides_a_door``), but for what stands on a dais. A
+    ``natural`` room ends with no boulder and its platforms worn to mounds
+    (``_wear_to_rock``), every line having drawn as it does elsewhere."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
@@ -1612,6 +1758,8 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
         more = _break_up(grid, column, bare_rng, out, rocks)
         out.features += more
         out.bare_pillars = len(more)
+    if natural:
+        _wear_to_rock(room, out, doors, slots, lava, body_height)
     return out
 
 
@@ -1932,6 +2080,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
             poi = _floor_poi(grid, purpose, room.features)
             if poi is not None:
                 room.pois.append(poi)
+        _rest_on_mounds(room)
         kinds = {f.kind for f in room.features}
         room.prop_hints = [h for h in room.prop_hints
                            if not any(w in h for k in kinds for w in STRUCTURAL.get(k, ()))]

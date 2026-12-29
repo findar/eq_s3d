@@ -211,10 +211,11 @@ GOLDENS = {
     # builds flush, as with no tag.
     # Recorded with S-504/3 (dungeon lamps at half colour).
     # Recorded with step 497 task 20: the spec names what its passages' frames are made of.
+    # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-               "7f732f5c88d3abd7bd813d1aaadc44af2f6f1fa350858074894710f2bd77f03c"),
+               "35b7c9265619b457acbbbb6cdf9c41ba9dada8f18a4a5e58edd485192ff5bcdf"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
