@@ -13,7 +13,12 @@ finish = [4, 6]          # rooms that draw this finish take this style
 complex = "facet"
 floor_relief_h = [0.0, 0.8]   # stock raises a broad part of 0.15-0.65 of its rooms, up to 4.9 u (S-404)
 ceiling_spread = [0.2, 0.5]
-relief_scale_h = 12.0     # stock hewn ceilings are large flat stretches and a few falls
+relief_scale_h = 12.0     # how far apart a floor's rises are
+# Stock hewn ceilings are large flat stretches and a few falls, and every room's comes down
+# somewhere: by share of a room's points, the roof stays up over the first and hangs at its
+# full drawn fall past the second, one slope between (S-505-Req-1).
+roof_levels = [0.35, 0.55]
+roof_scale_h = 22.0       # how far apart the falls are: wide, so the slopes are large
 corridor_break = 0.05
 
 [shapes]

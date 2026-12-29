@@ -18,9 +18,9 @@
   },
   "seed": 1877
  },
- "seconds": 10.5,
+ "seconds": 12.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "83a2f44256382ab1",
+ "planned": "e981d2f4c8d0e301",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -36,7 +36,7 @@
  "warnings": [],
  "files": {
   "districts_breach.attach.json": {
-   "attachments": "1eb04785a01d3ae6",
+   "attachments": "dd0abade7b722bbd",
    "version": "d4735e3a265e16ee"
   },
   "districts_breach.eqg": {
@@ -44,7 +44,7 @@
    "liquid_dark_water_fall_f06.dds": "23b7f367eeb093e1",
    "liquid_dark_water_fall_f07.dds": "24e8f25da2b66be5",
    "temple_rock_ceiling.dds": "1b758258160f69ed",
-   "ter_districts_breach.lit": "e77b99b9a28e4938",
+   "ter_districts_breach.lit": "1159a1693a035eed",
    "liquid_dark_water_fall_f10.dds": "9976231ac5fe1fcc",
    "liquid_dark_water_fall_f05.dds": "a5362c3f993c255a",
    "liquid_dark_water_fall_f12.dds": "783fee1d4af414b6",
@@ -86,10 +86,10 @@
    "temple_rock_floor.dds": "1b758258160f69ed",
    "inside_cave_abandoned_wall.dds": "631605d89fa58758",
    "inside_cave_abandoned_ceiling.dds": "631605d89fa58758",
-   "ter_districts_breach.ter": "661f429edebc6223",
-   "(the archive)": "3e36637b1986163d"
+   "ter_districts_breach.ter": "6f83fad8f8d56708",
+   "(the archive)": "78acd6fe308d4161"
   },
-  "districts_breach.glb": "b503a0d3af596b87",
+  "districts_breach.glb": "a13bc7439e8a798e",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -106,7 +106,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "dc537ca2febf135d",
    "materials": "8ca1c445097b2e85",
-   "rooms": "a96d1cdb56808fa2",
+   "rooms": "1d2b2dd61b8ebfea",
    "corridors": "a66ef368469918b7",
    "lights": "97cc3fdc513f6068",
    "regions": "cb099af600a7e56e",
@@ -130,14 +130,14 @@
   "districts_breach.zone.json": {
    "name": "90a34129c7a94320",
    "bounds": "fe35763c19054a5c",
-   "metrics": "3fffefb23658d245",
+   "metrics": "43322659cbd171fc",
    "lights": "efc63c27f90ed9c5",
    "regions": "727cb6edc12562cc",
    "rooms": "a76fff8c31b4171e",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1fc614fdc8053b57",
+   "textures": "d9a523be7bd4dfde",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

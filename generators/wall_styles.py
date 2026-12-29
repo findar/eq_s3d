@@ -96,6 +96,8 @@ class WallStyle:
     tune: Mapping[str, Tuple[float, float]] = field(default_factory=dict)   # scale at the band's ends
     tunnel: Optional[TunnelRules] = None    # how its corridors wind; None keeps them straight
     relief: Optional[WallRelief] = None     # how its natural walls lean in; None keeps them upright
+    roof_levels: Optional[Band] = None      # the shares of a room's roof that stay up and hang full
+    roof_scale_h: Optional[float] = None    # how far apart its roof's falls are; None: relief_scale_h
 
     def at_finish(self, value: int) -> "WallStyle":
         """This style at one value of its band: ``tune`` scales its numbers, by the first
@@ -162,7 +164,8 @@ class WallStyle:
                        scale=(self.relief_scale_h if relief_scale_h is None else relief_scale_h) * body_height,
                        rng=rng, dome=dome * room_height, lean=lean,
                        keep=ceiling_keeps(box, doors, slots) if lean is not None or race_roof else (),
-                       race_roof=race_roof)
+                       race_roof=race_roof, roof_levels=self.roof_levels,
+                       roof_scale=None if self.roof_scale_h is None else self.roof_scale_h * body_height)
         return outline
 
 
@@ -288,7 +291,8 @@ def load_style(path: Union[str, Path]) -> WallStyle:
              required=("style", "shapes", "look"))
     st = chk.table(data.get("style", {}), "top level", "style", "[style] with name, complex") or {}
     chk.keys(st, "style", ("name", "description", "complex", "cell_size_h", "wobble_h", "fill",
-                           "floor_relief_h", "ceiling_spread", "corridor_break", "relief_scale_h", FINISH),
+                           "floor_relief_h", "ceiling_spread", "corridor_break", "relief_scale_h", "roof_levels",
+                           "roof_scale_h", FINISH),
              required=("name", "description", "complex", "floor_relief_h", "ceiling_spread",
                        "corridor_break", FINISH))
     name = chk.text(st, "name", "style", required=False)
@@ -312,6 +316,8 @@ def load_style(path: Union[str, Path]) -> WallStyle:
     spread = _band(chk, st, "ceiling_spread", "style", 0.0, 0.75)
     broken = _number(chk, st, "corridor_break", "style", 0.0, 0.3)
     relief_scale = _number(chk, st, "relief_scale_h", "style", 1.0, 40.0, default=5.0)
+    levels = _band(chk, st, "roof_levels", "style", 0.0, 1.0) if "roof_levels" in st else None
+    roof_scale = _number(chk, st, "roof_scale_h", "style", 1.0, 40.0) if "roof_scale_h" in st else None
     band = _band(chk, st, FINISH, "style", 0, 10)
     tune = {}
     raw_tune = chk.table(data.get("tune", {}), "top level", "tune", "{ wobble_h = [1.3, 0.7] }") or {}
@@ -332,7 +338,8 @@ def load_style(path: Union[str, Path]) -> WallStyle:
     lean_in = _relief(chk, data["relief"]) if "relief" in data else None
     chk.raise_if_failed()
     return WallStyle(name, desc, complex_, cell, wobble, fill, relief, spread, broken, shapes, dict(lk),
-                     relief_scale, (int(band[0]), int(band[1])), tune, tunnel, lean_in)
+                     relief_scale, (int(band[0]), int(band[1])), tune, tunnel, lean_in,
+                     levels, roof_scale)
 
 
 def load_styles(folder: Union[str, Path] = WALLS_DIR) -> Dict[str, WallStyle]:

@@ -3624,20 +3624,24 @@ def ceiling_keeps(box: Rect, doors: Sequence[Door], slots: Sequence[Rect]) -> Li
 RACE_FLAT = 0.4
 
 
-def _race_fall(pts: np.ndarray, scale: float, seed: int) -> np.ndarray:
-    """A race's varied roof's fall, 0 to 1 (S-406 task 6): the noise ``_noise_01`` draws,
-    spread over the room's own range, full height under its ``RACE_FLAT`` share. The plain
-    noise lays about half a small room flat and leaves little to fall."""
+def _spread_fall(pts: np.ndarray, scale: float, seed: int, level: float, full: float = 1.0) -> np.ndarray:
+    """A roof's fall over each point, 0 to 1, from the noise spread over the room's own range,
+    so every room's roof comes down however little the noise moves across it (the plain
+    ``_noise_01`` can lay a whole small room level). ``level`` and ``full`` are shares of the
+    room's points: the noise's lowest ``level`` stay at full height, those above its ``full``
+    share hang at the whole fall (1: only the highest), and one slope joins the two."""
     z = np.zeros(len(pts), dtype=np.float32)
     n = _value_noise_3d(pts[:, 0] / scale, pts[:, 1] / scale, z, seed).astype(np.float64)
-    low = float(np.quantile(n, RACE_FLAT))
-    return np.clip((n - low) / max(float(n.max()) - low, 1e-6), 0.0, 1.0)
+    low = float(np.quantile(n, level))
+    high = float(np.quantile(n, full))
+    return np.clip((n - low) / max(high - low, 1e-6), 0.0, 1.0)
 
 
 def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall: float,
                min_head: float, scale: float, rng: random.Random, dome: float = 0.0,
                lean: Optional[float] = None, keep: Sequence[Rect] = (),
-               race_roof: bool = False) -> None:
+               race_roof: bool = False, roof_levels: Optional[Tuple[float, float]] = None,
+               roof_scale: Optional[float] = None) -> None:
     """Set the Outline's ``lift`` and ``drop``. A floor only rises and a ceiling only
     falls, so a stacked room's Slab stands. Floors stay at their height in the Core
     (the spawn stands there) and every Throat; ceilings stay in Throats, so lintels and
@@ -3658,7 +3662,11 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     ``race_roof`` (S-406 task 6): a race's roof (a varied fall or a dome) stays up only over
     ``keep``, as a shaped fall does, not over every Throat, which held up nearly half of a small
     room's roof; and a varied fall with no ``lean`` spreads over the room's own noise
-    (``_race_fall``). False (every other room) draws as before."""
+    (``_spread_fall``). False (every other room) draws as before.
+
+    ``roof_levels`` (S-505-Req-1): a style whose roof comes down over part of every room
+    (``_spread_fall``'s ``level`` and ``full``), its rises and falls ``roof_scale`` u apart
+    (``scale`` unless given). None keeps the plain noise; a race's or a shaped roof is its own."""
     if floor_rise <= 0 and ceiling_fall <= 0 and dome <= 0:
         return
     pts = np.array(outline.verts, dtype=np.float64)
@@ -3681,7 +3689,9 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     if race_roof:
         pinned = within(list(keep))
         if lean is None and dome <= 0:
-            drop = _race_fall(pts, scale, drop_seed) * ceiling_fall
+            drop = _spread_fall(pts, scale, drop_seed, RACE_FLAT) * ceiling_fall
+    elif roof_levels is not None and lean is None:
+        drop = _spread_fall(pts, roof_scale or scale, drop_seed, *roof_levels) * ceiling_fall
     if lean is not None:
         drop = shaped_fall(outline, pts, lean) * ceiling_fall
         pinned = within(list(keep))
