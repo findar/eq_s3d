@@ -13,6 +13,7 @@ from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, corridor_continuity
 from generators.geometry import (BREACH_SET_BACK, MeshBuilder, _corridor_openings, _ensure_materials,
                                  breach_rim_end, build_mesh, room_mouths)
+from generators.mesh.passage import mouth as cave_mouth
 from generators.semantics import body_height
 from generators.wall_styles import load_styles
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -183,7 +184,7 @@ def _door(spec, room_id, cor_id):
             return room, end, axis, plane, (-1.0 if side in "EN" else 1.0), c0, c1, top, floor
 
 
-def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
+def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001, monkeypatch):
     """S-392-Req-1 (the user at 387: seed 2002 room_11's passage to room_10 "looks like an
     incursion and not a a wall that was dug out"): the passage's walls and head leave the room's
     wall at a slant, under 60 degrees from it, not square; the room's wall stands back over the
@@ -208,7 +209,11 @@ def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
     task 7 (a climax grown in place, not traded with its District's biggest room) seed 2001's
     room_7 has no head over corr_6, and its room_6 door to corr_8 is again the first from 2000
     that splays so, both below 60 degrees (42 and 55)."""
-    spec, mb = raced_2001
+    # Step 392's splay is what a doorway takes that has no cave's mouth (S-505-Req-2), so it is
+    # built without one here.
+    monkeypatch.setattr(cave_mouth, "plan_mouth", lambda *args, **kwargs: None)
+    spec = raced_2001[0]
+    mb = build_mesh(spec)
     room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_6", "corr_8")
     lo, hi, depth, head = room_mouths(room, spec)[("corr_8", end)]
     assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square

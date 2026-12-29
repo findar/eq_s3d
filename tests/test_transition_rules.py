@@ -351,7 +351,7 @@ DISTRICT_PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren",
 
 @pytest.mark.slow
 @pytest.mark.parametrize("seed", [2007, 2015, 2011, 2008])      # 2006 until S-412, 2005 until S-416, 2009 until S-432, 2001 and 2007 until S-440, 2005 until S-440 task 7
-def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
+def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed, monkeypatch):
     """Step 290 (S-290-Req-1): district plans (intrusion, graph 16, moderate) put 8 of 224
     wall seams off their door lines, all on Bridges. A shaft's walls wore the corridor's
     look, so where a shaft end stands in the bridged room's wall plane its texture changed at
@@ -373,6 +373,10 @@ def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
     undone it keeps corr_6); 2007, the first from 2005 with one not pinned already (corr_11),
     takes its place."""
     from generators.transitions import wall_seams
+    from generators.mesh.passage import mouth
+    # A cave's mouth takes the room's rock some units into the passage on purpose (S-505-Req-2),
+    # so its seam stands off the door line; this is about every other seam, so no mouths here.
+    monkeypatch.setattr(mouth, "plan_mouth", lambda *args, **kwargs: None)
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "verticality": "moderate",
                                  "layout": "graph", "districts": True, "district_relationship": "intrusion",
                                  "district_plan": DISTRICT_PLAN}, [])

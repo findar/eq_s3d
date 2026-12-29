@@ -6,6 +6,8 @@ reader that re-winds a leg (mesh, decor RoomContexts, map) winds it by the same 
 import functools
 import math
 
+from unittest.mock import patch
+
 import numpy as np
 import pytest
 
@@ -14,6 +16,7 @@ from ai.schema import WINDING_MAX, ZonePlan
 from generators import layout, mapview
 from generators.backends import backend_for
 from generators.geometry import MeshBuilder
+from generators.mesh.passage import mouth as cave_mouth
 from generators.mapgeom import DepthBand, OutlineSet
 from generators.mapview import corridor_path
 from generators.room_context import _in_polygon, _strip_plan, corridor_contexts
@@ -191,7 +194,9 @@ def test_scaled_legs_differ_from_stock_somewhere():
 @pytest.mark.parametrize("seed", SEEDS)
 def test_mesh_lays_the_scaled_strip(seed):
     """Each corner of each scaled winding strip is a vertex of the built mesh."""
-    spec, ter = _built(seed)
+    # A passage that reaches its door's plane, as one without a cave's mouth does (S-505-Req-2).
+    with patch.object(cave_mouth, "plan_mouth", lambda *args, **kwargs: None):
+        spec, ter = _built.__wrapped__(seed)
     xy = np.array([(v.x, v.y) for v in ter.vertices])
     for cor, k, line, _ in _legs(spec):
         for corner in (c for pair in strip_corners(line, cor.width / 2) for c in pair):

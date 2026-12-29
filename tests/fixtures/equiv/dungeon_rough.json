@@ -10,16 +10,16 @@
   },
   "seed": 3
  },
- "seconds": 5.9,
+ "seconds": 5.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "25985e3e57d6fdbd",
+ "planned": "e872a576418c51d8",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "8/8",
-  "faces": "4235/4235/11460",
+  "faces": "3445/3446/11115",
   "failed": [],
-  "detail": "2e30579a08720ec3"
+  "detail": "d96b0eb968ae84ee"
  },
  "format": {
   "passed": true,
@@ -28,11 +28,11 @@
  "warnings": [],
  "files": {
   "dungeon_rough.attach.json": {
-   "attachments": "21639ccf75a485a1",
+   "attachments": "d69c11ddcc3893b9",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_rough.eqg": {
-   "ter_dungeon_rough.ter": "3cb82f7b2be4b1d3",
+   "ter_dungeon_rough.ter": "2f97b92b47cc05c8",
    "cave_floor.dds": "892942ea71a2c38a",
    "dungeon_rough.zon": "34d1754a9455dabc",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
@@ -44,10 +44,10 @@
    "cave_wall.dds": "e71abddb29725768",
    "inside_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water.txt": "e3221fcf6b51c357",
-   "ter_dungeon_rough.lit": "b858b63c0e952e84",
-   "(the archive)": "76eeed808670c4fa"
+   "ter_dungeon_rough.lit": "8b0788d2b6ca7bac",
+   "(the archive)": "e8cb00d9ec8d956d"
   },
-  "dungeon_rough.glb": "5c96f101d754a8c9",
+  "dungeon_rough.glb": "7bddddebbf9eeae4",
   "dungeon_rough.rooms.json": {
    "recipe": "b91e603965161fcc",
    "rooms": "4f53cda18c2baa0c",
@@ -64,12 +64,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "507b1c341f43623a",
    "materials": "94e9f5fbc6cc4403",
-   "rooms": "dfc06d6d27338b95",
+   "rooms": "4f4ad62c19702a9f",
    "corridors": "c01b19ab097f8477",
    "lights": "d06af50630551e7a",
    "regions": "7cc0184d33f81737",
    "gates": "4f53cda18c2baa0c",
-   "layout": "6285327633f8ae56",
+   "layout": "eaf660fecaa53007",
    "decor": "30a0924a3360be68",
    "decor_seed": "4621c1d55fa4e86c",
    "rooms_seed": "454f63ac30c83229",
@@ -87,17 +87,17 @@
   "dungeon_rough.zone.json": {
    "name": "23274171cbbc1c11",
    "bounds": "aeed17e94cb95f1f",
-   "metrics": "c000e53e3f55a996",
+   "metrics": "160f29201cc2e328",
    "lights": "4db4b8d7ec3141f9",
    "regions": "f83b484132d6cdfe",
    "rooms": "cbdbe3e0f7aa367f",
    "gates": "4f53cda18c2baa0c",
    "content": "5fe01b58c4b59977",
    "zone_type": "fa91629af8d2220d",
-   "textures": "f4e87bff6d25305f",
+   "textures": "6828b4f12ac17484",
    "sockets": "e0e7ae68acd56877",
    "seeds": "9b68206a62dcef36",
-   "layout": "815277759bf8bea7"
+   "layout": "08278b275622e4ea"
   }
  }
 }
