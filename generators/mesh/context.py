@@ -26,8 +26,9 @@ class BuildContext:
     reveals: Dict[tuple, Dict[str, object]] = field(default_factory=dict)
     # Each shaped room's straight wall edges on an axis plane, with its texture's run there
     # (``add_outline_room``), so a mouth closed on that plane (``_close_mouth``) carries the
-    # room's run on: (axis, plane, inward) -> [(a, b, along, z lo, z hi)], ``a`` and ``b``
-    # the edge's ends along the plane, ``along`` the run at ``a``.
+    # room's run on: (axis, plane, inward) -> [(a, b, along, z lo, z hi, rate)], ``a`` and
+    # ``b`` the edge's ends along the plane, ``along`` the run at ``a``, ``rate`` the run's
+    # length for each unit of wall.
     plane_runs: Dict[Tuple[int, float, float], List[tuple]] = field(default_factory=dict)
     # Each breach's rock at the door it broke through (S-336), for the host's broken wall
     # (``add_breach_break``): corridor id -> (room, side, c0, c1, top, floor, reaches,
