@@ -12,6 +12,9 @@
    wants a passage reaching the door's plane meets it only where no mouth is taken. The long flare is held near 6 u
    by the outline's door collar; `outline.py` is unchanged.
 
+6. Task 9: a passage whose two doors stand on one line of wall takes no mouth (`passage.mouths` is keyed by that
+   line). A mouth's room wall reads the width of each wall piece's picture from `ctx.plane_runs`' sixth value.
+
 ## Follow-ups
 
 ## Notes
