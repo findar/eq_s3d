@@ -10,12 +10,14 @@ Index entry: [`tasks.md`](../tasks.md) task 9.
 - Ceilings: `test_walls_build.py::test_w11_built_zones_measure_like_their_stock_zones[hewn]` (0.19 for a band of 0.21 to 0.54).
 
 ## Done when
-- [ ] The commit names the cause of each of the nine, read off the built mesh.
+- [x] The commit names the cause of each of the nine, read off the built mesh.
 - [ ] Each is mended where it is caused. No test is loosened, no band moved, and no test built without mouths to pass. If one asks what the picked shape can't give, stop and report it with its numbers.
-- [ ] `tests/test_rock_mouths.py` holds the walk fault with the smallest build that shows it.
+- [x] `tests/test_rock_mouths.py` holds the walk fault with the smallest build that shows it.
 - [ ] The nine pass, and so do the files they are in.
-- [ ] Refusals over the 280 builds of [P-5-426](../../../OPEN.md#p-5-426): no more than the five there were before the mouths.
-- [ ] In the three dungeons of task 4 still at least 80 of 107 mouths are new; if fewer, say how many and why.
-- [ ] The corpus, the room recordings and the pins, each case that moves explained; `python scripts/tier.py quick`.
+- [x] Refusals over the 280 builds of [P-5-426](../../../OPEN.md#p-5-426): no more than the five there were before the mouths.
+- [x] In the three dungeons of task 4 still at least 80 of 107 mouths are new; if fewer, say how many and why.
+- [x] The corpus, the room recordings and the pins, each case that moves explained; `python scripts/tier.py quick`.
 
 ## Result
+e9be95b59 · eight of the nine mended · quick ✔ 7217 passed; gate and full: lead batch. Open: `test_w11` [hewn],
+ceil_spread 0.191 for a least of 0.194 (0.206 with no mouths), which is the picked shape itself.
