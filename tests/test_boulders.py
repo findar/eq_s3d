@@ -3,7 +3,8 @@ the floor outline the layout gave it, its sides lean in, its top is not one leve
 is closed by an underside on its own foot. Its up-facing faces are no floor and stay walls.
 Every rock, low or tall, has a blunt top (step 497 task 18).
 
-The shape is read from the built mesh, on rooms of a cave, a warren and a mine.
+The shape is read from the built mesh, on rooms of laid walls in a tomb, a sunken ruin and a
+corrupted sanctum: a room of raw rock has no boulder (S-505 task 7).
 """
 
 import math
@@ -26,8 +27,8 @@ from generators.textures.recipes import NATURAL, resolve
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
-#: A cave, a warren and a mine with boulders; the mine's include square ones.
-ZONES = (("cave", 1), ("warren", 1), ("mine_delve", 3))
+#: A tomb, a sunken ruin and a corrupted sanctum with boulders; some are square.
+ZONES = (("tomb", 3), ("sunken_ruin", 3), ("corrupted_sanctum", 10))
 MOST_TRIANGLES = 48
 ON = 0.01           # how near (u) a corner counts as on a line or a level
 

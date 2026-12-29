@@ -40,6 +40,9 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         if feat.kind == PLINTH and _shows_top(feat, room):
             _add_plinth(mb, feat, room, spec)
             continue
+        if feat.kind == DAIS and not feat.steps_side:      # raw rock's: a swell of the floor
+            _add_mound(mb, feat, room, floor_mat)
+            continue
         if feat.kind == DAIS:
             _add_platform(mb, feat, room, spec, floor_mat)
             continue
@@ -80,6 +83,12 @@ def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> N
     _add_stone_faces(mb, faces, material, floor_mat, walls, unseen)
     if flight:
         mb._add_dais_steps(flight, room.floor_z, stone, top, material, floor_mat, walls)
+
+
+def _add_mound(mb, feat, room: RoomSpec, floor_mat: int) -> None:
+    """A mound (S-505-Req-3): its shape is ``shapes.mound``'s, in the floor's picture."""
+    from ..shapes.mound import faces
+    _add_stone_faces(mb, faces(room, feat.plan, feat.height, mb._uv_scale[floor_mat]), floor_mat, floor_mat)
 
 
 #: A side with no floor this far out from it, anywhere along it, stands against a wall.

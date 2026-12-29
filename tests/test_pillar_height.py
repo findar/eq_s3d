@@ -17,6 +17,8 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import semantics
+from generators.textures.recipes import NATURAL, resolve
+from generators.wall_styles import MIN_HEAD, MIN_HEAD_H
 from generators.room_features import Feature
 from generators.zone_spec import RoomSpec, ZoneSpec
 
@@ -35,29 +37,16 @@ def warren():
     return _spec(13, "goblin", "warren")
 
 
-def test_goblin_warren_room_8_stands_taller(warren):
-    # Room room_5 since step 439 (wings claim grown branches): room_8 lost its two boulders; in
-    # the same seed the two-boulder chamber is now room_5, and room_6 the plain chamber beside it.
-    # Seed 4 room_7 since step 459 (rooms adjoin): seed 1's room_5 keeps one boulder, and 4 is
-    # the first seed from 1 with a two-boulder room, room_7, beside room_3, a plain small one.
-    # Its two boulders stand 9.4 u in a 15 u room (0.62 of it): they read as pillars' stumps.
-    # Seed 10 room_5 since S-459 task 7 (short halls keep their links and the way in): seed 4's
-    # room_7 holds three boulders, and 10 is the first seed from 4 (seven searched) with a
-    # lifted two-boulder room and a plain one of its class: room_5 (two 8.5 u boulders in a 15 u
-    # room, lifted) and room_8, small and plain. (Seeds 4-7's two-boulder rooms take no lift;
-    # 8's room_4 does, but no plain small room stands with it.)
-    # Seed 13 room_8 since warrens grow infested wings: seed 10's two-boulder rooms (room_5,
-    # room_9) take no lift, and 13 is the first seed from 10 with a lifted two-boulder room and a
-    # plain one of its class: room_8 (9.7 and 9.9 u boulders in a 15 u room, lifted) and room_9,
-    # medium and plain. (Seeds 11 and 12 have two-boulder rooms, none lifted.)
-    room = next(r for r in warren.rooms if r.id == "room_8")
-    assert [f.kind for f in room.features] == ["boulder", "boulder"]
-    plain, lifted = warren.layout["rooms"]["room_8"]["pillar_lift"]
-    assert plain == 15.0
-    assert room.height == lifted == pytest.approx(15.0 * semantics.PILLAR_LIFT)
-    # A room with no solid stands as it was: room_9, the same class and race, has no lift.
-    nine = next(r for r in warren.rooms if r.id == "room_9")
-    assert nine.height == 15.0 and "pillar_lift" not in warren.layout["rooms"]["room_9"]
+def test_goblin_warren_room_8_stands_plain_without_its_boulders(warren):
+    """Seed 13's room_8 held two boulders of 9.7 and 9.9 u, stumps that stood it taller. A room
+    of raw earth has none since S-505 task 7, so it stands at its plain height, as its peer
+    room_9 does, while a chamber with a pillar in it (room_1) still stands taller."""
+    rooms = {r.id: r for r in warren.rooms}
+    records = warren.layout["rooms"]
+    for rid in ("room_8", "room_9"):
+        assert rooms[rid].features == [] and rooms[rid].height == 15.0 and "pillar_lift" not in records[rid]
+    plain, lifted = records["room_1"]["pillar_lift"]
+    assert rooms["room_1"].height == lifted == pytest.approx(plain * semantics.PILLAR_LIFT)
 
 
 def test_a_human_fortress_room_with_plinths_stands_taller():
@@ -151,12 +140,17 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                 assert room.height == pytest.approx(want), (seed, room.id, room.height, base)
                 if not rec.get("dais_room"):
                     lifted.append((key, room.height, seed, room.id))
-            else:
-                assert "pillar_lift" not in rec, (seed, room.id)
-                # Nor is a climax a plain peer: its type's ceiling (1.3 to 1.6, a throne's or
-                # inner sanctum's 1.5) stands it at the top of the band as a dais room's draw does.
-                if not rec.get("dais_room") and room.role != "climax":
-                    plain[key].append(room.height)
+            elif "pillar_lift" in rec:
+                # A boulder left out of a raw rock room (S-505 task 7): the room keeps only as
+                # much of its height as the headroom over its raised floor needs, or a roof's step.
+                assert resolve(room.wall_material).family in NATURAL, (seed, room.id)
+                head = max(MIN_HEAD_H * semantics.body_height(key[0]), MIN_HEAD) + max(room.outline.lift)
+                most = max(head, base + semantics.ROOF_STEP_LEAST)
+                assert base < room.height <= most + 1e-6, (seed, room.id, room.height, base)
+            # Nor is a climax a plain peer: its type's ceiling (1.3 to 1.6, a throne's or
+            # inner sanctum's 1.5) stands it at the top of the band as a dais room's draw does.
+            elif not rec.get("dais_room") and room.role != "climax":
+                plain[key].append(room.height)
     assert lifted
     # A pillared room at its race's ceiling cap (`want`'s clamp) stands as tall as any room may:
     # step 455's fortress courtyard is a huge room whose plain height is already the cap, so its

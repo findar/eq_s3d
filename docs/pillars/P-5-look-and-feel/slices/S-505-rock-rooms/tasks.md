@@ -40,7 +40,7 @@ Expected merges into master: 3.
   - Card: [cards/06-pick-floor.md](cards/06-pick-floor.md)
   - Type: human · Size: S · Depends: 5
 
-- [ ] 7. Mounds for platforms, no boulders
+- [x] 7. Mounds for platforms, no boulders
   - Card: [cards/07-floor.md](cards/07-floor.md)
   - Type: agent · Size: M · Depends: 6
   - Held: allowed by the lead: `generators/room_features.py`, `generators/room_layouts.py`, `generators/shapes/` (a new file, `boulder.py`), `generators/mesh/features.py`

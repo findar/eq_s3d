@@ -41,6 +41,7 @@ CORNER_JITTER = 0.18            # how far a ring's corner turns from even spacin
 CROWN_TURN = 0.6                # how far the crown's ring is turned from the shoulder's
 PEAK_LEAN = 0.35                # how far the peak stands from the crown's middle to one corner
 SIZE_KEPT = (0.65, 1.45)        # a face's picture at under or over this share of its size is cut free
+BETTER = 1e-9                     # one lacing beats another only by more: a tie keeps the first
 
 
 class Rock(NamedTuple):
@@ -282,7 +283,7 @@ def _lace(outer: List[Point], inner: List[Point]) -> List[Triangle]:
                     total = cost + math.dist(outer[step[0] % n], ring[step[1] % m]) ** 2
                     if step not in reach or total < reach[step][0]:
                         reach[step] = (total, (i, j), face)
-        if (n, m) in reach and (best is None or reach[n, m][0] < best[0]):
+        if (n, m) in reach and (best is None or reach[n, m][0] < best[0] - BETTER):
             faces, at = [], (n, m)
             while reach[at][1] is not None:
                 faces.append(reach[at][2])
