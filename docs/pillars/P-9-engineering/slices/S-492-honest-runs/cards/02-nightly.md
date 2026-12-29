@@ -14,7 +14,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [x] It asks for `contents: read` only, and uses only actions `tests.yml` already uses, plus `actions/upload-artifact` and `actions/download-artifact`.
 - [x] Proven as far as it can be here: each part's collected count, their sum against the whole, and part 1 run under the lock with `-n 4`. The lead pushes the tag after the merge and reads the first run; fixing what it shows is part of this task.
 - [x] `python scripts/tier.py quick`.
-- [ ] The night's corpus job fails only when a case can't be built, is refused, has no record or lacks what it `holds`; a differing hash there is named in a notice and fails nothing ([decision 11](../archive.md#decisions)). A flag of `scripts/equiv.py check` says so, a test holds it, and `check` without the flag is as it was.
+- [x] The night's corpus job fails only when a case can't be built, is refused, has no record or lacks what it `holds`; a differing hash there is named in a notice and fails nothing ([decision 11](../archive.md#decisions)). A flag of `scripts/equiv.py check` says so, a test holds it, and `check` without the flag is as it was.
 
 ## Pitfalls
 - A machine there has 4 cores and 16 GB, and is slower than this one: a full run here is about 36,000 processor-seconds.
