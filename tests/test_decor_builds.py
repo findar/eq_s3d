@@ -193,8 +193,9 @@ DECORATED = {
 # (a91ff7bc: more faces on the daises, and their corners in the stored light) and the small slips
 # (bb1651f8: the stones' places on daises, their steps, the plinth and the pillars). The .zon, the
 # spec and the light of every corner that stayed are the same.
+# Re-pinned by step 497 task 22: the picture on the sides and ends of its two level bridge rails.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "04f6d14a9982c23584a404de3344868f2b3df193ff4d3b9136a701d985ee5136")
+        "d479a1f4635eeafe3eb5fa947bf42d7ce230426a2cc656000a2f168f8601d656")
 
 
 def _spec(fields, seed, decor, name="dec"):

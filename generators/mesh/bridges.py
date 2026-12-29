@@ -1,8 +1,8 @@
 """Rails: the rails over a stairwell's well and along a bridge's deck (step 497, S-497-Req-6).
 
 A rail takes one of two shapes. Where the floor is laid it is a low wall of dressed stone under a
-wider coping; beside a stair its courses lie level and the slope cuts them. On natural ground it is
-timber, squared posts under a beam with a middle rail. Every part is a closed solid with its picture
+wider coping; where it slopes, beside a stair or along a bridge, its courses lie level and the slope
+cuts them. On natural ground it is timber, squared posts under a beam with a middle rail. Every part is a closed solid with its picture
 laid on it, sized for a human and grown with the race (``RAIL_*`` in ``geometry``). Over each flat
 top lies a clear ridge, so no one stands on a rail.
 
@@ -63,16 +63,16 @@ class RailLine:
         share = (along - a) / (b - a) if b - a > 1e-12 else 0.0
         return self.tops[i] + (self.tops[i + 1] - self.tops[i]) * share
 
-    def is_stair(self) -> bool:
-        """Whether this is a stairwell's rail over floors of more than one height. A level
-        rail and a bridge's are not."""
-        heights = [z for _a, _b, za, zb in self.floors for z in (za, zb)]
-        return not self.outward and max(heights) - min(heights) > 1e-6
+    def is_sloped(self) -> bool:
+        """Whether the rail's top or what it stands on is not level from end to end."""
+        floors = [z for _a, _b, za, zb in self.floors for z in (za, zb)]
+        return any(max(heights) - min(heights) > 1e-6 for heights in (floors, self.tops))
 
-    def stair_foot(self, along: float) -> float:
-        """The foot of a stair's wall at a station ``along``: the lowest floor meeting there.
-        From station to station the foot then runs through the treads' inner corners, a riser
-        under the line of their noses, and lies flat on a landing."""
+    def foot(self, along: float) -> float:
+        """The foot of a sloped wall at a station ``along``: the lowest floor meeting there. On a
+        bridge that is its deck's underside. Beside a stair the foot then runs from station to
+        station through the treads' inner corners, a riser under the line of their noses, and
+        lies flat on a landing."""
         return min(za + (zb - za) * (along - a) / (b - a) for a, b, za, zb in self.floors
                    if a - 1e-6 <= along <= b + 1e-6)
 
@@ -262,9 +262,12 @@ def _low_wall(line: RailLine, k: float, skin) -> Tuple[list, float]:
     from ..geometry import RAIL_BITE, RAIL_COPING_D, RAIL_COPING_W, RAIL_WALL_W
 
     deep, width, thick = RAIL_COPING_D * k, RAIL_COPING_W * k, RAIL_WALL_W * k
-    if line.is_stair() and isinstance(skin, _Dressed):
-        return _stair_wall(line, k, skin), width
-    solids = [_bar(line, line.aside(width), width, 0.0, deep, skin)]
+    if isinstance(skin, _Dressed):
+        solids = [_sliced_coping(line, width, deep, skin)]
+        if line.is_sloped():
+            return solids + [_coursed_body(line, k, skin)], width
+    else:
+        solids = [_bar(line, line.aside(width), width, 0.0, deep, skin)]
     places = set(line.stations)
     for a, b, _za, _zb in line.floors:
         places.update((a, b))
@@ -274,32 +277,36 @@ def _low_wall(line: RailLine, k: float, skin) -> Tuple[list, float]:
         rings = [_ring(line, s, line.aside(thick), thick, foot,
                        max(line.top(s) - deep + RAIL_BITE, foot + 0.2))
                  for s in (first, last)]
-        solids.append(_loft(rings, skin))
+        body = _loft(rings, skin)
+        solids.append(_square_ends(body, line, skin) if isinstance(skin, _Dressed) else body)
     return solids, width
 
 
-# The wall beside a stair
+def _square_ends(faces: list, line: RailLine, skin: _Dressed) -> list:
+    """A level body with the picture on its two ends in the stone's own shape, one course from
+    foot to head, where the loft would squeeze it across the wall's thickness."""
+    def places(corners):
+        across = [p[0] if line.turned else p[1] for p in corners]
+        heights = [p[2] for p in corners]
+        pixels = skin.band / (max(heights) - min(heights))      # to a unit
+        return tuple(((a - min(across)) * pixels / 256, (max(heights) - z) * pixels / 256)
+                     for a, z in zip(across, heights))
+
+    def is_end(corners):
+        along = [p[1] if line.turned else p[0] for p in corners]
+        return max(along) - min(along) < 1e-6
+
+    return [(corners, places(corners) if is_end(corners) else uvs) for corners, uvs in faces]
+
+
+# A sloped stone wall
 # ---------------------------------------------------------------------------
-# Its stones don't lean with the stair: the body is laid in level courses that the slope cuts at
+# Its stones don't lean with the slope: the body is laid in level courses that the slope cuts at
 # top and foot, and the coping is a strip of its own along the slope.
 
-def _stair_wall(line: RailLine, k: float, skin: _Dressed) -> list:
-    """The low wall beside a stair, for a body ``k`` times a human's: its coping and its body.
-    A course is as high as a level rail's body, and its stones keep their picture's shape."""
-    from ..geometry import (DEFAULT_RACE_HEIGHT, RAIL_BITE, RAIL_COPING_D, RAIL_COPING_W, RAIL_H,
-                            RAIL_WALL_W)
-
-    deep = RAIL_COPING_D * k
-    coping = _sloped_coping(line, RAIL_COPING_W * k, deep, skin)
-    body = _coursed_body(line, RAIL_WALL_W * k + 2 * STAIR_WALL_PROUD, deep - RAIL_BITE * k,
-                         (RAIL_H * DEFAULT_RACE_HEIGHT - RAIL_COPING_D + RAIL_BITE) * k,
-                         skin)
-    return [coping, body]
-
-
-def _sloped_coping(line: RailLine, width: float, deep: float, skin: _Dressed) -> list:
-    """The coping along the slope. Its top and underside are a level rail's; its sides and ends
-    show a plain slice of a stone at the stones' own scale, square to the slope, where a whole
+def _sliced_coping(line: RailLine, width: float, deep: float, skin: _Dressed) -> list:
+    """A stone rail's coping, level or sloped. Its top and underside show whole stones; its sides
+    and ends a plain slice of one at the stones' own scale, square to the slope, where a whole
     course would be squeezed into them and lean."""
     from ..textures.sheet import load_sheet
 
@@ -331,18 +338,26 @@ def _sloped_coping(line: RailLine, width: float, deep: float, skin: _Dressed) ->
         return tuple(((c - min(across)) * pixels / 256, (margin + (top - p[2]) * pixels) / 256)
                      for c, p in zip(across, corners))
 
-    faces = _bar(line, 0.0, width, 0.0, deep, skin)
+    faces = _bar(line, line.aside(width), width, 0.0, deep, skin)
     return [(corners, uvs if abs(_normal(corners)[2]) > 0.5 else upright_uv(corners))
             for corners, uvs in faces]
 
 
-def _coursed_body(line: RailLine, width: float, under: float, course: float,
-                  skin: _Dressed) -> list:
-    """The body of a stair's wall, ``width`` wide: one closed solid from its stepless foot
-    (``RailLine.stair_foot``) to ``under`` below the rail's line, in level courses ``course``
-    high, each course's joints half a stone from the next's."""
+def _coursed_body(line: RailLine, k: float, skin: _Dressed) -> list:
+    """The body of a sloped wall, for a body ``k`` times a human's: one closed solid from its
+    foot (``RailLine.foot``) to the coping, in level courses that the slope cuts at top and foot.
+    A course is as high as a level rail's body, its stones keep their picture's shape, and each
+    course's joints are half a stone from the next's."""
+    from ..geometry import (DEFAULT_RACE_HEIGHT, RAIL_BITE, RAIL_COPING_D, RAIL_H, RAIL_WALL_W)
+
+    thick = RAIL_WALL_W * k
+    # A bridge's wall keeps its inner face on the deck's edge; a stair's stands proud.
+    width = thick if line.outward else thick + 2 * STAIR_WALL_PROUD
+    middle = line.aside(thick)
+    under = (RAIL_COPING_D - RAIL_BITE) * k
+    course = (RAIL_H * DEFAULT_RACE_HEIGHT - RAIL_COPING_D + RAIL_BITE) * k
     stations = line.marks(line.stations)
-    foot = [line.stair_foot(s) for s in stations]
+    foot = [line.foot(s) for s in stations]
     head = [max(line.top(s) - under, f + 0.2) for s, f in zip(stations, foot)]
     base = min(foot)
     cuts = _course_cuts(stations, foot, head, base, course)
@@ -354,7 +369,7 @@ def _coursed_body(line: RailLine, width: float, under: float, course: float,
 
     def lid(along, aside, _n=0):
         u = (along - line.start) / stone * skin.along
-        return u / 256, (aside + width / 2) / course * skin.band / 256
+        return u / 256, (aside - left) / course * skin.band / 256
 
     def face(points, place):
         """A face through ``points``, each (along, aside, z), placed by ``place``; a corner
@@ -364,7 +379,7 @@ def _coursed_body(line: RailLine, width: float, under: float, course: float,
             faces.append((tuple(line.point(*p) for p in kept), tuple(place(p) for p in kept)))
 
     faces: list = []
-    left, right = -width / 2, width / 2
+    left, right = middle - width / 2, middle + width / 2
     for (s0, f0, h0), (s1, f1, h1) in zip(cuts, cuts[1:]):
         for z0, z1, turned in ((f0, f1, True), (h0, h1, False)):        # underside and top
             lid_points = [(s0, left, z0), (s1, left, z1), (s1, right, z1), (s0, right, z0)]
@@ -378,7 +393,7 @@ def _coursed_body(line: RailLine, width: float, under: float, course: float,
     for (s, f, h), first, second in ((cuts[0], right, left), (cuts[-1], left, right)):
         for n, (low, high), _same in _bands(base, course, (f, h), (f, h)):
             face([(s, first, low), (s, second, low), (s, second, high), (s, first, high)],
-                 lambda p, n=n: side(line.start + p[1] + width / 2, p[2], n))
+                 lambda p, n=n: side(line.start + p[1] - left, p[2], n))
     if _volume(faces) < 0:
         faces = [(corners[::-1], uvs[::-1]) for corners, uvs in faces]
     return faces

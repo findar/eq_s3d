@@ -122,7 +122,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/shapes/platform.py`, `generators/shapes/plinth.py`, `generators/shapes/courses.py`, `generators/shapes/pillars.py`, `generators/mesh/features.py`, `styles/texture_sheet.json`, `tests/test_platforms.py`, `tests/test_plinths.py`, `tests/test_pillars.py`; the corpus, the room recordings and pins, re-recorded
 
-- [-] 22. The wall beside a stair is laid level
+- [x] 22. The wall beside a stair is laid level
   - Card: [cards/22-stair-wall.md](cards/22-stair-wall.md)
   - Type: agent · Size: S · Depends: 11, 21, S-505/1
   - Held: allowed by the lead, in the gap before phase 5's step 5

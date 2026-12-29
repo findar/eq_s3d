@@ -203,17 +203,16 @@ def test_a_stairwells_rail(ground, monkeypatch):
     _no_one_stands_on(built, rail)
 
 
-def _stair_walls(spec, monkeypatch):
-    """The triangles of the low walls beside ``spec``'s stairs: their corners and their uvs, and
-    which of them stand upright."""
+def _stone_rails(spec, monkeypatch):
+    """The triangles of ``spec``'s low stone walls: their corners and their uvs, and which of
+    them stand upright."""
     walls = []
     add_rail = rails._add_rail
 
     def watch(mb, line, h, look):
         first = len(mb.polygons)
         add_rail(mb, line, h, look)
-        heights = [z for _a, _b, za, zb in line.floors for z in (za, zb)]
-        if not look[1] and not line.outward and max(heights) - min(heights) > 1e-6:
+        if not look[1]:
             walls.append((look[0], mb.polygons[first:]))
 
     monkeypatch.setattr(rails, "_add_rail", watch)
@@ -229,18 +228,27 @@ def _stair_walls(spec, monkeypatch):
     return tris, uvs, upright
 
 
-@pytest.mark.parametrize("theme, seed", [("temple", 1443010777), ("corrupted_sanctum", 2)])
-def test_the_stones_of_a_stairs_wall_neither_lean_nor_squeeze(theme, seed, monkeypatch):
-    """On every upright face the picture's two directions stay near square and near one scale
-    (P-5-425), and each wall is closed. The temple is the second blind look's."""
-    tris, uvs, upright = _stair_walls(_dungeon(theme, seed), monkeypatch)
+#: The second blind look's temple and sanctum, a sanctum with stair walls, and a sloped bridge.
+STONE_RAILS = {"temple": lambda: _dungeon("temple", 1443010777),
+               "sanctum": lambda: _dungeon("corrupted_sanctum", 1739833474),
+               "sanctum with stairs": lambda: _dungeon("corrupted_sanctum", 2),
+               "bridge": lambda: _on_ground(bridge_spec(), "laid"),
+               "bridge along y": lambda: _on_ground(bridge_spec(along_x=False), "laid")}
+
+
+@pytest.mark.parametrize("zone", STONE_RAILS)
+def test_a_stone_rails_stones_neither_lean_nor_squeeze(zone, monkeypatch):
+    """On every upright face of every stone rail, level or sloped, the picture's two directions
+    stay near square and near one scale (P-5-425), and the walls are closed."""
+    tris, uvs, upright = _stone_rails(STONE_RAILS[zone](), monkeypatch)
     assert upright.any()
     assert not _open_edges(tris)
     edges = tris[upright][:, 1:] - tris[upright][:, :1]
     steps = uvs[upright][:, 1:] - uvs[upright][:, :1]
     across, down = np.moveaxis(np.linalg.solve(steps, edges), 1, 0)     # u to a repeat
     long_u, long_v = np.linalg.norm(across, axis=1), np.linalg.norm(down, axis=1)
-    angle = np.degrees(np.arccos(np.abs((across * down).sum(axis=1)) / long_u / long_v))
+    cosine = np.abs((across * down).sum(axis=1)) / long_u / long_v
+    angle = np.degrees(np.arccos(np.minimum(cosine, 1.0)))
     assert angle.min() >= 75, angle.min()
     ratio = np.maximum(long_u, long_v) / np.minimum(long_u, long_v)
     assert ratio.max() <= 1.5, ratio.max()
