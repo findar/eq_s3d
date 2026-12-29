@@ -104,6 +104,29 @@ def _wall_openings(room: RoomSpec, spec: ZoneSpec, mouths) -> Dict[str, List[Tup
     return out
 
 
+def _cave_spans(room: RoomSpec, spec: ZoneSpec, mouths) -> Tuple[dict, dict]:
+    """``{side: [(low, high)]}``, the stretches of ``room``'s walls a cave's mouth takes, which
+    ``mouth.lay_rock_mouth`` lays with the passage; and ``{side: [place]}``, where the room's
+    floor, roof and wall need a corner for it."""
+    from ..geometry import _corridor_openings
+    from ..outline import PLACES
+    from .passage.mouth import RockMouth
+    spans: Dict[str, list] = {}
+    corners: Dict[str, list] = {}
+    for cor, end, side, _c0, _c1, _top, _floor in _corridor_openings(room, spec):
+        mouth = mouths.get((cor.id, end))
+        if not isinstance(mouth, RockMouth):
+            continue
+        plan = mouth.plan
+        spans.setdefault(side, []).append((plan.a, plan.b))
+        places = list(plan.corners())
+        if mouth.today:
+            places += [round(plan.door[0] - mouth.today[0], PLACES),
+                       round(plan.door[1] + mouth.today[1], PLACES)]
+        corners.setdefault(side, []).extend(places)
+    return spans, corners
+
+
 def _add_room_wall(mb, room: RoomSpec, side: str, a: float, b: float,
                    lo: float, hi: float, wall_mat: int) -> None:
     """One inward-facing rectangle of a room wall, spanning a..b along the
@@ -1570,7 +1593,12 @@ def _add_room_shell(mb, room: RoomSpec, spec: ZoneSpec,
     # lintel above it, so the floor never ends at a drop beside a door. An
     # open side no corridor reaches (hand-authored specs) stays fully open. A rough
     # passage's door stands splayed (``room_mouths``, S-392-Req-1).
-    doors = _wall_openings(room, spec, mb._room_mouths(room, spec))
+    mouths = mb._room_mouths(room, spec)
+    doors = _wall_openings(room, spec, mouths)
+    caves, _corners = _cave_spans(room, spec, mouths)
+    for side, spans in caves.items():
+        # Nothing over a cave's mouth here: its wall comes with the passage.
+        doors[side] += [(low, high, z1) for low, high in spans]
     for side, cuts in (extra_doors or {}).items():
         doors.setdefault(side, []).extend(cuts)
     extents = {
@@ -1671,7 +1699,9 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
     # A rough passage's door stands splayed (``room_mouths``, S-392-Req-1): the floor's,
     # the ceiling's and the wall's edges on the door's plane split where the splay ends,
     # so they still share their corners there.
-    doors = _wall_openings(room, spec, mb._room_mouths(room, spec))
+    mouths = mb._room_mouths(room, spec)
+    doors = _wall_openings(room, spec, mouths)
+    caves, cave_corners = _cave_spans(room, spec, mouths)
     plain = _door_openings(room, spec)
     for side, cuts in (extra_doors or {}).items():
         doors.setdefault(side, []).extend(cuts)
@@ -1686,6 +1716,12 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
     for cor, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec):
         if (cor.id, end) in mb._room_flares(room, spec):
             splays[side] = sorted(set(splays.get(side, ())) | {c0, c1})
+    for side, places in cave_corners.items():
+        kept: List[float] = []
+        for place in sorted(set(splays.get(side, ())) | set(places)):
+            if not kept or place - kept[-1] > 1e-3:
+                kept.append(place)
+        splays[side] = kept
     planes = (("S", 1, y0), ("N", 1, y1), ("W", 0, x0), ("E", 0, x1))
 
     def plane_cuts(a, b) -> List[float]:
@@ -1750,6 +1786,16 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
 
     sills = door_sills(room, spec)
 
+    def in_a_cave_mouth(a, b) -> bool:
+        """Whether the wall edge a..b lies in a stretch a cave's mouth takes."""
+        for side, axis, plane in planes:
+            if abs(a[axis] - plane) > 0.01 or abs(b[axis] - plane) > 0.01:
+                continue
+            lo, hi = sorted((a[1 - axis], b[1 - axis]))
+            if any(lo >= low - 0.01 and hi <= high + 0.01 for low, high in caves.get(side, ())):
+                return True
+        return False
+
     def door_sill(a, b) -> Optional[float]:
         """The corridor's floor if the wall edge a..b is in a drop's doorway (step 31)."""
         for side, axis, plane in planes:
@@ -1802,7 +1848,9 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                                                      []).append((a[1 - axis], b[1 - axis], along * wide / scale,
                                                                  min(la, lb), max(ha, hb)))
                 top = door_top(a, b)
-                if top is not None:
+                if in_a_cave_mouth(a, b):
+                    bands = []                  # laid with the passage (``mouth.lay_rock_mouth``)
+                elif top is not None:
                     if min(ha, hb) > top:
                         bands = [(top, ha, top, hb)]
                     else:                       # the roof comes down to the door's top

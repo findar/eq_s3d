@@ -8,11 +8,34 @@ one. The module imports at load only the standard library, ``typing`` and ``..co
 ``generators.geometry``'s names inside its bodies, when they run, so a test that patches one still
 reaches it, and calls the builder's other methods through ``mb.``, so a patch on the class still
 reaches them. ``MeshBuilder`` keeps each moved name as an alias of its function here.
+
+**The mouth of a passage dug in bare rock** (S-505-Req-2): the cave going on, not a hole in a
+wall.
+
+The passage's sides run up to the room's roof and its own roof slopes down to the passage's
+height over ``depth`` behind the wall. One jamb runs out further along the wall than the other,
+and the room's own rock and light go a few units in before the passage's dark rock starts. A
+tall room gets an uneven gap in place of the open roof.
+
+Its parts, in the order a build uses them:
+
+- :func:`plan_mouth` says a mouth's shape from the spec alone, or that the doorway can't take it.
+  ``geometry.room_mouths`` asks it, so the room's wall, the passage and the walk gate agree.
+- :func:`end_leg` and :func:`end_strip` stop a rough leg, or a winding one, ``depth`` behind the
+  wall and note where it stopped.
+- :func:`lay_rock_mouth` lays the room's wall round the mouth and the faces from it back to the passage.
+  Where the passage couldn't stop, it lays the wall round the doorway as it was before.
+
+A place in the wall's plane is ``(s, z)``: ``s`` along the wall in the world's units, ``z`` over
+the room's floor. ``depth`` is how far behind the plane a point is, into the passage.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+import math
+import random
+from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from ..context import NO_PASSAGE
 
@@ -111,8 +134,14 @@ def _corridor_mouths(mb, cor: CorridorSpec, spec: ZoneSpec):
                 continue
             axis = 0 if side in "EW" else 1
             plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
-            out[(axis, plane)] = (*m, -1.0 if side in "EN" else 1.0, c0, c1, floor, top,
-                                  mb.material_id(spec.materials[room.wall_material]))
+            rest = (-1.0 if side in "EN" else 1.0, c0, c1, floor, top,
+                    mb.material_id(spec.materials[room.wall_material]))
+            if not isinstance(m, RockMouth):
+                out[(axis, plane)] = (*m, *rest)
+                continue
+            # A cave's mouth: a leg that can't stop for it is built to the door's old mouth.
+            old = m.today or (0.0, 0.0, m.plan.depth, 0.0)
+            out[(axis, plane)] = Entry((*old, *rest), Site(m.plan, room, m.today, floor, top))
     return out
 
 
@@ -134,11 +163,14 @@ def _leg_mouthed(mb, x0, y0, x1, y1, along_x, passage=None) -> bool:
 
 def close_mouths(mb, passage=None) -> None:
     """Each of the corridor's mouths that didn't splay (``passage.mouths`` not in
-    ``passage.mouths_done``), closed on the room's wall plane (``_close_mouth``)."""
+    ``passage.mouths_done``), closed on the room's wall plane (``_close_mouth``). A cave's
+    mouth is laid here, the room's wall round it (``lay_rock_mouth``)."""
     if passage is None:
         passage = NO_PASSAGE
     for key, mouth in passage.mouths.items():
-        if key not in passage.mouths_done:
+        if isinstance(mouth, Entry):
+            lay_rock_mouth(mb, *passage.steps_of, mouth.site, key in passage.mouths_done)
+        elif key not in passage.mouths_done:
             mb._close_mouth(*key, *mouth)
 
 
@@ -149,3 +181,756 @@ def flared_mouths(mb, cor: CorridorSpec, spec: ZoneSpec, passage=None) -> dict:
         passage = NO_PASSAGE
     return {key: mouth[:2] for key, mouth in passage.mouths.items()
             if key in passage.mouths_done and mb._flared_door(cor, spec, key)}
+
+
+# A cave's mouth
+# ---------------------------------------------------------------------------
+
+#: How deep a mouth runs back before it is the passage's own section (u).
+DEPTH = (10.0, 15.0)
+#: The shallowest mouth worth building (u).
+LEAST_DEPTH = 4.0
+#: How far the long jamb and the short one run out along the wall (u).
+LONG_JAMB, SHORT_JAMB = (6.0, 9.0), (1.0, 3.0)
+#: A flare is built only where one jamb can run out this far (u).
+LEAST_FLARE = 3.0
+#: How much of the long jamb's flare it loses by the time it reaches the roof.
+LONG_LEAN = (0.0, 0.3)
+#: The short jamb would end in a thin point under a high roof. It ends a little over the
+#: passage's head (u over it) instead, and turns in to meet the roof inside the doorway: in
+#: by this share of what it still has to climb, so the face it leaves is broad, and by no more
+#: than ``MOST_TURN`` of the doorway's width. Under a roof less than ``LEAST_KNEE`` over the
+#: passage it runs straight up.
+KNEE, TURN_IN, MOST_TURN = (0.0, 3.0), (0.6, 0.9), 0.45
+LEAST_KNEE = 4.0
+#: A room up to this many passage heights is opened to its roof; a taller one gets a gap.
+OPEN_UP_TO = 2.2
+#: The gap's ends and its two middle points, as shares of the way from its least head to its most.
+GAP_ENDS, GAP_MIDDLE = (0.35, 0.55), (0.75, 1.0)
+#: A gap stands at least this much over the passage's head (u) ...
+LEAST_GAP = 4.0
+#: ... and this far under the room's roof (u).
+UNDER_ROOF = 3.0
+#: A mouth is worth building only with this much room over the passage's head (u).
+LEAST_OVER_HEAD = 2.0
+#: How far the room's rock and light go into the mouth (u).
+LIGHT = (6.0, 8.0)
+#: What a mouth leaves of the wall before the wall's end (u).
+CORNER_CLEAR = 1.0
+#: A mouth stops this short of a seam, and of a frame or breach, across its passage (u).
+SEAM_CLEAR, STONE_CLEAR = 2.0, 6.0
+#: A floor that climbs in the mouth is laid in pieces that each rise no more than this (u).
+MOST_RISE = 2.5
+
+UP = (0.0, 0.0, 1.0)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """A mouth's shape. ``c0`` to ``c1`` is the doorway it replaces; ``door`` the passage's own
+    two edges, inside it where a race cuts the room's door wider; ``a`` to ``b`` the new
+    mouth's feet; ``a_top`` to ``b_top`` its head; ``gap`` the head's ``(s, height)`` points
+    where it stops short of the roof, empty where it opens to the roof."""
+    side: str
+    axis: int
+    plane: float
+    inward: float
+    c0: float
+    c1: float
+    height: float
+    a: float
+    b: float
+    a_top: float
+    b_top: float
+    gap: Tuple[Tuple[float, float], ...]
+    low_knee: Optional[Tuple[float, float]]
+    high_knee: Optional[Tuple[float, float]]
+    depth: float
+    light: float
+    door: Tuple[float, float]
+
+    def corners(self) -> Tuple[float, ...]:
+        """Where along the wall the mouth has a corner on the room's floor or roof."""
+        return (self.a, self.a_top, self.b_top, self.b)
+
+
+class RockMouth(tuple):
+    """What ``geometry.room_mouths`` gives for a new mouth: ``(lo, hi, depth, head)`` as for any
+    mouth, the room's wall standing back for all of it, with the ``plan`` and ``today``, the
+    mouth the doorway had before (None where it had none)."""
+
+    def __new__(cls, plan: Plan, head: float, today):
+        self = super().__new__(cls, (plan.door[0] - plan.a, plan.b - plan.door[1], plan.depth, head))
+        self.plan, self.today = plan, today
+        return self
+
+
+@dataclass
+class Site:
+    """One doorway of a passage being built that asks for a new mouth. ``back`` is where the
+    passage stopped: the floor's two corners, low ``s`` first, or None while it hasn't."""
+    plan: Plan
+    room: object
+    today: object
+    floor: float
+    top: float
+    back: Optional[tuple] = None
+
+
+class Entry(tuple):
+    """A new mouth in ``passage.mouths``: the values every mouth has there, and its ``site``."""
+
+    def __new__(cls, values, site: Site):
+        self = super().__new__(cls, values)
+        self.site = site
+        return self
+
+
+# The shape, from the spec alone
+# ---------------------------------------------------------------------------
+
+def plan_mouth(room: "RoomSpec", spec: "ZoneSpec", cor: "CorridorSpec", end: str, side: str,
+               c0: float, c1: float, floor: float, openings,
+               door: Tuple[float, float]) -> Optional[Plan]:
+    """The new mouth of ``cor``'s doorway ``c0`` to ``c1`` in ``room``'s wall ``side``, or None
+    where the doorway stays as it was. ``openings`` are all of the room's doorways."""
+    if not _takes_a_mouth(room, spec, cor, end, floor):
+        return None
+    axis, bound, inward = _side(side)
+    plane = room.bounds[bound][axis]
+    rng = random.Random(f"rockmouth:{cor.id}:{end}:{c0:.2f}")
+    depth = min(rng.uniform(*DEPTH), _straight_run(room, spec, cor, end, axis, plane, inward))
+    if depth < LEAST_DEPTH:
+        return None
+    wall = _Wall(room, spec, cor, side, axis, plane, inward, c0, c1, depth)
+    if wall.lowest_roof(c0, c1) < cor.height - 0.05:
+        return None
+    others = [(o[3], o[4]) for o in openings if o[2] == side and not (o[0] is cor and o[1] == end)]
+    if any(high > c0 - 1e-6 and low < c1 + 1e-6 for low, high in others):
+        return None
+    from ...outline import PLACES
+    light = min(rng.uniform(*LIGHT), depth)
+    for a, b in (_flare(wall, others, rng), (c0, c1)):
+        # On the Outline's vertex grid, so the room's floor, roof and wall meet them at one point.
+        a, b = round(a, PLACES), round(b, PLACES)
+        head = _head(wall, a, b, rng)
+        if head is not None:
+            return Plan(side, axis, plane, inward, c0, c1, cor.height, a, b, depth=depth,
+                        light=light, door=door, **head)
+    return None
+
+
+def _takes_a_mouth(room, spec, cor, end: str, floor: float) -> bool:
+    """Whether the doorway is a bare one: a dug passage's, in a wall and under a roof of bare
+    rock, on the room's floor, with nothing built at it."""
+    from ...geometry import _bridge_slots, breach_rim_end
+    from ...textures.recipes import NATURAL, plain_rock, resolve
+    for name in (room.wall_material, room.ceiling_material):
+        recipe = resolve(name)
+        if recipe is None or recipe.family not in NATURAL:
+            return False
+    if plain_rock(cor.wall_material) == cor.wall_material:
+        return False
+    if (cor.hidden is not None or cor.steps > 0 or cor.bridge or getattr(cor, "shaft", False)
+            or getattr(cor, "pit", False) or getattr(cor, "drop", 0)
+            or getattr(cor, "entryway", "")):
+        return False
+    if room.door_surround or room.wall_cap or room.wall_base or _bridge_slots(room, spec):
+        return False
+    stone = cor.transition
+    if stone is not None and stone.form == "breach" and end == breach_rim_end(cor, spec):
+        return False
+    return abs(floor - room.floor_z) <= 0.01
+
+
+def _side(side: str) -> Tuple[int, int, float]:
+    """For a side of a room: the axis its wall plane is square to, the index into the room's
+    bounds that holds the plane, and the way into the room along that axis."""
+    return {"E": (0, 1, -1.0), "W": (0, 0, 1.0), "N": (1, 1, -1.0), "S": (1, 0, 1.0)}[side]
+
+
+def _straight_run(room, spec, cor, end: str, axis: int, plane: float, inward: float) -> float:
+    """How far behind the door a mouth of this passage may run: to the first bend, to a seam or
+    a frame across it, and half the passage where both its doors are on one straight leg."""
+    from ...geometry import corridor_route
+    route = corridor_route(cor, {r.id: r for r in spec.rooms})
+    points, along = list(route.waypoints), list(route.axes)
+    if end == "to":
+        points.reverse()
+        along.reverse()
+    if along[0] != (axis == 0):
+        return 0.0                  # the passage's first leg runs along the wall, not out of it
+    then = points[1]
+    run = -inward * (then[axis] - plane)
+    if len(points) > 2:
+        run -= cor.width / 2
+    else:
+        far = next((r for r in spec.rooms
+                    if r.id == (cor.to_room if end == "from" else cor.from_room)), None)
+        if far is not None:
+            (x0, y0, _), (x1, y1, _) = far.bounds
+            facing = ((x0, x1), (y0, y1))[axis][0 if inward < 0 else 1]
+            run = -inward * (facing - plane) / 2
+    stone = cor.transition
+    if stone is not None and (stone.material or stone.floor_material):
+        at = -inward * ((stone.x, stone.y)[axis] - plane)
+        if at > -1.0:
+            run = min(run, at - (STONE_CLEAR if stone.form == "frame" else SEAM_CLEAR))
+    return run
+
+
+class _Wall:
+    """The stretch of a room's wall round one doorway: how far a mouth may run out along it
+    and up it."""
+
+    def __init__(self, room, spec, cor, side, axis, plane, inward, c0, c1, depth):
+        self.room, self.spec, self.cor = room, spec, cor
+        self.side, self.axis, self.plane, self.inward = side, axis, plane, inward
+        self.c0, self.c1, self.depth = c0, c1, depth
+        self.height = cor.height
+        self.on_plane = self._wall_edges()
+        self.roof = self._roof_line()
+
+    def _roof_line(self) -> list:
+        """The room's roof over its floor along the whole wall, as ``(s, height)`` points."""
+        (_, _, z0), (_, _, z1) = self.room.bounds
+        outline = self.room.outline
+        points = []
+        if outline is not None:
+            for loop in outline.wall_loops():
+                for i, j in zip(loop, loop[1:] + loop[:1]):
+                    ends = [outline.verts[i], outline.verts[j]]
+                    if all(abs(p[self.axis] - self.plane) <= 0.01 for p in ends):
+                        points += [(outline.verts[k][1 - self.axis], z1 - z0 - outline.drop_at(k))
+                                   for k in (i, j)]
+        if not points:
+            low, high = self.ends()
+            points = [(low, z1 - z0), (high, z1 - z0)]
+        return sorted(set(points))
+
+    def ends(self) -> Tuple[float, float]:
+        """Where the room's box starts and ends along this wall."""
+        (x0, y0, _), (x1, y1, _) = self.room.bounds
+        return (x0, x1) if self.axis == 1 else (y0, y1)
+
+    def roof_at(self, s: float) -> float:
+        """The roof's height at ``s``."""
+        before = [p for p in self.roof if p[0] <= s]
+        after = [p for p in self.roof if p[0] >= s]
+        if not before:
+            return after[0][1]
+        if not after:
+            return before[-1][1]
+        (a, za), (b, zb) = before[-1], after[0]
+        return min(za, zb) if b - a < 1e-6 else za + (zb - za) * (s - a) / (b - a)
+
+    def roof_over(self, low: float, high: float) -> List[float]:
+        """The roof's height at ``low``, at ``high`` and wherever it bends between them."""
+        inner = [z for s, z in self.roof if low < s < high]
+        return [self.roof_at(low), *inner, self.roof_at(high)]
+
+    def lowest_roof(self, low: float, high: float) -> float:
+        """The lowest the roof is from ``low`` to ``high``."""
+        return min(self.roof_over(low, high))
+
+    def stands(self, low: float, high: float) -> bool:
+        """Whether the room's wall stands on the door's plane from ``low`` to ``high``, on a
+        level floor."""
+        outline = self.room.outline
+        if outline is None:
+            return True
+        reached = low
+        for start, end in sorted(self.on_plane):
+            if start <= reached + 1e-3:
+                reached = max(reached, end)
+        if reached < high - 1e-3:
+            return False
+        along = [low + (high - low) * k / 8 for k in range(9)]
+        at = self.plane + self.inward * 1e-3
+        return all(abs(outline.rise_at(*((at, s) if self.axis == 0 else (s, at)))) <= 0.01
+                   for s in along)
+
+    def _wall_edges(self) -> list:
+        """The room's wall edges that lie on the door's plane, as ``(low, high)`` along it."""
+        outline = self.room.outline
+        out = []
+        if outline is None:
+            return out
+        for loop in outline.wall_loops():
+            for i, j in zip(loop, loop[1:] + loop[:1]):
+                ends = [outline.verts[i], outline.verts[j]]
+                if all(abs(p[self.axis] - self.plane) <= 0.01 for p in ends):
+                    out.append(tuple(sorted(p[1 - self.axis] for p in ends)))
+        return out
+
+    def behind(self, low: float, high: float, bottom: float, top: float) -> bool:
+        """Whether another room or passage has a place behind the wall from ``low`` to ``high``,
+        out to the mouth's depth, between ``bottom`` and ``top`` over the room's floor."""
+        from ...geometry import corridor_route
+        floor = self.room.floor_z
+        across = (low + 0.3, high - 0.3)
+        out = sorted(self.plane - self.inward * deep for deep in (0.5, self.depth + 1.0))
+        xs, ys = (out, across) if self.axis == 0 else (across, out)
+        z0, z1 = floor + bottom + 0.5, floor + top + 1.0
+        rooms = {r.id: r for r in self.spec.rooms}
+        for other in self.spec.rooms:
+            (x0, y0, r0), (x1, y1, r1) = other.bounds
+            if (other.id != self.room.id and x0 < xs[1] and x1 > xs[0] and y0 < ys[1]
+                    and y1 > ys[0] and r0 - 1 < z1 and r1 > z0):
+                return True
+        for other in self.spec.corridors:
+            if other.id == self.cor.id:
+                continue
+            low_z, high_z = sorted((other.from_z, other.to_z))
+            if not (low_z - 1 < z1 and high_z + other.height > z0):
+                continue
+            points = [w[:2] for w in corridor_route(other, rooms).waypoints]
+            half = other.width / 2
+            for (px, py), (qx, qy) in zip(points, points[1:]):
+                if (min(px, qx) - half < xs[1] and max(px, qx) + half > xs[0]
+                        and min(py, qy) - half < ys[1] and max(py, qy) + half > ys[0]):
+                    return True
+        return False
+
+    def reach(self, others, way: int) -> float:
+        """How far a jamb can run out along the wall, toward ``way`` (-1 or 1)."""
+        edge = self.c0 if way < 0 else self.c1
+        low, high = self.ends()
+        limit = (edge - low if way < 0 else high - edge) - CORNER_CLEAR
+        for c0, c1 in others:
+            gap = self.c0 - c1 if way < 0 else c0 - self.c1
+            if gap > -1e-6:
+                limit = min(limit, gap / 2 - 0.5)
+        wide = max(0.0, min(LONG_JAMB[1], limit))
+        while wide >= 0.5:
+            a, b = sorted((edge, edge + way * wide))
+            if (self.lowest_roof(a, b) >= self.height - 0.05 and self.stands(a, b)
+                    and not self.behind(a, b, 0.0, self.height)):
+                return wide
+            wide -= 0.5
+        return 0.0
+
+
+def _flare(wall: _Wall, others, rng: random.Random) -> Tuple[float, float]:
+    """The new mouth's feet: one jamb run out long and one short, the long one on the side with
+    more wall for it. The doorway's own edges where neither can run out."""
+    jambs = (rng.uniform(*LONG_JAMB), rng.uniform(*SHORT_JAMB))
+    room_low, room_high = wall.reach(others, -1), wall.reach(others, 1)
+    long_low = room_low > room_high or (room_low == room_high and rng.random() < 0.5)
+    out_low = min(jambs[0] if long_low else jambs[1], room_low)
+    out_high = min(jambs[1] if long_low else jambs[0], room_high)
+    if max(out_low, out_high) < LEAST_FLARE:
+        return wall.c0, wall.c1
+    return wall.c0 - out_low, wall.c1 + out_high
+
+
+def _head(wall: _Wall, a: float, b: float, rng: random.Random):
+    """The head of a mouth whose feet are ``a`` and ``b``, as ``Plan``'s fields: open to the
+    roof where the room is low enough and nothing lies over the passage, else an uneven gap.
+    None where there is no room over the passage's head for either."""
+    from ...outline import PLACES
+    # A foot the grid moved by less than a hair is the doorway's own edge.
+    low_out, high_out = (v if v > 0.01 else 0.0 for v in (wall.c0 - a, b - wall.c1))
+    long_low = low_out >= high_out
+    lean = rng.uniform(*LONG_LEAN)
+    a_top = round(a + low_out * lean, PLACES) if long_low and low_out > 0 else wall.c0
+    b_top = round(b - high_out * lean, PLACES) if not long_low and high_out > 0 else wall.c1
+    height = wall.height
+    roof = wall.roof_over(a, b)
+    # Flared jambs are a mouth under a roof no higher than the passage's; without them it takes
+    # room over the passage's head to be more than a square hole.
+    flared = max(wall.c0 - a, b - wall.c1) > 0.01
+    least_roof = height - 0.05 if flared else height + LEAST_OVER_HEAD
+    if (min(roof) >= least_roof and max(roof) <= OPEN_UP_TO * height
+            and (max(roof) <= height + 0.05 or not wall.behind(a, b, height, max(roof)))):
+        head = dict(a_top=a_top, b_top=b_top, gap=(), low_knee=None, high_knee=None)
+        if min(roof) >= height + LEAST_KNEE:
+            knee = (height + min(rng.uniform(*KNEE), min(roof) - height - LEAST_KNEE / 2))
+            turn = min(rng.uniform(*TURN_IN) * (max(roof) - knee),
+                       (wall.c1 - wall.c0) * MOST_TURN)
+            if long_low:
+                head.update(high_knee=(wall.c1, knee), b_top=round(wall.c1 - turn, PLACES))
+            else:
+                head.update(low_knee=(wall.c0, knee), a_top=round(wall.c0 + turn, PLACES))
+        return head
+    most = min(2.0 * height, min(roof) - UNDER_ROOF)
+    while most >= height + LEAST_OVER_HEAD and wall.behind(a, b, height, most):
+        most -= 1.0
+    if most < height + LEAST_OVER_HEAD:
+        return None
+    least = min(height + LEAST_GAP, most)
+    gap = []
+    for s, shares in ((a_top, GAP_ENDS),
+                      (a_top + (b_top - a_top) * rng.uniform(0.25, 0.4), GAP_MIDDLE),
+                      (a_top + (b_top - a_top) * rng.uniform(0.6, 0.75), GAP_MIDDLE),
+                      (b_top, GAP_ENDS)):
+        gap.append((s, least + (most - least) * rng.uniform(*shares)))
+    return dict(a_top=a_top, b_top=b_top, gap=tuple(gap), low_knee=None, high_knee=None)
+
+
+# Stopping the passage behind the door
+# ---------------------------------------------------------------------------
+
+def end_leg(site: Site, knots: list, arrays: tuple, heights: list, plane: float, toward: int,
+            low: float, high: float, along_x: bool, both: bool, reach: float) -> bool:
+    """Stop a rough leg behind the door on ``plane``: the knots from the door to the mouth's
+    depth go, one square knot at that depth takes their place, and ``site.back`` says where the
+    floor's corners are. ``arrays`` are the leg's per-knot lists, ``heights`` its floor's;
+    ``low`` and ``high`` its walls; ``reach`` how far the leg runs on from the plane. False,
+    with nothing changed, where the leg is too short."""
+    depth = min(site.plan.depth, reach / 2 if both else reach)
+    if depth < LEAST_DEPTH - 1e-6:
+        return False
+    at = plane + toward * depth
+    ahead = [i for i, knot in enumerate(knots) if toward * (knot - at) > 1e-6]
+    behind = [i for i, knot in enumerate(knots) if toward * (knot - at) <= 1e-6]
+    if not behind:
+        return False
+    near = max(behind, key=lambda i: toward * knots[i])
+    if ahead:
+        far = min(ahead, key=lambda i: toward * knots[i])
+        share = (at - knots[near]) / (knots[far] - knots[near])
+        z = heights[near] + (heights[far] - heights[near]) * share
+        keep = range(ahead[0], len(knots)) if toward > 0 else range(0, ahead[-1] + 1)
+    else:
+        z, keep = heights[near], range(0)
+    for values, new in [(knots, at), (heights, z)] + [(array, 0.0) for array in arrays]:
+        kept = [values[i] for i in keep]
+        values[:] = [new, *kept] if toward > 0 else [*kept, new]
+    site.back = tuple((at, cross, z) if along_x else (cross, at, z) for cross in (low, high))
+    return True
+
+
+def end_strip(site: Site, sections: list, arrays: tuple, first: bool, both: bool) -> bool:
+    """Stop a winding strip behind its door: as :func:`end_leg`, on the strip's sections
+    ``(left, right, z)``. ``first`` says which end of the strip the door is at."""
+    plan = site.plan
+
+    def deep(point) -> float:
+        return -plan.inward * (point[plan.axis] - plan.plane)
+
+    order = list(range(len(sections))) if first else list(range(len(sections) - 1, -1, -1))
+    line = [sections[i] for i in order]
+    depths = [min(deep(lft), deep(rgt)) for lft, rgt, _z in line]
+    wanted = plan.depth
+    if both:
+        wanted = min(wanted, max(depths) / 2)
+    start = next((k for k, d in enumerate(depths) if d > -0.01), None)
+    if start is None:
+        return False
+    # The strip has to run on away from the door as far as the mouth goes.
+    stop = start
+    while stop + 1 < len(line) and depths[stop] < wanted and depths[stop + 1] > depths[stop]:
+        stop += 1
+    wanted = min(wanted, depths[stop])
+    if wanted < LEAST_DEPTH - 1e-6:
+        return False
+    far = next(k for k in range(start, stop + 1) if depths[k] >= wanted - 1e-9)
+    near = far - 1
+    corners, shares = [], []
+    for side in (0, 1):
+        p, q = line[near][side], line[far][side]
+        share = (wanted - deep(p)) / (deep(q) - deep(p)) if abs(deep(q) - deep(p)) > 1e-9 else 1.0
+        share = min(max(share, 0.0), 1.0)
+        corners.append((p[0] + (q[0] - p[0]) * share, p[1] + (q[1] - p[1]) * share))
+        shares.append(share)
+    z = line[near][2] + (line[far][2] - line[near][2]) * sum(shares) / 2
+    rest = far if depths[far] > wanted + 1e-6 else far + 1
+    kept = order[rest:]
+    cut = (corners[0], corners[1], z)
+    for values, new in [(sections, cut)] + [(array, 0.0) for array in arrays]:
+        remaining = [values[i] for i in kept]
+        values[:] = [new, *remaining] if first else [*reversed(remaining), new]
+    across = 1 - plan.axis
+    low, high = sorted(corners, key=lambda p: p[across])
+    site.back = ((*low, z), (*high, z))
+    return True
+
+
+# Laying the mouth
+# ---------------------------------------------------------------------------
+
+def lay_rock_mouth(mb, cor: "CorridorSpec", spec: "ZoneSpec", site: Site, splayed: bool) -> None:
+    """Lay the room's wall round the mouth and, where the passage stopped behind it, the mouth's
+    floor, sides and roof. Where it didn't, the wall comes back round the doorway the passage
+    was built to: today's splay when ``splayed``, else the plain doorway."""
+    plan = site.plan
+    frame = _Frame(plan, site.floor)
+    floor = _Line(_floor_points(mb, spec, frame), 0.0)
+    roof = _roof_over(mb, spec, site)
+    if site.back is None:
+        head = _doorway_head(site, floor, splayed)
+    else:
+        head = _new_head(plan, floor, roof)
+    _lay_wall(mb, spec, site, frame, head, floor, roof)
+    if site.back is not None:
+        _lay_loft(mb, cor, spec, site, frame, head, floor)
+
+
+@dataclass
+class _Frame:
+    """The door's own directions: a point behind its wall from ``(depth, s, z)`` and back."""
+    plan: Plan
+    floor: float
+
+    def world(self, depth: float, s: float, z: float) -> Tuple[float, float, float]:
+        """The world point at ``(depth, s, z)``."""
+        point = [0.0, 0.0, self.floor + z]
+        point[self.plan.axis] = self.plan.plane - self.plan.inward * depth
+        point[1 - self.plan.axis] = s
+        return tuple(point)
+
+    def place(self, point) -> Tuple[float, float, float]:
+        """``(depth, s, z)`` of a world point."""
+        plan = self.plan
+        return (-plan.inward * (point[plan.axis] - plan.plane), point[1 - plan.axis],
+                point[2] - self.floor)
+
+
+class _Line:
+    """A line of ``(s, z)`` points across the wall, read at any ``s``."""
+
+    def __init__(self, points: list, without: float):
+        self.points = sorted(points)
+        self.without = without
+
+    def at(self, s: float) -> float:
+        """The line's height at ``s``; level past its ends."""
+        if not self.points:
+            return self.without
+        if s <= self.points[0][0]:
+            return self.points[0][1]
+        for (a, za), (b, zb) in zip(self.points, self.points[1:]):
+            if a <= s <= b:
+                return za if b - a < 1e-9 else za + (zb - za) * (s - a) / (b - a)
+        return self.points[-1][1]
+
+    def between(self, low: float, high: float) -> list:
+        """The line from ``low`` to ``high``, as ``(s, z)`` points."""
+        inner = [p for p in self.points if low + 1e-3 < p[0] < high - 1e-3]
+        return [(low, self.at(low)), *inner, (high, self.at(high))]
+
+
+def _floor_points(mb, spec, frame: _Frame) -> list:
+    """The corners the room's floor has on the door's wall plane between the mouth's feet."""
+    import numpy as np
+    key = (id(spec), "room floor corners")
+    if key not in mb.ctx.mouth_cache:
+        found = set()
+        for polygon in mb.polygons:
+            a, b, c = (mb.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3))
+            normal = np.cross((b.x - a.x, b.y - a.y, b.z - a.z), (c.x - a.x, c.y - a.y, c.z - a.z))
+            length = np.linalg.norm(normal)
+            if length > 1e-9 and normal[2] / length > 0.7:
+                found.update((v.x, v.y, v.z) for v in (a, b, c))
+        mb.ctx.mouth_cache[key] = np.array(sorted(found)) if found else np.zeros((0, 3))
+    points, plan = mb.ctx.mouth_cache[key], frame.plan
+    on = points[(np.abs(points[:, plan.axis] - plan.plane) < 0.01)
+                & (np.abs(points[:, 2] - frame.floor) < 0.5)
+                & (points[:, 1 - plan.axis] > plan.a - 0.01)
+                & (points[:, 1 - plan.axis] < plan.b + 0.01)]
+    out = {}
+    for point in on:
+        out[round(float(point[1 - plan.axis]), 3)] = (float(point[1 - plan.axis]),
+                                                      float(point[2]) - frame.floor)
+    return list(out.values())
+
+
+def _roof_over(mb, spec, site: Site) -> _Line:
+    """The room's roof along the door's wall plane, as laid."""
+    from .corners import _roof_line
+    plan = site.plan
+    points = {}
+    for edge in _roof_line(mb, spec, site.room, plan.axis, plan.plane):
+        for s, z in edge:
+            height = z - site.floor
+            key = round(s, 3)
+            if key not in points or height < points[key][1]:
+                points[key] = (s, height)
+    return _Line(list(points.values()), site.room.bounds[1][2] - site.floor)
+
+
+def _doorway_head(site: Site, floor: _Line, splayed: bool) -> list:
+    """The outline of the doorway as the passage was built, from foot to foot."""
+    plan = site.plan
+    lo, hi, head = 0.0, 0.0, 0.0
+    if splayed and site.today is not None:
+        lo, hi, head = site.today[0], site.today[1], site.today[3]
+    top = site.top - site.floor + head
+    from ...outline import PLACES
+    low, high = round(plan.door[0] - lo, PLACES), round(plan.door[1] + hi, PLACES)
+    return [(low, floor.at(low)), (low, top), (high, top), (high, floor.at(high))]
+
+
+def _new_head(plan: Plan, floor: _Line, roof: _Line) -> list:
+    """The new mouth's outline from foot to foot: up one jamb, over, and down the other."""
+    over = list(plan.gap) or roof.between(plan.a_top, plan.b_top)
+    over = [*([plan.low_knee] if plan.low_knee else []), *over,
+            *([plan.high_knee] if plan.high_knee else [])]
+    return [(plan.a, floor.at(plan.a)), *over, (plan.b, floor.at(plan.b))]
+
+
+def _lay_wall(mb, spec, site: Site, frame: _Frame, head: list, floor: _Line, roof: _Line) -> None:
+    """The room's wall from the mouth's feet to its roof, but for the mouth's outline."""
+    from ...geometry import WALL_ROW
+    plan, room = frame.plan, site.room
+    material = mb.material_id(spec.materials[room.wall_material])
+    scale = mb._uv_scale[material]
+    along = _wall_picture(mb, site)
+    rows = 1
+    if room.outline is not None:
+        rows = max(1, round((room.bounds[1][2] - room.bounds[0][2]) / WALL_ROW))
+    cuts = sorted({plan.a, plan.b, *(s for s, _z in head),
+                   *(s for s, _z in roof.between(plan.a, plan.b)),
+                   *(s for s, _z in floor.between(plan.a, plan.b))})
+
+    def breaks(s: float) -> set:
+        """Every height at ``s`` where something meets the wall."""
+        found = {floor.at(s), roof.at(s), *(z for at, z in head if abs(at - s) < 1e-6)}
+        if abs(s - plan.a) < 1e-6 or abs(s - plan.b) < 1e-6:
+            low, high = floor.at(s), roof.at(s)
+            found |= {low + (high - low) * k / rows for k in range(1, rows)}
+        return found
+
+    facing = [0.0, 0.0, 0.0]
+    facing[plan.axis] = plan.inward
+    for a, b in zip(cuts, cuts[1:]):
+        if b - a < 1e-5:
+            continue
+        under = _head_between(head, floor, a, b)
+        lines = []
+        for s, bottom in zip((a, b), under):
+            top = roof.at(s)
+            bottom = min(bottom, top)
+            lines.append(sorted({bottom, top, *(z for z in breaks(s) if bottom < z < top)}))
+        left, right = lines
+        if left[-1] - left[0] < 1e-4 and right[-1] - right[0] < 1e-4:
+            continue
+        for triangle in _zip([(0.0, a, z) for z in left], [(0.0, b, z) for z in right]):
+            _lay_triangle(mb, [(frame.world(*p), (-along(p[1]) * scale, -(site.floor + p[2]) * scale))
+                               for p in triangle], facing, material)
+
+
+def _head_between(head: list, floor: _Line, a: float, b: float) -> Tuple[float, float]:
+    """The mouth's top over the column ``a`` to ``b``, at each side of it; the floor's height
+    where the mouth doesn't reach the column."""
+    for (p, zp), (q, zq) in zip(head, head[1:]):
+        if q - p > 1e-6 and p - 1e-6 <= a and b <= q + 1e-6:
+            return tuple(zp + (zq - zp) * (s - p) / (q - p) for s in (a, b))
+    return floor.at(a), floor.at(b)
+
+
+def _wall_picture(mb, site: Site):
+    """Where the room wall's picture has got to at each ``s`` of the door's wall."""
+    from .corners import _wall_run
+    plan = site.plan
+    runs = mb.ctx.plane_runs.get((plan.axis, round(plan.plane, 3), plan.inward), ())
+    heights = (site.floor, site.floor + plan.height)
+    found = None
+    for s in (plan.a - 0.2, (plan.c0 + plan.c1) / 2, plan.b + 0.2):
+        found = found or _wall_run(runs, s, heights)
+    if found is not None:
+        return found
+    right = plan.inward if plan.axis == 0 else -plan.inward
+    return lambda s: -right * s
+
+
+def _lay_triangle(mb, corners: list, facing, material: int) -> None:
+    """The triangle of ``(point, uv)`` corners, wound to look along ``facing``; nothing where
+    it has no area."""
+    import numpy as np
+    a, b, c = (np.array(point, dtype=float) for point, _uv in corners)
+    normal = np.cross(b - a, c - a)
+    length = np.linalg.norm(normal)
+    if length < 1e-6:
+        return
+    normal = normal / length
+    if float(np.dot(normal, facing)) < 0:
+        corners, normal = corners[::-1], -normal
+    mb._add_face([tuple(float(v) for v in point) for point, _uv in corners],
+                 [(float(u), float(v)) for _point, (u, v) in corners],
+                 tuple(float(v) for v in normal), material)
+
+
+def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line) -> None:
+    """The mouth's floor, sides and roof, from its outline in the wall's plane back to the
+    passage's section."""
+    plan = site.plan
+    low, high = (frame.place(p) for p in site.back)
+    depth = max(low[0], high[0])
+    back_left = [low, (low[0], low[1], low[2] + plan.height)]
+    back_right = [(high[0], high[1], high[2] + plan.height), high]
+    front = [(0.0, s, z) for s, z in head]
+    ground = [(0.0, s, z) for s, z in floor.between(plan.a, plan.b)]
+    rise = max(abs(low[2] - floor.at(plan.a)), abs(high[2] - floor.at(plan.b)))
+    pieces = max(1, math.ceil(rise / MOST_RISE - 1e-6))
+    cuts = {depth * k / pieces for k in range(1, pieces)} | {min(plan.light, depth)}
+    shares = [c / depth for c in sorted(cuts) if 1e-3 < c < depth - 1e-3]
+    room = (mb.material_id(spec.materials[site.room.wall_material]),
+            mb.material_id(spec.materials[site.room.ceiling_material]))
+    passage = (mb.material_id(spec.materials[cor.wall_material]),
+               mb.material_id(spec.materials[cor.ceiling_material]))
+    ground_material = mb.material_id(spec.materials[cor.floor_material])
+    along = _wall_picture(mb, site)
+    across = [0.0, 0.0, 0.0]
+    across[1 - plan.axis] = 1.0
+    parts = (("floor", ground, [low, high], UP),
+             ("low", front[:2], back_left, tuple(across)),
+             ("roof", front[1:-1], [back_left[1], back_right[0]], (0.0, 0.0, -1.0)),
+             ("high", front[-2:], back_right, tuple(-v for v in across)))
+    first = len(mb.polygons)
+    for name, near, far, facing in parts:
+        lines = [near, *(_between(near, far, share) for share in shares), far]
+        reached = [0.0, *shares, 1.0]
+        for band, (one, other) in enumerate(zip(lines, lines[1:])):
+            lit = (reached[band] + reached[band + 1]) / 2 * depth < plan.light
+            if name == "floor":
+                material = ground_material
+            else:
+                material = (room if lit else passage)[name == "roof"]
+            scale = mb._uv_scale[material]
+            for piece in _zip(one, other):
+                corners = []
+                for d, s, z in piece:
+                    x, y, height = frame.world(d, s, z)
+                    if name == "floor":
+                        uv = (x * scale, -y * scale)
+                    elif name == "roof":
+                        uv = (x * scale, y * scale)
+                    else:
+                        foot, way = (plan.a, 1.0) if name == "low" else (plan.b, -1.0)
+                        rising = 1.0 if along(plan.c1) > along(plan.c0) else -1.0
+                        run = along(foot) + way * rising * math.hypot(d, s - foot)
+                        uv = (-run * scale, -height * scale)
+                    corners.append(((x, y, height), uv))
+                _lay_triangle(mb, corners, facing, material)
+    # The sloping roof keeps its picture's size, as a room's roof does.
+    mb._relax_pictures(first, [p.material == room[1] for p in mb.polygons[first:]])
+
+
+def _zip(near: list, far: list):
+    """The triangles between two lines of ``(depth, s, z)`` points that run the same way: each
+    step goes on along the line that is further behind."""
+    def shares(line):
+        steps = [math.dist(a, b) for a, b in zip(line, line[1:])]
+        total = sum(steps) or 1.0
+        out = [0.0]
+        for step in steps:
+            out.append(out[-1] + step / total)
+        return out
+
+    f, b = shares(near), shares(far)
+    i = j = 0
+    while i < len(near) - 1 or j < len(far) - 1:
+        if j == len(far) - 1 or (i < len(near) - 1 and f[i + 1] <= b[j + 1]):
+            yield [near[i], near[i + 1], far[j]]
+            i += 1
+        else:
+            yield [near[i], far[j + 1], far[j]]
+            j += 1
+
+
+def _between(near: list, far: list, share: float) -> list:
+    """The two ends of the line ``share`` of the way from ``near`` to ``far``. A part of the
+    mouth is cut there, at its two edges only, so its neighbours meet the same corners."""
+    return [tuple(p + (q - p) * share for p, q in zip(near[k], far[k])) for k in (0, -1)]

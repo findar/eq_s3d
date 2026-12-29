@@ -256,9 +256,21 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
     splayed = set()     # the sections that are a door's mouth, its head raised
+    # A cave's mouth (S-505-Req-2): the strip stops behind the door and ``close_mouths`` lays
+    # the rest. Where it is too short for that, the door keeps the mouth it had before.
+    from .mouth import Entry, end_strip
+    found = [(first, planes_at.get(first), passage.mouths.get(planes_at.get(first)))
+             for first in (True, False)]
+    both = all(isinstance(mouth, Entry) for _f, _p, mouth in found)
+    stopped = set()
+    for first, door, mouth in found:
+        if isinstance(mouth, Entry) and end_strip(mouth.site, sections, (s_left, s_right, fall),
+                                                  first, both):
+            passage.mouths_done.add(door)
+            stopped.add(first)
     for first in (True, False):
         mouth = passage.mouths.get(planes_at.get(first))
-        if mouth is None:
+        if mouth is None or first in stopped or (isinstance(mouth, Entry) and mouth.site.today is None):
             continue
         axis, plane = planes_at[first]
         lo, hi, depth, head = mouth[:4]

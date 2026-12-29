@@ -18,16 +18,16 @@
   },
   "seed": 1877
  },
- "seconds": 9.7,
+ "seconds": 12.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "4427556719899760",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "5439/5571/21458",
+  "faces": "5507/5639/21654",
   "failed": [],
-  "detail": "b55ebf33f8a77934"
+  "detail": "f1c341f5b1b6be87"
  },
  "format": {
   "passed": true,
@@ -44,7 +44,7 @@
    "liquid_dark_water_fall_f06.dds": "23b7f367eeb093e1",
    "liquid_dark_water_fall_f07.dds": "24e8f25da2b66be5",
    "temple_rock_ceiling.dds": "1b758258160f69ed",
-   "ter_districts_breach.lit": "0a477f25515e2574",
+   "ter_districts_breach.lit": "c7141b7763b7295e",
    "liquid_dark_water_fall_f10.dds": "9976231ac5fe1fcc",
    "liquid_dark_water_fall_f05.dds": "a5362c3f993c255a",
    "liquid_dark_water_fall_f12.dds": "783fee1d4af414b6",
@@ -86,10 +86,10 @@
    "temple_rock_floor.dds": "1b758258160f69ed",
    "inside_cave_abandoned_wall.dds": "631605d89fa58758",
    "inside_cave_abandoned_ceiling.dds": "631605d89fa58758",
-   "ter_districts_breach.ter": "06cab0aed8523820",
-   "(the archive)": "766916c5e8c18f37"
+   "ter_districts_breach.ter": "563f42cd362eedda",
+   "(the archive)": "63d4ea2218b759ec"
   },
-  "districts_breach.glb": "d2a965ba646416ed",
+  "districts_breach.glb": "fc63055a909361e5",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -130,14 +130,14 @@
   "districts_breach.zone.json": {
    "name": "90a34129c7a94320",
    "bounds": "fe35763c19054a5c",
-   "metrics": "f94e618feb467b07",
+   "metrics": "fba10324178bafdd",
    "lights": "efc63c27f90ed9c5",
    "regions": "727cb6edc12562cc",
    "rooms": "a76fff8c31b4171e",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "d48408c6e3305c43",
+   "textures": "97febc20ffb27c3e",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

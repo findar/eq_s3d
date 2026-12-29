@@ -2162,7 +2162,12 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
     out along the wall past the door's low and high ends, how deep they come back, and how far
     its head stands over the door's top. Drawn per door from its own seed (``_mouth_draws``),
     so the room's walls and the passage agree. A door shared with another, raised off the
-    room's floor, or on a wall with no room to splay has none."""
+    room's floor, or on a wall with no room to splay has none.
+
+    A bare rock doorway of a dug passage takes the cave's mouth instead (S-505-Req-2,
+    ``mesh.passage.mouth``): a ``RockMouth``, whose ``lo`` and ``hi`` are its feet and
+    whose ``head`` reaches the room's roof."""
+    from .mesh.passage.mouth import RockMouth, plan_mouth
     (x0, y0, _), (x1, y1, z1) = room.bounds
     outline = room.outline
     ceiling = z1 - (max(outline.drop, default=0.0) if outline is not None else 0.0)
@@ -2198,6 +2203,15 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
         if lo == hi == head == 0.0:
             continue
         out[(cor.id, end)] = (lo, hi, depth, head)
+    openings = _corridor_openings(room, spec)
+    raced = door_flares(room, spec, openings)
+    for cor, end, side, c0, c1, top, floor in openings:
+        today = out.get((cor.id, end))
+        # A raced door is cut wider than its passage: that is the doorway the mouth replaces.
+        lo, hi = today[:2] if today and (cor.id, end) in raced else (0.0, 0.0)
+        plan = plan_mouth(room, spec, cor, end, side, c0 - lo, c1 + hi, floor, openings, (c0, c1))
+        if plan is not None:
+            out[(cor.id, end)] = RockMouth(plan, z1 - top, today)
     return out
 
 

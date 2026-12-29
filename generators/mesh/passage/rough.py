@@ -122,11 +122,34 @@ def _add_rough_leg(mb, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
     # (``e0`` on the c0 side, ``e1`` on the c1) and its head higher, back to the passage's
     # own at a knot ``depth`` in.
     e0, e1 = [0.0] * len(knots), [0.0] * len(knots)
-    for plane, toward in ((pa, 1), (pb, -1)):
-        mouth = passage.mouths.get((axis, plane))
-        if mouth is None or plane in (a_pos, b_pos):
+    # A cave's mouth (S-505-Req-2): the leg stops behind the door and ``close_mouths`` lays
+    # the rest. Where it is too short for that, the door keeps the mouth it had before.
+    from .mouth import Entry, end_leg
+    ends = [(plane, toward, passage.mouths.get((axis, plane)))
+            for plane, toward in ((pa, 1), (pb, -1)) if plane not in (a_pos, b_pos)]
+    both = sum(isinstance(m, Entry) for _p, _t, m in ends) == 2
+    stopped = set()
+    for plane, toward, mouth in ends:
+        if not isinstance(mouth, Entry):
+            continue
+        reach = pb - pa if both else (b_pos - pa if toward > 0 else pb - a_pos)
+        if end_leg(mouth.site, knots, (s0, s1, fall, e0, e1), zk, plane, toward, c0, c1,
+                   along_x, both, reach):
+            passage.mouths_done.add((axis, plane))
+            stopped.add(plane)
+    if stopped:
+        if pa in stopped:
+            a_pos = knots[0]
+        if pb in stopped:
+            b_pos, b_z = knots[-1], zk[-1]
+        if len(knots) < 2 or b_pos - a_pos < 1e-6:
+            return
+    for plane, toward, mouth in ends:
+        if mouth is None or plane in stopped or (isinstance(mouth, Entry) and mouth.site.today is None):
             continue
         lo, hi, depth, head = mouth[:4]
+        if plane not in knots:
+            continue
         i = knots.index(plane)
         nxt = knots[i + toward]
         if abs(nxt - plane) < MOUTH_LEAST:

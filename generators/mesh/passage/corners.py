@@ -171,6 +171,9 @@ def _cut_doorways(mb, cor: CorridorSpec, spec: ZoneSpec, faces: List[Face], pass
         for _c, end, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
             axis, bound, inward = SIDES[side]
             plane = room.bounds[bound][axis]
+            mouth = passage.mouths.get((axis, plane))
+            if getattr(getattr(mouth, "site", None), "back", None) is not None:
+                continue                    # a cave's mouth has no corner to cut
             if _doorway_is_dressed(mb, cor, spec, end, axis, plane):
                 continue
             splay_low, splay_high, splay_up = _splay(passage, axis, plane)
