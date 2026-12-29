@@ -156,20 +156,23 @@ def test_a_bad_by_or_from_is_named(tmp_path, field, value):
 
 
 def _clutter(spec):
-    return sum(f.kind == "boulder" for r in spec.rooms for f in r.features) / len(spec.rooms)
+    """The mean Clutter its rooms drew: how much lies about."""
+    return sum(spec.layout["rooms"][r.id]["scales"]["clutter"] for r in spec.rooms) / len(spec.rooms)
 
 
 @pytest.mark.slow
 def test_a_temple_stands_clear_and_a_mine_is_a_mess():
+    """A temple and a mine of raw rock have no boulder to lie about (S-505 task 7). A mine's
+    mess is its loose debris, the Props the Clutter Scale moves (``rules/decor/rooms.toml``)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
 
     def plan(theme):
         return ZonePlan(name="rl", zone_type="dungeon", room_count=16, layout="graph", walls="hewn",
                         dungeon_theme=theme, verticality="flat").validate()
-    temple = sum(_clutter(plan_to_spec(plan("temple"), seed=s)) for s in range(6))
-    mine = sum(_clutter(plan_to_spec(plan("mine_delve"), seed=s)) for s in range(6))
-    assert temple < 0.1 < 0.5 < mine
+    temple = sum(_clutter(plan_to_spec(plan("temple"), seed=s)) for s in range(6)) / 6
+    mine = sum(_clutter(plan_to_spec(plan("mine_delve"), seed=s)) for s in range(6)) / 6
+    assert temple < 2.5 < 4.5 < mine
 
 
 def test_a_rooms_draw_is_on_the_sidecar_for_step_11():

@@ -1436,6 +1436,8 @@ MOUND_MARGIN = 1.5
 MOUND_OFF_DOOR = 4.0
 MOUND_OFF_SOLID = 1.0
 #: What the record says of a platform whose room holds no whole mound.
+#: The most floor (u2) a mound's foot may shut off, read to the foot itself (``_leaves_no_pocket``).
+MOUND_POCKET = 16.0
 NO_MOUND = "dais: no whole mound"
 
 
@@ -1480,19 +1482,30 @@ def _cells_in(grid: RoomGrid, plan) -> np.ndarray:
     return inside
 
 
-def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence) -> bool:
-    """With the floor under a mound (``ground``) and the ``solids`` both left out, are the doors
-    still joined, and no floor behind either cut off? A mound could be walked over, but the walk
-    reads the floor under it as taken. Read as the walk gate reads floor (``RoomGrid._loose``)."""
-    taken = _cells_in(grid, ground)
-    for plan in solids:
-        taken |= _cells_in(grid, plan)
-    loose = grid._loose(taken)
+def _all_behind_doors(grid: RoomGrid, loose: np.ndarray, pocket: float = LOOSE_POCKET) -> bool:
+    """Are the doors in one piece of the floor ``loose``, and every other piece smaller than
+    ``pocket`` (u2)?"""
     labels, count = label(loose)
     doors = {int(labels[cell]) for cell in grid.door_cells} - {0}
     sizes = np.bincount(labels[loose & ~grid.cut_loose], minlength=count + 1)
-    return len(doors) <= 1 and not any(sizes[k] * CELL * CELL >= LOOSE_POCKET
+    return len(doors) <= 1 and not any(sizes[k] * CELL * CELL >= pocket
                                        for k in range(1, count + 1) if k not in doors)
+
+
+def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence) -> bool:
+    """With the floor under a mound (``ground``) and the ``solids`` both left out, are the doors
+    still joined, and no floor behind either cut off? A mound could be walked over, but the walk
+    reads the floor under it as taken. Read twice: with the mound as any solid, a body's radius
+    round it (``RoomGrid._loose``), and as the walk gate reads it, taken to its foot and no
+    farther, having no upright side. The floor beside the foot then shows at its full width: a
+    strip there that the first reading takes for nooks too small to count. A cell's middle can
+    miss half of a strip a body wide, so this reading allows only ``MOUND_POCKET``."""
+    foot = _cells_in(grid, ground)
+    others = np.zeros_like(foot)
+    for plan in solids:
+        others |= _cells_in(grid, plan)
+    return (_all_behind_doors(grid, grid._loose(foot | others))
+            and _all_behind_doors(grid, grid._loose(others) & ~foot, MOUND_POCKET))
 
 
 def _mound_top(grid: RoomGrid, placed: Placed, dais: Feature, doors: Sequence, holes: Sequence
