@@ -11,16 +11,16 @@
   },
   "seed": 963
  },
- "seconds": 6.3,
+ "seconds": 5.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "3932cf74c1ca2e31",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "10/10",
-  "faces": "4042/4162/12544",
+  "faces": "4025/4145/12521",
   "failed": [],
-  "detail": "029691436bcaa73a"
+  "detail": "9cc1c897f3230171"
  },
  "format": {
   "passed": true,
@@ -36,19 +36,19 @@
    "goblin_cave_ceiling.dds": "e71abddb29725768",
    "inside_goblin_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
-   "ter_dungeon_junction.ter": "d5ff9c6901868d64",
+   "ter_dungeon_junction.ter": "bfc0e0d40c728d64",
    "dungeon_junction.zon": "0d8f4e729ac15510",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "liquid_dark_water_f03.dds": "008fbd93b84d591a",
    "liquid_dark_water.dds": "6d535f2d714746da",
    "inside_goblin_cave_ceiling.dds": "631605d89fa58758",
    "liquid_dark_water.txt": "e3221fcf6b51c357",
-   "ter_dungeon_junction.lit": "8afebed17fb94167",
+   "ter_dungeon_junction.lit": "856503656b66070d",
    "goblin_cave_wall.dds": "e71abddb29725768",
    "goblin_cave_floor.dds": "892942ea71a2c38a",
-   "(the archive)": "40b02a3e13b4f22f"
+   "(the archive)": "e7d0c0fa3b9abfca"
   },
-  "dungeon_junction.glb": "8e472ce5f0c88bbe",
+  "dungeon_junction.glb": "3f95c1a9f1fa914f",
   "dungeon_junction.rooms.json": {
    "recipe": "9f65647efd37c392",
    "rooms": "4f53cda18c2baa0c",
@@ -88,14 +88,14 @@
   "dungeon_junction.zone.json": {
    "name": "c4f234d787574a62",
    "bounds": "33f00b831ba98439",
-   "metrics": "186368cd45ae23d8",
+   "metrics": "62b930cdb886d2d8",
    "lights": "a7df71a057a26818",
    "regions": "bc1dadd7edeed53b",
    "rooms": "9a382f6139e007be",
    "gates": "4f53cda18c2baa0c",
    "content": "4953d6d5b31c97ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "d0b2d9c95f2a3d82",
+   "textures": "775b0fae4f8c2675",
    "sockets": "b784bf5148df7ad3",
    "seeds": "d202a6b340d1006f",
    "layout": "ef9efd358a983386"

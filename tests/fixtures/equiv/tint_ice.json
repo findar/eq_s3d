@@ -10,7 +10,7 @@
   },
   "seed": 3
  },
- "seconds": 4.0,
+ "seconds": 3.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "d60b7b6a6566cd39",
  "walk": {
@@ -34,16 +34,16 @@
   "tint_ice.eqg": {
    "ice_rock_floor.dds": "724be23465cdeb38",
    "ice_wall.dds": "cb3171ad61b631a8",
-   "ter_tint_ice.ter": "5a48c64d5fb3e0f3",
+   "ter_tint_ice.ter": "969ec6897cc2cd7b",
    "inside_ice_wall.dds": "26d48e3f1005bf68",
    "doorway_ice_wall.dds": "681dfbca931f3a50",
    "tint_ice.zon": "f7d415a2ce72af27",
    "ice_ceiling.dds": "b19972308ad373e5",
    "inside_ice_ceiling.dds": "7779a83433236354",
-   "ter_tint_ice.lit": "df66523596e8c44c",
-   "(the archive)": "1a4021de4fb45b3c"
+   "ter_tint_ice.lit": "69714abd032d399b",
+   "(the archive)": "d8c29e27d1019924"
   },
-  "tint_ice.glb": "e59aa310e2e699a6",
+  "tint_ice.glb": "bdc94b3630e51033",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -83,7 +83,7 @@
   "tint_ice.zone.json": {
    "name": "d12a6b4555e22339",
    "bounds": "d5a72e883141ce3b",
-   "metrics": "ad7e3fefe372c2c1",
+   "metrics": "62009037a974f236",
    "lights": "3938a56f92baa1fa",
    "regions": "4f53cda18c2baa0c",
    "rooms": "4d4cec5855b83954",

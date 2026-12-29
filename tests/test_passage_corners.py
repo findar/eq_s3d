@@ -15,6 +15,7 @@ from generators.geometry import (MeshBuilder, _corridor_openings, breach_rim_end
                                  corridor_route)
 from generators.mesh.context import NO_PASSAGE
 from generators.mesh.passage import corners
+from generators.mesh.passage import mouth as cave_mouth
 from generators.pipeline import judge_walk
 from generators.textures.recipes import INSIDE_PREFIX, NATURAL, resolve
 from generators.zone_spec import CorridorSpec, Transition, ZoneSpec
@@ -162,6 +163,8 @@ def _low_roof_sides(mesh, spec, at, way, width, height):
 def test_both_top_corners_of_a_rock_doorway_are_cut(theme, seed, monkeypatch):
     """A piece of the room's own rock, in the plane of its wall, closes each top corner, but
     where the room's roof comes down below the doorway's head."""
+    # The doorways that take no cave's mouth (S-505-Req-2) are cut; built here with none.
+    monkeypatch.setattr(cave_mouth, "plan_mouth", lambda *args, **kwargs: None)
     spec = _plan(theme, seed)
     rooms = {r.id: r for r in spec.rooms}
     cut, plain = _with_and_without(spec, monkeypatch)

@@ -190,6 +190,10 @@ def flared_mouths(mb, cor: CorridorSpec, spec: ZoneSpec, passage=None) -> dict:
 DEPTH = (10.0, 15.0)
 #: The shallowest mouth worth building (u).
 LEAST_DEPTH = 4.0
+#: The stretch of passage two mouths on one straight leg leave between them (u).
+PLAIN_LEFT = 4.0
+#: A winding strip keeps no section nearer than this to where a mouth stops it (u).
+SECTION_APART = 1.0
 #: How far the long jamb and the short one run out along the wall (u).
 LONG_JAMB, SHORT_JAMB = (6.0, 9.0), (1.0, 3.0)
 #: A flare is built only where one jamb can run out this far (u).
@@ -349,9 +353,20 @@ def _side(side: str) -> Tuple[int, int, float]:
     return {"E": (0, 1, -1.0), "W": (0, 0, 1.0), "N": (1, 1, -1.0), "S": (1, 0, 1.0)}[side]
 
 
+def _shared_run(length: float, end: str) -> float:
+    """What the mouth at ``end`` gets of a straight passage ``length`` long with a door at each
+    end: half of what is left after ``PLAIN_LEFT``. Where that is too shallow for a mouth, the
+    ``from`` end alone takes one, no deeper than half the passage."""
+    each = (length - PLAIN_LEFT) / 2
+    if each >= LEAST_DEPTH:
+        return each
+    return min(length / 2, length - PLAIN_LEFT) if end == "from" else 0.0
+
+
 def _straight_run(room, spec, cor, end: str, axis: int, plane: float, inward: float) -> float:
     """How far behind the door a mouth of this passage may run: to the first bend, to a seam or
-    a frame across it, and half the passage where both its doors are on one straight leg."""
+    a frame across it, and where both its doors are on one straight leg a share of the passage
+    that leaves ``PLAIN_LEFT`` of it plain (:func:`_shared_run`)."""
     from ...geometry import corridor_route
     route = corridor_route(cor, {r.id: r for r in spec.rooms})
     points, along = list(route.waypoints), list(route.axes)
@@ -370,7 +385,7 @@ def _straight_run(room, spec, cor, end: str, axis: int, plane: float, inward: fl
         if far is not None:
             (x0, y0, _), (x1, y1, _) = far.bounds
             facing = ((x0, x1), (y0, y1))[axis][0 if inward < 0 else 1]
-            run = -inward * (facing - plane) / 2
+            run = _shared_run(-inward * (facing - plane), end)
     stone = cor.transition
     if stone is not None and (stone.material or stone.floor_material):
         at = -inward * ((stone.x, stone.y)[axis] - plane)
@@ -636,6 +651,10 @@ def end_strip(site: Site, sections: list, arrays: tuple, first: bool, both: bool
         shares.append(share)
     z = line[near][2] + (line[far][2] - line[near][2]) * sum(shares) / 2
     rest = far if depths[far] > wanted + 1e-6 else far + 1
+    # A section all but on the cut would leave a sliver of floor, steeper than the passage.
+    while rest + 1 < len(line) and any(math.dist(line[rest][k], corners[k]) < SECTION_APART
+                                       for k in (0, 1)):
+        rest += 1
     kept = order[rest:]
     cut = (corners[0], corners[1], z)
     for values, new in [(sections, cut)] + [(array, 0.0) for array in arrays]:

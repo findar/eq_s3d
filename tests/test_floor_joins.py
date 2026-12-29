@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import functools
 import math
+from unittest.mock import patch
 
 import pytest
 
@@ -18,6 +19,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
 from generators.geometry import MeshBuilder, _corridor_openings, _ensure_materials, room_mouths
+from generators.mesh.passage import mouth as cave_mouth
 
 #: The card's sweep (S-252 task 1): dungeon seeds 1-10, seed 9's stair landing among them.
 SEEDS = list(range(1, 11))
@@ -73,6 +75,14 @@ def _built(seed: int):
     return out
 
 
+#: These checks are of a passage that reaches its door's plane, as one without a cave's mouth does
+#: (S-505-Req-2; a new mouth is tested in test_rock_mouths.py).
+@functools.lru_cache(maxsize=None)
+def _built_square(seed: int):
+    with patch.object(cave_mouth, "plan_mouth", lambda *args, **kwargs: None):
+        return _built.__wrapped__(seed)
+
+
 def _doors(seed: int):
     """``_built``'s corridors with only their up-facing faces, and each door less its top."""
     return [(cid, [tri for kind, tri in faces if kind == "up"], [d[:-1] for d in doors])
@@ -106,7 +116,7 @@ def test_a_corridor_wall_and_ceiling_end_at_the_wall_plane(seed):
     door's plane, and at the plane the corridor's walls stand on the door's jambs (c0, c1)
     and its ceiling at the door's top (the lintel's foot), so the door stays closed round
     its frame."""
-    joins = _built(seed)
+    joins = _built_square(seed)
     for cid, faces, doors in joins:
         for rid, axis, plane, inward, c0, c1, _floor, _flush, top in doors:
             for kind, tri in faces:

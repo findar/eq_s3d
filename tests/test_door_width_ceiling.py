@@ -60,7 +60,10 @@ def test_a_raced_door_is_its_race_width_and_its_mouth_meets_it(race, seed):
             assert hi <= (want - cor.width) / 2 * (1 + geometry.FLARE_JITTER) + 1e-6
             assert any(s == side and d0 <= c0 - lo + 1e-6 and d1 >= c1 + hi - 1e-6 for s, d0, d1 in doors)
             if (cor.id, end) in mouths:
-                assert mouths[(cor.id, end)][:2] == (lo, hi) or room.outline is not None
+                mouth = mouths[(cor.id, end)]
+                # A cave's mouth (S-505-Req-2) keeps the splay the door had as ``today``.
+                splay = getattr(mouth, "today", None) or mouth
+                assert splay[:2] == (lo, hi) or room.outline is not None
             widths.append((c1 - c0 + lo + hi) / h)
     assert widths
     assert abs(float(np.median(widths)) - semantics.door_width_h(race)) <= 0.5

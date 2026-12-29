@@ -9,16 +9,16 @@
   },
   "seed": 955
  },
- "seconds": 6.5,
+ "seconds": 6.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "0942c5cee10d3ebc",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "4495/4495/18364",
+  "faces": "4490/4490/18370",
   "failed": [],
-  "detail": "2bf9e81f10104497"
+  "detail": "f5d9ab990d6e4707"
  },
  "format": {
   "passed": true,
@@ -35,7 +35,7 @@
    "wizard_lair_rock_floor.dds": "7bdeefb8113796ee",
    "liquid_mana.dds": "09610aadf98b6200",
    "liquid_mana_fall.txt": "5565869f7ad25adf",
-   "ter_dungeon_shaft.lit": "bc53f376c6f9fd84",
+   "ter_dungeon_shaft.lit": "bfe3848664e95e45",
    "wizard_lair_floor.dds": "3024d9f63b169a1b",
    "wizard_lair_rock_wall.dds": "7bdeefb8113796ee",
    "inside_wizard_lair_rock_wall.dds": "ebd51a8fa3f8ceec",
@@ -55,7 +55,7 @@
    "liquid_mana_f01.dds": "3c494b37db106728",
    "wizard_lair_doorframe_wall.dds": "07b470f52c7ff033",
    "liquid_mana_fall_f06.dds": "a29b06097efb1d67",
-   "ter_dungeon_shaft.ter": "7f177e74c618cc18",
+   "ter_dungeon_shaft.ter": "53c48f65b6c73660",
    "liquid_mana_fall.dds": "1bd6b55adb0e64e7",
    "liquid_mana_fall_f07.dds": "56855098849aa4fa",
    "liquid_mana_fall_f10.dds": "53f1a232dc949c19",
@@ -67,9 +67,9 @@
    "liquid_mana_f03.dds": "13b0e315bafed29b",
    "wizard_lair_rock_ceiling.dds": "7bdeefb8113796ee",
    "liquid_mana_fall_f04.dds": "abe96c579af8d452",
-   "(the archive)": "7bd4073e6a75f236"
+   "(the archive)": "1cdc7ae6f881f961"
   },
-  "dungeon_shaft.glb": "46955918fdaf50bf",
+  "dungeon_shaft.glb": "4fddfb80a3570389",
   "dungeon_shaft.rooms.json": {
    "recipe": "c285a38ea2075385",
    "rooms": "4f53cda18c2baa0c",
@@ -109,14 +109,14 @@
   "dungeon_shaft.zone.json": {
    "name": "fa63e284d8c9ef46",
    "bounds": "3ac00aac558bf602",
-   "metrics": "0c994f83d774ce5f",
+   "metrics": "5c6acd16d53722dd",
    "lights": "cf91506377d13ebe",
    "regions": "3dada246b8e59a66",
    "rooms": "41b67a66419a414d",
    "gates": "4f53cda18c2baa0c",
    "content": "d0dc70acd999fd5b",
    "zone_type": "fa91629af8d2220d",
-   "textures": "ce291355775ef61e",
+   "textures": "5435fdd28d794e21",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "4797bf5eeaddbd41",
    "layout": "e91cd0ba861a3de4"

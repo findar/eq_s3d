@@ -210,7 +210,9 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     # S-256 task 2: room_10 left the Affected_Set. corr_14's ramp now starts at the wall
     # plane, so its door's top no longer moves with the hall's run, and room_10's walls stay
     # (seed 10: corr_0's room_3; corr_13's room_11 since S-457).
-    assert res.affected_rooms[0] == "room_10" and "room_11" not in res.affected_rooms
+    # The rooms past room_10's passages are affected too since S-505 task 4: two cave mouths on a
+    # short passage share its length, so widening room_10 changes the mouth at the far end.
+    assert "room_10" in res.affected_rooms
 
 
 def test_a_resize_a_hair_under_the_ask_reads_as_full():

@@ -2205,11 +2205,15 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
         out[(cor.id, end)] = (lo, hi, depth, head)
     openings = _corridor_openings(room, spec)
     raced = door_flares(room, spec, openings)
-    for cor, end, side, c0, c1, top, floor in openings:
+    # A raced door is cut wider than its passage: that is the doorway a mouth replaces, and the
+    # wall its neighbours' jambs must leave it.
+    doors = [(o, *(out[(o[0].id, o[1])][:2] if (o[0].id, o[1]) in raced and (o[0].id, o[1]) in out
+                   else (0.0, 0.0))) for o in openings]
+    cut = [(cor, end, side, c0 - lo, c1 + hi, top, floor)
+           for (cor, end, side, c0, c1, top, floor), lo, hi in doors]
+    for (cor, end, side, c0, c1, top, _floor), wide in zip(openings, cut):
         today = out.get((cor.id, end))
-        # A raced door is cut wider than its passage: that is the doorway the mouth replaces.
-        lo, hi = today[:2] if today and (cor.id, end) in raced else (0.0, 0.0)
-        plan = plan_mouth(room, spec, cor, end, side, c0 - lo, c1 + hi, floor, openings, (c0, c1))
+        plan = plan_mouth(room, spec, cor, end, side, wide[3], wide[4], wide[6], cut, (c0, c1))
         if plan is not None:
             out[(cor.id, end)] = RockMouth(plan, z1 - top, today)
     return out

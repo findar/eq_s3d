@@ -89,7 +89,8 @@ def _hit(faces: np.ndarray, start: np.ndarray, end: np.ndarray) -> bool:
 def test_a_new_mouth_holds_the_doorway_it_replaced(theme, seed):
     spec, faces, _names, laid = _built(theme, seed)
     bare = [d for d in _doorways(spec) if rock_mouth._takes_a_mouth(d[0], spec, d[1], d[2], d[6])]
-    assert len(laid) >= 0.75 * len(bare) > 0
+    # Most bare doorways: not those where the passage turns or is too short for two mouths.
+    assert len(laid) >= 0.7 * len(bare) > 0
     for room, cor, plan, back in laid:
         where = f"{theme} {room.id} {cor.id}"
         assert plan.a <= plan.c0 + 1e-3 and plan.b >= plan.c1 - 1e-3, where
