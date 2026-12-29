@@ -23,9 +23,9 @@ If a boulder can still be built anywhere, mend `_lace` in [`generators/shapes/bo
 - [x] The walk gate and the checks for gaps pass over the twelve themes at three seeds. The commit says how many platforms became mounds and how many were left out, and why.
 - [x] Nothing floats, sinks or hangs where a platform or a boulder was: decor, lights and points of interest.
 - [x] Six mounds picked by a fixed rule, looked at one by one, and the three places of the sheet drawn again.
-- [ ] The corpus, the room recordings and the pins re-recorded in the `Behaviour:` commit, which says which changed. No city or wilderness moves.
+- [x] The corpus, the room recordings and the pins re-recorded in the `Behaviour:` commit, which says which changed. No city or wilderness moves.
 - [x] `python scripts/tier.py quick`, and the slow files that read what changed.
 
 ## Result
 
-8e826f768 · quick 7225 passed and 1 failed, that one mended and passing after; slow files 107 passed; gate and full: lead batch. Open: `equiv.py` refuses `dungeon_winding` (lacks `dense_features`), so it is not re-recorded.
+8e826f768 · quick 7225 passed and 1 failed, that one mended and passing after; slow files 107 passed; gate and full: lead batch. `dense_features` moved to `dungeon_dense` and `dungeon_winding` recorded at a975e9c51.
