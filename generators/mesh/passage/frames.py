@@ -32,15 +32,36 @@ DOWN = (0.0, 0.0, -1.0)
 
 
 def _add_passage_frames(mb, cor: CorridorSpec, spec: ZoneSpec, passage) -> None:
-    """Build the corridor's frames."""
+    """Build the corridor's frames, but for one that would stand in a cave's mouth."""
     if not passage.frames:
         return
     from ..bridges import _normal
     material = mb.material_id(spec.materials[cor.frames])
     strip = _strip_of(cor.frames)
     for frame in passage.frames:
-        for corners, uvs in _frame_faces(frame, strip):
+        faces = _frame_faces(frame, strip)
+        if _in_a_mouth(frame, faces, passage):
+            continue
+        for corners, uvs in faces:
             mb._add_face(corners, uvs, _normal(corners), material)
+
+
+def _in_a_mouth(frame: "PassageFrame", faces: list, passage) -> bool:
+    """Whether any of ``frame``'s ``faces`` stands where a cave's mouth leans out from the
+    passage (S-505-Req-2): its sides don't run along the passage there, so a post would leave a
+    slot behind it."""
+    for mouth in passage.mouths.values():
+        site = getattr(mouth, "site", None)
+        if site is None or site.back is None:
+            continue
+        plan = site.plan
+        if frame.along_x != (plan.axis == 0):
+            continue
+        back = max(-plan.inward * (point[plan.axis] - plan.plane) for point in site.back)
+        if any(0.0 <= -plan.inward * (corner[plan.axis] - plan.plane) < back + 0.01
+               for corners, _uvs in faces for corner in corners):
+            return True
+    return False
 
 
 # Their pictures

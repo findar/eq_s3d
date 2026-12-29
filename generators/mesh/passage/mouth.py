@@ -353,20 +353,10 @@ def _side(side: str) -> Tuple[int, int, float]:
     return {"E": (0, 1, -1.0), "W": (0, 0, 1.0), "N": (1, 1, -1.0), "S": (1, 0, 1.0)}[side]
 
 
-def _shared_run(length: float, end: str) -> float:
-    """What the mouth at ``end`` gets of a straight passage ``length`` long with a door at each
-    end: half of what is left after ``PLAIN_LEFT``. Where that is too shallow for a mouth, the
-    ``from`` end alone takes one, no deeper than half the passage."""
-    each = (length - PLAIN_LEFT) / 2
-    if each >= LEAST_DEPTH:
-        return each
-    return min(length / 2, length - PLAIN_LEFT) if end == "from" else 0.0
-
-
 def _straight_run(room, spec, cor, end: str, axis: int, plane: float, inward: float) -> float:
     """How far behind the door a mouth of this passage may run: to the first bend, to a seam or
-    a frame across it, and where both its doors are on one straight leg a share of the passage
-    that leaves ``PLAIN_LEFT`` of it plain (:func:`_shared_run`)."""
+    a frame across it, and where both its doors are on one straight leg half of the passage
+    less ``PLAIN_LEFT``, so a stretch of plain passage is left between the two mouths."""
     from ...geometry import corridor_route
     route = corridor_route(cor, {r.id: r for r in spec.rooms})
     points, along = list(route.waypoints), list(route.axes)
@@ -385,7 +375,7 @@ def _straight_run(room, spec, cor, end: str, axis: int, plane: float, inward: fl
         if far is not None:
             (x0, y0, _), (x1, y1, _) = far.bounds
             facing = ((x0, x1), (y0, y1))[axis][0 if inward < 0 else 1]
-            run = _shared_run(-inward * (facing - plane), end)
+            run = (-inward * (facing - plane) - PLAIN_LEFT) / 2
     stone = cor.transition
     if stone is not None and (stone.material or stone.floor_material):
         at = -inward * ((stone.x, stone.y)[axis] - plane)
