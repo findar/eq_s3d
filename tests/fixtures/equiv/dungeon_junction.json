@@ -36,7 +36,7 @@
    "goblin_cave_ceiling.dds": "e71abddb29725768",
    "inside_goblin_cave_wall.dds": "631605d89fa58758",
    "liquid_dark_water_f01.dds": "5e74647588729a8f",
-   "ter_dungeon_junction.ter": "26a6b3461d5b5e27",
+   "ter_dungeon_junction.ter": "2ca54681a33b4c03",
    "dungeon_junction.zon": "0d8f4e729ac15510",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "liquid_dark_water_f03.dds": "008fbd93b84d591a",
@@ -46,9 +46,9 @@
    "ter_dungeon_junction.lit": "678ca4266accf8d1",
    "goblin_cave_wall.dds": "e71abddb29725768",
    "goblin_cave_floor.dds": "892942ea71a2c38a",
-   "(the archive)": "a1ebb3086d29dc32"
+   "(the archive)": "f1042696c5eea4c2"
   },
-  "dungeon_junction.glb": "6aa89dd33c861e75",
+  "dungeon_junction.glb": "491384ff35c375f8",
   "dungeon_junction.rooms.json": {
    "recipe": "9f65647efd37c392",
    "rooms": "4f53cda18c2baa0c",

@@ -223,6 +223,8 @@ LIGHT = (6.0, 8.0)
 CORNER_CLEAR = 1.0
 #: A mouth stops this short of a seam, and of a frame or breach, across its passage (u).
 SEAM_CLEAR, STONE_CLEAR = 2.0, 6.0
+#: How much narrower or wider than its size the picture along a mouth's side may be drawn.
+SIDE_WIDTH = (0.75, 1.3)
 #: A floor that climbs in the mouth is laid in pieces that each rise no more than this (u).
 MOST_RISE = 2.5
 
@@ -341,10 +343,27 @@ def _takes_a_mouth(room, spec, cor, end: str, floor: float) -> bool:
         return False
     if room.door_surround or room.wall_cap or room.wall_base or _bridge_slots(room, spec):
         return False
+    if _doors_share_a_line(spec, cor):
+        return False
     stone = cor.transition
     if stone is not None and stone.form == "breach" and end == breach_rim_end(cor, spec):
         return False
     return abs(floor - room.floor_z) <= 0.01
+
+
+def _doors_share_a_line(spec, cor) -> bool:
+    """Whether the passage's two doors stand on one line of wall. A passage knows its doors'
+    mouths by that line (``_corridor_mouths``), so two of them there would be read as one:
+    one room's wall would stand open for a mouth that is never laid."""
+    from ...geometry import _corridor_openings
+    lines = []
+    for room in spec.rooms:
+        if room.id not in (cor.from_room, cor.to_room):
+            continue
+        for _cor, _end, side, *_rest in _corridor_openings(room, spec, [cor]):
+            axis, bound, _inward = _side(side)
+            lines.append((axis, round(room.bounds[bound][axis], 3)))
+    return len(lines) != len(set(lines))
 
 
 def _side(side: str) -> Tuple[int, int, float]:
@@ -789,7 +808,8 @@ def _lay_wall(mb, spec, site: Site, frame: _Frame, head: list, floor: _Line, roo
     rows = 1
     if room.outline is not None:
         rows = max(1, round((room.bounds[1][2] - room.bounds[0][2]) / WALL_ROW))
-    cuts = sorted({plan.a, plan.b, *(s for s, _z in head),
+    cuts = sorted({plan.a, plan.b, *(s for s in along.joints() if plan.a < s < plan.b),
+                   *(s for s, _z in head),
                    *(s for s, _z in roof.between(plan.a, plan.b)),
                    *(s for s, _z in floor.between(plan.a, plan.b))})
 
@@ -816,7 +836,8 @@ def _lay_wall(mb, spec, site: Site, frame: _Frame, head: list, floor: _Line, roo
         if left[-1] - left[0] < 1e-4 and right[-1] - right[0] < 1e-4:
             continue
         for triangle in _zip([(0.0, a, z) for z in left], [(0.0, b, z) for z in right]):
-            _lay_triangle(mb, [(frame.world(*p), (-along(p[1]) * scale, -(site.floor + p[2]) * scale))
+            _lay_triangle(mb, [(frame.world(*p),
+                                (-along(p[1], (a + b) / 2) * scale, -(site.floor + p[2]) * scale))
                                for p in triangle], facing, material)
 
 
@@ -829,19 +850,97 @@ def _head_between(head: list, floor: _Line, a: float, b: float) -> Tuple[float, 
     return floor.at(a), floor.at(b)
 
 
-def _wall_picture(mb, site: Site):
-    """Where the room wall's picture has got to at each ``s`` of the door's wall."""
-    from .corners import _wall_run
+class _WallPicture:
+    """Where a room wall's picture has got to at each ``s`` of one line of wall, read from the
+    pieces of the wall as laid (``ctx.plane_runs``: the two ends along the wall, the run at the
+    first, the heights, and the run's length for each unit of wall)."""
+
+    def __init__(self, pieces: list, way: float):
+        self.pieces, self.way = pieces, way
+
+    def __call__(self, s: float, near: Optional[float] = None) -> float:
+        """The run at ``s``, as the piece of wall at ``near`` (``s`` when not given) draws it,
+        so the wall round a mouth meets the wall beside it."""
+        if not self.pieces:
+            return self.way * s
+        where = s if near is None else near
+        a, b, at_a, _low, _high, rate = min(
+            self.pieces, key=lambda p: max(min(p[0], p[1]) - where, where - max(p[0], p[1]), 0.0))
+        return at_a + (s - a) * (rate if b >= a else -rate)
+
+    def joints(self) -> set:
+        """Where along the wall one piece ends and the next begins."""
+        return {end for piece in self.pieces for end in piece[:2]}
+
+
+def _wall_picture(mb, site: Site) -> _WallPicture:
+    """The picture of the room's wall on the door's line, at the mouth's height."""
     plan = site.plan
     runs = mb.ctx.plane_runs.get((plan.axis, round(plan.plane, 3), plan.inward), ())
-    heights = (site.floor, site.floor + plan.height)
-    found = None
-    for s in (plan.a - 0.2, (plan.c0 + plan.c1) / 2, plan.b + 0.2):
-        found = found or _wall_run(runs, s, heights)
-    if found is not None:
-        return found
+    low, high = site.floor, site.floor + plan.height
     right = plan.inward if plan.axis == 0 else -plan.inward
-    return lambda s: -right * s
+    return _WallPicture([r for r in runs if r[3] < high and r[4] > low], -right)
+
+
+def _passage_picture(mb, material: int, corner, across, onward):
+    """Where the passage wall's picture has got to where the mouth meets it: the run at
+    ``corner``, and 1.0 where it grows going on into the passage (``onward``), else -1.0.
+    ``across`` is the way the wall there looks. None where no passage wall stands there."""
+    import numpy as np
+    for polygon in reversed(mb.polygons):
+        if polygon.material != material:
+            continue
+        vertices = [mb.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3)]
+        points = np.array([(v.x, v.y, v.z) for v in vertices])
+        at = next((k for k, p in enumerate(points) if np.abs(p - corner).max() < 1e-3), None)
+        if at is None:
+            continue
+        one, two = points[1] - points[0], points[2] - points[0]
+        normal = np.cross(one, two)
+        length = np.linalg.norm(normal)
+        if length < 1e-6 or float(np.dot(normal / length, across)) < 0.7:
+            continue
+        rises = (vertices[1].u - vertices[0].u, vertices[2].u - vertices[0].u)
+        slope = np.linalg.solve(np.array([one, two, normal / length]), np.array([*rises, 0.0]))
+        scale = mb._uv_scale[material]
+        return -vertices[at].u / scale, 1.0 if float(np.dot(slope, onward)) < 0 else -1.0
+    return None
+
+
+def _side_picture(mb, plan: Plan, frame: _Frame, along: _WallPicture, material: int,
+                  low_side: bool, back, across):
+    """The picture along one side of a mouth, as ``run(depth, s)``. It is measured along the line
+    the jamb takes over the floor, so it keeps its size on a flared side.
+
+    It runs on round the corner from the room's wall and, drawn a little wider or narrower,
+    arrives where the passage wall's picture stands. Where no such width does, it runs back
+    from the passage's picture instead, and the one join is at the corner: never part way
+    along the side."""
+    foot = plan.a if low_side else plan.b
+    deep, over = back[0], back[1] - foot
+    length = math.hypot(deep, over) or 1.0
+    onward = [0.0, 0.0, 0.0]
+    onward[plan.axis] = -plan.inward
+    turn = 1.0 if low_side else -1.0
+    start, way = along(foot), turn * (1.0 if along(plan.c1) > along(plan.c0) else -1.0)
+    width = 1.0
+
+    met = _passage_picture(mb, material, frame.world(*back), across, onward)
+    if met is not None:
+        end, ending_way = met
+        repeat = 1.0 / mb._uv_scale[material]
+        # The width that lands on the passage's picture, a whole number of pictures apart.
+        off = ending_way * (end - start)
+        fitted = (off + repeat * round((length - off) / repeat)) / length
+        if ending_way == way and SIDE_WIDTH[0] <= fitted <= SIDE_WIDTH[1]:
+            width = fitted
+        else:
+            start, way = end - ending_way * length, ending_way
+
+    def run(depth: float, s: float) -> float:
+        return start + way * width * (depth * deep + (s - foot) * over) / length
+
+    return run
 
 
 def _lay_triangle(mb, corners: list, facing, material: int) -> None:
@@ -883,10 +982,13 @@ def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line
     along = _wall_picture(mb, site)
     across = [0.0, 0.0, 0.0]
     across[1 - plan.axis] = 1.0
+    other = tuple(-v for v in across)
+    sides = {name: _side_picture(mb, plan, frame, along, passage[0], name == "low", back, facing)
+             for name, back, facing in (("low", low, tuple(across)), ("high", high, other))}
     parts = (("floor", ground, [low, high], UP),
              ("low", front[:2], back_left, tuple(across)),
              ("roof", front[1:-1], [back_left[1], back_right[0]], (0.0, 0.0, -1.0)),
-             ("high", front[-2:], back_right, tuple(-v for v in across)))
+             ("high", front[-2:], back_right, other))
     first = len(mb.polygons)
     for name, near, far, facing in parts:
         lines = [near, *(_between(near, far, share) for share in shares), far]
@@ -907,9 +1009,7 @@ def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line
                     elif name == "roof":
                         uv = (x * scale, y * scale)
                     else:
-                        foot, way = (plan.a, 1.0) if name == "low" else (plan.b, -1.0)
-                        rising = 1.0 if along(plan.c1) > along(plan.c0) else -1.0
-                        run = along(foot) + way * rising * math.hypot(d, s - foot)
+                        run = sides[name](d, s)
                         uv = (-run * scale, -height * scale)
                     corners.append(((x, y, height), uv))
                 _lay_triangle(mb, corners, facing, material)

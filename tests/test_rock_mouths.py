@@ -14,6 +14,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import geometry as G
 from generators.mesh.passage import mouth as rock_mouth
+from generators.pipeline import generate_validated
 from generators.zone_spec import HiddenWall, Transition
 
 ZONES = (("ice_keep", 3), ("cave", 1))
@@ -217,6 +218,18 @@ def test_a_dungeon_of_laid_stone_has_no_such_mouth():
     spec = _spec("fortress", 1)
     assert not [m for room in spec.rooms for m in G.room_mouths(room, spec).values()
                 if isinstance(m, rock_mouth.RockMouth)]
+
+
+def test_a_passage_with_both_doors_on_one_line_of_wall_can_be_walked(tmp_path):
+    """A passage knows its doors' mouths by their line of wall, so of two mouths on one line only
+    one was laid: the other room's wall stood open and a stretch of floor was missing behind it.
+    This dungeon's second passage leaves and enters by two south walls in line."""
+    plan = ZonePlan(name="rock_mouths", zone_type="dungeon", room_count=5, dungeon_theme="fortress",
+                    layout="graph", rule_set="classic_eq")
+    built = generate_validated(lambda seed: plan_to_spec(plan, seed=seed), zone_type="dungeon",
+                               zone_id="rock_mouths", seed=1013818839, output_dir=tmp_path,
+                               write_glb=False, failure_log=None)
+    assert built.validated
 
 
 def test_the_walk_gate_holds_a_new_mouth_to_its_feet_where_a_race_cuts_the_door_wider():

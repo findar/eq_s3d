@@ -1844,9 +1844,10 @@ def add_outline_room(mb, room: RoomSpec, spec: ZoneSpec,
                 normal = (-(b[1] - a[1]) / run, (b[0] - a[0]) / run, 0.0)
                 for axis in (0, 1):
                     if abs(a[axis] - b[axis]) < 1e-6:
+                        # Last, the run's length for each unit of wall (a mouth reads it).
                         mb.ctx.plane_runs.setdefault((axis, round(a[axis], 3), 1.0 if normal[axis] > 0 else -1.0),
                                                      []).append((a[1 - axis], b[1 - axis], along * wide / scale,
-                                                                 min(la, lb), max(ha, hb)))
+                                                                 min(la, lb), max(ha, hb), wide / scale))
                 top = door_top(a, b)
                 if in_a_cave_mouth(a, b):
                     bands = []                  # laid with the passage (``mouth.lay_rock_mouth``)
