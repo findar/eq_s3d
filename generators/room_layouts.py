@@ -1435,9 +1435,9 @@ MOUND_MARGIN = 1.5
 #: top stays as far off a pillar.
 MOUND_OFF_DOOR = 4.0
 MOUND_OFF_SOLID = 1.0
-#: What the record says of a platform whose room holds no whole mound.
 #: The most floor (u2) a mound's foot may shut off, read to the foot itself (``_leaves_no_pocket``).
 MOUND_POCKET = 16.0
+#: What the record says of a platform whose room holds no whole mound.
 NO_MOUND = "dais: no whole mound"
 
 
