@@ -100,10 +100,9 @@ Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
 [P-5-352](../pillars/P-5-look-and-feel/OPEN.md#p-5-352)). Waiting on your look
 ([task 4](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/04-look.md)).
 
-**Hold off on 427.1 for now:** in the [23 December run](RESULTS-2026-12-23.md) one raised side stopped short of the wall and
-stood in two heights.
-[Task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
-fixes that and re-points the seed. 427.2 passed. 427.3's walkway passed in the browser on
+**427.1 is ready to look at again:** one raised side used to stop short of the wall and stand in two heights, and
+[task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
+fixed it. 427.2 passed. 427.3's walkway passed in the browser on
 2026-12-23; only its throne is left.
 
 #### What changed
@@ -124,12 +123,14 @@ each test.
 
 #### 427.1 A sarnak throne room with a sunken aisle (seed 13)
 
-**Answered 2026-12-29: no.** The raised north side stands at two heights, with a gap at walkway level. Look again after
-[task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md).
+**Answered 2026-12-29: no.** The raised north side stood at two heights, with a gap at walkway level. Both are fixed
+by [task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md): look again.
 
 Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
 one door in the west wall; the floor along the south and the north walls is raised, with steps
-down to the walkway.
+down to the walkway. The north side now goes all the way round the jog in the wall, at one height.
+It is lower than the south side, because the roof comes down over its corner. Its short end past
+the jog has its own narrow flight of steps.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
 

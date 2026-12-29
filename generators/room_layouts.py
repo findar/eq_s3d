@@ -861,13 +861,16 @@ def _stage(grid: RoomGrid, ask: Ask,
 
 
 def _raised(grid: RoomGrid, ask: Ask, plan, lo: float, hi: float, far: str, front_min: float,
-            way: np.ndarray) -> Optional[Tuple[Feature, np.ndarray, bool]]:
+            way: np.ndarray, height: Optional[float] = None
+            ) -> Optional[Tuple[Feature, np.ndarray, bool]]:
     """The floor ``plan`` toward the room's ``far`` side raised as a dais, its steps across its
     whole front (``lo`` to ``hi`` along it: a stage's, ``_stage``; an aisle's side, ``_aisle``):
     (it, the cells it and its steps take, whether the gate walks over it), or None where it
     doesn't stand: its front under ``front_min``, a top that doesn't fan, no headroom, steps off
     the floor, or a door's way (``way``), something placed, a cut's way in or lava on it or its
-    steps, or the doors no longer joined. Takes nothing from ``grid``."""
+    steps, or the doors no longer joined. ``height``: its top's, where ``plan`` is one piece of a
+    floor that has one height (``_aisle``); None reads it over ``plan``. Takes nothing from
+    ``grid``."""
     from .geometry import dais_steps, step_plans
     o = grid.room.outline
     toward = {"N": "S", "S": "N", "E": "W", "W": "E"}[far]
@@ -875,7 +878,8 @@ def _raised(grid: RoomGrid, ask: Ask, plan, lo: float, hi: float, far: str, fron
         return None
     xs, ys = [p[0] for p in plan], [p[1] for p in plan]
     box = (min(xs), min(ys), max(xs), max(ys))
-    height = _raised_height(grid, ask, box)
+    if height is None:
+        height = _raised_height(grid, ask, box)
     if height is None:
         return None
     feat = Feature(DAIS, plan, height=round(height, 3), steps_side=toward)
@@ -920,7 +924,8 @@ def _raised_height(grid: RoomGrid, ask: Ask, box) -> Optional[float]:
 #: A sunken aisle's walkway runs at least this share of the room across (S-427-Req-1): it reads
 #: as the room's thoroughfare, not a gap between two daises. Its raised sides each run at least
 #: ``STAGE_FRONT_MIN`` of the room's length; a piece of one (a side door's way cuts it) at least
-#: ``AISLE_PIECE_H`` (in H) along the walkway, else that floor stays down.
+#: ``AISLE_PIECE_H`` (in H) along the walkway, else that floor stays down between two side doors;
+#: against an end wall it takes no aisle, as the side would stop short of its wall.
 AISLE_SHARE = 1.0 / 3.0
 AISLE_PIECE_H = 4.0
 
@@ -930,21 +935,48 @@ def _bounds(plan) -> Tuple[float, float, float, float]:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _fanned(part, axis: int, least: float) -> List[Tuple[List[Tuple[float, float]], float, float]]:
+def _jogs(plan, axis: int) -> List[float]:
+    """Where on ``axis`` the corners stand at which ``plan`` (counter-clockwise) turns back into
+    itself, as it does round a wall's jog."""
+    before, after = plan[-1:] + plan[:-1], plan[1:] + plan[:1]
+    return sorted({b[axis] for a, b, c in zip(before, plan, after)
+                   if (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -1e-6})
+
+
+def _fanned(part, axis: int) -> List[Tuple[List[Tuple[float, float]], float, float]]:
     """``part`` (its plan, and where it runs from and to on ``axis``) as pieces whose tops fan
-    (``_fans``): itself, else its halves on ``axis`` in turn while each is at least ``least``
-    long; none where no such piece fans."""
+    (``_fans``): itself, else cut at its walls' jogs (``_jogs``), each piece as long as its top
+    still fans, so that together they cover all of it; none where no jog's cut makes it fan."""
     plan, q0, q1 = part
     if _fans(plan):
         return [part]
-    m = (q0 + q1) / 2
-    if m - q0 < least:
-        return []
-    out = []
-    for a, b in ((q0, m), (m, q1)):
-        half = _clip(_clip(plan, axis, a, False), axis, b, True)
-        if len(half) >= 3:
-            out += _fanned((half, a, b), axis, least)
+    cuts = [q for q in _jogs(plan, axis) if q0 + 1e-6 < q < q1 - 1e-6] + [q1]
+    out, start = [], q0
+    while start < q1:
+        for end in reversed([q for q in cuts if q > start]):
+            piece = _clip(_clip(plan, axis, start, False), axis, end, True)
+            if len(piece) >= 3 and _fans(piece):
+                break
+        else:
+            return []
+        out.append((piece, start, end))
+        start = end
+    return out
+
+
+def _without_spikes(plan) -> List[Tuple[float, float]]:
+    """``plan`` without a corner twice, and without the corners where its edge goes out and
+    straight back, as a clip along a wall's jog leaves them."""
+    out = list(plan)
+    i = 0
+    while i < len(out) and len(out) > 2:
+        a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
+        if abs(u[0] * v[1] - u[1] * v[0]) < 1e-6 and u[0] * v[0] + u[1] * v[1] <= 1e-12:
+            del out[i]
+            i = max(i - 1, 0)
+        else:
+            i += 1
     return out
 
 
@@ -963,7 +995,7 @@ def _clip(plan, axis: int, bound: float, low: bool) -> List[Tuple[float, float]]
             t = (bound - pa[axis]) / (pb[axis] - pa[axis])
             q = (pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t)
             out.append((bound, q[1]) if axis == 0 else (q[0], bound))
-    return [q for i, q in enumerate(out) if math.hypot(q[0] - out[i - 1][0], q[1] - out[i - 1][1]) > 1e-6]
+    return _without_spikes(out)
 
 
 def _aisle(grid: RoomGrid, ask: Ask, doors: Sequence,
@@ -977,6 +1009,7 @@ def _aisle(grid: RoomGrid, ask: Ask, doors: Sequence,
     walkway and those ways join the Spine. Each side is at least ``STAGE_MIN_DEEP_H`` deep; both
     sides, or none: a room with a basin set square in it (``axes``) takes none, as its dais
     lines up on the basin instead."""
+    from .geometry import TREAD_DEPTH
     if axes or not doors:
         return None
     ring = _floor_ring(grid.room)
@@ -1025,22 +1058,24 @@ def _aisle(grid: RoomGrid, ask: Ask, doors: Sequence,
                 break
             plan, p0, p1 = piece
             # The side, less each side door's way: the pieces between them.
-            parts, start = [], p0
+            parts, start, short = [], p0, False
             for b0, b1 in cuts + [(p1, p1)]:
                 end = min(b0, p1)
                 if end - start >= AISLE_PIECE_H * grid.h:
                     part = _clip(_clip(plan, 1 - k, start, False), 1 - k, end, True)
                     if len(part) >= 3:
                         parts.append((part, start, end))
+                elif end - start > TREAD_DEPTH and (start == p0 or end == p1):
+                    short = True        # floor left down against an end wall: a gap in the side
                 start = max(start, b1)
-            # A piece whose top doesn't fan from its middle (a wandering wall behind it) is cut
-            # in halves along the walkway, while they stay long enough; else its floor stays down.
-            parts = [q for part in parts for q in _fanned(part, 1 - k, AISLE_PIECE_H * grid.h)]
-            if not parts or sum(q1 - q0 for _p, q0, q1 in parts) < STAGE_FRONT_MIN * length:
+            if short or not parts or sum(q1 - q0 for _p, q0, q1 in parts) < STAGE_FRONT_MIN * length:
                 break
-            # A higher side (the floor lifts under it) needs a longer flight: again with it.
+            # Each stretch between doors has one height, whatever pieces its walls' jogs cut it
+            # into (S-427-Req-1): read over the whole of it.
             heights = [_raised_height(grid, ask, _bounds(part)) for part, _q0, _q1 in parts]
-            if any(z is None for z in heights):
+            pieces = [_fanned(part, 1 - k) for part in parts]
+            # A higher side (the floor lifts under it) needs a longer flight: again with it.
+            if any(z is None for z in heights) or not all(pieces):
                 break
             longest = max(_steps_run(z) for z in heights)
             if longest > run + 1e-6:
@@ -1048,15 +1083,16 @@ def _aisle(grid: RoomGrid, ask: Ask, doors: Sequence,
                 continue
             # Each piece in turn, the ones before it taken.
             snap, got = (grid.taken.copy(), grid.raised.copy()), []
-            for part, q0, q1 in parts:
-                one = _raised(grid, ask, part, q0, q1, far, 0.0, way)
+            todo = [(piece, height) for stretch, height in zip(pieces, heights) for piece in stretch]
+            for (part, q0, q1), height in todo:
+                one = _raised(grid, ask, part, q0, q1, far, 0.0, way, height)
                 if one is None:
                     break
                 got.append(one[0])
                 grid.taken |= one[1]
                 if one[2]:
                     grid.raised |= one[1]
-            if len(got) == len(parts):
+            if len(got) == len(todo):
                 made = got
             else:
                 grid.taken, grid.raised = snap
