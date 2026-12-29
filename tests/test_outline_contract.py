@@ -26,7 +26,7 @@ from hypothesis import HealthCheck, assume, given, settings, strategies as st
 
 from generators import outline_contract as C
 from tests.pbt_helpers import scaled
-from generators.outline import COMPLEXES, SHAPES, shape_fits
+from generators.outline import COMPLEXES, LINK_DEPTH, SHAPES, draw_outline, shape_fits
 from generators.semantics import CORRIDOR_WIDTH_H, RACE_HEIGHT, ROOM_HEIGHT_BAND, ROOM_SIDE_LIMIT
 from generators.wall_styles import load_styles
 
@@ -350,6 +350,19 @@ def test_a_filled_tip_takes_no_clovers_pinch(slot_width):
     read = reading(shape, outline.contains_grid(np.arange(box[0] + res / 2, box[2], res),
                                                 np.arange(box[1] + res / 2, box[3], res)), w, d)
     assert read.holds, read
+
+
+def test_a_slot_a_hair_off_the_core_gets_a_link_the_gate_can_read():
+    """S-505: sunken ruin seed 5's room_10, a slot 0.12 u off the Core. Its link was that deep,
+    a dais beside it buried every face the walk gate reads there, and the zone was refused."""
+    box = (245.6921239135503, 13.809745425660338, 386.1921239135503, 154.30974542566034)
+    doors = [("E", 75.05974542566034, 93.05974542566034), ("S", 359.7621239135503, 377.7621239135503)]
+    slot = (262.667047791704, 112.28304553133, 298.667047791704, 154.30974542566034)
+    outline = draw_outline(box, doors, [slot], complex="facet", cell_size=14.0, fill=0.65, shape="cut",
+                           rng=random.Random(0))
+    link = outline.throats[-1]
+    assert link[3] - link[1] == pytest.approx(LINK_DEPTH), link
+    assert link[1] == outline.core[3], "the link starts at the Core"
 
 
 def test_a_clover_at_a_corner_of_its_bands_keeps_its_slot_on_the_floor():
