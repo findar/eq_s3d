@@ -143,6 +143,13 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   frames were re-pinned that way three times). `OPENBLAS_CORETYPE=Haswell`, set before Python
   starts, gives our hashes on such a machine under Windows. Linux still differs in nine, in its
   own maths library: don't record there. Found with the push run on 2026-12-21 (step 461 task 5).
+  Another Windows version has another C maths library too (`sin`, `cos`, `tan`, `exp`): the
+  Server one GitHub runs parts 2 of the 38 fast cases, the same way every run. Most of that is
+  the last digit of a float, which a hash of the spec or of a `.ter` shows and no mend removes.
+  `python scripts/equiv.py check` is exact on the home machine only. One part is a real tie:
+  `_lace` in `generators/shapes/boulder.py` picks among equal lacings of a boulder by the last
+  digit of their sums. To try another library here, call `ctypes.CDLL("ucrtbase")._set_FMA3_enable(0)`
+  before the imports: 14 of the 38 fast cases part (S-492 task 2, 2026-12-29).
 - **Never start long-running processes** (servers, watchers) with a blocking shell call; they
   hang. The user runs those manually.
 - **`git worktree remove` follows a junction and deletes the TARGET.** The parallel-agent

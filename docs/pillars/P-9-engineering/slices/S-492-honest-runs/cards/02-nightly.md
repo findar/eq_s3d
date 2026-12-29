@@ -24,3 +24,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 ## Result
 
 `986b0deb` · quick 7182 passed; part 1 of 8 809 passed (17 min); parts 9640 of 9640; fast corpus 38 of 38. Open: the first run on GitHub (lead).
+First run: the suite passed, 36 of 38 corpus cases the same; the two others are explained (archive decision 10), not yet mended.
