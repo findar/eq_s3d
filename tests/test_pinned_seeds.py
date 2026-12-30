@@ -8,7 +8,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import pipeline
 from generators.builder import ZoneBuilder
-from generators.geometry import _corridor_openings
+from generators.geometry import _corridor_openings, room_mouths
 
 
 def _spec(theme: str, seed: int):
@@ -18,6 +18,12 @@ def _spec(theme: str, seed: int):
     plan.name = f"pin_{theme}_{seed}"
     return pipeline._with_decor(plan_to_spec(plan, seed=seed))
 
+
+def _mouth_reach(spec, room_id: str, corridor_id: str, end: str):
+    """Where along its wall the mouth of ``corridor_id``'s door in ``room_id`` ends."""
+    room = next(room for room in spec.rooms if room.id == room_id)
+    plan = room_mouths(room, spec)[corridor_id, end].plan
+    return plan.a, plan.b
 
 
 def test_a_stair_replanned_after_a_room_floods_keeps_its_door_apart():
@@ -29,6 +35,20 @@ def test_a_stair_replanned_after_a_room_floods_keeps_its_door_apart():
                       for _cor, _end, side, low, high, *_rest in _corridor_openings(room, spec))
     for (side, _low, high), (next_side, next_low, _high) in zip(openings, openings[1:]):
         assert side != next_side or high <= next_low, openings
+
+
+def test_a_mouth_stops_short_of_a_bridge_shaft():
+    """Sunken ruin seed 13: the shaft of the Bridge next door starts at x 218.82, and a jamb of
+    the mouth in ``room_2`` ran to 220.45, from where a player saw out."""
+    _low, high = _mouth_reach(_spec("sunken_ruin", 13), "room_2", "corr_13", "from")
+    assert high <= 218.82 + 0.3          # a jamb is judged 0.3 u in from its foot
+
+
+def test_a_mouth_stops_short_of_its_own_stair_well():
+    """Tomb seed 40: the well of the stair out of ``room_9`` ends at y 270.4, the door's edge,
+    and the mouth's jamb ran 6.4 u on into it."""
+    low, _high = _mouth_reach(_spec("tomb", 40), "room_9", "corr_1", "from")
+    assert low >= 270.3
 
 
 @pytest.mark.parametrize("theme, seed", [
