@@ -17,4 +17,4 @@ Looks 426.2 and 427.3 failed (2026-12-29), as the [27 December readings](../../.
 
 ## Result
 
-Placed: 095172dd1 · quick ✔ 7239 passed (d1db6595, before master's merge) · gate and full: lead batch · open: the owner's pick of how the throne draws the eye.
+Placed: 095172dd1 · quick ✔ 7239 passed (d1db6595, before master's merge) · gate and full: lead batch · the owner's pick (fires, banners and a runner, at the real size) is [task 7](07-throne-dressing.md).

@@ -22,16 +22,20 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: `generators/room_layouts.py`, `rules/rooms/layouts.toml`, their tests, the 426.2 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
-- [-] 6. A throne is what the room is about
+- [x] 6. A throne is what the room is about
   - Card: [cards/06-throne.md](cards/06-throne.md)
   - Type: agent · Size: M · Depends: 5
-  - Waits: the owner's pick of five ways to make a placed throne draw the eye
   - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: `generators/room_layouts.py`, `generators/decor/placement.py`, the rule data that places and sizes a throne (name it in the commit), their tests, the 426.2 and 427.3 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
+- [ ] 7. Fires, banners and a runner lead to the throne
+  - Card: [cards/07-throne-dressing.md](cards/07-throne-dressing.md)
+  - Type: agent · Size: M · Depends: 6
+  - Owns: `generators/decor/placement.py`, `rules/decor/rooms.toml`, the fixture pack where a runner needs a model, their tests, the 426.2 text in `docs/acceptance/LOOKS.md`; the corpus and pins, re-recorded
+
 - [ ] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
-  - Type: human · Depends: 2, 5, 6
+  - Type: human · Depends: 2, 5, 6, 7
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)

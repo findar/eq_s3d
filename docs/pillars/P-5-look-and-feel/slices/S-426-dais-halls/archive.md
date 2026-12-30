@@ -22,6 +22,7 @@
 - Task 5: a built room's drawn stage that its own depth holds at no end is tried at other depths (2 H up to 0.4 of the room, `room_layouts._stage`), so a stage may be shallow; raw rock keeps the mound it had.
 - Task 6: in a throne room the throne stands H + 6 u tall (H its sitter's height), on the plinth, else as far behind the boss spot as it fits, facing the door (`decor/placement.py`).
 - Task 6: a sunken aisle's boss spot is on the walkway's middle line, and no pillar or throne plinth stands in the walkway (`RoomGrid.walkway`, `RoomGrid.aisle`).
+- Task 6: the throne keeps the size real zones give it and no light of its own. What leads the eye to it is **two fires, two banners and a runner from the door** (picked 2026-12-29 from five).
 
 ## Follow-ups
 
