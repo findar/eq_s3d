@@ -12,6 +12,7 @@
 4. Task 1: a mound or a heap is walked over, so the walk to the doors does not read it (or a Bridge's slot) as taken when a column is stood; each column is read against the mounds' and heaps' feet together.
 5. Task 1: the 60 u limit is ten body heights of a human. A room built for a taller race keeps ten of its own; held to 60 u, a giant's halls took minutes each to fill.
 6. Task 1: a column stands on a swell's or heap's toe (2.5 u up at most), under its foot block; higher up, the floor covers the foot and the map draws a line over it. Ten seeds leave 6 of 452 large rooms over 60 u, all with swells.
+7. Task 1: the owner chose that our decor survey counts a planned room once, however its floor splits; stock zones are still counted by the split, and the limit is unchanged.
 
 ## Follow-ups
 
