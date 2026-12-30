@@ -25,7 +25,7 @@ from core.ter import TerFile
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, dais_steps, feature_top_faces
 from generators.room_context import contexts
 from generators.mesh.features import _add_platform, _side_seen
-from generators.room_features import DAIS, PLINTH
+from generators.room_features import DAIS, HEAPED, PLINTH
 from generators.shapes.courses import corners_of
 from generators.stonework import DRESSED, stone_of, stone_size
 from generators.textures.recipes import resolve
@@ -50,7 +50,7 @@ def _platforms(spec):
     (M, 3, 2), material names)."""
     for room in spec.rooms:
         for feat in room.features:
-            if feat.kind != DAIS:
+            if feat.kind != DAIS or feat.steps_side == HEAPED:    # a heap is fallen floor
                 continue
             mb = MeshBuilder()
             _add_platform(mb, feat, room, spec, mb.material_id(spec.materials[room.floor_material]))

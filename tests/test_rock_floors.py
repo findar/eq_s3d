@@ -16,7 +16,7 @@ from analyzer.still import load
 from analyzer.traverse import AgentModel, validate
 from generators import room_layouts
 from generators.builder import ZoneBuilder
-from generators.room_features import BOULDER, DAIS
+from generators.room_features import BOULDER, DAIS, HEAPED, PILLAR
 from generators.shapes import mound
 from generators.textures.recipes import NATURAL, resolve
 from generators.zone_spec import ZoneSpec
@@ -65,7 +65,7 @@ def test_a_rock_room_has_no_boulder_and_no_platform_with_an_edge(theme):
         for room in filter(_is_rock, spec.rooms):
             where = f"{theme} seed {seed} {room.id}"
             assert not [f for f in room.features if f.kind == BOULDER], where
-            assert not [f for f in room.features if f.kind == DAIS and f.steps_side], where
+            assert not [f for f in room.features if f.kind == DAIS and f.steps_side not in ("", HEAPED)], where
             for poi in room.pois:
                 assert poi.feature is None or poi.feature < len(room.features), where
         for room, feat in _mounds(spec):
@@ -95,7 +95,7 @@ def built(tmp_path_factory):
 
 
 def _on_a_wall(room, corners) -> bool:
-    walls = mound._walls(room)
+    walls = mound.wall_lines(room)
     return all(min(mound._to_segment((x, y), a, b)[1] for a, b in walls) < 0.05 for x, y, _z in corners)
 
 
@@ -141,3 +141,97 @@ def test_a_point_under_a_mound_stands_on_it():
         for poi in room.pois:
             stands = room.floor_z + mound.height_at(room, feat.plan, feat.height, poi.x, poi.y)
             assert poi.z >= stands - 0.01, f"{room.id}: the {poi.purpose} POI is inside its mound"
+
+
+# ---------------------------------------------------------------------------
+# A collapsed gallery of raw rock shows that it fell in (S-506-Req-1)
+# ---------------------------------------------------------------------------
+
+#: A cave with a large collapsed gallery, its heaps against its walls.
+FALLEN = ("cave", 4)
+
+
+def _heaps(spec):
+    return [(room, feat) for room in spec.rooms for feat in room.features
+            if feat.kind == DAIS and feat.steps_side == HEAPED]
+
+
+def _galleries(spec, rock: bool):
+    return [room for room in spec.rooms
+            if room.semantic_type == room_layouts.FALLEN_IN and _is_rock(room) == rock]
+
+
+@pytest.mark.parametrize("theme", ("mine_delve", "tomb", "warren"))
+def test_rock_galleries_take_one_to_three_heaps(theme):
+    rooms = heaped = 0
+    for seed in SEEDS:
+        spec = _spec(theme, seed)
+        for room in _galleries(spec, rock=True):
+            heaps = [f for f in room.features if f.steps_side == HEAPED]
+            assert len(heaps) <= 3, f"{theme} seed {seed} {room.id}"
+            rooms, heaped = rooms + 1, heaped + bool(heaps)
+        for room, feat in _heaps(spec):
+            where = f"{theme} seed {seed} {room.id}"
+            assert room in _galleries(spec, rock=True), f"{where}: a heap outside a rock gallery"
+            assert not _open_edges(mound.faces(room, feat.plan, feat.height, 1.0, True)), where
+    # A small gallery with a doorway in every wall can hold none; nearly all the others do.
+    assert rooms and heaped >= 0.8 * rooms, f"{theme}: {heaped} of {rooms} galleries hold a heap"
+
+
+def test_a_large_rock_gallery_has_a_column_of_its_rock():
+    spec = _spec(*FALLEN)
+    large = [room for room in _galleries(spec, rock=True)
+             if len([f for f in room.features if f.steps_side == HEAPED]) > 1]
+    assert large
+    for room in large:
+        assert [f for f in room.features if f.kind == PILLAR], room.id
+
+
+@pytest.fixture(scope="module")
+def fallen(tmp_path_factory):
+    """The cave with a fallen gallery: its spec and its mesh."""
+    spec = _spec(*FALLEN)
+    result = ZoneBuilder(spec).build(output_dir=tmp_path_factory.mktemp("fallen_rock"), write_glb=False)
+    return spec, result.eqg_path
+
+
+def test_a_built_heap_is_walked_all_over_and_has_no_flat_top(fallen):
+    spec, eqg = fallen
+    assert validate(eqg, spec=spec).passed
+    middles = load(eqg).corners.mean(axis=1)
+    steepest = math.cos(math.radians(AgentModel().walkable_slope_deg))
+    assert _heaps(spec)
+    for room, feat in _heaps(spec):
+        level = up_area = 0.0
+        for face in mound.faces(room, feat.plan, feat.height, 1.0, True):
+            corners = np.asarray(face.corners)
+            assert np.linalg.norm(middles - corners.mean(axis=0), axis=1).min() < 0.01, f"{room.id}: a face not built"
+            normal = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+            area = np.linalg.norm(normal)
+            up = normal[2] / area
+            if abs(up) < steepest:                      # upright: only an end inside a wall
+                assert np.ptp(corners[:, 2]) < LIP or _on_a_wall(room, face.corners), f"{room.id}: an upright face"
+            if up > 0 and corners[:, 2].max() > room.floor_z + 0.5:
+                up_area += area
+                level += area * (up > 0.999)
+        # A lump's crest may lie level here and there; the heap as a whole has no flat top.
+        assert level < 0.05 * up_area, f"{room.id}: a heap with a flat top"
+        lumps = [z - room.floor_z for face in mound.faces(room, feat.plan, feat.height, 1.0, True)
+                 for _x, _y, z in face.corners]
+        assert max(lumps) <= room_layouts._heap_top(feat.height) + 0.01, f"{room.id}: a lump over the headroom"
+
+
+def test_a_heap_leaves_a_player_his_headroom(fallen):
+    spec, _eqg = fallen
+    from generators.semantics import body_height, room_race
+    for room, feat in _heaps(spec):
+        h = body_height(room_race(spec, room))
+        ground = mound.foot(room, feat.plan, feat.height, True)
+        assert room_layouts._heap_top(feat.height) + room_layouts._head_over(room, ground, h) <= room.height + 0.02, room.id
+
+
+def test_a_gallery_of_laid_stone_takes_no_heap(monkeypatch):
+    for theme in LAID_THEMES:
+        for seed in SEEDS:
+            spec = _spec(theme, seed)
+            assert not [room.id for room, _feat in _heaps(spec) if not _is_rock(room)]

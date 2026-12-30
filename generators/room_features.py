@@ -17,6 +17,9 @@ PILLAR, PLINTH, BOULDER, DAIS = "pillar", "plinth", "boulder", "dais"
 #: Floor cuts (step 328, S-320 design "The build"): a sunken floor with steps down one side,
 #: a pit with a ramp out, both cut into the floor (their ``height`` is minus their depth).
 SUNKEN, PIT = "sunken", "pit"
+#: What the ``steps_side`` of a platform says where it is a heap of fallen rock (S-506-Req-1):
+#: it has no steps, and its ``plan`` is the heap's crown, not a flat top (``shapes.mound``).
+HEAPED = "heap"
 #: A lava pool's island and its footbridge (step 328): read from the pool
 #: (``semantics.lava_islands``), never asked by a recipe; their ``height`` is their top over
 #: the room's floor.
@@ -33,7 +36,7 @@ class Feature:
     kind: str
     plan: List[Tuple[float, float]]     # its footprint, counter-clockwise from above
     height: float = 0.0                 # over the room's floor; 0 reaches the ceiling
-    steps_side: str = ""                # a dais: which side (N/S/E/W) its way up is on
+    steps_side: str = ""                # a dais: which side (N/S/E/W) its way up is on, or HEAPED
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "Feature":
