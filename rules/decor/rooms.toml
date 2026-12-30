@@ -589,6 +589,9 @@ props = [ { kind = ["rock", "brick", "debris"], at = "scatter", count = [2, 4] }
 
 # --- Dressing, by POI purpose (Req 8.1): placed first, round the POI, never on its spot -----------
 
+# In a throne room, the boss's throne gets its court (generators/decor/placement.py, S-426 task 7):
+# two fires in place of the flanking line below, two banners behind the throne and a runner to its
+# foot. The throne room then draws no banner and no rug of its own recipe.
 [dressing.boss]
 props = [ { kind = ["throne", "chair", "couch", "bench"], at = "behind" },
           { kind = ["brazier", "candelabra"], at = "flank", count = 2, chance = 0.6 } ]

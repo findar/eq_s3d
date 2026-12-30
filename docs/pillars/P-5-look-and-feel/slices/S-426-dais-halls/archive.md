@@ -23,6 +23,7 @@
 - Task 6: in a throne room the throne stands H + 6 u tall (H its sitter's height), on the plinth, else as far behind the boss spot as it fits, facing the door (`decor/placement.py`).
 - Task 6: a sunken aisle's boss spot is on the walkway's middle line, and no pillar or throne plinth stands in the walkway (`RoomGrid.walkway`, `RoomGrid.aisle`).
 - Task 6: the throne keeps the size real zones give it and no light of its own. What leads the eye to it is **two fires, two banners and a runner from the door** (picked 2026-12-29 from five).
+- Task 7: a throne's court (`decor/placement.py`, `_court`) is two fires, two banners and a runner: a rug model with `runner` in its name (`hide` preferred in rough and hewn rooms), never laid as a room's rug. It draws on its own stream, so no other draw of the room moves.
 
 ## Follow-ups
 
