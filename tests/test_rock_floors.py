@@ -227,7 +227,9 @@ def test_a_heap_leaves_a_player_his_headroom(fallen):
     for room, feat in _heaps(spec):
         h = body_height(room_race(spec, room))
         ground = mound.foot(room, feat.plan, feat.height, True)
-        assert room_layouts._heap_top(feat.height) + room_layouts._head_over(room, ground, h) <= room.height + 0.02, room.id
+        high = max(z for face in mound.faces(room, feat.plan, feat.height, 1.0, True)
+                   for _x, _y, z in face.corners) - room.floor_z
+        assert high + room_layouts._head_over(room, ground, h) <= room.height + 0.02, room.id
 
 
 def test_a_gallery_of_laid_stone_takes_no_heap(monkeypatch):

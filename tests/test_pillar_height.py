@@ -19,7 +19,9 @@ from ai.schema import ZonePlan
 from generators import semantics
 from generators.textures.recipes import NATURAL, resolve
 from generators.wall_styles import MIN_HEAD, MIN_HEAD_H
+from generators import room_layouts
 from generators.room_features import HEAPED, Feature
+from generators.shapes import mound
 from generators.zone_spec import RoomSpec, ZoneSpec
 
 
@@ -133,6 +135,7 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
         spec = _spec(seed, race, theme)
         for room in spec.rooms:
             rec = spec.layout["rooms"][room.id]
+            heaps = [f for f in room.features if f.steps_side == HEAPED]
             key = (semantics.room_race(spec, room) or "default", rec.get("drawn") or rec.get("size"))
             base = semantics.plain_height(room, rec)
             if semantics.pillared(room, base):
@@ -143,6 +146,23 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
                 assert room.height == pytest.approx(want), (seed, room.id, room.height, base)
                 if not rec.get("dais_room"):
                     lifted.append((key, room.height, seed, room.id))
+            elif "pillar_lift" in rec and heaps:
+                # A collapsed gallery of raw rock (S-506 task 1): it stands as tall as a player
+                # on the highest point of its heaps needs under the roof over that heap, or a
+                # roof's step, and no taller.
+                assert resolve(room.wall_material).family in NATURAL, (seed, room.id)
+                body = semantics.body_height(key[0])
+                need = base + semantics.ROOF_STEP_LEAST
+                for feat in heaps:
+                    x, y, z = zip(*(c for face in mound.faces(room, feat.plan, feat.height, 1.0, True)
+                                    for c in face.corners))
+                    roof = room_layouts._over(room, room.outline.drop, (min(x), min(y), max(x), max(y)))
+                    need = max(need, max(z) - room.floor_z + roof + max(MIN_HEAD_H * body, MIN_HEAD))
+                assert room.height == pytest.approx(need), (seed, room.id, room.height, need)
+                assert room.height <= semantics.ROOM_HEIGHT_BAND[1] * body, (seed, room.id, room.height)
+                # It stands no pillar: still a plain peer, at its plain height, as before it fell in.
+                if not rec.get("dais_room") and room.role != "climax":
+                    plain[key].append(base)
             elif "pillar_lift" in rec:
                 # A boulder left out of a raw rock room (S-505 task 7): the room keeps only as
                 # much of its height as the headroom over its raised floor needs, or a roof's step.
