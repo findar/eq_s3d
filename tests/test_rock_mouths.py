@@ -58,6 +58,50 @@ def _built(theme: str, seed: int):
     return spec, faces[solid], names[solid], laid
 
 
+#: A face in the ceiling's picture flatter than this is upright: within 30 degrees of plumb.
+UPRIGHT_NZ = 0.5
+#: The most a head's two ends may differ (u), and the least a jamb may be wide at its head (u).
+MOST_LEAN, LEAST_JAMB = 2.0, 2.0
+
+
+def mouth_faults(spec) -> dict:
+    """Over each mouth of the zone that was laid: how many faces in the ceiling's picture stand
+    upright, how many heads lean without following the room's roof, and how many jambs run to
+    a point. ``mouths`` counts them all."""
+    found = {"mouths": 0, "upright": 0, "leaning": 0, "points": 0}
+    real = rock_mouth._lay_loft
+
+    def measuring(mb, cor, spec_, site, frame, head, floor):
+        first = len(mb.polygons)
+        real(mb, cor, spec_, site, frame, head, floor)
+        found["mouths"] += 1
+        ceilings = ({site.room.ceiling_material, cor.ceiling_material}
+                    - {site.room.wall_material, cor.wall_material})
+        places = []
+        for polygon in mb.polygons[first:]:
+            corners = np.array([(v.x, v.y, v.z) for v in
+                                (mb.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3))])
+            normal = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+            upright = abs(normal[2]) < UPRIGHT_NZ * np.linalg.norm(normal)
+            found["upright"] += bool(upright and mb.materials[polygon.material].name in ceilings)
+            places += [frame.place(corner) for corner in corners]
+        over = head[1:-1]                   # the outline without its two feet
+        roof = rock_mouth._roof_over(mb, spec_, site)
+        on_roof = all(abs(z - roof.at(s)) < 0.05 for s, z in over)
+        found["leaning"] += abs(over[0][1] - over[-1][1]) > MOST_LEAN and not on_roof
+        back = sorted(frame.place(point)[1] for point in site.back)
+        for (s, z), behind in zip((over[0], over[-1]), back):
+            low, high = min(s, behind) - 0.05, max(s, behind) + 0.05
+            wide = max((d for d, at, height in places
+                        if low <= at <= high and abs(height - z) < 0.05), default=0.0)
+            found["points"] += wide < LEAST_JAMB - 1e-6
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rock_mouth, "_lay_loft", measuring)
+        G.build_mesh(spec)
+    return found
+
+
 def _world(plan, floor: float, depth: float, s: float, z: float) -> np.ndarray:
     point = np.array([0.0, 0.0, floor + z])
     point[plan.axis] = plan.plane - plan.inward * depth
@@ -95,7 +139,7 @@ def test_a_new_mouth_holds_the_doorway_it_replaced(theme, seed):
     for room, cor, plan, back in laid:
         where = f"{theme} {room.id} {cor.id}"
         assert plan.a <= plan.c0 + 1e-3 and plan.b >= plan.c1 - 1e-3, where
-        assert all(z >= plan.height - 0.05 for _s, z in plan.gap), where
+        assert plan.gap is None or plan.gap >= plan.height - 0.05, where
         # Nothing stands in the way from the doorway to where the passage takes over, which
         # may lie a little to one side: the passage winds.
         for share in np.linspace(0.05, 0.95, 5):
@@ -113,7 +157,7 @@ def test_a_new_mouth_is_open_to_the_roof_of_a_low_room(theme, seed):
     open_ones = 0
     for room, cor, plan, back in laid:
         roof = room.bounds[1][2] - room.floor_z - max(room.outline.drop, default=0.0)
-        if plan.gap or roof < plan.height + 2.0:
+        if plan.gap is not None or roof < plan.height + 2.0:
             continue
         open_ones += 1
         # No wall on the door's plane over the passage's head, up to the room's lowest roof.
@@ -123,6 +167,13 @@ def test_a_new_mouth_is_open_to_the_roof_of_a_low_room(theme, seed):
             end = _world(plan, room.floor_z, 0.05, middle, z)
             assert not _hit(faces, start, end), f"{theme} {room.id} {cor.id}: wall at {z:.1f}"
     assert open_ones
+
+
+@pytest.mark.parametrize("theme,seed", [*ZONES, ("lava_forge", 1), ("warren", 1)])
+def test_no_mouth_has_an_upright_hood_a_leaning_head_or_a_jamb_that_ends_in_a_point(theme, seed):
+    found = mouth_faults(_spec(theme, seed))
+    assert found.pop("mouths")
+    assert found == {"upright": 0, "leaning": 0, "points": 0}
 
 
 @pytest.mark.parametrize("theme,seed", ZONES)

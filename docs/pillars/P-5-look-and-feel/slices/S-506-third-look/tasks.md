@@ -15,7 +15,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`, `generators/shapes/mound.py`, `generators/mesh/features.py`
   - Owns: those, `rules/rooms/layouts.toml`, their tests; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 2. Level heads and whole jambs at tunnel mouths
+- [x] 2. Level heads and whole jambs at tunnel mouths
   - Card: [cards/02-mouth-heads.md](cards/02-mouth-heads.md)
   - Type: agent · Size: M · Depends: S-505/11
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/mesh/rooms.py` and `generators/geometry.py` (the mouths)
