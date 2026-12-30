@@ -195,8 +195,9 @@ DECORATED = {
 # spec and the light of every corner that stayed are the same.
 # Re-pinned by step 497 task 22: the picture on the sides and ends of its two level bridge rails.
 # S-426 task 5: a drawn stage is found past a wall's jog (room_2's runs wall to wall).
+# S-506 task 3: one passage 8 u long, its two linings meet (terrain and light).
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "0003a43fc0ce9b34cea3d4c82f2e13560a74c033991642a30718fc8c77e8cf80")
+        "53078f9a6f68305e061075e95664953ce06a9c0865c1f63eec012bd862fc11c4")
 
 
 def _spec(fields, seed, decor, name="dec"):

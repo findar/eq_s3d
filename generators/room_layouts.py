@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from scipy.ndimage import binary_dilation, distance_transform_edt, label
 
-from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
+from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, HEAPED, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
                             CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
 from .shapes import mound
@@ -1671,12 +1671,216 @@ def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: 
     _drop_features(placed, gone)
 
 
+# ---------------------------------------------------------------------------
+# A collapsed gallery of raw rock (S-506-Req-1): heaps of fallen floor against its walls, and in
+# a large one a pillar or two of its rock, so the roof that stayed up has something under it
+# ---------------------------------------------------------------------------
+
+#: The room type that fell in.
+FALLEN_IN = "collapsed_gallery"
+#: A gallery over this floor (u2) is large: it takes two or three heaps and one or two pillars.
+#: A smaller one takes one or two heaps.
+LARGE_GALLERY = 6000.0
+#: A heap's height over the floor (its lumps stand higher, ``mound.HEAP_BUMP``), and half its crown's length along the wall and width out
+#: from it, all in H.
+HEAP_HIGH_H = (0.85, 1.2)
+HEAP_LONG_H = (0.8, 1.5)
+HEAP_SHORT_H = (0.35, 0.6)
+#: No heap is lower than this (H): where the roof leaves less, the spot takes none.
+HEAP_LEAST_H = 0.6
+#: A heap is tried at its drawn size, and where no spot holds that, at this share of it.
+HEAP_SCALES = (1.0, 0.7)
+#: A heap's foot stays this far off a doorway (u).
+HEAP_OFF_DOOR = 4.0
+#: The spots along the walls a heap is tried at are this far apart (u), and this many are tried
+#: in full.
+HEAP_SPOT_STEP = 6.0
+HEAP_TRIES = 40
+#: What the record says of a gallery whose walls hold no heap.
+NO_HEAP = "heap at a wall"
+
+
+def _floor_area(grid: RoomGrid) -> float:
+    """The room's floor (u2)."""
+    return float(grid.floor.sum()) * CELL * CELL
+
+
+def _wall_spots(grid: RoomGrid) -> List[Tuple[Tuple[float, float], Tuple[float, float]]]:
+    """Spots along the room's walls, each as (the point on the wall, the unit way along it)."""
+    spots = []
+    for a, b in mound.wall_lines(grid.room):
+        length = math.dist(a, b)
+        if length < 1e-6:
+            continue
+        along = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+        count = max(1, int(length // HEAP_SPOT_STEP))
+        spots += [((a[0] + along[0] * length * (k + 0.5) / count, a[1] + along[1] * length * (k + 0.5) / count),
+                   along) for k in range(count)]
+    return spots
+
+
+def _head_over(room, ground, body_height: float) -> float:
+    """What the roof over ``ground`` takes of the room's height: how far it hangs under the
+    ceiling there, and a player's headroom."""
+    from .wall_styles import MIN_HEAD, MIN_HEAD_H
+    xs, ys = [p[0] for p in ground], [p[1] for p in ground]
+    low = _over(room, room.outline.drop if room.outline is not None else None,
+                (min(xs), min(ys), max(xs), max(ys)))
+    return low + max(MIN_HEAD_H * body_height, MIN_HEAD)
+
+
+def _most_height(spec, room, body_height: float) -> float:
+    """How tall ``room`` may stand with what fell in it: as tall as its pillars may stand it
+    (``semantics.pillar_lift``), its own height in an outdoor dungeon."""
+    from .semantics import PILLAR_LIFT, ROOM_HEIGHT_BAND, _above_limit
+    if spec.zone_type == "outdoor_dungeon":
+        return room.height
+    want = min(room.height * PILLAR_LIFT, ROOM_HEIGHT_BAND[1] * body_height)
+    top = room.floor_z + room.height
+    return room.height + max(0.0, min(room.floor_z + want, _above_limit(spec, room, top)) - top)
+
+
+def _heap_top(height: float) -> float:
+    """The highest a heap of ``height`` stands: on a lump."""
+    return height * (1.0 + mound.HEAP_BUMP)
+
+
+def _heap_highest(room, feat) -> float:
+    """How high the heap ``feat`` stands as it is built: its highest corner over the floor."""
+    built = mound.faces(room, feat.plan, feat.height, 1.0, True)
+    return max(z for face in built for _x, _y, z in face.corners) - room.floor_z
+
+
+def _heap_lift(spec, room, body_height: float) -> float:
+    """How far ``room`` stands taller so a player on any of its heaps keeps his headroom: no
+    less than a roof's step, so no hair of wall shows over a passage (S-493-Req-8), and no
+    taller than it may stand (``_most_height``, which its heaps were held to)."""
+    from .semantics import ROOF_STEP_LEAST
+    short = max((_heap_highest(room, feat) + _head_over(room, mound.foot(room, feat.plan, feat.height, True), body_height)
+                 for feat in room.features if feat.kind == DAIS and feat.steps_side == HEAPED),
+                default=0.0) - room.height
+    if short <= 0.01:
+        return 0.0
+    return min(max(short, ROOF_STEP_LEAST), _most_height(spec, room, body_height) - room.height)
+
+
+def _heap_at(grid: RoomGrid, placed: Placed, spot, taken: Sequence, holes: Sequence,
+             tall: float, scale: float, rng: random.Random) -> Optional[Tuple[Feature, list]]:
+    """A heap leaning on the wall at ``spot``, with its foot, or None where none stands whole
+    in a room that may stand ``tall``: its crown on the floor, headroom over it, every face in
+    the room walkable, its foot clear of every doorway, of ``holes``, of every cut and solid
+    but a pillar, of the other heaps (``taken``, their feet) and of every POI, its crown off
+    every pillar, and no floor shut off behind it."""
+    room, h = grid.room, grid.h
+    point, along = spot
+    half_long = rng.uniform(*HEAP_LONG_H) * scale * h
+    half_short = rng.uniform(*HEAP_SHORT_H) * scale * h
+    height = rng.uniform(*HEAP_HIGH_H) * scale * h
+    # Into the room from the wall: the walls run counter-clockwise or not, so read the floor.
+    for side in (1.0, -1.0):
+        centre = (point[0] - along[1] * side * (half_short + 1.0), point[1] + along[0] * side * (half_short + 1.0))
+        top = mound.crown(centre, along, half_long, half_short, rng)
+        if top is not None and mound.top_in_room(room, top):
+            break
+    else:
+        return None
+    most = (tall - _head_over(room, mound.foot(room, top, height, True), h)) / _heap_top(1.0)
+    height = round(min(height, most), 3)
+    if height < HEAP_LEAST_H * h:
+        return None
+    ground = mound.foot(room, top, height, True)
+    if grid.hides_a_door(top) or any(_inside_plan(ground, p.x, p.y) for p in placed.pois):
+        return None
+    if not all(mound.clear_of(ground, line, HEAP_OFF_DOOR) for line in _door_lines(room, grid.doors)):
+        return None
+    pillars = [f.plan for f in placed.features if f.kind == PILLAR]
+    solids = [f.plan for f in placed.features if f.kind not in (DAIS, PILLAR)]
+    others = [*solids, *holes, *[f.plan for f in placed.features if f.kind == DAIS], *taken]
+    if not all(mound.clear_of(ground, plan, MOUND_OFF_SOLID) for plan in others):
+        return None
+    if not all(mound.clear_of(top, plan, MOUND_OFF_SOLID) for plan in pillars):
+        return None
+    if not _leaves_no_pocket(grid, ground, [*solids, *pillars, *taken]):
+        return None
+    if not mound.walks_all_over(room, top, height, True):
+        return None
+    return Feature(DAIS, top, height=height, steps_side=HEAPED), ground
+
+
+def _heaps(grid: RoomGrid, placed: Placed, holes: Sequence, count: int, tall: float,
+           rng: random.Random) -> List[Feature]:
+    """Up to ``count`` heaps against the room's walls, each as far from the doors and from the
+    heaps before it as the spots tried allow."""
+    spots = _wall_spots(grid)
+    rng.shuffle(spots)
+    away = [((grid.xs[i]), (grid.ys[j])) for i, j in grid.door_cells]
+    heaps: List[Feature] = []
+    feet: list = []
+    for _ in range(count):
+        spots.sort(key=lambda s: -min((math.dist(s[0], q) for q in away), default=0.0))
+        # From the farther half, in an order of the room's own, so no two galleries fill alike.
+        tries = rng.sample(spots[:len(spots) // 2 + 1], min(HEAP_TRIES // 2, len(spots) // 2 + 1))
+        tries += spots[len(spots) // 2 + 1:][:HEAP_TRIES // 2]
+        found = next((heap for heap in (_heap_at(grid, placed, s, feet, holes, tall, scale, rng)
+                                        for scale in HEAP_SCALES for s in tries) if heap), None)
+        if found is None:
+            break
+        heap, ground = found
+        heaps.append(heap)
+        feet.append(ground)
+        away.append(tuple(np.array(heap.plan).mean(axis=0)))
+    return heaps
+
+
+def _rock_pillars(grid: RoomGrid, placed: Placed, count: int, rng: random.Random) -> List[Feature]:
+    """Up to ``count`` columns of the room's rock, each by the middle of the widest floor still
+    bare. Marks ``grid.taken`` with them."""
+    lamp = POI("", grid.room.center_x, grid.room.center_y, grid.z0)     # as in ``_break_up``
+    bare = _bare_floor(grid, placed.features)
+    out: List[Feature] = []
+    for _ in range(count):
+        tries = _lone_tries(_widest_circle(grid, bare), rng.uniform(0.0, 2 * math.pi))
+        stood = _least_bare(grid, tries, bare, ROUGH, rng, [*placed.pois, lamp])
+        if stood is None:
+            break
+        pillars, covered = stood
+        grid.taken = grid.taken | covered
+        bare = bare & ~covered
+        out += pillars
+    return out
+
+
+def _fall_in(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Sequence,
+             body_height: float, tall: float, rng: random.Random) -> None:
+    """Show that a collapsed gallery of raw rock fell in: heaps of the floor against its walls
+    and, in a large one, a pillar or two of its rock. Whatever the room's Scales: they are the
+    room itself, not its furniture. They are listed before the pillars of a bare floor.
+    ``tall``: how tall the room may stand (``_most_height``)."""
+    grid = RoomGrid(room, doors, slots, body_height, lava)
+    for feat in placed.features:
+        grid.taken |= grid.footprint(feat.plan)
+    large = _floor_area(grid) > LARGE_GALLERY
+    pillars: List[Feature] = []
+    if large and not any(f.kind == PILLAR for f in placed.features):
+        pillars = _rock_pillars(grid, placed, rng.randint(1, 2), rng)
+    end = len(placed.features) - placed.bare_pillars
+    before, after = placed.features[:end], placed.features[end:]
+    placed.features = before + pillars + after
+    count = rng.randint(2, 3) if large else rng.randint(1, 2)
+    heaps = _heaps(grid, placed, [list(rim) for rim in lava], count, tall, rng)
+    if not heaps:
+        placed.dropped.append(NO_HEAP)
+    end = len(placed.features) - placed.bare_pillars
+    placed.features[end:end] = heaps
+
+
 def _rest_on_mounds(room) -> None:
-    """Stand each POI of ``room`` on the mound under it, where one rises over its height."""
+    """Stand each POI of ``room`` on the mound or heap under it, where one rises over its
+    height."""
     for feat in room.features:
-        if feat.kind == DAIS and not feat.steps_side:
+        if feat.kind == DAIS and feat.steps_side in ("", HEAPED):
             for poi in room.pois:
-                over = mound.height_at(room, feat.plan, feat.height, poi.x, poi.y)
+                over = mound.height_at(room, feat.plan, feat.height, poi.x, poi.y, feat.steps_side == HEAPED)
                 poi.z = max(poi.z, room.floor_z + over)
 
 
@@ -1684,7 +1888,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
           form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
           cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = (),
           dais_room: Optional[Tuple[bool, float]] = None, break_up: bool = False,
-          natural: bool = False, rocks: bool = False) -> Placed:
+          natural: bool = False, rocks: bool = False, tall: float = 0.0) -> Placed:
     """Stand a recipe's Features in a finished room. Touches nothing else about it.
     ``below(box)``: the lowest a cut's bed may go there (``semantics._below_limit``);
     ``theme``: the room's, which a line's ``themes`` name; ``cut_ok``: whether the room may
@@ -1702,7 +1906,9 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     whether a rough room's bare floor may take fallen rocks. No pillar, block or boulder stands
     ahead of a doorway (``RoomGrid.hides_a_door``), but for what stands on a dais. A
     ``natural`` room ends with no boulder and its platforms worn to mounds
-    (``_wear_to_rock``), every line having drawn as it does elsewhere."""
+    (``_wear_to_rock``), every line having drawn as it does elsewhere, and a ``natural``
+    collapsed gallery takes its heaps and pillars after that (``_fall_in``), held to a room
+    that may stand ``tall`` (0: its own height)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
@@ -1717,6 +1923,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     # solid as before; a cut is listed last, so no POI's Feature index moves.
     cut_rng = random.Random(str(rng.getstate()))
     bare_rng = random.Random(f"bare:{rng.getstate()}")
+    fall_rng = random.Random(f"fall:{rng.getstate()}")
     column = ROUGH if natural else form         # the form a pillar takes
     cuts: List[Feature] = []
     cut_drops: List[str] = []
@@ -1885,6 +2092,8 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
         out.bare_pillars = len(more)
     if natural:
         _wear_to_rock(room, out, doors, slots, lava, body_height)
+        if room.semantic_type == FALLEN_IN:
+            _fall_in(room, out, doors, slots, lava, body_height, tall or room.height, fall_rng)
     return out
 
 
@@ -2204,7 +2413,8 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
                                   if "dais_room" in record else None),
                        break_up=(record.get("scales") or {}).get(STRUCTURE, AS_WRITTEN) > 0,
                        natural=_is_natural(room.wall_material),
-                       rocks=(record.get("scales") or {}).get(CLUTTER, AS_WRITTEN) >= AS_WRITTEN)
+                       rocks=(record.get("scales") or {}).get(CLUTTER, AS_WRITTEN) >= AS_WRITTEN,
+                       tall=_most_height(spec, room, height))
         room.features, room.pois = placed.features, placed.pois
         _add_rubble_material(spec, room)
         want = []
@@ -2234,6 +2444,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         lift = pillar_lift(spec, room, room.height)
         if lift <= 0 and placed.left_rocks:
             lift = _headroom_lift(spec, room, placed.left_rocks, height)
+        lift = max(lift, _heap_lift(spec, room, height))
         if lift > 0:
             plain = room.height
             room.height = plain + lift
