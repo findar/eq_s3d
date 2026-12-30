@@ -256,10 +256,135 @@ def test_a_side_door_keeps_its_way_through_the_raised_side():
     assert max(p[0] for p in west.plan) < -9.0 and min(p[0] for p in east.plan) > 9.0
 
 
+def test_a_side_door_by_a_corner_takes_no_aisle():
+    """The floor between a side door's way and the end wall is too short to raise: the side would
+    stop short of its wall, so the room takes no aisle (S-427-Req-1)."""
+    _room, placed = _aisle_room([("E", -9.0, 9.0), ("W", -9.0, 9.0), ("N", 60.0, 78.0)])
+    assert sum(f.kind == DAIS for f in placed.features) <= 1     # a stage or a dais, never one side
+
+
 def test_doors_on_every_wall_of_an_end_take_no_aisle():
     """The end doors' ways leave no side deep enough: a stage or a dais instead, never one side."""
     room, placed = _aisle_room([("E", -45.0, -27.0), ("W", 27.0, 45.0)])
     assert sum(f.kind == DAIS for f in placed.features) <= 1
+
+
+def _sides_at_fault(grid, doors, sides):
+    """What is wrong with each raised side of an aisle: (which side, the fault). Its floor past
+    its own front line, but for the side doors' ways, is to be covered to within a step's tread
+    (3 u), and its pieces between two doors are to be one height."""
+    import numpy as np
+    from scipy.ndimage import binary_opening
+    from generators import room_layouts as R
+    from generators.shapes.flights import TREAD_DEPTH
+    reach = R.SPINE_HALF_H * grid.h + R.CELL
+    gx, gy = np.meshgrid(np.arange(grid.x0 + 0.5, grid.x1), np.arange(grid.y0 + 0.5, grid.y1),
+                         indexing="ij")
+    o = grid.room.outline                       # None: the room is its box, all floor
+    floor = np.ones(gx.shape, bool) if o is None else \
+        o.contains(np.stack([gx.ravel(), gy.ravel()], 1)).reshape(gx.shape)
+    patch = np.ones((int(TREAD_DEPTH) + 1,) * 2, bool)
+    faults = []
+    for steps in sorted({f.steps_side for f in sides}):
+        far = {"N": "S", "S": "N", "E": "W", "W": "E"}[steps]
+        k = 1 if far in "NS" else 0
+        sign = 1.0 if far in "NE" else -1.0
+        mine = [f for f in sides if f.steps_side == steps]
+        front = min(sign * p[k] for f in mine for p in f.plan)
+        across, along = (gy, gx) if k == 1 else (gx, gy)
+        ways = [(c0 - reach, c1 + reach) for side, c0, c1 in doors if side == far]
+        bare = floor & (sign * across > front)
+        for f in mine:
+            hit = np.zeros(gx.shape, bool)
+            for (ax, ay), (bx, by) in zip(f.plan, list(f.plan[1:]) + list(f.plan[:1])):
+                if ay != by:
+                    hit ^= ((ay > gy) != (by > gy)) & (gx < ax + (gy - ay) * (bx - ax) / (by - ay))
+            bare &= ~hit
+        for b0, b1 in ways:
+            bare &= ~((along > b0) & (along < b1))
+        if binary_opening(bare, patch).any():
+            faults.append((far, "gap"))
+        runs = sorted((min(p[1 - k] for p in f.plan), max(p[1 - k] for p in f.plan), f.height) for f in mine)
+        for (_a0, a1, high), (b0, _b1, other) in zip(runs, runs[1:]):
+            if high != other and not any(a1 <= c0 + 1 and b0 >= c1 - 1 for c0, c1 in ways):
+                faults.append((far, "two heights"))
+    return faults
+
+
+def _aisles_of(monkeypatch, race, seed):
+    """The sunken aisles a graph dungeon of ``race`` draws at ``seed``: each room's id and its
+    sides' faults, read as each aisle is laid."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import room_layouts as R
+    found, lay = [], R._aisle
+
+    def spy(grid, ask, doors, axes=()):
+        sides = lay(grid, ask, doors, axes)
+        if sides:
+            found.append((grid.room.id, _sides_at_fault(grid, list(doors), sides)))
+        return sides
+    with monkeypatch.context() as patch:
+        patch.setattr(R, "_aisle", spy)
+        plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race=race,
+                              layout="graph", verticality="moderate").validate(), seed=seed)
+    return found
+
+
+def test_a_raised_side_goes_round_a_walls_jog_in_one_height(monkeypatch):
+    """Sarnak seed 13's throne room (look 427.1): the north wall jogs in, and the raised side
+    before it used to stop short of the jog and stand in two heights."""
+    assert _aisles_of(monkeypatch, "sarnak", 13) == [("room_11", [])]
+
+
+@pytest.mark.slow
+def test_every_raised_side_reaches_its_wall_in_one_height(monkeypatch):
+    """Over seeds 0-39 of the race that draws most aisles (S-427-Req-1)."""
+    found = [(seed, room, faults) for seed in range(40)
+             for room, faults in _aisles_of(monkeypatch, "sarnak", seed)]
+    assert len(found) >= 15
+    assert [f for f in found if f[2]] == []
+
+
+def _drawn_stages(monkeypatch, seed):
+    """The built rooms of the 426.2 link's sarnak dungeon at ``seed`` whose dais line drew a
+    stage, each with whether its platform runs wall to wall. Rooms of raw rock are left out:
+    their platform is a mound (S-505)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import room_layouts as R
+    from generators.geometry import spans_walls
+    drawn, lay = set(), R._stage
+
+    def spy(grid, ask, axes=(), any_depth=False):
+        if any_depth:                       # asked so only where a built room's line drew one
+            drawn.add(grid.room.id)
+        return lay(grid, ask, axes, any_depth)
+    with monkeypatch.context() as patch:
+        patch.setattr(R, "_stage", spy)
+        spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race="sarnak",
+                                     layout="graph", verticality="moderate", decor="normal").validate(),
+                            seed=seed)
+    found = []
+    for room in spec.rooms:
+        if room.id in drawn:
+            found.append((room.id, [spans_walls(f, room) for f in room.features if f.kind == DAIS]))
+    return found
+
+
+def test_a_drawn_stage_is_found_past_a_walls_jog(monkeypatch):
+    """Sarnak seed 6's throne room: at the depth its share gives, every end's front meets a jog in
+    the wall, and it used to take an ordinary dais instead (S-426-Req-2)."""
+    assert _drawn_stages(monkeypatch, 6) == [("room_11", [True])]
+
+
+@pytest.mark.slow
+def test_every_drawn_stage_runs_wall_to_wall(monkeypatch):
+    """Over seeds 0-19 at the 426.2 link's settings (S-426-Req-2)."""
+    found = [(seed, room, spans) for seed in range(20)
+             for room, spans in _drawn_stages(monkeypatch, seed)]
+    assert len(found) >= 4
+    assert [f for f in found if f[2] != [True]] == []
 
 
 def test_a_room_drawn_a_dais_room_takes_its_dais():
