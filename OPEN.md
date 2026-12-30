@@ -50,8 +50,8 @@ layout, rooms, surfaces, decor, then the page.
 | ID | Item | Pillar |
 |---|---|---|
 | [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Not yet: the doorways where these galleries meet the halls are about to change (they are square holes that can't be made out) | P-5 |
-| [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; both failed on 2026-12-29 and are mended. Best looked at with 426.2, once [step 426 task 7](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/07-throne-dressing.md) has dressed the thrones ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
-| [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms once [task 7](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/07-throne-dressing.md) is in; the throne failed on 2026-12-29 and stands right now: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
+| [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; both failed on 2026-12-29 and are mended. Ready, best looked at with 426.2 ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
+| [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms again: the throne failed on 2026-12-29; it now stands where the room leads, with two fires, two banners and a runner to it. Ready: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
 
 ## The gaps found on 2026-11-27
 
