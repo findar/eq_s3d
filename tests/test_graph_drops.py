@@ -186,8 +186,9 @@ BEFORE = {
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
+    # S-426 task 5: a drawn stage is found past a wall's jog (room_5's runs wall to wall).
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "52c669c0e62df9ba4ce732f6185506d11dfacce5e8d45c701867d86a9b93c395",
+        "73faad8079e674daf0b1a52b0436b9f77921b541e0d64f269692ae2d205a8881",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of

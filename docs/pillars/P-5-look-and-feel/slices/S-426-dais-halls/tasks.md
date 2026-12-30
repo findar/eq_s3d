@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-426-dais-halls.md, its row in docs/acceptance/README.md
 
-- [ ] 5. Seed 1's throne room gets its stage back
+- [x] 5. Seed 1's throne room gets its stage back
   - Card: [cards/05-stage-back.md](cards/05-stage-back.md)
   - Type: agent · Size: M · Depends: S-505/7, S-427/6
   - Held: allowed by the lead: `generators/room_layouts.py`
