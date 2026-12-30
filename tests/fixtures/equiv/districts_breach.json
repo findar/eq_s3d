@@ -18,16 +18,16 @@
   },
   "seed": 1877
  },
- "seconds": 13.5,
+ "seconds": 11.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "0eaed4b4ddf4fc88",
+ "planned": "16f6f0057e397061",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "6593/6725/23078",
+  "faces": "6580/6712/23047",
   "failed": [],
-  "detail": "b8dc3e5bec3af181"
+  "detail": "b5609875d269c075"
  },
  "format": {
   "passed": true,
@@ -36,7 +36,7 @@
  "warnings": [],
  "files": {
   "districts_breach.attach.json": {
-   "attachments": "081cf478b23980b9",
+   "attachments": "454a3d18089fc110",
    "version": "d4735e3a265e16ee"
   },
   "districts_breach.eqg": {
@@ -44,7 +44,7 @@
    "liquid_dark_water_fall_f06.dds": "23b7f367eeb093e1",
    "liquid_dark_water_fall_f07.dds": "24e8f25da2b66be5",
    "temple_rock_ceiling.dds": "1b758258160f69ed",
-   "ter_districts_breach.lit": "6512310cce39b311",
+   "ter_districts_breach.lit": "0e087fd41972fa35",
    "liquid_dark_water_fall_f10.dds": "9976231ac5fe1fcc",
    "liquid_dark_water_fall_f05.dds": "a5362c3f993c255a",
    "liquid_dark_water_fall_f12.dds": "783fee1d4af414b6",
@@ -86,10 +86,10 @@
    "temple_rock_floor.dds": "1b758258160f69ed",
    "inside_cave_abandoned_wall.dds": "631605d89fa58758",
    "inside_cave_abandoned_ceiling.dds": "631605d89fa58758",
-   "ter_districts_breach.ter": "ae8f33706ce7d890",
-   "(the archive)": "6192222f25add56b"
+   "ter_districts_breach.ter": "2b02a7849074dada",
+   "(the archive)": "915ae0afca3a0625"
   },
-  "districts_breach.glb": "56f19b824b7f9a7f",
+  "districts_breach.glb": "0f56f7aab887ae47",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -106,7 +106,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "dc537ca2febf135d",
    "materials": "8ca1c445097b2e85",
-   "rooms": "05e805717bf7514f",
+   "rooms": "c9daea90bac204eb",
    "corridors": "a66ef368469918b7",
    "lights": "97cc3fdc513f6068",
    "regions": "cb099af600a7e56e",
@@ -130,14 +130,14 @@
   "districts_breach.zone.json": {
    "name": "90a34129c7a94320",
    "bounds": "fe35763c19054a5c",
-   "metrics": "382d47c2afcb3cab",
+   "metrics": "30af18d3f8bfc37e",
    "lights": "efc63c27f90ed9c5",
    "regions": "727cb6edc12562cc",
    "rooms": "a76fff8c31b4171e",
    "gates": "4f53cda18c2baa0c",
    "content": "528e861d4c401bd9",
    "zone_type": "fa91629af8d2220d",
-   "textures": "467ecbe34c43eb50",
+   "textures": "01b6fc210456a33b",
    "districts": "2b5391298e009328",
    "corridors": "db1ef6dfffd6bd6a",
    "sockets": "171d44170cc98f4b",

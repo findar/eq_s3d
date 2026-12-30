@@ -7,6 +7,8 @@
 1. Opening (2026-12-30): bare rock takes no boulders and its platforms are swells of the floor ([step 505, decision 4](../S-505-rock-rooms/archive.md#decisions)). A plinth there is the same thing under another name, so the same choice holds for it: it goes, and what stood on it stands on the floor. Only a throne keeps its own.
 2. Task 1: a room of raw rock over 6,000 u2 is held up whatever its Scales, as a fallen gallery takes its heaps: rock left standing is the room, not furniture. Its limit is 60 u across, the way through counted as bare.
 3. Task 1: a mound or a heap is walked over, so the walk to the doors does not read it (or a Bridge's slot) as taken when a column is stood; each column is read against the mounds' and heaps' feet together.
+4. Task 1: the 60 u limit is ten body heights of a human. A room built for a taller race keeps ten of its own; held to 60 u, a giant's halls took minutes each to fill.
+5. Task 1: a column stands on a swell's or heap's toe (2.5 u up at most), under its foot block; higher up, the floor covers the foot and the map draws a line over it. Ten seeds leave 6 of 452 large rooms over 60 u, all with swells.
 
 ## Follow-ups
 

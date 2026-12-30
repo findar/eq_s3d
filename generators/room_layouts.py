@@ -24,6 +24,7 @@ from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, HEAPED, PIL
                             CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
 from .shapes import mound
+from .shapes.pillars import foot_of
 from .textures.recipes import NATURAL, resolve as resolve_recipe
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
@@ -1898,20 +1899,29 @@ def _fall_in(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Seque
 LARGE_ROCK_ROOM = LARGE_GALLERY
 #: The widest circle (u across) such a room may keep with nothing standing in it, the way
 #: through counted as bare: swells and platforms are floor, not something standing.
+#: A room built for a body taller than a human's may keep ``BARE_WIDEST_H`` of its H, the same
+#: ten body heights (``_widest_allowed``).
 BARE_WIDEST = 60.0
+BARE_WIDEST_H = 10.0
 #: A column's width, in H, drawn for each place tried, so no two need match; the last places
 #: tried, where none has held one, try ``HELD_THIN_H``.
 HELD_SIDE_H = (2.0, 3.6)
 HELD_THIN_H = 1.5
 #: Of this many places that hold a column about the widest floor, the one that leaves the least
 #: of the floor too wide is taken. This many places are tried for them, and more only while none
-#: holds a column.
+#: holds a column, up to ``HELD_LAST_TRY``.
 HELD_CHOICES = 8
 HELD_TRIES = 80
+HELD_LAST_TRY = 240
 #: A room takes at most this many columns, and where none fitted no place this near (u) is
 #: started from again.
 HELD_MOST = 24
 HELD_GIVE_UP = 8.0
+#: After this many such places the room holds no more.
+HELD_MOST_MISSES = 12
+#: A column stands no higher than this (u) up the slope of a mound or a heap: under the height of
+#: its foot block, which the floor would else cover on one side.
+HELD_TOE = 2.5
 #: The room types that are built or kept as halls of worship, rule or watch: no fallen rock
 #: lies in them.
 HEAPLESS_TYPES = frozenset({"throne", "shrine", "ritual_chamber", "sacrifice_chamber", "inner_sanctum",
@@ -1935,6 +1945,11 @@ def _standing_bare(grid: RoomGrid, features: Sequence[Feature]) -> np.ndarray:
         if f.kind != DAIS or f.steps_side == HEAPED:
             bare &= ~_cells_in(grid, f.plan)
     return bare
+
+
+def _widest_allowed(body_height: float) -> float:
+    """The widest circle (u across) a large rock room built for ``body_height`` may keep bare."""
+    return max(BARE_WIDEST, BARE_WIDEST_H * body_height)
 
 
 def _reach(bare: np.ndarray) -> np.ndarray:
@@ -1987,6 +2002,13 @@ def _keeps_the_walk(grid: RoomGrid, features: Sequence[Feature], new: Feature) -
     return all(_walk_stays_open(grid, [*solids, f]) for f in [*features, new] if f.kind == DAIS)
 
 
+def _stands_high(room, features: Sequence[Feature], column: Feature) -> bool:
+    """Whether the floor under ``column`` rises more than ``HELD_TOE`` up the slope of a mound
+    or a heap, which runs out past its plan: the floor would bury one side of the column's foot."""
+    return any(mound.height_at(room, f.plan, f.height, x, y, f.steps_side == HEAPED) > HELD_TOE
+               for f in features if f.kind == DAIS for x, y in foot_of(column))
+
+
 def _column_near(grid: RoomGrid, placed: Placed, bare: np.ndarray, at: Tuple[float, float], reach: float,
                  keep: Sequence[POI], rng: random.Random) -> Optional[Tuple[Feature, np.ndarray]]:
     """A column of the room's rock within ``reach`` of ``at``, with the cells it covers, or
@@ -1998,7 +2020,7 @@ def _column_near(grid: RoomGrid, placed: Placed, bare: np.ndarray, at: Tuple[flo
     order = sorted(range(len(cand)), key=lambda k: off[tuple(cand[k])] / reach + rng.random())
     best, least, found = None, math.inf, 0
     for n, k in enumerate(order):
-        if n >= HELD_TRIES and found:       # past them only till one place holds a column
+        if n >= HELD_LAST_TRY or (n >= HELD_TRIES and found):
             break
         x, y = float(grid.xs[cand[k, 0]]), float(grid.ys[cand[k, 1]])
         wide = HELD_THIN_H if found == 0 and n >= HELD_TRIES // 2 else rng.uniform(*HELD_SIDE_H)
@@ -2006,9 +2028,10 @@ def _column_near(grid: RoomGrid, placed: Placed, bare: np.ndarray, at: Tuple[flo
         if stood is None:
             continue
         (column,), covered = stood
-        if not _keeps_the_walk(grid, placed.features, column):
+        if _stands_high(grid.room, placed.features, column) \
+                or not _keeps_the_walk(grid, placed.features, column):
             continue
-        left = int((_reach(bare & ~covered) > BARE_WIDEST / 2).sum())
+        left = int((_reach(bare & ~covered) > _widest_allowed(grid.h) / 2).sum())
         if left < least:
             best, least = (column, covered), left
         found += 1
@@ -2022,7 +2045,7 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
     """Whatever the room's Scales, since its rock is the room itself and not its furniture: in
     a large room of raw rock with a wide bare stretch, heaps against its walls where its
     kind allows (a collapsed gallery has its own already), then columns of its rock until no
-    circle over ``BARE_WIDEST`` across stands empty, or until no more fit. ``grid``: the room's,
+    circle over ``_widest_allowed`` across stands empty, or until no more fit. ``grid``: the room's,
     with its cuts' ways in and its aisle, but nothing standing and no slot taken; what stands is
     read from ``placed``. Nothing is stood in ``slots``, under a Bridge or about a pool, but the
     walk to the doors reads them as floor: a Bridge's slot is a hole in the roof, and one by a
@@ -2036,7 +2059,8 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
     for f in placed.features:
         if f.kind != DAIS:
             grid.taken |= grid.footprint(f.plan)
-    if not (_reach(_standing_bare(grid, placed.features)) > BARE_WIDEST / 2).any():
+    radius = _widest_allowed(grid.h) / 2
+    if not (_reach(_standing_bare(grid, placed.features)) > radius).any():
         return
     if room.semantic_type == "throne":
         _keep_court(grid, placed.pois)
@@ -2047,17 +2071,17 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
                 placed.features.insert(len(placed.features) - placed.bare_pillars, heap)
     # A swell or a heap is walked over, so the walk to the doors does not read it as taken (a
     # heap by a door would read as shutting it, and no column would stand). No column stands
-    # on its top or within a wall margin of it.
+    # on its top or within a wall margin of it, nor high on its slope (``_stands_high``).
     for f in (f for f in placed.features if f.kind == DAIS):
         grid.keep |= binary_dilation(grid.footprint(f.plan), iterations=margin)
     # The room's one lamp hangs over its middle: a column round it would stand black.
     keep = [*placed.pois, POI("", room.center_x, room.center_y, grid.z0)]
     given_up = np.zeros(grid.gx.shape, bool)
-    columns = 0
-    while columns < HELD_MOST:
+    columns = misses = 0
+    while columns < HELD_MOST and misses < HELD_MOST_MISSES:
         bare = _standing_bare(grid, placed.features)
         reach = _reach(bare)
-        wide = (reach > BARE_WIDEST / 2) & ~given_up
+        wide = (reach > radius) & ~given_up
         if not wide.any():
             break
         i, j = np.unravel_index(int(np.where(wide, reach, 0.0).argmax()), wide.shape)
@@ -2065,13 +2089,14 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
         stood = _column_near(grid, placed, bare, at, float(reach[i, j]), keep, rng)
         if stood is None:
             given_up |= np.hypot(grid.gx - at[0], grid.gy - at[1]) < HELD_GIVE_UP
+            misses += 1
             continue
         column, covered = stood
         placed.features.append(column)
         placed.bare_pillars += 1
         grid.taken |= covered
         columns += 1
-    if (_reach(_standing_bare(grid, placed.features)) > BARE_WIDEST / 2).any():
+    if (_reach(_standing_bare(grid, placed.features)) > radius).any():
         placed.dropped.append(NO_ROOM_TO_HOLD)
 
 

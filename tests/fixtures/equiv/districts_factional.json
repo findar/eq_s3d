@@ -19,14 +19,14 @@
   },
   "seed": 2070
  },
- "seconds": 15.0,
+ "seconds": 13.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "c8fd501a6cd984f1",
+ "planned": "6b817c9df1b412db",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "17042/17048/32247",
+  "faces": "17042/17048/32226",
   "failed": [],
   "detail": "3023814845919899"
  },
@@ -37,7 +37,7 @@
  "warnings": [],
  "files": {
   "districts_factional.attach.json": {
-   "attachments": "dd1d4d2475713690",
+   "attachments": "27dbd8a528551ca0",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.eqg": {
@@ -111,7 +111,7 @@
    "decor_0004.lit": "4633c9e34dcf7fc0",
    "inside_temple_rock_wall.dds": "b1d1418f9ea516b6",
    "decor_0080.lit": "f75f94dad63be1e4",
-   "ter_districts_factional.ter": "9df8baa9306c995e",
+   "ter_districts_factional.ter": "a9a9c8255971b15e",
    "prop_fixture_6c8b50c566.dds": "19802d7d4322c2f9",
    "decor_0005.lit": "efdafb86d0be7de1",
    "decor_0103.lit": "99be41338659756e",
@@ -179,7 +179,7 @@
    "prop_fixture_spike_on_a_wall.mod": "58046575f0165c56",
    "decor_0062.lit": "027c0d8f33ccfdce",
    "decor_0037.lit": "1fcc5e31e03851b3",
-   "ter_districts_factional.lit": "a71277df77c7b388",
+   "ter_districts_factional.lit": "f020afb98f115790",
    "prop_fixture_faa134840d.dds": "6e972698270baef3",
    "temple_wall.dds": "8af4de02f98d2a74",
    "decor_0018.lit": "3356e569b5b13b02",
@@ -233,12 +233,12 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "b01d11d5382b6bf7",
    "decor_0072.lit": "37deb0cd2ef4d811",
-   "(the archive)": "1c12104c9da44be0"
+   "(the archive)": "705ac9749720808d"
   },
-  "districts_factional.glb": "a1bb3eea193d6032",
+  "districts_factional.glb": "0a95977877678e87",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
-   "rooms": "d04e70a987176e6c",
+   "rooms": "4075986e30dbb778",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.spec.json": {
@@ -252,7 +252,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "69dc44fc6ba3b878",
    "materials": "e1014316cd3e35d9",
-   "rooms": "bdd5c722f63c2190",
+   "rooms": "532f60cbeec8d3ab",
    "corridors": "cd49f97a408e1332",
    "lights": "ce45165360a292e5",
    "regions": "cdccf3ef55b7c733",

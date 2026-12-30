@@ -3,7 +3,7 @@ cap, in cut stone over a laid floor and hewn from the rock on natural ground. It
 layout's outline, its top is level at its height, it has no open edge, and nothing reads any face
 of it as floor.
 
-The shape is read from the built mesh, on a wizard's lair, a lava forge, a tomb, an ice keep and
+The shape is read from the built mesh, on a wizard's lair, a temple, a tomb, a war city and
 a warren.
 """
 
@@ -27,7 +27,8 @@ from generators.textures.recipes import INSIDE_PREFIX, resolve
 from tests.test_theme_colours import lab, mean_colour, plans
 
 AGENT = AgentModel()
-ZONES = (("wizard_lair", 1), ("lava_forge", 3), ("tomb", 3), ("ice_keep", 3), ("warren", 1))
+# Themes with laid rooms: a room of raw rock keeps no block but a throne's (S-507-Req-1).
+ZONES = (("wizard_lair", 1), ("temple", 1), ("tomb", 3), ("war_city", 1), ("warren", 1))
 ON = 0.01
 
 
