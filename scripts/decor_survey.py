@@ -105,6 +105,7 @@ TO_FLOOR = 14.0     # an object joins the walked floor node nearest it within th
 REACH = 12.0        # a chair this near a table sits at it (u, in plan)
 ROW_GAP = 16.0      # a bed this near another bed is in a row (u, in plan)
 DOOR_NEAR = 16.0    # what stands this near a door (u, in plan)
+SPILL = 0.1         # a chamber with more of its floor than this in a second planned room spans two
 NEAR = 12.0         # observed "near": other objects within this (u, in plan)
 DZ = 8.0            # and within this in height (u)
 
@@ -519,13 +520,66 @@ def alcoves(floor: Floor, chamber: np.ndarray, rooms: set) -> np.ndarray:
     return out
 
 
+def planned_rooms(floor: Floor, spec) -> np.ndarray:
+    """Per floor node, the index of the ``spec`` room it lies in, else -1: inside the room's
+    outline (its Box when it has none) and on its storey, from ``LAYER_GAP`` under its floor
+    up to its ceiling. Rooms can be stacked: of two that hold a node, the higher floor's."""
+    from dungeon_topology_survey import LAYER_GAP
+    out = np.full(floor.n, -1)
+    for i in sorted(range(len(spec.rooms)), key=lambda i: spec.rooms[i].floor_z):
+        r = spec.rooms[i]
+        lo, hi = r.bounds
+        if r.outline is None:
+            inside = ((floor.xy >= lo[:2]) & (floor.xy <= hi[:2])).all(1)
+        else:
+            inside = r.outline.contains(floor.xy)
+        out[inside & (floor.z >= lo[2] - LAYER_GAP) & (floor.z < hi[2])] = i
+    return out
+
+
+def join_parts(floor: Floor, chamber: np.ndarray, nch: int, spec) -> np.ndarray:
+    """``chamber`` with the parts of one planned room under one label. A part is a chamber
+    that counts by itself (``MIN_ROOM`` a side), has over half its floor in that room and no
+    more than ``SPILL`` of it in another (the rest is the mouths of its ways out); one over
+    two rooms, or mostly in none, keeps its own label. The size test comes first, so
+    chambers too small to count never add up to a room. Passage floor in that room between
+    two of its parts is the room's floor too: no door stands inside a room."""
+    node_room = planned_rooms(floor, spec)
+    parts = defaultdict(list)
+    for c in range(nch):
+        of = node_room[chamber == c]
+        if len(of) * CELL * CELL < MIN_ROOM * MIN_ROOM:
+            continue
+        ids, n = np.unique(of[of >= 0], return_counts=True)
+        if len(ids) and n.max() > 0.5 * len(of) and n.sum() - n.max() <= SPILL * len(of):
+            parts[int(ids[n.argmax()])].append(c)
+    parts = {r: cs for r, cs in parts.items() if len(cs) > 1}
+    if not parts:
+        return chamber
+    from dungeon_topology_survey import _sub_components
+    out = chamber.copy()
+    g = floor.graph.tocoo()
+    for r, cs in parts.items():
+        out[np.isin(chamber, cs)] = cs[0]
+        between = _sub_components(floor.graph, (chamber < 0) & (node_room == r))
+        for q in range(between.max() + 1):
+            touched = chamber[g.col[between[g.row] == q]]
+            if len(np.intersect1d(touched, cs)) > 1:
+                out[between == q] = cs[0]
+    return out
+
+
 def measure_zone(mesh, agent: AgentModel, objs: list, sizes, floors_up: bool = False,
                  faces=None, city: bool = False, spec=None, sky=None) -> dict:
     """Every measure of one zone: ``objs`` are ``Placed``, ``sizes`` each one's
     (h, below, w, d) in model units (or None). ``faces`` is (floor, ceiling) triangles when
     the caller already has the walk surface's. ``city``: rooms are the covered chambers.
     ``spec`` is a generated zone's ``ZoneSpec`` (required with ``floors_up``:
-    ``wall_survey._needs_spec``). ``sky`` is a stock zone's ``wall_survey.sky_faces``."""
+    ``wall_survey._needs_spec``). ``sky`` is a stock zone's ``wall_survey.sky_faces``.
+
+    Rooms are not counted the same way for both. A stock zone has no plan, so its rooms
+    are the chambers the floor splits into. Our zone has one, so with ``spec`` a planned
+    room counts once, however its floor splits (``join_parts``)."""
     _needs_spec(floors_up, faces, spec)
     surf = Surfaces(mesh, floors_up, sky)
     if faces is None:
@@ -535,6 +589,8 @@ def measure_zone(mesh, agent: AgentModel, objs: list, sizes, floors_up: bool = F
         faces = (ws.verts[ws.faces][np.nonzero(ws.standable & up)[0]], None)
     floor = floor_pieces(faces[0], agent)
     chamber, nch = split(floor, WIDTH)
+    if spec is not None:
+        chamber = join_parts(floor, chamber, nch, spec)
     area = np.bincount(chamber[chamber >= 0], minlength=nch) * CELL * CELL
     rooms = {c for c in range(nch) if area[c] >= MIN_ROOM * MIN_ROOM}
     covered_share = {}

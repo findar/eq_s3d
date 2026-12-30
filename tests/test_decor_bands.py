@@ -5,7 +5,9 @@ P12: over many seeds at Normal, every built dungeon's and city's Props per room 
 the stock zones' min-max (design finding 1's hard edge), by the survey's own code. Each zone
 is built, its ``.eqg`` read back (the TER, and the ZON's ``decor_`` objects with their sidecar
 rows for the catalogue key), and measured by ``decor_survey.measure_zone`` exactly as the
-survey measures a stock zone. Nothing here re-implements a measure. The p25-p75 bands by
+survey measures a stock zone, but for one thing: in our zones a room of the plan counts as one
+room, however its floor splits, while a stock zone's rooms (it has no plan) are counted by the
+split of its floor. Nothing here re-implements a measure. The p25-p75 bands by
 Category and Mount were deleted with the stock catalogue (S-465 task 5): they measured the
 stock catalogue's gaps, and the fixture pack fills every recipe line.
 
@@ -27,6 +29,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -43,6 +46,7 @@ from core.zon import ZonFile  # noqa: E402
 from generators.builder import ZoneBuilder  # noqa: E402
 from exporters.eq.read import load_ter_from_eqg  # noqa: E402
 from generators.pipeline import _traversal_report  # noqa: E402
+from generators.zone_spec import RoomSpec  # noqa: E402
 import decor_survey as ds  # noqa: E402
 
 
@@ -160,6 +164,38 @@ def test_a_built_zones_tallest_room_is_not_sky():
     assert not np.isfinite(surf.ceil.above(pts, ds.HEAD, top - ds.LID_TOL)).any()   # the old lid
     m = ds.measure_zone(ter, AgentModel(), [], [], floors_up=True, city=True, spec=spec)
     assert m["rooms"] == 3                  # 2 with the lid
+
+
+def _two_halves() -> SimpleNamespace:
+    """A floor of two 80 u squares joined by a 16 u neck, as a mesh: one triangle pair each."""
+    mesh = SimpleNamespace(vertices=[], polygons=[])
+    for x0, y0, x1, y1 in ((0, 0, 80, 80), (80, 32, 104, 48), (104, 0, 184, 80)):
+        n = len(mesh.vertices)
+        mesh.vertices += [SimpleNamespace(x=x, y=y, z=0.0) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        mesh.polygons += [SimpleNamespace(v1=n, v2=n + 1, v3=n + 2, flags=0),
+                          SimpleNamespace(v1=n, v2=n + 2, v3=n + 3, flags=0)]
+    return mesh
+
+
+def test_a_planned_room_counts_once_however_its_floor_splits():
+    """One room of the plan whose floor the chamber split reads as two is one room, with no door
+    inside it. Without a plan (as a stock zone is read), and as two planned rooms, it is two."""
+    mesh = _two_halves()
+    tri = np.array([[(v.x, v.y, v.z) for v in (mesh.vertices[i] for i in (p.v1, p.v2, p.v3))]
+                    for p in mesh.polygons], float)
+
+    def read(spec):
+        return ds.measure_zone(mesh, AgentModel(), [], [], floors_up=spec is not None, faces=(tri, None),
+                               spec=spec)
+
+    one = SimpleNamespace(rooms=[RoomSpec("a", 92.0, 40.0, width=184.0, depth=80.0)])
+    two = SimpleNamespace(rooms=[RoomSpec("a", 46.0, 40.0, width=92.0, depth=80.0),
+                                 RoomSpec("b", 138.0, 40.0, width=92.0, depth=80.0)])
+    above = SimpleNamespace(rooms=[RoomSpec("a", 92.0, 40.0, floor_z=100.0, width=184.0, depth=80.0)])
+    assert (read(None)["rooms"], read(two)["rooms"], read(above)["rooms"]) == (2, 2, 2)
+    m = read(one)
+    assert (m["rooms"], m["doors"]) == (1, 0)
+    assert m["room_area_p50"] > 2 * 80 * 80 * 0.9
 
 
 @pytest.mark.gate

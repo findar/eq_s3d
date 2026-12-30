@@ -24,6 +24,7 @@ from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, HEAPED, PIL
                             CUT, ROUGH, SQUARE, dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
 from .shapes import mound
+from .shapes.pillars import foot_of
 from .textures.recipes import NATURAL, resolve as resolve_recipe
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
@@ -73,7 +74,7 @@ class Placed:
     pois: List[POI] = field(default_factory=list)
     dropped: List[str] = field(default_factory=list)
     bare_pillars: int = 0    # pillars a bare floor took (``_break_up``), the last of ``features``
-    left_rocks: List[Feature] = field(default_factory=list)    # boulders drawn, then left out
+    left_solids: List[Feature] = field(default_factory=list)    # boulders and blocks drawn, then left out
 
 
 def _in_rim(rim, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -1443,12 +1444,13 @@ def _lone_tries(circle: Tuple[float, float, float], turn: float) -> List[List[Tu
 
 
 def _stand_pillars(grid: RoomGrid, spots: Sequence[Tuple[float, float]], form: str, rng: random.Random,
-                   keep: Sequence[POI], rock: float = 0.0) -> Optional[Tuple[List[Feature], np.ndarray]]:
+                   keep: Sequence[POI], rock: float = 0.0, wide_h: float = 0.0
+                   ) -> Optional[Tuple[List[Feature], np.ndarray]]:
     """A pillar at each of ``spots``, or where ``rock`` is over 0 a fallen rock that high over the
     ground, and the cells they cover, or None: a set stands whole or not at all. None stands on
     ``keep``, within a wall margin of what stood before, in the way through or ahead of a doorway.
-    ``grid`` is left as it was."""
-    side, gap = BARE_SIDE_H[form] * grid.h, max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
+    ``grid`` is left as it was. ``wide_h``: how wide each is in H (0: ``BARE_SIDE_H``)."""
+    side, gap = (wide_h or BARE_SIDE_H[form]) * grid.h, max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
     before = grid.taken
     grid.taken = before.copy()      # the set's own pillars count against the way through
     pillars: List[Feature] = []
@@ -1593,15 +1595,19 @@ def _all_behind_doors(grid: RoomGrid, loose: np.ndarray, pocket: float = LOOSE_P
                                        for k in range(1, count + 1) if k not in doors)
 
 
-def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence) -> bool:
+def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence, more: Sequence = ()) -> bool:
     """With the floor under a mound (``ground``) and the ``solids`` both left out, are the doors
     still joined, and no floor behind either cut off? A mound could be walked over, but the walk
     reads the floor under it as taken. Read twice: with the mound as any solid, a body's radius
     round it (``RoomGrid._loose``), and as the walk gate reads it, taken to its foot and no
     farther, having no upright side. The floor beside the foot then shows at its full width: a
     strip there that the first reading takes for nooks too small to count. A cell's middle can
-    miss half of a strip a body wide, so this reading allows only ``MOUND_POCKET``."""
+    miss half of a strip a body wide, so this reading allows only ``MOUND_POCKET``. ``more``: the
+    feet of the room's other mounds and heaps, read with ``ground``: two of them can shut off
+    between them what neither does alone."""
     foot = _cells_in(grid, ground)
+    for other in more:
+        foot |= _cells_in(grid, other)
     others = np.zeros_like(foot)
     for plan in solids:
         others |= _cells_in(grid, plan)
@@ -1642,15 +1648,22 @@ def _on_dais(poi: POI, dais: Feature, floor_z: float) -> bool:
     return abs(poi.z - floor_z - dais.height) < 0.01 and _inside_plan(dais.plan, poi.x, poi.y)
 
 
+def _is_cut_block(room, feat: Feature) -> bool:
+    """Whether ``feat`` is a boulder or a block, which raw rock does not hold: to a stranger a
+    flat-topped block is a sawn-off stump. A throne keeps the block it stands on."""
+    return feat.kind == BOULDER or (feat.kind == PLINTH and room.semantic_type != "throne")
+
+
 def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Sequence,
                   body_height: float) -> None:
-    """In a room of raw rock, earth or ice: leave out every boulder, and make each platform a
-    mound, or nothing where no mound stands whole. What stood on a platform left out stands on
-    the floor. Every other feature stays where it was drawn."""
-    rocks = [i for i, f in enumerate(placed.features) if f.kind == BOULDER]
-    placed.bare_pillars -= sum(i >= len(placed.features) - placed.bare_pillars for i in rocks)
-    placed.left_rocks = [placed.features[i] for i in rocks]
-    _drop_features(placed, rocks)
+    """In a room of raw rock, earth or ice: leave out every boulder and every block but a
+    throne's (S-507-Req-1), and make each platform a mound, or nothing where no mound stands
+    whole. A POI stays; what stood on a platform left out stands on the floor. Every other
+    feature stays where it was drawn."""
+    cut = [i for i, f in enumerate(placed.features) if _is_cut_block(room, f)]
+    placed.bare_pillars -= sum(i >= len(placed.features) - placed.bare_pillars for i in cut)
+    placed.left_solids = [placed.features[i] for i in cut]
+    _drop_features(placed, cut)
     holes = [list(rim) for rim in lava]     # a Bridge slot is in the roof: no hole in the floor
     gone = []
     for i, dais in enumerate(placed.features):
@@ -1793,6 +1806,8 @@ def _heap_at(grid: RoomGrid, placed: Placed, spot, taken: Sequence, holes: Seque
         return None
     if not all(mound.clear_of(ground, line, HEAP_OFF_DOOR) for line in _door_lines(room, grid.doors)):
         return None
+    if (_cells_in(grid, ground) & (grid.keep | grid.walkway)).any():    # a cut's way in, an aisle
+        return None
     pillars = [f.plan for f in placed.features if f.kind == PILLAR]
     solids = [f.plan for f in placed.features if f.kind not in (DAIS, PILLAR)]
     others = [*solids, *holes, *[f.plan for f in placed.features if f.kind == DAIS], *taken]
@@ -1874,6 +1889,217 @@ def _fall_in(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Seque
     placed.features[end:end] = heaps
 
 
+# ---------------------------------------------------------------------------
+# A large room of raw rock (S-507-Req-2): whatever its kind, no wide stretch of it is bare.
+# Heaps lean on its walls where its kind allows, and columns of its rock, thick and thin, stand
+# where the floor is widest
+# ---------------------------------------------------------------------------
+
+#: A room of raw rock over this floor (u2) is held up by its own rock.
+LARGE_ROCK_ROOM = LARGE_GALLERY
+#: The widest circle (u across) such a room may keep with nothing standing in it, the way
+#: through counted as bare: swells and platforms are floor, not something standing.
+#: A room built for a body taller than a human's may keep ``BARE_WIDEST_H`` of its H, the same
+#: ten body heights (``_widest_allowed``).
+BARE_WIDEST = 60.0
+BARE_WIDEST_H = 10.0
+#: A column's width, in H, drawn for each place tried, so no two need match; the last places
+#: tried, where none has held one, try ``HELD_THIN_H``.
+HELD_SIDE_H = (2.0, 3.6)
+HELD_THIN_H = 1.5
+#: Of this many places that hold a column about the widest floor, the one that leaves the least
+#: of the floor too wide is taken. This many places are tried for them, and more only while none
+#: holds a column, up to ``HELD_LAST_TRY``.
+HELD_CHOICES = 8
+HELD_TRIES = 80
+HELD_LAST_TRY = 240
+#: A room takes at most this many columns, and where none fitted no place this near (u) is
+#: started from again.
+HELD_MOST = 24
+HELD_GIVE_UP = 8.0
+#: After this many such places the room holds no more.
+HELD_MOST_MISSES = 12
+#: A column stands no higher than this (u) up the slope of a mound or a heap: under the height of
+#: its foot block, which the floor would else cover on one side.
+HELD_TOE = 2.5
+#: The room types that are built or kept as halls of worship, rule or watch: no fallen rock
+#: lies in them.
+HEAPLESS_TYPES = frozenset({"throne", "shrine", "ritual_chamber", "sacrifice_chamber", "inner_sanctum",
+                            "summoning_hall", "laboratory", "barracks", "entry_hall", "gatehouse",
+                            "guard_post", "battle_arena"})
+#: A room with this floor (u2) takes a second heap.
+TWO_HEAPS = 12000.0
+#: What a throne's court keeps clear, in H: this far round the ruler's spot, and half the width
+#: of the way to it from each door.
+COURT_ROUND_H = 5.0
+COURT_WAY_H = 2.5
+#: What the record says of a room that keeps a wide bare stretch: no column fits in it.
+NO_ROOM_TO_HOLD = "pillar at a wide floor"
+
+
+def _standing_bare(grid: RoomGrid, features: Sequence[Feature]) -> np.ndarray:
+    """The cells of floor with nothing standing on them: a swell or a platform is floor, and
+    the way through is as bare as the rest."""
+    bare = grid.floor.copy()
+    for f in features:
+        if f.kind != DAIS or f.steps_side == HEAPED:
+            bare &= ~_cells_in(grid, f.plan)
+    return bare
+
+
+def _widest_allowed(body_height: float) -> float:
+    """The widest circle (u across) a large rock room built for ``body_height`` may keep bare."""
+    return max(BARE_WIDEST, BARE_WIDEST_H * body_height)
+
+
+def _reach(bare: np.ndarray) -> np.ndarray:
+    """For each cell, the radius (u) of the widest circle about it that stays on ``bare``."""
+    return distance_transform_edt(np.pad(bare, 1))[1:-1, 1:-1] * CELL
+
+
+def _near_line(grid: RoomGrid, start: np.ndarray, end: np.ndarray, reach: float) -> np.ndarray:
+    """The cells within ``reach`` (u) of the line from ``start`` to ``end``."""
+    way = end - start
+    t = np.clip(((grid.gx - start[0]) * way[0] + (grid.gy - start[1]) * way[1])
+                / max(float(way @ way), 1e-9), 0.0, 1.0)
+    return np.hypot(grid.gx - start[0] - t * way[0], grid.gy - start[1] - t * way[1]) < reach
+
+
+def _keep_court(grid: RoomGrid, pois: Sequence[POI]) -> None:
+    """Mark the floor a throne's court is laid on as floor no column takes: round the ruler's
+    spot, along the way to it from each door, and along the room's axis from it toward each
+    door, where the runner lies (the throne stands square to its room)."""
+    half = COURT_WAY_H * grid.h
+    for poi in (p for p in pois if p.purpose == "boss"):
+        spot = np.array((poi.x, poi.y))
+        grid.keep |= np.hypot(grid.gx - poi.x, grid.gy - poi.y) < COURT_ROUND_H * grid.h
+        for i, j in grid.door_cells:
+            door = np.array((grid.xs[i], grid.ys[j]))
+            way = door - spot
+            axis = np.where(np.abs(way) >= np.abs(way).max(), way, 0.0)
+            grid.keep |= _near_line(grid, spot, door, half)
+            grid.keep |= _near_line(grid, spot, spot + axis * 2.0, half)
+
+
+def _walk_stays_open(grid: RoomGrid, features: Sequence[Feature]) -> bool:
+    """Whether the mounds, heaps and solids of ``features`` shut no floor off between them
+    (``_leaves_no_pocket``)."""
+    feet = [mound.foot(grid.room, f.plan, f.height, f.steps_side == HEAPED) for f in features if f.kind == DAIS]
+    if not feet:
+        return True
+    return _leaves_no_pocket(grid, feet[0], [f.plan for f in features if f.kind != DAIS], feet[1:])
+
+
+def _keeps_the_walk(grid: RoomGrid, features: Sequence[Feature], new: Feature) -> bool:
+    """Whether ``new``, a column or a heap, shuts no floor off among ``features``. Where their
+    heaps already read as shutting some off between them (this grid reads floor coarser than
+    the gate), ``new`` is read with each mound or heap by itself."""
+    if _walk_stays_open(grid, [*features, new]):
+        return True
+    if _walk_stays_open(grid, features):
+        return False
+    solids = [f for f in [*features, new] if f.kind != DAIS]
+    return all(_walk_stays_open(grid, [*solids, f]) for f in [*features, new] if f.kind == DAIS)
+
+
+def _stands_high(room, features: Sequence[Feature], column: Feature) -> bool:
+    """Whether the floor under ``column`` rises more than ``HELD_TOE`` up the slope of a mound
+    or a heap, which runs out past its plan: the floor would bury one side of the column's foot."""
+    return any(mound.height_at(room, f.plan, f.height, x, y, f.steps_side == HEAPED) > HELD_TOE
+               for f in features if f.kind == DAIS for x, y in foot_of(column))
+
+
+def _column_near(grid: RoomGrid, placed: Placed, bare: np.ndarray, at: Tuple[float, float], reach: float,
+                 keep: Sequence[POI], rng: random.Random) -> Optional[Tuple[Feature, np.ndarray]]:
+    """A column of the room's rock within ``reach`` of ``at``, with the cells it covers, or
+    None: somewhere off the middle, so no room's columns stand in a grid, and of those that
+    fit the one that leaves the least floor too wide. None shuts floor off with a swell or a
+    heap (``_keeps_the_walk``)."""
+    off = np.hypot(grid.gx - at[0], grid.gy - at[1])
+    cand = np.argwhere((off < reach) & grid.floor & ~grid.taken & ~grid.spine & ~grid.keep)
+    order = sorted(range(len(cand)), key=lambda k: off[tuple(cand[k])] / reach + rng.random())
+    best, least, found = None, math.inf, 0
+    for n, k in enumerate(order):
+        if n >= HELD_LAST_TRY or (n >= HELD_TRIES and found):
+            break
+        x, y = float(grid.xs[cand[k, 0]]), float(grid.ys[cand[k, 1]])
+        wide = HELD_THIN_H if found == 0 and n >= HELD_TRIES // 2 else rng.uniform(*HELD_SIDE_H)
+        stood = _stand_pillars(grid, [(x, y)], ROUGH, rng, keep, wide_h=wide)
+        if stood is None:
+            continue
+        (column,), covered = stood
+        if _stands_high(grid.room, placed.features, column) \
+                or not _keeps_the_walk(grid, placed.features, column):
+            continue
+        left = int((_reach(bare & ~covered) > _widest_allowed(grid.h) / 2).sum())
+        if left < least:
+            best, least = (column, covered), left
+        found += 1
+        if found >= HELD_CHOICES:
+            break
+    return best
+
+
+def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequence, tall: float,
+             rng: random.Random) -> None:
+    """Whatever the room's Scales, since its rock is the room itself and not its furniture: in
+    a large room of raw rock with a wide bare stretch, heaps against its walls where its
+    kind allows (a collapsed gallery has its own already), then columns of its rock until no
+    circle over ``_widest_allowed`` across stands empty, or until no more fit. ``grid``: the room's,
+    with its cuts' ways in and its aisle, but nothing standing and no slot taken; what stands is
+    read from ``placed``. Nothing is stood in ``slots``, under a Bridge or about a pool, but the
+    walk to the doors reads them as floor: a Bridge's slot is a hole in the roof, and one by a
+    door would otherwise read as shutting it, so that no column could stand. The heaps are listed before the pillars of a bare floor, the columns with
+    them."""
+    if _floor_area(grid) <= LARGE_ROCK_ROOM:
+        return
+    margin = max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
+    for slot in slots:
+        grid.keep |= binary_dilation(grid.rect(slot), iterations=margin)
+    for f in placed.features:
+        if f.kind != DAIS:
+            grid.taken |= grid.footprint(f.plan)
+    radius = _widest_allowed(grid.h) / 2
+    if not (_reach(_standing_bare(grid, placed.features)) > radius).any():
+        return
+    if room.semantic_type == "throne":
+        _keep_court(grid, placed.pois)
+    if room.semantic_type not in HEAPLESS_TYPES and room.semantic_type != FALLEN_IN:
+        count = 2 if _floor_area(grid) > TWO_HEAPS else 1
+        for heap in _heaps(grid, placed, [list(rim) for rim in lava], count, tall, rng):
+            if _keeps_the_walk(grid, placed.features, heap):    # with the swells before it
+                placed.features.insert(len(placed.features) - placed.bare_pillars, heap)
+    # A swell or a heap is walked over, so the walk to the doors does not read it as taken (a
+    # heap by a door would read as shutting it, and no column would stand). No column stands
+    # on its top or within a wall margin of it, nor high on its slope (``_stands_high``).
+    for f in (f for f in placed.features if f.kind == DAIS):
+        grid.keep |= binary_dilation(grid.footprint(f.plan), iterations=margin)
+    # The room's one lamp hangs over its middle: a column round it would stand black.
+    keep = [*placed.pois, POI("", room.center_x, room.center_y, grid.z0)]
+    given_up = np.zeros(grid.gx.shape, bool)
+    columns = misses = 0
+    while columns < HELD_MOST and misses < HELD_MOST_MISSES:
+        bare = _standing_bare(grid, placed.features)
+        reach = _reach(bare)
+        wide = (reach > radius) & ~given_up
+        if not wide.any():
+            break
+        i, j = np.unravel_index(int(np.where(wide, reach, 0.0).argmax()), wide.shape)
+        at = float(grid.xs[i]), float(grid.ys[j])
+        stood = _column_near(grid, placed, bare, at, float(reach[i, j]), keep, rng)
+        if stood is None:
+            given_up |= np.hypot(grid.gx - at[0], grid.gy - at[1]) < HELD_GIVE_UP
+            misses += 1
+            continue
+        column, covered = stood
+        placed.features.append(column)
+        placed.bare_pillars += 1
+        grid.taken |= covered
+        columns += 1
+    if (_reach(_standing_bare(grid, placed.features)) > radius).any():
+        placed.dropped.append(NO_ROOM_TO_HOLD)
+
+
 def _rest_on_mounds(room) -> None:
     """Stand each POI of ``room`` on the mound or heap under it, where one rises over its
     height."""
@@ -1906,8 +2132,10 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     whether a rough room's bare floor may take fallen rocks. No pillar, block or boulder stands
     ahead of a doorway (``RoomGrid.hides_a_door``), but for what stands on a dais. A
     ``natural`` room ends with no boulder and its platforms worn to mounds
-    (``_wear_to_rock``), every line having drawn as it does elsewhere, and a ``natural``
-    collapsed gallery takes its heaps and pillars after that (``_fall_in``), held to a room
+    (``_wear_to_rock``) and keeps no block but a throne's, every line having drawn as it does
+    elsewhere; a ``natural`` collapsed gallery takes its heaps and pillars after that
+    (``_fall_in``), and a large ``natural`` room of any kind, whatever its Scales, is held up
+    until no wide stretch is bare (``_hold_up``, S-507-Req-2). Heaps are held to a room
     that may stand ``tall`` (0: its own height)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
@@ -1924,6 +2152,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     cut_rng = random.Random(str(rng.getstate()))
     bare_rng = random.Random(f"bare:{rng.getstate()}")
     fall_rng = random.Random(f"fall:{rng.getstate()}")
+    hold_rng = random.Random(f"hold:{rng.getstate()}")
     column = ROUGH if natural else form         # the form a pillar takes
     cuts: List[Feature] = []
     cut_drops: List[str] = []
@@ -2094,6 +2323,9 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
         _wear_to_rock(room, out, doors, slots, lava, body_height)
         if room.semantic_type == FALLEN_IN:
             _fall_in(room, out, doors, slots, lava, body_height, tall or room.height, fall_rng)
+        held = RoomGrid(room, doors, [], body_height, lava)     # its slots: ``_hold_up``
+        held.keep, held.walkway = grid.keep.copy(), grid.walkway
+        _hold_up(room, held, out, slots, lava, tall or room.height, hold_rng)
     return out
 
 
@@ -2359,9 +2591,9 @@ def _add_rubble_material(spec, room) -> None:
 
 
 def _headroom_lift(spec, room, rocks: Sequence[Feature], body_height: float) -> float:
-    """A boulder left out of ``room`` may have stood it taller, as a pillar's stump. Without it
+    """A boulder or a block left out of ``room`` may have stood it taller. Without it
     the room keeps its plain height, except where its raised floor would then leave less than
-    its race's headroom: there it keeps as much of the boulder's height as the headroom needs,
+    its race's headroom: there it keeps as much of the lost height as the headroom needs,
     and no less than a roof's step, so no hair of wall shows over a passage (S-493-Req-8)."""
     from .semantics import ROOF_STEP_LEAST, pillar_lift
     from .wall_styles import MIN_HEAD, MIN_HEAD_H
@@ -2442,8 +2674,8 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
             record["bare_pillars"] = placed.bare_pillars
         # Any pillar: the room stands taller, so the pillars hold up a roof (S-436-Req-1).
         lift = pillar_lift(spec, room, room.height)
-        if lift <= 0 and placed.left_rocks:
-            lift = _headroom_lift(spec, room, placed.left_rocks, height)
+        if lift <= 0 and placed.left_solids:
+            lift = _headroom_lift(spec, room, placed.left_solids, height)
         lift = max(lift, _heap_lift(spec, room, height))
         if lift > 0:
             plain = room.height

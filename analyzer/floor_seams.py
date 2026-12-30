@@ -301,7 +301,8 @@ def floor_seams(spec: ZoneSpec, mb) -> List[FloorSeam]:
     ways = doorways(spec)
     seam: Dict[Tuple[int, int, int], dict] = {}    # (i, j, storey) -> {material: (normal, point)}
     breaks = set()      # seam cells of a pair whose two faces tilt apart: a slope break
-    for (i, j), items in cells.items():
+    # Sorted, here and below: the answer depends on the seams, not on the order cells are met in.
+    for (i, j), items in sorted(cells.items()):
         for nb in ((i, j), (i + 1, j), (i, j + 1)):
             for a in items:
                 for b in cells.get(nb, ()):
@@ -318,8 +319,11 @@ def floor_seams(spec: ZoneSpec, mb) -> List[FloorSeam]:
                             breaks.add(key)
     covers = [c for cs in floor_covers(spec).values() for c in cs]
     left, out = set(seam), []
-    while left:
-        stack, run = [left.pop()], []
+    for start in sorted(seam):              # each run from its least cell
+        if start not in left:
+            continue
+        left.remove(start)
+        stack, run = [start], []
         while stack:
             c = stack.pop()
             run.append(c)
@@ -330,9 +334,10 @@ def floor_seams(spec: ZoneSpec, mb) -> List[FloorSeam]:
                         if k in left:
                             left.remove(k)
                             stack.append(k)
+        run.sort()                          # the middle's sum, in one order
         mats = {m for c in run for m in seam[c]}
         built = {m for m in mats if kinds[m] == "built"}
-        pts = np.array([p for c in run for _n, p in seam[c].values()])
+        pts = np.array([seam[c][m][1] for c in run for m in sorted(seam[c])])
         mid = tuple(round(float(v), 1) for v in pts.mean(axis=0))
 
         def in_cover(c):

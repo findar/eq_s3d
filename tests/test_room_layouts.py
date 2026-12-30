@@ -193,7 +193,8 @@ def test_a_room_with_a_dais_was_drawn_a_dais_room_at_the_top_of_its_bands(race, 
     spec = plan_to_spec(ZonePlan(name="rl", zone_type="dungeon", room_count=12, dungeon_race=race,
                                  verticality="moderate").validate(), seed=seed)
     recs = spec.layout["rooms"]
-    holding = [r for r in spec.rooms if any(f.kind == DAIS for f in r.features)]
+    # A heap of fallen rock is a dais to the walk, but no platform.
+    holding = [r for r in spec.rooms if any(f.kind == DAIS and f.steps_side != "heap" for f in r.features)]
     assert holding
     for r in holding:
         rec = recs[r.id]

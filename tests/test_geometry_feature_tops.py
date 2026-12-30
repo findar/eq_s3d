@@ -81,7 +81,7 @@ def test_a_full_height_feature_and_a_dais_add_nothing():
         assert with_tops.polygons == before.polygons and with_tops.vertices == before.vertices
 
 
-@pytest.mark.parametrize("walls, seed", [("hewn", 1), ("built", 3)])
+@pytest.mark.parametrize("walls, seed", [("", 1), ("built", 3)])      # hewn rooms keep no block (S-507-Req-1)
 def test_every_top_seen_from_above_faces_up_in_a_temple_build(walls, seed):
     """S-100-Req-2 (P-5-41), on a built temple, not a hand-made room: every short pillar
     has a top facing up over its whole plan, with its down lid under it (the readers' solid,
