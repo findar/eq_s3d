@@ -37,7 +37,7 @@
  },
  "files": {
   "maps/server_dungeon.txt": "4520891a65e1d927",
-  "maps/server_dungeon_1.txt": "f41e9f6aa0e3ca54",
+  "maps/server_dungeon_1.txt": "13b0a444b68554e6",
   "server_dungeon.attach.json": {
    "attachments": "97376bb15eb09649",
    "version": "d4735e3a265e16ee"
@@ -45,7 +45,7 @@
   "server_dungeon.eqg": {
    "liquid_lava_f07.dds": "c18205758a3ca8cb",
    "liquid_lava_f06.dds": "103753cd7b155fa2",
-   "ter_server_dungeon.lit": "104b129a658f1adb",
+   "ter_server_dungeon.lit": "8a26a0fb6a0f5951",
    "liquid_lava_f04.dds": "8db1de76470f0a3d",
    "mine_delve_wall.dds": "555bdd7ca6bf8ad9",
    "liquid_lava_f05.dds": "df5fcf18ac0f94a8",
@@ -59,13 +59,13 @@
    "inside_mine_delve_ceiling.dds": "734220edfe4a8835",
    "inside_mine_delve_wall.dds": "4f283e56cb656126",
    "liquid_lava.txt": "49bc4a98bf69d8a0",
-   "ter_server_dungeon.ter": "cb1224e46b77331c",
+   "ter_server_dungeon.ter": "149ff7ed6d75b19c",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "server_dungeon.zon": "a2b66cfb2a3a8754",
-   "(the archive)": "4d4652ba8854e036"
+   "(the archive)": "bdf8399f622116a1"
   },
-  "server_dungeon.glb": "d7a274cab85be331",
-  "server_dungeon.map.svg": "7431883701a93cbd",
+  "server_dungeon.glb": "c01e97dbb41f647c",
+  "server_dungeon.map.svg": "341d5ee180d17fe6",
   "server_dungeon.request.json": {
    "mode": "733ccaa991e783a5",
    "controls": "70ad3ca50269f5ea",
@@ -129,7 +129,7 @@
    "seed": "3fdba35f04dc8c46",
    "mode": "733ccaa991e783a5",
    "map_files": "c0c5e39a4f198acf",
-   "outline": "81421f74755bfedc",
+   "outline": "d3d1fd908aec6b16",
    "quality": "becae27ad1663870"
   }
  }

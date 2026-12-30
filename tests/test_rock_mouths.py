@@ -66,9 +66,10 @@ MOST_LEAN, LEAST_JAMB = 2.0, 2.0
 
 def mouth_faults(spec) -> dict:
     """Over each mouth of the zone that was laid: how many faces in the ceiling's picture stand
-    upright, how many heads lean without following the room's roof, and how many jambs run to
-    a point. ``mouths`` counts them all."""
-    found = {"mouths": 0, "upright": 0, "leaning": 0, "points": 0}
+    upright, how many heads lean without following the room's roof, how many jambs run to a
+    point, and how many stand more than ``MOST_OVER`` over their passage's roof. ``mouths``
+    counts them all."""
+    found = {"mouths": 0, "upright": 0, "leaning": 0, "points": 0, "tall": 0}
     real = rock_mouth._lay_loft
 
     def measuring(mb, cor, spec_, site, frame, head, floor):
@@ -86,9 +87,11 @@ def mouth_faults(spec) -> dict:
             found["upright"] += bool(upright and mb.materials[polygon.material].name in ceilings)
             places += [frame.place(corner) for corner in corners]
         over = head[1:-1]                   # the outline without its two feet
-        roof = rock_mouth._roof_over(mb, spec_, site)
-        on_roof = all(abs(z - roof.at(s)) < 0.05 for s, z in over)
-        found["leaning"] += abs(over[0][1] - over[-1][1]) > MOST_LEAN and not on_roof
+        found["leaning"] += (abs(over[0][1] - over[-1][1]) > MOST_LEAN
+                             and not _follows(over, rock_mouth._roof_over(mb, spec_, site)))
+        passage = min(point[2] for point in site.back) - site.floor + site.plan.height
+        found["tall"] += max(z for _s, z in over) > max(passage + rock_mouth.MOST_OVER,
+                                                        site.plan.height) + 0.05
         back = sorted(frame.place(point)[1] for point in site.back)
         for (s, z), behind in zip((over[0], over[-1]), back):
             low, high = min(s, behind) - 0.05, max(s, behind) + 0.05
@@ -100,6 +103,14 @@ def mouth_faults(spec) -> dict:
         patch.setattr(rock_mouth, "_lay_loft", measuring)
         G.build_mesh(spec)
     return found
+
+
+def _follows(head: list, roof) -> bool:
+    """Whether the ``head``'s points and the middle of each of its pieces lie on the room's
+    ``roof``, or level at the head's highest where the roof is higher."""
+    level = max(z for _s, z in head)
+    middles = [((a + c) / 2, (b + d) / 2) for (a, b), (c, d) in zip(head, head[1:])]
+    return all(abs(z - min(roof.at(s), level)) < 0.05 for s, z in [*head, *middles])
 
 
 def _world(plan, floor: float, depth: float, s: float, z: float) -> np.ndarray:
@@ -170,10 +181,57 @@ def test_a_new_mouth_is_open_to_the_roof_of_a_low_room(theme, seed):
 
 
 @pytest.mark.parametrize("theme,seed", [*ZONES, ("lava_forge", 1), ("warren", 1)])
-def test_no_mouth_has_an_upright_hood_a_leaning_head_or_a_jamb_that_ends_in_a_point(theme, seed):
+def test_no_mouth_has_a_hood_a_leaning_head_a_pointed_jamb_or_a_tall_niche(theme, seed):
     found = mouth_faults(_spec(theme, seed))
     assert found.pop("mouths")
-    assert found == {"upright": 0, "leaning": 0, "points": 0}
+    assert found == {"upright": 0, "leaning": 0, "points": 0, "tall": 0}
+
+
+#: A jamb that stands this much further in than the wall just behind it shows as a thin slab (u).
+MOST_SET_BACK = 3.0
+
+
+def set_backs(spec, faces: np.ndarray) -> list:
+    """Each side of a doorway, as ``(room, corridor, side, u)``, where the clear width from the
+    door's middle drops by more than ``MOST_SET_BACK`` in half a unit on the way out of the
+    passage. A junction or a bend behind the door, wider than the passage, is not counted."""
+    found = []
+    for room, cor, _end, side, c0, c1, floor in _doorways(spec):
+        axis, bound, inward = rock_mouth._side(side)
+        plane, middle = room.bounds[bound][axis], (c0 + c1) / 2
+        for way in (-1.0, 1.0):
+            widths = []
+            for deep in np.arange(0.5, 8.5, 0.5):
+                start = np.array([0.0, 0.0, floor + 4.0])
+                start[axis], start[1 - axis] = plane - inward * deep, middle
+                widths.append(_clear(faces, start, 1 - axis, way))
+            drop = max((behind - here for here, behind in zip(widths, widths[1:])
+                        if behind <= cor.width / 2 + 4.0), default=0.0)
+            if drop > MOST_SET_BACK:
+                found.append((room.id, cor.id, way, round(float(drop), 1)))
+    return found
+
+
+def _clear(faces: np.ndarray, start: np.ndarray, axis: int, way: float) -> float:
+    """How far from ``start`` along ``axis``, toward ``way``, the first face stands."""
+    near, far = 0.0, 60.0
+    for _ in range(12):
+        middle = (near + far) / 2
+        end = start.copy()
+        end[axis] += way * middle
+        near, far = (near, middle) if _hit(faces, start, end) else (middle, far)
+    return far
+
+
+#: The dungeon of the cave's mouth the fourth blind look marked: a passage that leaves a
+#: breached door aslant.
+ASLANT = ("cave", 299320389)
+
+
+@pytest.mark.parametrize("theme,seed", [*ZONES, ASLANT])
+def test_no_jamb_stands_out_from_its_passage_as_a_thin_slab(theme, seed):
+    spec, faces, _names, _laid = _built(theme, seed)
+    assert set_backs(spec, faces) == []
 
 
 @pytest.mark.parametrize("theme,seed", ZONES)

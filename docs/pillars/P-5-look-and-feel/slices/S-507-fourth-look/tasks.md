@@ -15,7 +15,7 @@ Expected merges into master: 2.
   - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`
   - Owns: those, `rules/rooms/layouts.toml`, `generators/decor/placement.py` (only what stands on a block that goes), their tests; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 2. Mouths in line and in proportion
+- [x] 2. Mouths in line and in proportion
   - Card: [cards/02-mouths-in-line.md](cards/02-mouths-in-line.md)
   - Type: agent · Size: M · Depends: S-506/2
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/mesh/rooms.py` and `generators/geometry.py` (the mouths)
