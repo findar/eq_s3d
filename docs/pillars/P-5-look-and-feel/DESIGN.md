@@ -662,7 +662,10 @@ A stalagmite stands sunk as deep as stock sinks its foot (`_foot_sink`,
 A model that stands back to a wall (a chest, a shelf, a rack) faces the room by its own measured front
 ([step 349](slices/S-349-prop-facing/tasks.md)). A seat's plan keeps `SEAT_LIGHT_GAP` (1.5 u) off every light, a boss's
 throne stands behind or beside it, and a boss's flanking lights are its room's floor lights
-([step 365](slices/S-365-seat-spots/tasks.md)). A typed room's defining set (its own recipe's first line, when that is a
+([step 365](slices/S-365-seat-spots/tasks.md)). In a throne room the throne stands its sitter's height and 6 u, on the
+plinth or at the walkway's end, facing the door, and has a court: two fires beside it, two banners on the wall
+behind, sized by that wall, and a runner on the middle line from the door, of hides in raw rock
+(`decor/placement.py`, `_enthrone` and `_court`; [step 426](slices/S-426-dais-halls/tasks.md)). A typed room's defining set (its own recipe's first line, when that is a
 Group) is placed first, at least once, clear of the chamber trim ([step 381](slices/S-381-typed-room-sets/tasks.md));
 a one-of set is drawn once and a moved seat keeps off lights ([step 384](slices/S-384-set-tidy/tasks.md)).
 
