@@ -7,17 +7,27 @@ after re-architecture phase 4). Shell and Windows traps are in
 ## Tests
 
 [`pytest.ini`](../../../pytest.ini) runs `-n auto --dist worksteal`. `-n auto` takes 80% of the cores (9 of 12) and leaves the rest
-for you ([`tests/conftest.py`](../../../tests/conftest.py) `pytest_xdist_auto_num_workers`). There are two markers: `slow` (a build-level property, a
+for you ([`tests/conftest.py`](../../../tests/conftest.py) `pytest_xdist_auto_num_workers`). There are three markers: `timed` (reads a clock, so it runs alone, with `-n 0`), `slow` (a build-level property, a
 pipeline run, or anything that takes 10 s or more at the timed worker count) and `gate` (a sweep of many
 builds through the gate). The Hypothesis profiles are in [`tests/conftest.py`](../../../tests/conftest.py): default (derandomised),
 `quick` (25 examples) and `thorough` (5 times the default; a test with its own example budget scales it the same way, [step 95](slices/S-95-steady-tests/tasks.md)). A sweep is one test per case, so no single test runs
 much past 25 s ([steps 81](slices/S-81-split-sweeps/tasks.md) and [88](slices/S-88-speed-tidy/tasks.md)).
 
-| Tier | Command | When | Size (measured 2026-12-20 at 9 workers, alone) |
+| Tier | Command | When | Size (measured 2026-12-30 at 9 workers) |
 |---|---|---|---|
-| Quick | `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick` | every edit | about 580 s, 6111 tests, 6.7 GB |
-| Full | `python -m pytest tests/ -q` | once, alone, at a task's close | about 4060 s, 8550 tests, 13 GB |
-| Gate | `python -m pytest tests/ -q -m gate` | after geometry, layout or gate changes | about 1770 s, 943 tests |
+| Quick | `python scripts/tier.py quick` | every edit | about 1000 s, 7246 tests |
+| Gate | `python scripts/tier.py gate` | after geometry, layout or gate changes | about 1230 s, 899 tests, all in the full run too |
+| Full | GitHub, every night and on a tag `batch-*`; here `python scripts/tier.py full` | before a slice closes | about 6750 s here, 9740 tests, 13 GB |
+
+[`scripts/tier.py`](../../../scripts/tier.py) is two pytest runs under the machine's lock: all but the `timed` tests side by side, then those alone. It ends with
+one summary and one line in `tiers.log`, with the commit and every failure ([step 492](slices/S-492-honest-runs/archive.md)). `last full` names the last full run with no failure.
+
+**The night run**, [`nightly.yml`](../../../.github/workflows/nightly.yml), deals the suite into 8 parts by [`tests/parts.json`](../../../tests/parts.json) (made again from a full run by
+`tier.py parts`) and puts one verdict on the run. The `timed` tests are left out there, the ones that need an EverQuest install skip, and the
+verdict names them. Beside it every fast corpus case is built: one that can't be built, is refused or lacks what it holds fails the run; a hash that differs is a
+notice, because GitHub's Windows has another maths library. The exact corpus is a check of the home machine.
+
+**Random draws** take their constants from the whole product, so a test tries the same cases alone and in a full run.
 
 `EQ_PATH` must point at the RoF2 install for the decor and stock-survey tests. Only one tier runs
 at a time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer.
@@ -65,7 +75,7 @@ included, and the corpus stays text that diffs room by room: it went from 4.99 t
 
 [`docs/REARCHITECTURE.md`](../../REARCHITECTURE.md) moves code without changing what it builds. Four checks prove it ([step 461](slices/S-461-safety-nets/archive.md)):
 
-- **The corpus**, [`scripts/equiv.py`](../../../scripts/equiv.py): 48 pinned builds. Each is kept in `tests/fixtures/equiv/` as hashes of every archive entry, the archive itself (less its write time), the spec, the sidecar and the `.glb`, plus the gates' verdicts. `check --fast` runs 39 of them in about 200 s: every zone type, both layout engines, a partial rebuild, a replayed edit, the whole pipeline and a generate through the server. `list` gives each case's reason. The hashes hold on the recording machine and on the push run.
+- **The corpus**, [`scripts/equiv.py`](../../../scripts/equiv.py): 48 pinned builds. Each is kept in `tests/fixtures/equiv/` as hashes of every archive entry, the archive itself (less its write time), the spec, the sidecar and the `.glb`, plus the gates' verdicts. `check --fast` runs 39 of them in about 200 s: every zone type, both layout engines, a partial rebuild, a replayed edit, the whole pipeline and a generate through the server. `list` gives each case's reason, and each case names in `HOLDS` what its build must have in it: one that loses it fails and can't be recorded. The hashes hold on the recording machine and on the push run.
 - **The part map**, [`scripts/parts.toml`](../../../scripts/parts.toml): which part each module is in (`ai`, `analyzer`, `core`, `exporters`, `generators`, `packs`, `scene`, `server`) and what each part may import. [`scripts/check_parts.py`](../../../scripts/check_parts.py) fails on an import that breaks the map and isn't on the recorded list, and on a folder of modules the map doesn't name. It also fails on a shipped theme's name written into code ([below](#themes-in-their-files)).
 - **The commit check**, [`scripts/check_commits.py`](../../../scripts/check_commits.py): a corpus record changes only in a `Behaviour:` commit, and a `Move:` never changes the checks it is judged by. It runs as a git hook (`scripts/install_hooks.py`) and on every push.
 - **The push run**, [`.github/workflows/tests.yml`](../../../.github/workflows/tests.yml): the import, commit and lint checks and the quick tier. It runs on Windows with no EverQuest install and with `OPENBLAS_CORETYPE=Haswell`, so its hashes match ([LESSONS](../../LESSONS.md#environment--tooling-windows--powershell)). The lint check, [`scripts/lint.py`](../../../scripts/lint.py), runs ruff over everything and mypy over `core`, `scene` and `packs` ([`mypy.ini`](../../../mypy.ini)), and fails on new findings only.

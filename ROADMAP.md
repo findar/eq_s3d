@@ -532,7 +532,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 489 | [closed rooms](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | P-2 | done 2026-12-25 |
 | 490 | [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md) | P-9 | done 2026-12-25 |
 | 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | done 2026-12-25 |
-| 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | in flight |
+| 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | done 2026-12-29 |
 | 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | in flight |
 | 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | in flight |
 | 495 | [licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | P-9 | done 2026-12-25 |
@@ -999,5 +999,6 @@ slice that closes from now on adds one row here.
 | [S-419 painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md) | Lava painted in the pack's liquid style, playing a loop in the `.eqg` and the preview | `ebbca1bc` (3 commits) |
 | [S-421 painted liquids](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/archive.md) | Every open liquid painted as a loop with a pool and a falling form, drawn by a zone's type and theme | `1e3a36e1` (2 commits) |
 | [S-437 one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/archive.md) | One running list of looks in place of a file per step; decisions written as problem and approach | `e4c97913` (3 commits) |
+| [S-492 test runs that mean something](docs/pillars/P-9-engineering/slices/S-492-honest-runs/archive.md) | One command runs a test tier and logs it with its commit, the whole suite runs on GitHub every night, and a red run means a fault: a full run here has no failure, where the 42 to 2026-12-24 all had one | `6f48fe38` (9 merges) |
 | [S-505 rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/archive.md) | Rooms of raw rock read as caves: hewn shapes, tunnel mouths open to the roof, mounds for platforms, no boulders, roofs that come down; every pinned seed builds; the ice keep passes the third blind look | `da86ae49` (6 merges) |
 | [S-506 the third look's faults](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/archive.md) | Level heads at tunnel mouths, heaps and pillars in collapsed galleries, no straw on step fronts; the tomb, warren and lava forge pass the fourth blind look | `f57117b3` (2 merges) |

@@ -329,30 +329,32 @@ A slice closes, in the integration step, only when:
    `python scripts/open_summary.py --write` have refreshed the generated tables (the
    [`ROADMAP.md`](ROADMAP.md) "Slices" table and the [`OPEN.md`](OPEN.md) "Summary"); don't
    edit those two by hand;
-5. `python scripts/task_status.py --check`, `python scripts/roadmap_slices.py --check`,
+5. a full run with no failure covers it, named by its commit. A failure that passes alone is still a failure:
+   it is explained and mended, not run again until it goes away;
+6. `python scripts/task_status.py --check`, `python scripts/roadmap_slices.py --check`,
    `python scripts/open_summary.py --check` and `python scripts/check_links.py` are clean.
 
 ## Tests
 
-Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PATH` set,
-`-n auto`; run one heavy suite at a time on the machine):
+Run the suite before claiming done, in tiers. One command runs a tier whole: it takes the machine's lock,
+runs everything but the `timed` tests side by side and then those alone, and leaves a line with its commit in
+the log (`python scripts/tier.py log`). Set `EQ_PATH`. Sizes measured 2026-12-30 at 9 workers:
 
-- **Quick, on every edit:** `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick`
-  (~580 s, 6111 tests, ~6.7 GB).
-- **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~4060 s, 8550 tests, ~13 GB).
-- **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
-  (~1770 s, 943 tests; the same sweeps also run in full).
+- **Quick, on every edit:** `python scripts/tier.py quick` (~1000 s with nothing beside it, 7246 tests).
+- **Full:** GitHub runs it every night, in 8 parts, and on a pushed tag `batch-*`. Here it is
+  `python scripts/tier.py full` (~6750 s, 9740 tests, ~13 GB), for the tests that need an EverQuest install.
+- **Gate, after geometry, layout or gate changes:** `python scripts/tier.py gate` (~1230 s, 899 tests);
+  the same sweeps also run in full.
+- **A `timed` test reads a clock** and means something only alone, so run `-m timed` with `-n 0`.
 - **Leave the user a fifth of the CPU.** A heavy run that takes the whole machine makes the
   user's looks unreliable, so tests leave at least 20% of the CPU free. `-n auto` takes 80%
   of the cores (9 of 12, `pytest_xdist_auto_num_workers` in
   [`tests/conftest.py`](tests/conftest.py)), and every test process and `heavy.py` run sits at
-  below-normal priority. Don't pass a bigger `-n`. The tier times above were measured at 9
-  workers (2026-12-20), alone on the machine. To find what a run spends, set
+  below-normal priority. Don't pass a bigger `-n`. To find what a run spends, set
   `EQ_S3D_BUILD_LOG` (below): its report counts builds and plan draws made more than once.
 - `--hypothesis-profile thorough` only where a card asks for it.
-- **Wrap every tier (quick, gate, full) and every sweep in the heavy-run lock:**
-  `python scripts/heavy.py run -- python -m pytest tests/ -q` (or `... -m gate`, or a
-  `scripts/*_sweep.py` run). Its lock is in the main checkout's `.git`, one for the machine. Runs
+- **Wrap every sweep and any other heavy run in the machine's lock:**
+  `python scripts/heavy.py run -- <command>` (`tier.py` takes it itself). Its lock is in the main checkout's `.git`, one for the machine. Runs
   get the machine in the order they asked (`python scripts/heavy.py status` says who has it and
   who waits, `python scripts/heavy.py log` what ran).
 - **A run of at most four processes is small:** `python scripts/heavy.py run --small -- <command>`.
@@ -378,15 +380,17 @@ of them.
 - **A branch worked in parallel stops at the quick tier** (plus any sweep or measurement its card
   names, under the lock). It does NOT run `-m gate` or the full suite itself; its card Result
   says `quick ✔ <N> passed; gate and full: lead batch`.
-- **The lead merges the ready branches into master and pushes each merge at once**, then runs
-  one gate and one full run over the batch under the lock. Green: tick each task's full-run line
-  with the batch hash. A failure is fixed forward on master. Each merge is pushed to GitHub as it lands, so
-  progress is backed up as it goes.
+- **The full run is GitHub's.** It runs over master every night, and at once over any commit tagged
+  `batch-<hash>`, on a branch too: a change of shape gets its run before it is merged. Its verdict is on the
+  run's page. The lead merges the ready branches and pushes each merge at once.
+- **The tests that need an EverQuest install skip there** (the verdict names them), and the exact corpus is a
+  check of the home machine: `python scripts/equiv.py check` once a batch, and `python scripts/tier.py full`
+  here when the owner is away. A failure is fixed forward on master.
 - **A failure is bisected, not rerun whole:** take the failing test IDs, rerun only those with
   `-n 0` against subsets of the batch's branches (split in thirds or halves, built in a scratch
   worktree) until one branch or pair owns it, then fix it there (or take that branch back out).
   Rerun the full suite once more only when the batch changed.
-- Bar raiser unchanged: nothing is closed until the batch's full run passes.
+- Bar raiser: nothing is closed until a full run over it has no failure.
 
 ## Commits and branches
 

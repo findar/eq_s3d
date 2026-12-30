@@ -5,6 +5,10 @@
 | Task | Commit | What |
 |---|---|---|
 | 7 | `497953b2` | Two small runs share the machine, and every run gets it in the order it asked |
+| 1 | `d5f31f2d`, `956464ed` | Tests that read a clock are marked `timed` and run alone |
+| 6 | `378fbbba` | `scripts/tier.py`: one command a tier, one summary, one line in a log with the commit |
+| 5 | `3d6ab157`, `0be9ff70`, `5b59e383` | Random-draw tests try the same cases in every run; two old faults they had hidden are mended |
+| 2 | `986b0deb`, `e2a30aa2` | The whole suite on GitHub every night and on a pushed tag, in 8 parts, with one verdict |
 | 3 | `606281cd`, `5876c80a`, `90ab9b3e` | Each of the corpus's 47 cases names what its build must hold; a build that lacks it, or that a gate refuses unsaid, isn't recorded |
 | — | `ac93a475` | Nine room recordings, stale since steps 493 to 502, made again. `scripts/record_rooms.py --check` says when one is; no quick test does |
 

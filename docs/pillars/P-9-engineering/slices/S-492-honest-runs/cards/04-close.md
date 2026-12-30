@@ -11,10 +11,11 @@ The integration step, from the MAIN checkout:
 - [`docs/LESSONS.md`](../../../../../LESSONS.md): the note on random draws loses its workaround.
 
 ## Done when
-- [ ] One nightly run is green on master, and one `python scripts/tier.py full` here has no failure.
-- [ ] The four doc checks report no new problem.
+- [x] One nightly run is green on master, and one `python scripts/tier.py full` here has no failure.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+✔ here, over `6f48fe38`: `tier.py full` 9710 passed, 0 failed, and the corpus 48 of 48 the same; on GitHub, over `c65eaaf4`: 9652 passed, 0 failed.

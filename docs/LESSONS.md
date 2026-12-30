@@ -227,11 +227,12 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   purpose also runs the slow files that read them, `-n 0`: `test_properties_build`, `_layout`
   and `_mapgeom`, `test_resize`, `test_texture_conformance`. Nobody had, and five of the six
   failures of the full run of 2026-12-26 were there.
-- **A random-draw test that passes alone is not cleared.** Hypothesis adds to its draws the
-  constants of every module of ours the process has loaded, whatever `derandomize` says, so a
-  rerun alone tries other cases: 4 of 150 were the same, measured on 2026-12-25. A real fault
-  ([P-5-421](pillars/P-5-look-and-feel/OPEN.md#p-5-421)) was written off as a busy machine that
-  way for five full runs. Run the example the failure printed, not the test.
+- **A change to any constant of ours can change what a random-draw test draws.** Hypothesis adds to its draws
+  the constants of the modules it finds loaded, so a rerun alone once tried other cases, and a real fault
+  ([P-5-421](pillars/P-5-look-and-feel/OPEN.md#p-5-421)) was written off as a busy machine for five full
+  runs. Since step 492 every run draws from the constants of the whole product: alone or in a full run, a
+  test tries the same cases. A new failure after a change may still be an old fault: run its printed
+  example on the commit before.
 - **`conftest.gated_attempts` must pass the plan's `verticality` to `generate_validated`.**
   Without it the quality Draws judge every plan by `moderate`'s bands, so a `flat` plan failed
   all 32 Draws (~20 s each) and built the lowest score: slow, and not what a user's generate

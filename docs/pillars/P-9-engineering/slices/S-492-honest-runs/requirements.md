@@ -1,6 +1,6 @@
 # Requirements — S-492 Test runs that mean something (roadmap step 492)
 
-> **STATUS: roadmap step 492, opened 2026-12-25.**
+> **STATUS: done 2026-12-30 (roadmap step 492, opened 2026-12-25).**
 > Serves: Priority 0; G-2, G-5
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-9 Engineering](../../PLAN.md).
 

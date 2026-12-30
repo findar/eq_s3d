@@ -22,7 +22,7 @@ Expected merges into master: 6, one a task.
   - Type: agent · Size: M · Depends: —
   - Owns: `scripts/equiv.py`, `tests/test_equiv.py`
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/LESSONS.md, this slice
