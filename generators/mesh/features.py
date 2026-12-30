@@ -425,7 +425,7 @@ def _add_dais_steps(mb, flight, base: float, stone, top, material: int, floor_ma
 def _add_pillar(mb, feat, room: RoomSpec, spec: ZoneSpec) -> bool:
     """A pillar that reaches the roof (step 497): its shape is ``shapes.pillars``'. False, and
     nothing built, in a zone saved before pillars had a stone, which keeps them plain."""
-    from ..semantics import flood_level
+    from ..geometry import room_water_line
     from ..shapes.pillars import pillar_of
     from ..stonework import DRESSED, pillar_stone
     kind, body_name, stone_name = pillar_stone(room.wall_material, room.wall_base, room.door_surround)
@@ -433,7 +433,8 @@ def _add_pillar(mb, feat, room: RoomSpec, spec: ZoneSpec) -> bool:
         return False
     body = mb.material_id(spec.materials[body_name])
     stone = mb.material_id(spec.materials[stone_name])
-    water = flood_level(room, spec)
+    # The water placed in the room, not its Room_Type, which is advisory (M0 Property 14).
+    water = room_water_line(room, spec)
     sides = pillar_of(room, feat, kind == DRESSED, -math.inf if water is None else water)
     if kind == DRESSED:
         _add_laid_pillar(mb, feat, spec, sides, (body_name, body), (stone_name, stone))

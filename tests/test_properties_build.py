@@ -539,6 +539,9 @@ from tests.pbt_helpers import clear_advisory
     locks=st.integers(min_value=1, max_value=5),
     semantic=semantic_inputs,
 )
+# S-507: a pillar in a flooded room lost its cut at the water once the room's type was cleared.
+@example(s=0, zone_type="dungeon", n=5, locks=1,
+         semantic={"dungeon_theme": "sunken_ruin", "dungeon_race": "", "elemental_tint": None})
 def test_advisory_clearing(s, zone_type, n, locks, semantic):
     """
     Feature: zone-generator-m0-hygiene, Property 14: Advisory clearing leaves
