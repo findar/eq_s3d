@@ -16,4 +16,9 @@
 
 ## Follow-ups
 
+- [P-5-427](../../OPEN.md#p-5-427): lava falls and islands are built from the room's type, so a random test can fail on a lava forge.
+
 ## Notes
+
+- Counting a planned room once raises the dungeons' mean Props per room over seeds 0–80 from 3.35 to 4.39 (58 seeds move), so the survey's lower limit catches less than it did.
+- 64 rooms of the census stand taller for their columns, and a plan is drawn about 15% slower.

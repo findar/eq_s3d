@@ -18,4 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-0da5adfde · 981 passed over the files it touches · open: `lavafall_path` and `lava_islands` still read `semantic_type`, so `test_advisory_clearing` can fail on a lava forge · 6 rooms of 452 still over 60 u, named in the commit · gate and full: lead batch
+b40681dc1 · 981 passed over the files it touches · open: `lavafall_path` and `lava_islands` still read `semantic_type`, so `test_advisory_clearing` can fail on a lava forge · 6 rooms of 452 still over 60 u, named in the commit · GitHub's whole run `b40681dc`: 9670 passed, 0 failed
