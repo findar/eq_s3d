@@ -9,7 +9,7 @@ Expected merges into master: 2.
 
 ## Tasks
 
-- [ ] 1. Large rock rooms hold rock, not blocks
+- [-] 1. Large rock rooms hold rock, not blocks
   - Card: [cards/01-rock-not-blocks.md](cards/01-rock-not-blocks.md)
   - Type: agent · Size: M · Depends: S-506/1
   - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`
