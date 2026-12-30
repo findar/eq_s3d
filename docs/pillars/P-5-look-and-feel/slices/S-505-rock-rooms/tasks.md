@@ -58,6 +58,12 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/mesh/rooms.py`, where a roof is laid
   - Owns: `rules/walls/hewn.toml`, `generators/wall_styles.py`, `generators/outline.py` and `generators/mesh/rooms.py` (the roof only), their tests; the corpus, the room recordings and pins, re-recorded
 
+- [ ] 11. A pinned seed builds
+  - Card: [cards/11-pinned-seeds.md](cards/11-pinned-seeds.md)
+  - Type: agent · Size: M · Depends: 7, 9, 10
+  - Held: allowed by the lead: `generators/mesh/`, `generators/geometry.py`, where a cause sits
+  - Owns: the file each cause sits in (name it in the commit), its test; the corpus, the room recordings and pins, re-recorded
+
 - [ ] 8. The third blind look, and the close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: M · Depends: 1, 4, 7, 9, 10
