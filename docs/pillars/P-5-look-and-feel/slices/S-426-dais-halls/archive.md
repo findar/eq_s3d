@@ -20,6 +20,8 @@
 9. **A Throat's side near the Core's lies on it** (task 1, Owns widened to `generators/outline.py`): `_snap_to_doors` also snaps a Throat side `SNAP` to `THROAT_SNAP` off a Core side onto it. The final walk (seeds 21-80) found temple seed 62's room_4, a hub drawn bigger as a dais room, whose slot side sat 0.01008 u past the Core's, just over `SNAP`: the two lines left a hairline Cell folded back on itself and an open seam at the ceiling (719/720). The bug predates this step; this step's draw exposed it. With the fix: 720/720, and `record_rooms`/`record_worlds --check` are unchanged.
 
 - Task 5: a built room's drawn stage that its own depth holds at no end is tried at other depths (2 H up to 0.4 of the room, `room_layouts._stage`), so a stage may be shallow; raw rock keeps the mound it had.
+- Task 6: in a throne room the throne stands H + 6 u tall (H its sitter's height), on the plinth, else as far behind the boss spot as it fits, facing the door (`decor/placement.py`).
+- Task 6: a sunken aisle's boss spot is on the walkway's middle line, and no pillar or throne plinth stands in the walkway (`RoomGrid.walkway`, `RoomGrid.aisle`).
 
 ## Follow-ups
 
