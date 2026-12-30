@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-427-sunken-aisle.md, its row in docs/acceptance/README.md
 
-- [ ] 6. A raised side reaches the wall, in one piece
+- [x] 6. A raised side reaches the wall, in one piece
   - Card: [cards/06-aisle-sides-reach.md](cards/06-aisle-sides-reach.md)
   - Type: agent · Size: M · Depends: S-505/7
   - Held: allowed by the lead: `generators/room_layouts.py`
