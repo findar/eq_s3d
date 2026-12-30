@@ -12,10 +12,12 @@ reaches them. ``MeshBuilder`` keeps each moved name as an alias of its function 
 **The mouth of a passage dug in bare rock** (S-505-Req-2): the cave going on, not a hole in a
 wall.
 
-The passage's sides run up to the room's roof and its own roof slopes down to the passage's
-height over ``depth`` behind the wall. One jamb runs out further along the wall than the other,
-and the room's own rock and light go a few units in before the passage's dark rock starts. A
-tall room gets an uneven gap in place of the open roof.
+The passage's sides run up to the room's roof. Its own roof goes level a few units in
+(``SOFFIT``), so each jamb keeps a width to its head, and then slopes down to the passage's
+height ``depth`` behind the wall; where that slope is upright it wears the wall's picture. One
+jamb runs out further along the wall than the other, and the room's own rock and light go a few
+units in before the passage's dark rock starts. A tall room gets a level head under its roof in
+place of the open roof (S-506-Req-2).
 
 Its parts, in the order a build uses them:
 
@@ -200,23 +202,22 @@ LONG_JAMB, SHORT_JAMB = (6.0, 9.0), (1.0, 3.0)
 LEAST_FLARE = 3.0
 #: How much of the long jamb's flare it loses by the time it reaches the roof.
 LONG_LEAN = (0.0, 0.3)
-#: The short jamb would end in a thin point under a high roof. It ends a little over the
-#: passage's head (u over it) instead, and turns in to meet the roof inside the doorway: in
-#: by this share of what it still has to climb, so the face it leaves is broad, and by no more
-#: than ``MOST_TURN`` of the doorway's width. Under a roof less than ``LEAST_KNEE`` over the
-#: passage it runs straight up.
-KNEE, TURN_IN, MOST_TURN = (0.0, 3.0), (0.6, 0.9), 0.45
-LEAST_KNEE = 4.0
 #: A room up to this many passage heights is opened to its roof; a taller one gets a gap.
 OPEN_UP_TO = 2.2
-#: The gap's ends and its two middle points, as shares of the way from its least head to its most.
-GAP_ENDS, GAP_MIDDLE = (0.35, 0.55), (0.75, 1.0)
+#: A gap's level head, as a share of the way from its least height to its most.
+GAP_HEAD = (0.5, 0.9)
 #: A gap stands at least this much over the passage's head (u) ...
 LEAST_GAP = 4.0
 #: ... and this far under the room's roof (u).
 UNDER_ROOF = 3.0
 #: A mouth is worth building only with this much room over the passage's head (u).
 LEAST_OVER_HEAD = 2.0
+#: How far the mouth's roof stays level at its head's height before it slopes down (u). It is
+#: the width a jamb keeps to its head; without it the jamb runs to a point there.
+SOFFIT = 2.5
+#: A face of the mouth's roof with a normal less upright than this (its z) stands within 30
+#: degrees of plumb: it reads as wall, and wears the wall's picture.
+UPRIGHT_NZ = 0.5
 #: How far the room's rock and light go into the mouth (u).
 LIGHT = (6.0, 8.0)
 #: What a mouth leaves of the wall before the wall's end (u).
@@ -235,8 +236,8 @@ UP = (0.0, 0.0, 1.0)
 class Plan:
     """A mouth's shape. ``c0`` to ``c1`` is the doorway it replaces; ``door`` the passage's own
     two edges, inside it where a race cuts the room's door wider; ``a`` to ``b`` the new
-    mouth's feet; ``a_top`` to ``b_top`` its head; ``gap`` the head's ``(s, height)`` points
-    where it stops short of the roof, empty where it opens to the roof."""
+    mouth's feet; ``a_top`` to ``b_top`` its head; ``gap`` the height of the level head where
+    it stops short of the roof, None where it opens to the roof."""
     side: str
     axis: int
     plane: float
@@ -248,9 +249,7 @@ class Plan:
     b: float
     a_top: float
     b_top: float
-    gap: Tuple[Tuple[float, float], ...]
-    low_knee: Optional[Tuple[float, float]]
-    high_knee: Optional[Tuple[float, float]]
+    gap: Optional[float]
     depth: float
     light: float
     door: Tuple[float, float]
@@ -587,7 +586,7 @@ def _flare(wall: _Wall, others, rng: random.Random) -> Tuple[float, float]:
 
 def _head(wall: _Wall, a: float, b: float, rng: random.Random):
     """The head of a mouth whose feet are ``a`` and ``b``, as ``Plan``'s fields: open to the
-    roof where the room is low enough and nothing lies over the passage, else an uneven gap.
+    roof where the room is low enough and nothing lies over the passage, else level under it.
     None where there is no room over the passage's head for either."""
     from ...outline import PLACES
     # A foot the grid moved by less than a hair is the doorway's own edge.
@@ -604,29 +603,14 @@ def _head(wall: _Wall, a: float, b: float, rng: random.Random):
     least_roof = height - 0.05 if flared else height + LEAST_OVER_HEAD
     if (min(roof) >= least_roof and max(roof) <= OPEN_UP_TO * height
             and (max(roof) <= height + 0.05 or not wall.behind(a, b, height, max(roof)))):
-        head = dict(a_top=a_top, b_top=b_top, gap=(), low_knee=None, high_knee=None)
-        if min(roof) >= height + LEAST_KNEE:
-            knee = (height + min(rng.uniform(*KNEE), min(roof) - height - LEAST_KNEE / 2))
-            turn = min(rng.uniform(*TURN_IN) * (max(roof) - knee),
-                       (wall.c1 - wall.c0) * MOST_TURN)
-            if long_low:
-                head.update(high_knee=(wall.c1, knee), b_top=round(wall.c1 - turn, PLACES))
-            else:
-                head.update(low_knee=(wall.c0, knee), a_top=round(wall.c0 + turn, PLACES))
-        return head
+        return dict(a_top=a_top, b_top=b_top, gap=None)
     most = min(2.0 * height, min(roof) - UNDER_ROOF)
     while most >= height + LEAST_OVER_HEAD and wall.behind(a, b, height, most):
         most -= 1.0
     if most < height + LEAST_OVER_HEAD:
         return None
     least = min(height + LEAST_GAP, most)
-    gap = []
-    for s, shares in ((a_top, GAP_ENDS),
-                      (a_top + (b_top - a_top) * rng.uniform(0.25, 0.4), GAP_MIDDLE),
-                      (a_top + (b_top - a_top) * rng.uniform(0.6, 0.75), GAP_MIDDLE),
-                      (b_top, GAP_ENDS)):
-        gap.append((s, least + (most - least) * rng.uniform(*shares)))
-    return dict(a_top=a_top, b_top=b_top, gap=tuple(gap), low_knee=None, high_knee=None)
+    return dict(a_top=a_top, b_top=b_top, gap=least + (most - least) * rng.uniform(*GAP_HEAD))
 
 
 # Stopping the passage behind the door
@@ -828,10 +812,12 @@ def _doorway_head(site: Site, floor: _Line, splayed: bool) -> list:
 
 
 def _new_head(plan: Plan, floor: _Line, roof: _Line) -> list:
-    """The new mouth's outline from foot to foot: up one jamb, over, and down the other."""
-    over = list(plan.gap) or roof.between(plan.a_top, plan.b_top)
-    over = [*([plan.low_knee] if plan.low_knee else []), *over,
-            *([plan.high_knee] if plan.high_knee else [])]
+    """The new mouth's outline from foot to foot: up one jamb, over, and down the other. The
+    head is the room's roof, or level where it stops short of it."""
+    if plan.gap is None:
+        over = roof.between(plan.a_top, plan.b_top)
+    else:
+        over = [(plan.a_top, plan.gap), (plan.b_top, plan.gap)]
     return [(plan.a, floor.at(plan.a)), *over, (plan.b, floor.at(plan.b))]
 
 
@@ -999,18 +985,23 @@ def _lay_triangle(mb, corners: list, facing, material: int) -> None:
 
 def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line) -> None:
     """The mouth's floor, sides and roof, from its outline in the wall's plane back to the
-    passage's section."""
+    passage's section, by way of the ledge ``SOFFIT`` in where the roof still stands at the
+    head's height."""
     plan = site.plan
     low, high = (frame.place(p) for p in site.back)
     depth = max(low[0], high[0])
-    back_left = [low, (low[0], low[1], low[2] + plan.height)]
-    back_right = [(high[0], high[1], high[2] + plan.height), high]
     front = [(0.0, s, z) for s, z in head]
     ground = [(0.0, s, z) for s, z in floor.between(plan.a, plan.b)]
+    back_floor = [low, high]
+    back_roof = [(p[0], p[1], p[2] + plan.height) for p in back_floor]
+    shelf = min(SOFFIT, min(low[0], high[0]) / 2)
+    floor_ledge = _between(ground, back_floor, shelf / depth)
+    roof_ledge = _ledge(front[1:-1], back_roof, shelf / depth, shelf)
     rise = max(abs(low[2] - floor.at(plan.a)), abs(high[2] - floor.at(plan.b)))
     pieces = max(1, math.ceil(rise / MOST_RISE - 1e-6))
     cuts = {depth * k / pieces for k in range(1, pieces)} | {min(plan.light, depth)}
-    shares = [c / depth for c in sorted(cuts) if 1e-3 < c < depth - 1e-3]
+    cuts = sorted(c for c in cuts if shelf + 1e-3 < c < depth - 1e-3)
+    reached = [0.0, shelf, *cuts, depth]
     room = (mb.material_id(spec.materials[site.room.wall_material]),
             mb.material_id(spec.materials[site.room.ceiling_material]))
     passage = (mb.material_id(spec.materials[cor.wall_material]),
@@ -1022,36 +1013,62 @@ def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line
     other = tuple(-v for v in across)
     sides = {name: _side_picture(mb, plan, frame, along, passage[0], name == "low", back, facing)
              for name, back, facing in (("low", low, tuple(across)), ("high", high, other))}
-    parts = (("floor", ground, [low, high], UP),
-             ("low", front[:2], back_left, tuple(across)),
-             ("roof", front[1:-1], [back_left[1], back_right[0]], (0.0, 0.0, -1.0)),
-             ("high", front[-2:], back_right, other))
+    #: Each part's lines at the wall, at the ledge and at the passage, and the way it faces.
+    parts = (("floor", ground, floor_ledge, back_floor, UP),
+             ("low", front[:2], [floor_ledge[0], roof_ledge[0]], [low, back_roof[0]],
+              tuple(across)),
+             ("roof", front[1:-1], roof_ledge, back_roof, (0.0, 0.0, -1.0)),
+             ("high", front[-2:], [roof_ledge[-1], floor_ledge[-1]], [back_roof[1], high], other))
     first = len(mb.polygons)
-    for name, near, far, facing in parts:
-        lines = [near, *(_between(near, far, share) for share in shares), far]
-        reached = [0.0, *shares, 1.0]
-        for band, (one, other) in enumerate(zip(lines, lines[1:])):
-            lit = (reached[band] + reached[band + 1]) / 2 * depth < plan.light
-            if name == "floor":
-                material = ground_material
-            else:
-                material = (room if lit else passage)[name == "roof"]
-            scale = mb._uv_scale[material]
-            for piece in _zip(one, other):
+    for name, near, ledge, far, facing in parts:
+        lines = [near, ledge, *(_between(ledge, far, (c - shelf) / (depth - shelf)) for c in cuts),
+                 far]
+        for band, (one, two) in enumerate(zip(lines, lines[1:])):
+            lit = (reached[band] + reached[band + 1]) / 2 < plan.light
+            wall, ceiling = room if lit else passage
+            for piece in _zip(one, two):
+                points = [frame.world(*p) for p in piece]
+                if name == "floor":
+                    material = ground_material
+                elif name == "roof" and not _upright(points):
+                    material = ceiling
+                else:
+                    material = wall
+                scale = mb._uv_scale[material]
                 corners = []
-                for d, s, z in piece:
-                    x, y, height = frame.world(d, s, z)
+                for (d, s, _z), (x, y, height) in zip(piece, points):
                     if name == "floor":
                         uv = (x * scale, -y * scale)
-                    elif name == "roof":
+                    elif material == ceiling:
                         uv = (x * scale, y * scale)
                     else:
-                        run = sides[name](d, s)
+                        run = along(s) if name == "roof" else sides[name](d, s)
                         uv = (-run * scale, -height * scale)
                     corners.append(((x, y, height), uv))
                 _lay_triangle(mb, corners, facing, material)
     # The sloping roof keeps its picture's size, as a room's roof does.
     mb._relax_pictures(first, [p.material == room[1] for p in mb.polygons[first:]])
+
+
+def _ledge(over: list, back_roof: list, share: float, shelf: float) -> list:
+    """The head ``over`` carried level to ``shelf`` behind the wall, each point the ``share``
+    of the way along the wall toward its place over the passage."""
+    first, last = over[0][1], over[-1][1]
+    low, high = back_roof[0][1], back_roof[1][1]
+    out = []
+    for _depth, s, z in over:
+        behind = low + (high - low) * (s - first) / (last - first)
+        out.append((shelf, s + (behind - s) * share, z))
+    return out
+
+
+def _upright(points: list) -> bool:
+    """Whether the triangle of world ``points`` stands within 30 degrees of plumb."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = points
+    one, two = (bx - ax, by - ay, bz - az), (cx - ax, cy - ay, cz - az)
+    normal = (one[1] * two[2] - one[2] * two[1], one[2] * two[0] - one[0] * two[2],
+              one[0] * two[1] - one[1] * two[0])
+    return abs(normal[2]) < UPRIGHT_NZ * math.hypot(*normal)
 
 
 def _zip(near: list, far: list):
