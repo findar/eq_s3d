@@ -16,6 +16,8 @@
    line). A mouth's room wall reads the width of each wall piece's picture from `ctx.plane_runs`' sixth value.
 8. Task 10: a hewn roof's fall is set by `wall_styles.HEWN_ROOF_LEVELS` and `HEWN_ROOF_SCALE_H` (the shares of a
    room's points that stay up and that hang full). A 15 u room can fall only 0.2 of its height (2 H of headroom).
+9. Task 11: what stands behind a wall is not read from a passage's route alone: a Bridge's shaft and a stair's well are
+   wider (`mouth._Wall.behind`). Floors moved after the conflicts pass can change a stair's route (`_part_stair_doors`).
 
 ## Follow-ups
 

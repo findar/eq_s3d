@@ -953,6 +953,18 @@ def _shared_head(heads, side: str, lo: float, hi: float, top: float, zhi: float,
     return None
 
 
+def _shared_corner(vertex) -> Tuple[float, float, float]:
+    """Where the faces beside a surround's cut take ``vertex``, to share the edge with it: each
+    value rounded to 1e-6, except one the rounding would put on another hundredth of the walk
+    gate's (``_f32_hundredths``). That one stays exact, or the wall and the roof over it are a
+    hair apart: an open seam (tomb graph 14, seed 17, ``room_9``)."""
+    def kept(value: float) -> float:
+        rounded = round(value, 6)
+        return rounded if _f32_hundredths(rounded) == _f32_hundredths(value) else value
+
+    return kept(vertex.x), kept(vertex.y), kept(vertex.z)
+
+
 def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     """A dressed stone surround round each doorway in a finished wall (S-453), as an
     opening in laid brick or stone is framed: jambs beside it and a head over it, painted
@@ -984,7 +996,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
     (bx0, by0, bz0), (bx1, by1, bz1) = room.bounds
     planes = {"N": (1, by1), "S": (1, by0), "E": (0, bx1), "W": (0, bx0)}
     tol = 0.05
-    corners = set()
+    corners: Dict[Tuple[float, float, float], Tuple[float, float, float]] = {}
     cut_planes = set()
     heads = []
     changed = False
@@ -1344,7 +1356,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
             for vs_, mat in pieces:
                 ids = []
                 for v in vs_:
-                    corners.add((round(v.x, 6), round(v.y, 6), round(v.z, 6)))
+                    corners[round(v.x, 6), round(v.y, 6), round(v.z, 6)] = _shared_corner(v)
                     ids.append(len(mb.vertices))
                     mb.vertices.append(v)
                 for j in range(1, len(ids) - 1):
@@ -1352,7 +1364,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
         mb.polygons[start:] = new
     if changed:
         # The outline's new corners on edges its faces share with the walls round them.
-        mb._close_cuts(start, -1, sorted(corners), skip=set())
+        mb._close_cuts(start, -1, [corners[at] for at in sorted(corners)], skip=set())
         mb._drop_slivers(start, sorted(cut_planes))
 
 
