@@ -117,6 +117,13 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   corner, until every triangle shows it as near its true size as the piece allows (`shapes/relax.py`). The
   underside of a spiral stair is laid the same way, in the wall's stone. A passage's roof isn't: its picture
   would jump where it meets a room's.
+- A room of raw rock, earth or ice reads as a cave ([step 505](slices/S-505-rock-rooms/tasks.md)): it takes the
+  hewn shape, floor and roof whatever finish it drew (`wall_styles.geometry_style`). Its tunnels open to the
+  room's roof with one side flared and the room's rock and light 6 to 8 u in (`mesh/passage/mouth.py`); where
+  that has no room, the doorway keeps its cut corners. A platform there is a swell of the floor
+  (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
+  stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
+  large slope (`wall_styles.HEWN_ROOF_LEVELS`).
 - Painters are tileable and pure. Their output is graded toward the theme's classic median and
   into the band between its 10th and 90th percentiles (`conformance.grade`). A colour the owner
   picked is held through that: a recipe that names a `mean` comes out with exactly that mean

@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 16 | 17 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 15 | 35 | 4 | 186 | 257 | 183 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 15 | 35 | 4 | 186 | 257 | 184 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 72 |
-| **All** | **39** | **15** | **54** | **8** | **392** | **508** | **574** |
+| **All** | **39** | **15** | **54** | **8** | **392** | **508** | **575** |
 
 ## Waiting on the user
 
@@ -174,7 +174,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-422](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-422) | Steep rock roofs drawn out | in flight ([step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md)) | [step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md), 2026-12-25 |
 | [P-5-423](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-423) | Small faults at doors and their frames | parked (low value) | [the look for faults, 2026-12-26](docs/acceptance/RESULTS-2026-12-26-faults.md) |
 | [P-5-424](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-424) | Rare faults of drawn bones and clovers | parked (low value) | the full run of 2026-12-27 |
-| [P-5-426](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-426) | About 1 pinned seed in 55 gives an error, not a dungeon | open | [step 505 task 1](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) |
 
 ### P-6 Iterative feedback
 
@@ -237,6 +236,7 @@ pillar's `OPEN.md` lists its own under "Fixed". These are the ones fixed by a si
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-426](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-426): About 1 pinned seed in 55 gave an error, not a dungeon | `95ebe2e5` to `78c91c2c` ([step 505 task 11](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md)) | P-5 |
 | [P-5-425](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-425): The wall beside a stair is laid askew | `be400a3d` ([step 497 task 22](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | P-5 |
 | [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46): A texture timing test failed in the batch full run and passed alone | `73ab571c` (its reading is scaled by a reference job; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)) | P-9 |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15): Outlines keep dead-end floor fingers narrower than the player | `ab4f5cc3` ([step 79](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) task 1: `outline._shave_fingers` cuts each dead-end finger no body enters, last in `draw_outline`; five fingers to none over 578 rough rooms, seeds 1-20, and `test_no_finger_of_floor_no_body_fits_in` holds it; look 79.2 passed; found by the [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review) | P-2 |

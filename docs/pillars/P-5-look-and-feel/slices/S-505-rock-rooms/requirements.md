@@ -1,6 +1,6 @@
 # Requirements — S-505 Bare rock that reads as a cave (roadmap step 505)
 
-> **STATUS: roadmap step 505, opened 2026-12-27.**
+> **STATUS: done 2026-12-29 (roadmap step 505, opened 2026-12-27).**
 > Serves: Priority 0; G-1
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 
