@@ -9,7 +9,7 @@ Expected merges into master: 3.
 
 ## Tasks
 
-- [ ] 1. Collapsed galleries show their collapse
+- [x] 1. Collapsed galleries show their collapse
   - Card: [cards/01-galleries.md](cards/01-galleries.md)
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`, `generators/shapes/mound.py`, `generators/mesh/features.py`
