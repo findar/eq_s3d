@@ -64,6 +64,12 @@ DUG_GROUND: Tuple[str, ...] = ("cave_rock", "earth", "ice")
 Band = Tuple[float, float]
 MIN_HEAD_H = 2.0        # the least headroom, in body heights
 MIN_HEAD = 8.0          # and in u: the player is 6 u tall
+#: A ``HEWN_STYLE`` room's roof (S-505-Req-1): stock hewn ceilings are large flat stretches and
+#: a few falls, and every room's comes down somewhere. By share of a room's points, the roof
+#: stays up over the first and hangs at its full drawn fall past the second, one slope between
+#: (``outline.add_relief``); the falls stand this far apart, in H, wide, so the slopes are large.
+HEWN_ROOF_LEVELS: Band = (0.3, 0.5)
+HEWN_ROOF_SCALE_H = 22.0
 
 
 @dataclass(frozen=True)
@@ -150,6 +156,7 @@ class WallStyle:
                                cell_size=self.cell_size_h * body_height, shape=shape,
                                fill=rng.uniform(*self.fill), rng=rng,
                                wobble=self.wobble_h * body_height)
+        hewn = self.name == HEWN_STYLE
         if room_height > 0:
             # A race's roof holds up only at its doors and Bridges (S-406 task 6).
             race_roof = fall is not None or dome > 0
@@ -161,8 +168,9 @@ class WallStyle:
                        min_head=max(MIN_HEAD_H * body_height, MIN_HEAD),
                        scale=(self.relief_scale_h if relief_scale_h is None else relief_scale_h) * body_height,
                        rng=rng, dome=dome * room_height, lean=lean,
-                       keep=ceiling_keeps(box, doors, slots) if lean is not None or race_roof else (),
-                       race_roof=race_roof)
+                       keep=ceiling_keeps(box, doors, slots) if lean is not None or race_roof or hewn else (),
+                       race_roof=race_roof, roof_levels=HEWN_ROOF_LEVELS if hewn else None,
+                       roof_scale=HEWN_ROOF_SCALE_H * body_height)
         return outline
 
 

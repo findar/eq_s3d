@@ -215,3 +215,14 @@ def test_style_relief_bands_reach_the_build():
     styles = load_styles()
     assert styles["built"].ceiling_spread == (0.0, 0.0)
     assert styles["rough"].ceiling_spread[1] > styles["hewn"].ceiling_spread[0]
+
+
+def test_a_hewn_rooms_roof_comes_down_somewhere():
+    """S-505-Req-1: ``hewn``'s roof levels spread each room's fall over its own noise, so no
+    roof lies level where the plain noise hardly moves across the room."""
+    hewn = load_styles()["hewn"]
+    for seed in range(40):
+        o = hewn.draw((-30.0, -25.0, 30.0, 25.0), [("E", -6.0, 6.0)], [], "blob", 6.0,
+                      random.Random(seed), room_height=18.0)
+        assert max(o.drop) >= 1.0, f"a level roof at seed {seed}"
+        assert 18.0 - max(a + b for a, b in zip(o.lift, o.drop)) >= 12.0 - 1e-2, "headroom holds"

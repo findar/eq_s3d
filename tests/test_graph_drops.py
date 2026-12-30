@@ -152,8 +152,9 @@ BEFORE = {
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 1: a masonry room that wears rock is shaped as hewn (these zones have such rooms).
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 1, ()):
-        "bf5734d1b6313184a27a51d80699a8dda14829169faccfc956cba3227af62af9",
+        "e55c094d14963c8d646369896746e73676b9ca8be18af6f6dc5fef9cdc64c656",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -161,45 +162,50 @@ BEFORE = {
     # S-493 task 8: a roof a hair over its passage's is set level with it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 7: and one keeps a left-out boulder's height, for the headroom over its floor.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('warren', 16, 2, ()):
-        "a9c36b7c80c471e2b11a4868be9b5ab363dec7c3237f858f2a6c5de285b585a3",
+        "ed29440b52bc5659fbadd467e5059baf6c63994cac5b272957748947405b93da",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 1: a masonry room that wears rock is shaped as hewn (these zones have such rooms).
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
-    # S-426 task 6: room_6's aisle keeps its ring pillar out of the walkway, so the room is not lifted.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('tomb', 30, 3, ()):
-        "530e3bec9f66b6e8f308c7aec8d7e7ed397da30fb3c6a59782578b1aef72028f",
+        "97bbfbb56c96ed30f40a273ba5fdba59181bf08522d2929c31b18f1b2515358d",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "8f64f7445b3fb79ea42f9e0651a8f1706d0d8ccb57e247f9e1c73391ee75d366",
+        "b80f2730e67c9e3e21254912a5ab21ae650e8fa665fb42923816e2c7a183134d",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     # S-426 task 5: a drawn stage is found past a wall's jog (room_5's runs wall to wall).
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "73faad8079e674daf0b1a52b0436b9f77921b541e0d64f269692ae2d205a8881",
+        "59e09dc9b63fc42ae83e33140c486aff9e322f201a4f39c8335f118eef89f1f3",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 1: a masonry room that wears rock is shaped as hewn (these zones have such rooms).
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "95e3485ec6f8fd693ab852ff86720eae885ed145dfb4572f1e15affcd751e7fa",
+        "6d661a22ed77effe85d3e40c7cd93c534a1f54049a29c69aa1ccdccfd7353947",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 1: a masonry room that wears rock is shaped as hewn (these zones have such rooms).
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('linear', 30, 7, ()):
-        "d02fe8c2288440d9a148a6db151c3bc8d11d9f5ea050fee29df143b4aca949d2",
+        "9ca618df614718ff88e6b29af096631756c68111b15ed70149843fc77c97de21",
 }
 
 

@@ -200,10 +200,11 @@ def _spec_hash(spec) -> str:
 GOLDENS = {
     # Recorded with S-504/3 (dungeon lamps at half colour).
     # Recorded with step 497 task 20: the spec names what its passages' frames are made of.
+    # S-505 task 10: hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
                    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-                   "42238a2e3721b2ba1e2a7bb60e384386617ea28a283fe59a680490974591d438"),
+                   "38c423e60efec980a1db3ecc69bf61220740a90f37b40ae8147854979f1a60ec"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -212,10 +213,12 @@ GOLDENS = {
     # Recorded with S-504/3 (dungeon lamps at half colour).
     # Recorded with step 497 task 20: the spec names what its passages' frames are made of.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-505 task 10: hewn-shaped rooms' roofs come down, and one room's mound and its POI are
+    # lower under it.
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-               "35b7c9265619b457acbbbb6cdf9c41ba9dada8f18a4a5e58edd485192ff5bcdf"),
+               "e35470cdd14cd81059df3451beba9a5a63a1f3a8d7ae1211d07b6c3ea23f4fdf"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.
