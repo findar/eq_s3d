@@ -10,14 +10,14 @@
   },
   "seed": 3
  },
- "seconds": 3.4,
+ "seconds": 3.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "0047c4ad82a8d4a9",
+ "planned": "7e4db47a84c4e63a",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "12/12",
-  "faces": "4222/4232/13757",
+  "faces": "4225/4237/13778",
   "failed": [],
   "detail": "42b84add6fe1ccc9"
  },
@@ -28,22 +28,22 @@
  "warnings": [],
  "files": {
   "tint_ice.attach.json": {
-   "attachments": "052e4242efc7151d",
+   "attachments": "44bc555e93f91a03",
    "version": "d4735e3a265e16ee"
   },
   "tint_ice.eqg": {
    "ice_rock_floor.dds": "724be23465cdeb38",
    "ice_wall.dds": "cb3171ad61b631a8",
-   "ter_tint_ice.ter": "c0968ccba4a48a30",
+   "ter_tint_ice.ter": "990c6778cbcc7eaa",
    "inside_ice_wall.dds": "26d48e3f1005bf68",
    "doorway_ice_wall.dds": "681dfbca931f3a50",
    "tint_ice.zon": "f7d415a2ce72af27",
    "ice_ceiling.dds": "b19972308ad373e5",
    "inside_ice_ceiling.dds": "7779a83433236354",
-   "ter_tint_ice.lit": "df7029b11e6f81bf",
-   "(the archive)": "72caa2eb26b44764"
+   "ter_tint_ice.lit": "8b5bf72247665990",
+   "(the archive)": "92f6e134c45d0746"
   },
-  "tint_ice.glb": "6ae7e0a9e578df41",
+  "tint_ice.glb": "76ddd91f3dbed5b0",
   "tint_ice.rooms.json": {
    "recipe": "6070e02824be8a7c",
    "rooms": "4f53cda18c2baa0c",
@@ -60,7 +60,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "5919a4fb033d4d80",
    "materials": "2889ebf008088472",
-   "rooms": "bc3af2a03140a021",
+   "rooms": "7a6d9325baf1cf4c",
    "corridors": "9280e5cb57638412",
    "lights": "5143bfb451b40a95",
    "regions": "4f53cda18c2baa0c",
@@ -83,14 +83,14 @@
   "tint_ice.zone.json": {
    "name": "d12a6b4555e22339",
    "bounds": "d5a72e883141ce3b",
-   "metrics": "fb7e9ffe7ede29a7",
+   "metrics": "ffd33902d9014f7c",
    "lights": "3938a56f92baa1fa",
    "regions": "4f53cda18c2baa0c",
    "rooms": "4d4cec5855b83954",
    "gates": "4f53cda18c2baa0c",
    "content": "575cbd07d6fafa6e",
    "zone_type": "fa91629af8d2220d",
-   "textures": "9d669a2fae519ec9",
+   "textures": "a3d4a39808a8bd23",
    "sockets": "d4ed677fb9d526cc",
    "seeds": "9b68206a62dcef36",
    "layout": "9d9a6a018e65bb7e"
