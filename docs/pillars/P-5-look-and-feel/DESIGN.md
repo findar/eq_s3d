@@ -119,8 +119,10 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   would jump where it meets a room's.
 - A room of raw rock, earth or ice reads as a cave ([step 505](slices/S-505-rock-rooms/tasks.md)): it takes the
   hewn shape, floor and roof whatever finish it drew (`wall_styles.geometry_style`). Its tunnels open to the
-  room's roof with one side flared and the room's rock and light 6 to 8 u in (`mesh/passage/mouth.py`); where
-  that has no room, the doorway keeps its cut corners. A platform there is a swell of the floor
+  room's roof with one side flared and the room's rock and light 6 to 8 u in (`mesh/passage/mouth.py`). The
+  mouth's roof stays level 2.5 u in before it slopes down, a gap under a tall roof has one level head, and what
+  stands upright over a mouth wears the wall's picture ([step 506](slices/S-506-third-look/tasks.md)). Where that has
+  no room, the doorway keeps its cut corners. A platform there is a swell of the floor
   (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
   stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
   large slope (`wall_styles.HEWN_ROOF_LEVELS`).
