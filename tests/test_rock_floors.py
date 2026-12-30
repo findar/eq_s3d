@@ -172,7 +172,9 @@ def test_rock_galleries_take_one_to_three_heaps(theme):
             rooms, heaped = rooms + 1, heaped + bool(heaps)
         for room, feat in _heaps(spec):
             where = f"{theme} seed {seed} {room.id}"
-            assert room in _galleries(spec, rock=True), f"{where}: a heap outside a rock gallery"
+            # A gallery's, or one of a large rock room's that is neither built nor sacred (S-507-Req-2).
+            assert _is_rock(room) and room.semantic_type not in room_layouts.HEAPLESS_TYPES, \
+                f"{where}: a heap in a laid, built or sacred room"
             assert not _open_edges(mound.faces(room, feat.plan, feat.height, 1.0, True)), where
     # A small gallery with a doorway in every wall can hold none; nearly all the others do.
     assert rooms and heaped >= 0.8 * rooms, f"{theme}: {heaped} of {rooms} galleries hold a heap"

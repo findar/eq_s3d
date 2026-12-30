@@ -218,7 +218,8 @@ GOLDENS = {
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-               "e35470cdd14cd81059df3451beba9a5a63a1f3a8d7ae1211d07b6c3ea23f4fdf"),
+               # S-507 task 1: large rock rooms take columns and heaps and keep no block but a throne's; only rooms moved.
+               "13590c0141976ff4176ec6387b0eede2d2705c6af3a3558075ab45b9b6aa7d19"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.

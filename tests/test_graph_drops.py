@@ -147,6 +147,7 @@ def test_a_tagged_link_falls_from_the_higher_floor(tagged_pairs, rule_set, seed)
 #: Warren, fortress and delve again by S-496 task 3, the warren's own stone: its materials' names,
 #: colours and words move, a delve room takes a boulder, and the warren zone is laid anew.
 BEFORE = {
+    # S-507 task 1: large rock rooms take columns and heaps and keep no block but a throne's; only rooms moved.
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -154,7 +155,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 1, ()):
-        "e55c094d14963c8d646369896746e73676b9ca8be18af6f6dc5fef9cdc64c656",
+        "a8dbcbf2f038254f704fd86416f608885afbbaa742bfcdd51ac12f85cd465c9b",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -165,7 +166,7 @@ BEFORE = {
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('warren', 16, 2, ()):
-        "2465857e64125f84bd97b87e1619bc1cdf2e94fa0c8d7b77ef79455e0b052be8",
+        "d730e939a5972882d3d6688126279165161f05217d2807c8d3d6315e81b879a8",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -175,7 +176,7 @@ BEFORE = {
     # S-426 task 6: room_6's aisle keeps its ring pillar out of the walkway, so the room is not lifted.
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('tomb', 30, 3, ()):
-        "9af1d07fe85467e3ec5625c84dbd2686cb69887b85a24cb0194b2d4234391540",
+        "22666de15dd0f8259895dfcd31adc7e1cbd1734bb9601b51de3d05a6930b9d8a",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -183,7 +184,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "b80f2730e67c9e3e21254912a5ab21ae650e8fa665fb42923816e2c7a183134d",
+        "14aa4fad3deed0ef50b09f3a6efe12bf89c1c4866498ee00922193c00ba475ea",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -192,7 +193,7 @@ BEFORE = {
     # S-426 task 5: a drawn stage is found past a wall's jog (room_5's runs wall to wall).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "e5572b74d6a3f93fbbbf78f7ea2aa94eef9d6fdf3594a076116217a421f40d78",
+        "ea658c08d7d2c77342b634d79b3a52e12237d36b9f85ddeb8b0a1c0c54f94540",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -202,7 +203,7 @@ BEFORE = {
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "815b94f46c9816b62220c2b1f887d50608c3d805c76c1d71b782c2d20f8589c6",
+        "af0934adf7e343af3296de9c150050e48b618ede87164bc181b34b1426893b62",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -210,7 +211,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('linear', 30, 7, ()):
-        "9ca618df614718ff88e6b29af096631756c68111b15ed70149843fc77c97de21",
+        "1507db1925f8802ea6f9bc1534eb92333bcb903a4dd72a5a0a8dabc94bde03c7",
 }
 
 

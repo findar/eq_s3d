@@ -1,4 +1,6 @@
-"""A room whose walls are raw rock, earth or ice is never shaped as a mason's room (S-505-Req-1).
+"""A room whose walls are raw rock, earth or ice is never shaped as a mason's room (S-505-Req-1),
+holds no cut block but a throne's (S-507-Req-1) and, where large, no wide bare stretch
+(S-507-Req-2).
 
 Plans only: the twelve themes at three seeds each, planned and dressed, nothing built. Each
 zone is dressed twice, as it is now and with every room keeping the style it drew (the rule
@@ -7,11 +9,18 @@ left out), so a room the rule should not touch can be held to what it was.
 A level roof is not tested: a hewn room's roof can come out level (every point of a facet room
 stands on a wall or a Throat), with or without this rule."""
 
+from typing import Tuple
+
+import numpy as np
 import pytest
+from scipy.ndimage import distance_transform_edt
 
 from ai.expand import plan_to_spec
 from ai.schema import VALID_DUNGEON_THEMES, ZonePlan
-from generators import wall_styles
+from generators import room_layouts, wall_styles
+from generators.geometry import _bridge_slots, room_doors
+from generators.room_features import DAIS, HEAPED, PILLAR, PLINTH
+from generators.semantics import body_height, lava_slots, room_race
 from generators.textures.recipes import NATURAL, resolve
 
 SEEDS = (1, 2, 3)
@@ -62,6 +71,40 @@ def test_no_rock_room_is_a_box_and_laid_rooms_are_as_they_were(monkeypatch, them
             assert now.layout["rooms"][room.id]["style"] == expected, where
             if not _is_natural(room.floor_material):
                 assert not room.outline.lift, f"{where}: a laid floor that rises"
+
+
+def _widest_empty_circle(spec, room) -> Tuple[float, float]:
+    """The floor of ``room`` (u2) and the widest circle (u across) of it with nothing standing
+    in it, the way through counted as bare: a swell or a platform is floor."""
+    grid = room_layouts.RoomGrid(room, room_doors(room, spec), _bridge_slots(room, spec) + lava_slots(room, spec),
+                                 body_height(room_race(spec, room)), room_layouts.lava_rims(room, spec))
+    bare = grid.floor.copy()
+    for feature in room.features:
+        if feature.kind != DAIS or feature.steps_side == HEAPED:
+            bare &= ~room_layouts._cells_in(grid, feature.plan)
+    widest = 2.0 * distance_transform_edt(np.pad(bare, 1)).max() * room_layouts.CELL
+    return float(grid.floor.sum()) * room_layouts.CELL ** 2, float(widest)
+
+
+@pytest.mark.parametrize("theme", sorted(VALID_DUNGEON_THEMES))
+def test_a_rock_room_holds_no_block_and_no_wide_bare_stretch(theme):
+    """A large room's bare stretch stays only where no column fits, and its record says so."""
+    for seed in SEEDS:
+        spec = _spec(theme, seed)
+        for room in (r for r in spec.rooms if _is_natural(r.wall_material)):
+            where = f"{theme} seed {seed} {room.id} {room.semantic_type}"
+            if room.semantic_type != "throne":
+                assert not [f for f in room.features if f.kind == PLINTH], where
+            floor, widest = _widest_empty_circle(spec, room)
+            if floor > 6000 and room_layouts.NO_ROOM_TO_HOLD not in spec.layout["rooms"][room.id]["dropped"]:
+                assert widest <= 60.0, f"{where}: {widest:.0f} u bare on {floor:.0f} u2"
+
+
+def test_the_columns_of_a_large_room_differ_in_width():
+    widths = [round(float(np.ptp(np.asarray(f.plan)[:, 0])))
+              for seed in SEEDS for room in _spec("mine_delve", seed).rooms
+              if _is_natural(room.wall_material) for f in room.features if f.kind == PILLAR]
+    assert len(set(widths)) > 3, widths
 
 
 def test_leaving_the_rule_out_leaves_a_masons_room_in_rock(monkeypatch):

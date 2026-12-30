@@ -124,16 +124,22 @@ def test_no_pillar_in_raw_rock_is_a_square_box(planned, theme):
 
 @pytest.mark.parametrize("theme", ["", "fortress", "cave", "war_city"])
 def test_structure_0_stays_bare(theme):
-    """A room drawn at Structure 0 has nothing built in it. The control at 0 only leans the draw."""
-    records = [r for seed in (1, 2) for r in _planned(theme, seed, structure=0).layout["rooms"].values()]
+    """A room of laid walls drawn at Structure 0 has nothing built in it. The control at 0 only leans
+    the draw. A large room of raw rock still keeps its columns: they are its rock, not a thing built
+    in it (S-507-Req-2)."""
+    records = [spec.layout["rooms"][room.id]
+               for spec in (_planned(theme, seed, structure=0) for seed in (1, 2))
+               for room in spec.rooms if not _natural_wall(room)]
     plain = [r for r in records if r["scales"]["structure"] == 0]
-    assert plain and not any("bare_pillars" in r for r in plain)
+    assert not any("bare_pillars" in r for r in plain)
+    assert plain or theme in ("", "cave")      # every room of these two can be raw rock
 
 
 @pytest.mark.parametrize("theme, seed", [("fortress", 1), ("temple", 2), ("lava_forge", 1)])
 def test_nothing_else_moves(monkeypatch, theme, seed):
     """The rule draws from a stream of its own and lists its pillars last: without it a plan has the same
     rooms, passages, lamps and first Features. Only the pillars and the roofs raised over them differ."""
+    monkeypatch.setattr(room_layouts, "_hold_up", lambda *args: None)    # another rule: rock rooms
     with_rule = _planned(theme, seed)
     monkeypatch.setattr(room_layouts, "_break_up", lambda *args: [])
     without = _planned(theme, seed)
