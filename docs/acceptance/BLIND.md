@@ -21,12 +21,19 @@ name gives the same zones and the same pictures.
    (`--themes`), and the pictures are then dealt to fewer judges. A seed the build refuses is
    replaced by the run's next one for that theme, and it is named.
 
+   **A small look**, at one or two themes, leaves no judge without a theme to plant faults in. So
+   `build` also makes two dungeons of themes that are not judged, picked by the run's name, and
+   each of the two judges gets a test set from one of them beside each judged theme and one real
+   dungeon. With two themes that is four sets a judge, and two answer files to score.
+
    ```powershell
    python scripts/heavy.py run -- python scripts/blind_look.py build --name <run>
    ```
 
 2. **Draw** the pictures and deal them to judges. With twelve themes there are 36 sets of ten for
-   nine judges. Without `EQ_PATH` no real dungeon is drawn and no theme can pass.
+   nine judges. Without `EQ_PATH` no real dungeon is drawn and no theme can pass. `draw` stops when the look
+   has no planted fault, because it would not count; `--without-faults` draws it anyway, for a
+   trial.
 
    ```powershell
    python scripts/heavy.py run -- python scripts/blind_look.py draw --name <run>

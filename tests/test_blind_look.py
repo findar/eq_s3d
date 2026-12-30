@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import astuple
 
 import pytest
 
@@ -67,7 +70,34 @@ def test_a_look_at_fewer_zones_deals_the_same_way_to_fewer_judges(zones):
         for judge in judges:
             mine = [one.zone for one in dealt if one.judge == judge]
             assert len(set(mine)) == len(mine)
-        assert any(one.what == "test" for one in dealt) == (zones >= 3)
+        assert any(one.what == "test" for one in dealt)
+
+
+@pytest.mark.parametrize("themes", [("cave",), ("cave", "mine_delve")])
+def test_a_small_look_gives_each_judge_a_test_of_a_theme_that_is_not_judged(themes):
+    dealt = blind_look.deal(themes, _REALS, "a_run")
+    assert Counter(one.judge for one in dealt) == {1: len(themes) + 2, 2: len(themes) + 2}
+    for judge in (1, 2):
+        mine = [one for one in dealt if one.judge == judge]
+        assert Counter(one.what for one in mine) == {"ours": len(themes), "real": 1, "test": 1}
+    tested = [one.zone for one in dealt if one.what == "test"]
+    assert len(set(tested)) == 2 and not set(tested) & set(themes)
+    assert sorted(tested) == sorted(blind_look.planted_themes(themes, "a_run"))
+
+
+def test_the_runs_name_picks_the_themes_of_a_small_looks_tests():
+    picks = {tuple(blind_look.planted_themes(["cave"], f"run{number}")) for number in range(20)}
+    assert len(picks) > 1
+    assert blind_look.planted_themes(["cave", "tomb", "temple"], "a_run") == []
+
+
+def test_a_look_at_three_themes_or_more_deals_what_it_always_has():
+    """The digest was taken from the code before small looks had tests (step 508)."""
+    lines = [astuple(one) for zones in (3, 5, 8, 12)
+             for run in ("a_run", "another_run", "look5")
+             for one in blind_look.deal(_THEMES[:zones], _REALS, run)]
+    assert hashlib.sha256(json.dumps(lines).encode()).hexdigest() == (
+        "0aa1f2ff878b124b65259bc91cfede6d79514b1afcf706bec387911a0466c411")
 
 
 def test_a_look_with_no_game_client_has_no_real_dungeon():
@@ -152,6 +182,80 @@ def test_no_theme_passes_with_no_real_dungeon():
     result = blind_look.tally(ours, answers)
     assert result["bar"] is None
     assert not result["themes"]["tomb"]["passed"]
+
+
+def test_a_small_look_counts_and_its_test_sets_are_not_scored():
+    pictures, answers = {}, {}
+    for one in blind_look.deal(["cave", "mine_delve"], _REALS, "a_run"):
+        planted = {"kind": "missing face", "box": _BOX} if one.what == "test" else None
+        name = f"{one.name}_01.png"
+        pictures[name] = {"judge": one.judge, "set": one.name, "what": one.what,
+                          "zone": one.zone, "planted": planted}
+        answers[name] = {"file": name, "score": 3, "faults": [_fault(200, 300)]}
+    result = blind_look.tally(pictures, answers)
+    assert result["counts"] and len(result["planted"]) == 2
+    assert sorted(result["themes"]) == ["cave", "mine_delve"]
+
+
+def _fake_run(tmp_path, monkeypatch, places, planted=True):
+    """A run "a_run" whose zones are empty files, one for each (theme, place) of ``places``,
+    and a drawing that writes no picture: each set gives one line of the key, a test set's with
+    a planted fault when ``planted``."""
+    for theme, place in places:
+        path = tmp_path / "a_run" / place / theme / f"blind_{theme}" / "v1" / f"{theme}.eqg"
+        path.parent.mkdir(parents=True)
+        path.touch()
+
+    def draw_place(run, sets, eqgs, folder, judges):
+        assert all(one.zone in eqgs for one in sets if one.what != "real")
+        return {f"{one.name}_01.png": {"zone": one.zone, "what": one.what,
+                                       "planted": planted and one.what == "test" or None}
+                for one in sets}, sets[0].zone
+
+    monkeypatch.setattr(blind_look, "OUTPUT", tmp_path)
+    monkeypatch.setattr(blind_look, "env_value", lambda name: None)
+    monkeypatch.setattr(blind_look, "ProcessPoolExecutor", ThreadPoolExecutor)
+    monkeypatch.setattr(blind_look, "draw_place", draw_place)
+    return tmp_path / "a_run"
+
+
+def _small_places(spares=2):
+    themes = ["cave", "mine_delve"]
+    return ([(theme, "zones") for theme in themes]
+            + [(theme, "planted")
+               for theme in blind_look.planted_themes(themes, "a_run")[:spares]])
+
+
+def _key(run):
+    return json.loads((run / "key.json").read_text(encoding="utf-8"))["pictures"].values()
+
+
+def test_draw_marks_a_small_looks_tests_in_the_key(tmp_path, monkeypatch):
+    run = _fake_run(tmp_path, monkeypatch, _small_places())
+    assert blind_look.main(["draw", "--name", "a_run"]) == 0
+    assert Counter(line["what"] for line in _key(run)) == {"ours": 4, "test": 2}
+
+
+@pytest.mark.parametrize("spares, planted", [(0, True), (2, False)])
+def test_draw_stops_at_a_look_with_no_planted_fault(tmp_path, monkeypatch, capsys,
+                                                    spares, planted):
+    run = _fake_run(tmp_path, monkeypatch, _small_places(spares), planted)
+    assert blind_look.main(["draw", "--name", "a_run"]) == 1
+    assert "STOPPED: no planted fault" in capsys.readouterr().out
+    assert not (run / "key.json").exists()
+    assert not list(run.glob("judges/*/*"))
+
+    assert blind_look.main(["draw", "--name", "a_run", "--without-faults"]) == 0
+    assert not any(line["planted"] for line in _key(run))
+
+
+def test_build_makes_the_planted_zones_apart_from_the_judged(monkeypatch):
+    built = []
+    monkeypatch.setattr(blind_look, "build_zone",
+                        lambda run, theme, pack, place="zones":
+                        built.append((theme, place)) or (theme, 1, []))
+    assert blind_look.main(["build", "--name", "a_run", "--themes", "cave", "mine_delve"]) == 0
+    assert sorted(built) == sorted(_small_places())
 
 
 def test_the_report_says_the_bar_the_table_the_faults_and_what_to_check():
