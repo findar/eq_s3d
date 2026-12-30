@@ -1751,11 +1751,26 @@ def dais_steps(height: float) -> int:
 STAGE_PROBE = 0.25
 
 
+#: The side a sunken aisle's other raised side has its steps on (``_is_aisle_side``).
+_FACING = {"N": "S", "S": "N", "E": "W", "W": "E"}
+
+
+def _is_aisle_side(feat, room: RoomSpec) -> bool:
+    """Is the dais ``feat`` a piece of a sunken aisle's side (S-427)? The room then holds another
+    dais whose steps face its own across the walkway; no other room holds two that do."""
+    return any(other.kind == "dais" and other.steps_side == _FACING[feat.steps_side]
+               for other in room.features)
+
+
 def spans_walls(feat, room: RoomSpec) -> bool:
-    """Does the dais ``feat`` run wall to wall across its room, a stage (S-426-Req-2)? Read
-    just past both ends of its steps side's run, at its middle: no floor there on either."""
+    """Do the dais ``feat``'s steps run its whole front? So for a stage (S-426-Req-2), which
+    runs wall to wall across its room: read just past both ends of its steps side's run, at its
+    middle, there is no floor on either. So too for every piece of a sunken aisle's side, up to
+    its neighbour, its wall or a side door's way."""
     if feat.kind != "dais" or feat.steps_side not in ("N", "S", "E", "W"):
         return False
+    if _is_aisle_side(feat, room):
+        return True
     xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     e = STAGE_PROBE

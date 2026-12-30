@@ -103,7 +103,7 @@ Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
 **427.1 is ready to look at again:** one raised side used to stop short of the wall and stand in two heights, and
 [task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisle-sides-reach.md)
 fixed it. 427.2 passed. 427.3's walkway passed in the browser on
-2026-12-23; only its throne is left.
+2026-12-23; only its throne is left, and it has moved: look again.
 
 #### What changed
 
@@ -129,8 +129,7 @@ by [task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisl
 Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
 one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway. The north side now goes all the way round the jog in the wall, at one height.
-It is lower than the south side, because the roof comes down over its corner. Its short end past
-the jog has its own narrow flight of steps.
+It is lower than the south side, because the roof comes down over its corner.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
 
@@ -140,13 +139,13 @@ the jog has its own narrow flight of steps.
 
 #### 427.3 An ogre throne room's aisle leads to the throne (seed 12)
 
-**Answered 2026-12-29: no.** The throne stands well off the walkway's middle and a pillar is in the way. Look again after
-[step 426 task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md).
+**Answered 2026-12-29: no.** The throne stood well off the walkway's middle and a pillar was in the way. Both are
+fixed by [step 426 task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md): look again.
 
 Go to **room_11**, the ogres' throne room. Its walkway runs east to west, from its one door in
-the east wall, with raised floor on the north and south sides (the south side a narrow ledge,
-about half again as high as the north) and the throne standing on the walkway's floor at its west end.
-The throne is our own model now, so the site shows it. The link asks for Decor normal: with no Decor
+the east wall. This room is raw rock, so its raised sides are two low swells of rock, one north
+and one south, not built steps. The throne stands on the walkway's middle line at its west end,
+and no pillar stands in the way. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no Decor
 (the page's default) no throne is placed.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=12&generate=1&focus=room_11)
@@ -198,6 +197,10 @@ The throne is our own model now, so the site shows it. The link asks for Decor n
   (x -214 to -62, y 581 to 689) is 9.07 u high with its steps on the south; the south side
   (x -188 to -89, y 455 to 473, 18.6 u deep) is 13.49 u high with its steps on the north. The
   boss point is on the walkway at its west end, and one pillar stands on the walkway.
+- 427.3 and 426.2 re-read at S-426 task 6, built as the Server builds the link. Ogre 12
+  room_11: 149.8 x 234 u, one door (east), two mounds (no steps), 13.3 u (south) and 9.0 u
+  (north) high, the throne (15 u) at x -205.5, y 530.3 on the walkway's middle line, no pillar.
+  Sarnak 3 room_11: the throne (15 u) on its 9 u plinth on the stage.
 - 427.3 re-read at S-496 task 3, which gave the warren its own surfaces and so laid its zones
   anew (the link builds and passes the walk check in one attempt). Ogre 12 room_11: still the
   throne room with an aisle, 150 x 234 u, one door (corr_9, east), the north side 9.0 u high and
@@ -250,13 +253,15 @@ each test.
 
 #### 426.2 A sarnak throne room's stage: the throne (seed 3)
 
-**Answered 2026-12-29: no.** From the door the throne is too small to draw the eye, and it stands beside its plinth. Look
-again after [task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md).
+**Answered 2026-12-29: no.** From the door the throne was too small to draw the eye, and it stood beside its plinth.
+[Task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md) put it on the plinth and made it
+taller, the size the classic game's rulers' thrones have. It still looks small against so tall a wall, so
+**don't look yet:** first a way to make it stand out is picked from five mocked ones.
 
 The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
 seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
 fortress), and seed 1's throne room has no stage any more. The stage runs along the room's east end, with its steps down on its west front, and the throne stands on
-it. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no
+its plinth in the middle of it. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no
 Decor (the page's default) no throne is placed.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)

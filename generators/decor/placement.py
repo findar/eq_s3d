@@ -78,7 +78,9 @@ matches), and per Group member.
 SLTHRONE101 faces -Y); a spot says the way the Prop should face and its yaw is that less the
 model's front (``Size.front``). An along-wall floor Prop faces its wall's into-room normal, so
 its back is to the wall. A seat ``behind`` a POI (a boss's throne) faces the way in, and so
-does a ``BACKED_KINDS`` model in a POI's Dressing. A wall Prop turns its measured side to the wall instead: stock differs by model
+does a ``BACKED_KINDS`` model in a POI's Dressing. In a throne room the throne is what the room
+is about (S-426 task 6): it is sized to its sitter and stands on the room's plinth, or behind the
+boss on its dais's top or at its aisle's head (``_Placer._enthrone``). A wall Prop turns its measured side to the wall instead: stock differs by model
 (TORCHPOINT has the wall at its -X, WALLTORCH200 at +X, GKTORCH701 at +Y), and a model stock
 never hangs keeps -X.
 
@@ -242,6 +244,13 @@ LIT_MOUNTS = ("floor", "wall", "ceiling")
 #: POI than this (°) while any such spot, of it or a smaller seat, is free (S-365-Req-2: with the
 #: boss at the back wall, the throne stood between the boss and the door).
 BEHIND_SPREAD = 100.0
+#: A throne room's throne is what the room is about (S-426 task 6). It stands this much (u) taller
+#: than its sitter (the race's body height H): a sarnak's or an ogre's 15 u, a goblin's 12 and a
+#: giant's 28, as the classic zones' rulers' thrones stand 11 to 16 u and their giants' 22 to 31.
+THRONE_OVER_SITTER = 6.0
+#: How far (u) behind its room's POI a throne is looked for, and in steps of what.
+THRONE_REACH = 60.0
+THRONE_STEP = 1.0
 #: A recipe's floor light line in a room whose boss's flanking lights stand drops, for this
 #: reason (S-365-Req-3: the flanks are the room's floor lights).
 FLANKED = "flanked"
@@ -3113,6 +3122,8 @@ class _Placer:
                     continue
                 behind = line.at == "behind" and line.mount != "wall"
                 for t in range(self.chooser.most(model, n)):
+                    if behind and self._seats_the_ruler(poi, model) and self._enthrone(k, poi, model, line):
+                        continue
                     got, why = self._dress_lower(k, poi, model, line, t, behind)
                     smaller = self.chooser.smaller(line.kinds, line.mount, model)                         if got is None and why == "no spot" else []
                     for other in smaller:
@@ -3127,6 +3138,68 @@ class _Placer:
                             break
                     if got is None:
                         self.out.drops.append(Drop("dressing", _where(line), _what(line), why, k))
+
+    # -- a throne ------------------------------------------------------------------
+
+    def _seats_the_ruler(self, poi: dict, model: Model) -> bool:
+        """Is ``model`` the throne of this throne room's boss, the room's focus?"""
+        return self.ctx.room_type == "throne" and poi.get("purpose") == "boss" and model.tags.kind == "throne"
+
+    def _enthrone(self, k: int, poi: dict, model: Model, line: Line) -> Optional[Prop]:
+        """The throne where the room leads, at its sitter's size, facing the way in: on the
+        room's plinth where it has one, else straight behind the POI, as far back as it fits.
+        With the POI on a dais or a stage it stays on that top; in a sunken aisle the POI
+        stands on the middle line, so this is the walkway's head. None where nothing holds it."""
+        sz = size_of(model)
+        sz = rescaled(sz, sz.scale * (self.room.ctx.body_height + THRONE_OVER_SITTER) / (sz.h + sz.below))
+        px, py = float(poi["x"]), float(poi["y"])
+        door = self._door_xy((px, py))
+
+        def facing(x: float, y: float) -> float:
+            return math.atan2(door[1] - y, door[0] - x) - sz.front
+
+        plinth = self._plinth(poi)
+        if plinth is not None:
+            x, y, top = plinth
+            return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
+                              "dressing", line, line.at, poi=k)
+        ax, ay = self._way_in(poi)
+        nearest = sz.d / 2 + PLAYER_HALF_WIDTH
+        steps = int((THRONE_REACH - nearest) / THRONE_STEP)
+        line_behind = [(px - ax * t, py - ay * t) for t in (nearest + i * THRONE_STEP for i in range(steps, -1, -1))]
+        spots = [(x, y, facing(x, y)) for x, y in line_behind]
+        allow = None
+        fi = poi.get("feature")
+        if isinstance(fi, int) and 0 <= fi < len(self.ctx.features) and self.ctx.features[fi].get("kind") == "dais":
+            allow = self.room.feature_masks[fi]
+            spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
+        return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
+
+    def _wholly_on(self, top: np.ndarray, spot: Tuple[float, float, float], sz: Size) -> bool:
+        """Does a Prop of size ``sz`` at ``spot`` stand with its whole plan on the cells ``top``?"""
+        cells = self.room.rect_cells(*spot, sz.w, sz.d)
+        return cells is not None and bool(top[cells].all())
+
+    def _way_in(self, poi: dict) -> Tuple[float, float]:
+        """The way from ``poi`` to the way in, along the room's nearest axis: a throne stands
+        square to its room."""
+        px, py = float(poi["x"]), float(poi["y"])
+        dx, dy = self._door_xy((px, py))
+        if abs(dx - px) >= abs(dy - py):
+            return (math.copysign(1.0, dx - px), 0.0)
+        return (0.0, math.copysign(1.0, dy - py))
+
+    def _plinth(self, poi: dict) -> Optional[Tuple[float, float, float]]:
+        """The middle and top of the room's plinth nearest ``poi``, or None."""
+        px, py = float(poi["x"]), float(poi["y"])
+        found = []
+        for feature in self.ctx.features:
+            if feature.get("kind") != "plinth":
+                continue
+            xs, ys = [p[0] for p in feature["plan"]], [p[1] for p in feature["plan"]]
+            x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+            found.append((math.hypot(x - px, y - py), x, y, self.room.ctx.box[2] + float(feature["height"])))
+        return min(found)[1:] if found else None
 
     def _dress_lower(self, k: int, poi: dict, model: Model, line: Line, t: int, behind: bool,
                      within: Optional[Model] = None) -> Tuple[Optional[Prop], str]:

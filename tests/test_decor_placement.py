@@ -483,6 +483,41 @@ def test_a_throne_stands_behind_or_beside_its_boss_not_in_front(rules):
     assert n >= 12
 
 
+def _throne_in(room_features, poi_feature=None, poi=(30.0, 30.0, 0.0), race_height=6.0):
+    """The throne of a box throne room holding ``room_features``, and its context."""
+    from dataclasses import replace
+    throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
+    cat = Catalogue(models={throne.key: throne}, kinds=dict(KINDS), sets=(NEUTRAL,))
+    c = box_room(room_type="throne", kind="deep", h=40.0, features=room_features,
+                 pois=[{"purpose": "boss", "name": "", "x": poi[0], "y": poi[1], "z": poi[2],
+                        "feature": poi_feature}])
+    c.body_height = race_height
+    d = place(c, load_decor(), cat, "normal")
+    (got,) = [p for p in d.props if p.kind == "throne"]
+    return got, c
+
+
+def test_a_throne_stands_on_its_rooms_plinth_at_its_sitters_size():
+    """S-426 task 6: the throne is what the room is about. It stands on the plinth, facing the
+    door (south), as much taller than the stock 9 u as its sitter's height asks."""
+    from generators.decor.placement import THRONE_OVER_SITTER
+    plinth = {"kind": "plinth", "plan": [[22.0, 32.0], [38.0, 32.0], [38.0, 48.0], [22.0, 48.0]],
+              "height": 8.0, "steps_side": ""}
+    got, _c = _throne_in([plinth], poi=(30.0, 24.0, 0.0), race_height=9.0)
+    assert (got.x, got.y) == (30.0, 40.0) and got.z == pytest.approx(8.0, abs=0.1)
+    assert got.h + got.below == pytest.approx(9.0 + THRONE_OVER_SITTER)
+    assert math.sin(got.yaw - math.pi / 2) == pytest.approx(-1.0), "its front (-y) toward the door"
+
+
+def test_a_throne_on_a_dais_with_no_plinth_stays_on_its_top():
+    """It stands behind the boss, on the middle line, at the back of the top rather than on the
+    floor past it."""
+    dais = {"kind": "dais", "plan": [[18.0, 18.0], [42.0, 18.0], [42.0, 40.0], [18.0, 40.0]],
+            "height": 2.0, "steps_side": "S"}
+    got, _c = _throne_in([dais], poi_feature=0, poi=(30.0, 25.0, 2.0))
+    assert got.x == pytest.approx(30.0) and 30.0 < got.y < 40.0
+
+
 def test_a_bosss_flanking_lights_are_its_rooms_floor_lights(rules, fixture):
     """S-365-Req-3 (the user's look at 349.3: "we have too many braziers in room4"): fortress seed
     2's throne room stood its boss's two flanking braziers and a row of two more from its type's
@@ -523,7 +558,7 @@ def test_wall_props_hang_on_a_wall_clear_of_doors_at_stock_height(decorated, han
 def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
     """Task 13 finding 3 (a box below the world): a floor Prop's bottom (``z - below``) stands
     just over the lowest floor under its plan, never under it; a stacked Prop's on the top of
-    what it stands on."""
+    what it stands on, and a throne's on its plinth's."""
     from generators.decor.placement import LIFT
     n = stacked = 0
     for c, d, _ in decorated + hand:
@@ -535,6 +570,10 @@ def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
                 # 2 u mushroom whose origin's cell middle lies 0.009 u past it, 0.88 u lower).
                 low = min(c.floor[i, j] for i, j in _footprint(c, p, origin=False))
                 assert p.z - p.below == pytest.approx(low + LIFT, abs=1e-6), (c.id, p)
+            elif p.mount == "raised" and p.kind == "throne":
+                # A throne on its room's plinth (S-426 task 6): on that plinth's top.
+                tops = [c.box[2] + f["height"] for f in c.features if f["kind"] == "plinth"]
+                assert any(p.z - p.below == pytest.approx(top + LIFT, abs=1e-6) for top in tops), (c.id, p)
             elif p.mount == "raised":
                 stacked += 1
                 under = [q for q in d.props if q.group == p.group and q.mount == "floor"]

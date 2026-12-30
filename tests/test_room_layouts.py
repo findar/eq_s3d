@@ -269,6 +269,24 @@ def test_doors_on_every_wall_of_an_end_take_no_aisle():
     assert sum(f.kind == DAIS for f in placed.features) <= 1
 
 
+def test_a_sunken_aisles_poi_stands_on_its_middle_line_with_no_pillar_in_it():
+    """S-426 task 6: the walkway leads to its POI, on its middle line short of the far end; no
+    pillar stands in it, and no block without a POI of its own (a throne's plinth)."""
+    from generators.room_layouts import HEAD_BACK_H, Ask
+    room = RoomSpec("r", 0.0, 0.0, width=200.0, depth=100.0, height=40.0)
+    asks = [Ask(DAIS, "far_end", aisle=1.0, poi="boss"), Ask("plinth", "on_dais", height_h=1.0),
+            Ask(PILLAR, "rows", spacing_h=8.0)]
+    placed = place(room, [("W", -9.0, 9.0)], [], asks, 6.0, SQUARE, random.Random(1), break_up=True)
+    south, north = sorted((f for f in placed.features if f.kind == DAIS), key=lambda f: f.steps_side)
+    foot, head = max(p[1] for p in south.plan), min(p[1] for p in north.plan)
+    boss = next(p for p in placed.pois if p.purpose == "boss")
+    assert boss.y == pytest.approx((foot + head) / 2, abs=1.0)
+    assert boss.x == pytest.approx(100.0 - HEAD_BACK_H * 6.0, abs=8.0), "short of the far (east) end"
+    assert not [f for f in placed.features if f.kind == "plinth"]
+    for pillar in (f for f in placed.features if f.kind == PILLAR):
+        assert all(not (-15.0 < y < 15.0) for _x, y in pillar.plan), pillar.plan
+
+
 def _sides_at_fault(grid, doors, sides):
     """What is wrong with each raised side of an aisle: (which side, the fault). Its floor past
     its own front line, but for the side doors' ways, is to be covered to within a step's tread

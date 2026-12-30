@@ -9,16 +9,16 @@
   },
   "seed": 3
  },
- "seconds": 9.4,
+ "seconds": 6.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "c9950085ba281fc2",
+ "planned": "552c28c08ff5721e",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "10/10",
-  "faces": "2848/2868/33231",
+  "faces": "2840/2860/33179",
   "failed": [],
-  "detail": "e6ce22eab7d66b6b"
+  "detail": "7c5fcb7bc0b9d5d7"
  },
  "format": {
   "passed": true,
@@ -27,22 +27,22 @@
  "warnings": [],
  "files": {
   "dungeon_giant.attach.json": {
-   "attachments": "972ede85ab0e330f",
+   "attachments": "ae75b41e301ca8aa",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_giant.eqg": {
    "giant_fortress_wall.dds": "ce9410eed2f29684",
    "giant_fortress_frieze_wall.dds": "9a1f56222bf6c937",
    "dungeon_giant.zon": "d4948b03404aab56",
-   "ter_dungeon_giant.ter": "0277a27ea87aae08",
-   "ter_dungeon_giant.lit": "4604aca35e138fda",
+   "ter_dungeon_giant.ter": "f9f8b5cfdc1dedd4",
+   "ter_dungeon_giant.lit": "db61275843aef62f",
    "giant_fortress_floor.dds": "14a0bbce09666d42",
    "giant_fortress_doorframe_wall.dds": "52012054db69e9a1",
    "giant_fortress_ceiling.dds": "8ecf48be7869cb74",
    "giant_fortress_panel_wall.dds": "260487db3dcb415e",
-   "(the archive)": "2ad48f04344cd129"
+   "(the archive)": "e3de381bd85a78e4"
   },
-  "dungeon_giant.glb": "bb4fb19e622c89d0",
+  "dungeon_giant.glb": "89d1637d171dcc78",
   "dungeon_giant.rooms.json": {
    "recipe": "8f48d159d74f11dc",
    "rooms": "4f53cda18c2baa0c",
@@ -59,12 +59,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "d5e05b48a55b15c3",
    "materials": "42deae19a47cfdbd",
-   "rooms": "cf9727ea4df0b03d",
+   "rooms": "b80765b7183d1ec9",
    "corridors": "8d336905cb8aa1df",
    "lights": "fd0119b5d232de64",
    "regions": "4f53cda18c2baa0c",
    "gates": "4f53cda18c2baa0c",
-   "layout": "a55d9d4d8eadec0d",
+   "layout": "0ed29d590296c48f",
    "decor": "30a0924a3360be68",
    "decor_seed": "4621c1d55fa4e86c",
    "rooms_seed": "454f63ac30c83229",
@@ -82,17 +82,17 @@
   "dungeon_giant.zone.json": {
    "name": "db7ef24e9555feb0",
    "bounds": "0006b0f8586d5451",
-   "metrics": "8d64ba9efa6b3737",
+   "metrics": "b440b820b1c36330",
    "lights": "67a23b4112c3ea12",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d51e6027aca18d7b",
    "gates": "4f53cda18c2baa0c",
    "content": "2f26fe8447d27a9a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "bbe0d0254a5f0404",
+   "textures": "8abf03632ff12205",
    "sockets": "b784bf5148df7ad3",
    "seeds": "9b68206a62dcef36",
-   "layout": "424d017a96dce9da"
+   "layout": "daa25caf1f8dec03"
   }
  }
 }

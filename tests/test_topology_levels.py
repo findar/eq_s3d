@@ -250,9 +250,10 @@ GOLDENS = {
 # colour and words move, and nothing else.
     # Recorded with S-504/3 (dungeon lamps at half colour).
     # Recorded with step 497 task 20: the spec names what its passages' frames are made of.
+    # S-426 task 6: room_2's aisle keeps its ring pillar out of the walkway, so the room is not lifted.
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "bf4c4ffcfd6a0a2a3841117c280940db71da78d15d7a2be96c0f8ababc5fcf06"),
+               "a85d6c9a4ee9135b5ad40a9b1994c535f3366706c7e7bb01f4c398c6532dbf67"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole

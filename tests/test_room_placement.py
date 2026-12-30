@@ -12,7 +12,7 @@ from hypothesis import example, given, settings, strategies as st
 from tests.pbt_helpers import scaled
 
 from generators.outline import draw_outline
-from generators.room_features import CUT, DAIS, PILLAR, PLINTH, ROUGH, SQUARE, SUNKEN
+from generators.room_features import CUT, DAIS, PILLAR, PLINTH, ROUGH, SQUARE, SUNKEN, Feature
 from generators.room_layouts import ARRANGEMENTS, CELL, DAIS_LOW_H, MIN_HEAD_H, WALL_MARGIN_H, Ask, RoomGrid, place
 from generators.zone_spec import RoomSpec
 
@@ -222,6 +222,22 @@ def test_a_stage_runs_wall_to_wall_with_its_steps_across_its_front():
         assert s[:, 0].min() == pytest.approx(-60.0) and s[:, 0].max() == pytest.approx(60.0)
     plain = place(room, [("S", -9.0, 9.0)], [], [Ask(DAIS, "far_end")], H, SQUARE, random.Random(1)).features[0]
     assert not spans_walls(plain, room)
+
+
+def test_each_piece_of_an_aisles_side_has_steps_across_its_whole_front():
+    """A side of a sunken aisle may stand in pieces (a wall's jog, a side door's way): each
+    piece's steps run its whole front, so they meet its neighbour's, though floor lies past
+    its end; a lone dais keeps its middle flight."""
+    from generators.geometry import spans_walls
+    room = _room(200.0, 120.0)
+    pieces = [Feature(DAIS, [(x0, 20.0), (x1, 20.0), (x1, 60.0), (x0, 60.0)], height=6.0, steps_side="S")
+              for x0, x1 in ((-100.0, 0.0), (0.0, 100.0))]
+    other = Feature(DAIS, [(-100.0, -60.0), (100.0, -60.0), (100.0, -20.0), (-100.0, -20.0)],
+                    height=6.0, steps_side="N")
+    room.features = [*pieces, other]
+    assert all(spans_walls(f, room) for f in room.features)
+    room.features = [pieces[0]]
+    assert not spans_walls(pieces[0], room)
 
 
 @pytest.mark.parametrize("complex, seed", [("grid", s) for s in range(1, 9)] + [("facet", s) for s in range(1, 9)])
