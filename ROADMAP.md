@@ -545,7 +545,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | in flight |
 | 503 | [picked liquids](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md) | P-5 | done 2026-12-25 |
 | 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | in flight |
-| 505 | [rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) | P-5 | in flight |
+| 505 | [rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) | P-5 | done 2026-12-29 |
 | 506 | [third look](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
@@ -998,3 +998,4 @@ slice that closes from now on adds one row here.
 | [S-419 painted lava](docs/pillars/P-5-look-and-feel/slices/S-419-painted-lava/archive.md) | Lava painted in the pack's liquid style, playing a loop in the `.eqg` and the preview | `ebbca1bc` (3 commits) |
 | [S-421 painted liquids](docs/pillars/P-5-look-and-feel/slices/S-421-painted-liquids/archive.md) | Every open liquid painted as a loop with a pool and a falling form, drawn by a zone's type and theme | `1e3a36e1` (2 commits) |
 | [S-437 one look list](docs/pillars/P-9-engineering/slices/S-437-one-look-list/archive.md) | One running list of looks in place of a file per step; decisions written as problem and approach | `e4c97913` (3 commits) |
+| [S-505 rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/archive.md) | Rooms of raw rock read as caves: hewn shapes, tunnel mouths open to the roof, mounds for platforms, no boulders, roofs that come down; every pinned seed builds; the ice keep passes the third blind look | `da86ae49` (6 merges) |
