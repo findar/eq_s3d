@@ -87,20 +87,33 @@ def _stair_wall(mb, side, plane, a, b, lo, hi_a, hi_b, wall_mat):
 
 def step_front(spec, floor: str, wall: str, frame: str, race: str):
     """What the fronts of steps on ``floor`` between walls of ``wall`` wear (step 497):
-    whole cut stones on a laid floor, the floor's own picture on natural ground, so a flight
-    is told from the wall behind it. None, the wall's picture, where the zone names no stone
-    for it."""
+    whole cut stones on a laid floor, the ground itself on natural ground (:func:`_bare_ground`),
+    so a flight is told from the wall behind it. None, the wall's picture, where the zone names
+    no material for it."""
     from ..semantics import texture_scale
     from ..shapes.courses import StepFront
     from ..stonework import dressed_of, stone_size
     from ..textures.sheet import load_sheet
     name = dressed_of(floor, wall, frame)
     if not name:
-        return StepFront(spec.materials[floor])
+        ground = _bare_ground(floor)
+        return StepFront(spec.materials[ground]) if ground in spec.materials else None
     if name not in spec.materials:
         return None
     long_stone = load_sheet()["blocks"]["edge_stone"] * texture_scale(race)
     return StepFront(spec.materials[name], *stone_size(name), long_stone)
+
+
+def _bare_ground(floor: str) -> str:
+    """The material that shows ``floor``'s natural ground with nothing lying on it, which is what
+    an upright face over it wears: ``floor`` itself, or its set's roof where the floor's picture
+    shows things (``lying`` in the texture sheet: a warren's straw)."""
+    from packs.sheets import VARIANTS
+    from ..textures.sheet import load_sheet
+    plain = "_".join(word for word in floor.split("_") if word not in VARIANTS)
+    if any(plain == named or plain.endswith("_" + named) for named in load_sheet()["lying"]["floors"]):
+        return floor.removesuffix("floor") + "ceiling"
+    return floor
 
 
 def passage_front(passage):
