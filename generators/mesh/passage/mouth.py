@@ -208,6 +208,9 @@ OPEN_UP_TO = 2.2
 #: A mouth's head stands at most this much over its passage's roof (u). Higher, it leaves a
 #: tall niche over a small door.
 MOST_OVER = 8.0
+#: A head brought down leaves no less wall than this over it, up to the roof (u): a thinner
+#: strip is a stray line across the ceiling.
+LEAST_STRIP = 1.2
 #: A gap's level head, as a share of the way from its least height to its most.
 GAP_HEAD = (0.5, 0.9)
 #: A gap stands at least this much over the passage's head (u) ...
@@ -835,10 +838,23 @@ def _new_head(plan: Plan, floor: _Line, roof: _Line, highest: float) -> list:
     head is the room's roof, or level where it stops short of it, and nowhere over
     ``highest``."""
     if plan.gap is None:
-        over = _no_higher(roof.between(plan.a_top, plan.b_top), highest)
+        line = roof.between(plan.a_top, plan.b_top)
+        over = _no_higher(line, _clear_of_the_roof(line, highest, plan.height))
     else:
         over = [(plan.a_top, min(plan.gap, highest)), (plan.b_top, min(plan.gap, highest))]
     return [(plan.a, floor.at(plan.a)), *over, (plan.b, floor.at(plan.b))]
+
+
+def _clear_of_the_roof(line: list, highest: float, least: float) -> float:
+    """``highest``, brought down until no corner of the roof's ``line`` stands just over it,
+    by less than ``LEAST_STRIP``. It stays as it is where that would take it under ``least``,
+    the doorway's own head."""
+    lower = highest
+    # From the roof's highest corner down, so lowering for one corner is asked of those below.
+    for _s, z in sorted(line, key=lambda point: point[1], reverse=True):
+        if 0.0 < z - lower < LEAST_STRIP:
+            lower = z - LEAST_STRIP
+    return lower if lower >= least else highest
 
 
 def _no_higher(line: list, highest: float) -> list:
