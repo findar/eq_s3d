@@ -85,6 +85,28 @@ def _up_to_the_crease(p, q, hp, hq, la, rb, ha, hb):
     return hp, (roof - (1 - along) * hp) / along
 
 
+def _keep_clear(sections, moves, along_x, line, middle, reach, wall_in, hw,
+                fall=None, roof_in=None) -> None:
+    """Hold each wall of the strip to ``wall_in`` in from its edge, and the roof to ``roof_in``
+    down where ``fall`` is given, on the sections within ``reach`` of ``line``: a frame or
+    breach across a passage along ``along_x`` whose middle is ``middle``. ``moves`` are how far
+    the left and right walls come in at each section. A section near a turn is slanted, so each
+    wall is asked on its own edge of the strip."""
+    axis = 0 if along_x else 1
+    for i in range(len(sections) - 1):
+        pair = sections[i:i + 2]
+        if min(abs((left[1 - axis] + right[1 - axis]) / 2 - middle) for left, right, _z in pair) > hw:
+            continue
+        for side, wall in enumerate(moves):
+            low, high = sorted(section[side][axis] for section in pair)
+            if low > line + reach or high < line - reach:
+                continue
+            for k in (i, i + 1):
+                wall[k] = min(wall[k], wall_in)
+                if fall is not None:
+                    fall[k] = min(fall[k], roof_in)
+
+
 def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, ceiling_mat,
                      flat_ends=False, zs=None, passage=None) -> bool:
     """A rough leg built along a winding centreline (``routing.winding_legs``), winding-tunnels
@@ -239,20 +261,15 @@ def _add_winding_leg(mb, line, fz, tz, hw, height, rough, floor_mat, wall_mat, c
     if rough > 0:       # a built wall keeps its corner
         # 2 H of a 3 H passage stay clear, as the wobble's share leaves them.
         _cut_corners(sections, corners[1:-1], (s_left, s_right), 2 * hw * 2 / 3)
-    # Beside a frame the walls and the roof keep clear of it, whatever a bend moved. A section
-    # near a turn is slanted, so each wall is asked on its own edge of the strip.
+    # Beside a frame the walls and the roof keep clear of it, whatever a bend moved.
     for f in passage.frames:
-        axis = 0 if f.along_x else 1
-        for i in range(count - 1):
-            pair = sections[i:i + 2]
-            if min(abs((lft[1 - axis] + rgt[1 - axis]) / 2 - f.middle) for lft, rgt, _z in pair) > hw:
-                continue
-            for side, moves in enumerate((s_left, s_right)):
-                lo, hi = sorted(s[side][axis] for s in pair)
-                if lo > f.line + f.reach or hi < f.line - f.reach:
-                    continue
-                for k in (i, i + 1):
-                    moves[k], fall[k] = min(moves[k], f.wall_in), min(fall[k], f.roof_in)
+        _keep_clear(sections, (s_left, s_right), f.along_x, f.line, f.middle, f.reach, f.wall_in, hw,
+                    fall, f.roof_in)
+    # Across a frame or breach the walls come in no further than its jambs, as a rough leg's do,
+    # or the two narrow it past the width the jambs leave (cave graph 14, seed 17: 11.8 u for 12 u).
+    if passage.opening is not None:
+        along_x, at_line, middle, reach, jamb = passage.opening
+        _keep_clear(sections, (s_left, s_right), along_x, at_line, middle, reach, jamb, hw)
     # A mouth (S-392-Req-1): the square section on the wall plane splays out along it and
     # up, and a square section ``depth`` in brings the passage back to its width.
     splayed = set()     # the sections that are a door's mouth, its head raised

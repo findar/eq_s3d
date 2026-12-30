@@ -488,8 +488,9 @@ class _Wall:
         return out
 
     def behind(self, low: float, high: float, bottom: float, top: float) -> bool:
-        """Whether another room or passage has a place behind the wall from ``low`` to ``high``,
-        out to the mouth's depth, between ``bottom`` and ``top`` over the room's floor."""
+        """Whether another room or passage, a Bridge's shaft or a stair's well has a place
+        behind the wall from ``low`` to ``high``, out to the mouth's depth, between ``bottom``
+        and ``top`` over the room's floor."""
         from ...geometry import corridor_route
         floor = self.room.floor_z
         across = (low + 0.3, high - 0.3)
@@ -514,6 +515,42 @@ class _Wall:
                 if (min(px, qx) - half < xs[1] and max(px, qx) + half > xs[0]
                         and min(py, qy) - half < ys[1] and max(py, qy) + half > ys[0]):
                     return True
+        return (self._shaft_behind(xs, ys, z0, z1, rooms)
+                or self._well_behind(xs, ys, z0, z1, rooms))
+
+    def _shaft_behind(self, xs, ys, z0: float, z1: float, rooms) -> bool:
+        """Whether a Bridge's shaft stands in the box ``xs`` by ``ys``, ``z0`` to ``z1``. It is
+        wider than its passage and runs down to the room it crosses, so the passage's own
+        route doesn't say where it is: a jamb run into it looks out of the dungeon (sunken
+        ruin graph 15, seed 13, ``room_2``)."""
+        from ...geometry import bridge_layout
+        for other in self.spec.corridors:
+            shaft = bridge_layout(other, rooms) if other.bridge else None
+            if shaft is None:
+                continue
+            along = (shaft.s0, shaft.s1)
+            half = shaft.hw + shaft.margin
+            across = (shaft.cross - half, shaft.cross + half)
+            sx, sy = (along, across) if shaft.along_x else (across, along)
+            if (sx[0] < xs[1] and sx[1] > xs[0] and sy[0] < ys[1] and sy[1] > ys[0]
+                    and shaft.ceiling < z1 and max(shaft.z0, shaft.z1) + other.height > z0):
+                return True
+        return False
+
+    def _well_behind(self, xs, ys, z0: float, z1: float, rooms) -> bool:
+        """Whether a stair's well stands in the box ``xs`` by ``ys``, ``z0`` to ``z1``. It is
+        wider than its passage, and this passage's own may start right behind the door (tomb
+        graph 12, seed 40, ``room_9``)."""
+        from ...geometry import stair_layout
+        for other in self.spec.corridors:
+            layout = stair_layout(other, rooms)
+            if layout is None or layout.stairwell is None:
+                continue
+            x0, y0, x1, y1 = layout.stairwell
+            low, high = sorted((other.from_z, other.to_z))
+            if (x0 < xs[1] and x1 > xs[0] and y0 < ys[1] and y1 > ys[0]
+                    and low - 1 < z1 and high + other.height > z0):
+                return True
         return False
 
     def reach(self, others, way: int) -> float:
