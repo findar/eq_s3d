@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -2666,9 +2667,12 @@ class LayoutGenerator:
             self._fit_floors(rooms, edges, entrance, envelope)
         else:
             # A flooded room keeps its sink under its doors (step 318), now the floors stand.
+            floors = [r.floor_z for r in rooms]
             self._keep_flood_sinks(rooms, edges)
 
         self._shapes = {}
+        if envelope is None and floors != [r.floor_z for r in rooms]:
+            self._part_stair_doors(rooms, edges)
         # An intrusion zone's links may drop (district races Req 7, 8): chosen as the
         # corridors are built, with a flush return where an intruder is entered only so.
         self._drop_part = part if part is not None and links > 1 else None
@@ -9618,6 +9622,20 @@ class LayoutGenerator:
             else:
                 self._shapes.pop((i, j), None)
         return False
+
+    def _part_stair_doors(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> None:
+        """Keep two doors apart where floors moved after the last conflicts pass (a flooded
+        room's sink). A stair planned again on the new floors may take another route, whose
+        door stands in a door already on that wall: the merged opening is an open seam to
+        the walk gate (sunken ruin graph 13, seed 6, ``room_1``). Such a stair moves to a
+        route clear of every room and corridor (:meth:`_reroute_stair`)."""
+        if self._stack is None:
+            return
+        for pair in itertools.combinations(range(len(edges)), 2):
+            ea, eb = (edges[k] for k in pair)
+            doors = [self._shape(rooms, *e).cor for e in (ea, eb)]
+            if any(self._doors_clash(*doors, rooms[m]) for m in set(ea) & set(eb)):
+                self._reroute_stair(rooms, edges, pair)
 
     def _crossed_room_3d(self, rooms: List[RoomSpec], i: int, j: int
                          ) -> Optional[int]:
