@@ -16,8 +16,9 @@ The passage's sides run up to the room's roof. Its own roof goes level a few uni
 (``SOFFIT``), so each jamb keeps a width to its head, and then slopes down to the passage's
 height ``depth`` behind the wall; where that slope is upright it wears the wall's picture. One
 jamb runs out further along the wall than the other, and the room's own rock and light go a few
-units in before the passage's dark rock starts. A tall room gets a level head under its roof in
-place of the open roof (S-506-Req-2).
+units in before the passage's dark rock starts. No mouth stands more than ``MOST_OVER`` over its
+passage: a tall room gets a level head there, under its roof, in place of the open roof
+(S-506-Req-2, S-507-Req-3).
 
 Its parts, in the order a build uses them:
 
@@ -204,6 +205,9 @@ LEAST_FLARE = 3.0
 LONG_LEAN = (0.0, 0.3)
 #: A room up to this many passage heights is opened to its roof; a taller one gets a gap.
 OPEN_UP_TO = 2.2
+#: A mouth's head stands at most this much over its passage's roof (u). Higher, it leaves a
+#: tall niche over a small door.
+MOST_OVER = 8.0
 #: A gap's level head, as a share of the way from its least height to its most.
 GAP_HEAD = (0.5, 0.9)
 #: A gap stands at least this much over the passage's head (u) ...
@@ -587,7 +591,11 @@ def _flare(wall: _Wall, others, rng: random.Random) -> Tuple[float, float]:
 def _head(wall: _Wall, a: float, b: float, rng: random.Random):
     """The head of a mouth whose feet are ``a`` and ``b``, as ``Plan``'s fields: open to the
     roof where the room is low enough and nothing lies over the passage, else level under it.
-    None where there is no room over the passage's head for either."""
+    None where there is no room over the passage's head for either.
+
+    A roof that rises over the mouth's highest head (``MOST_OVER``) gets the level head. Where
+    it also dips too low somewhere for one, the mouth opens to the roof as far as the dip lets
+    it and is level beyond (:func:`_no_higher`)."""
     from ...outline import PLACES
     # A foot the grid moved by less than a hair is the doorway's own edge.
     low_out, high_out = (v if v > 0.01 else 0.0 for v in (wall.c0 - a, b - wall.c1))
@@ -601,10 +609,13 @@ def _head(wall: _Wall, a: float, b: float, rng: random.Random):
     # room over the passage's head to be more than a square hole.
     flared = max(wall.c0 - a, b - wall.c1) > 0.01
     least_roof = height - 0.05 if flared else height + LEAST_OVER_HEAD
-    if (min(roof) >= least_roof and max(roof) <= OPEN_UP_TO * height
-            and (max(roof) <= height + 0.05 or not wall.behind(a, b, height, max(roof)))):
+    highest = height + MOST_OVER
+    most = min(highest, min(roof) - UNDER_ROOF)
+    tall = max(roof) > highest and most >= height + LEAST_OVER_HEAD
+    reaches = min(max(roof), highest)
+    if (not tall and min(roof) >= least_roof and max(roof) <= OPEN_UP_TO * height
+            and (reaches <= height + 0.05 or not wall.behind(a, b, height, reaches))):
         return dict(a_top=a_top, b_top=b_top, gap=None)
-    most = min(2.0 * height, min(roof) - UNDER_ROOF)
     while most >= height + LEAST_OVER_HEAD and wall.behind(a, b, height, most):
         most -= 1.0
     if most < height + LEAST_OVER_HEAD:
@@ -710,7 +721,7 @@ def lay_rock_mouth(mb, cor: "CorridorSpec", spec: "ZoneSpec", site: Site, splaye
     if site.back is None:
         head = _doorway_head(site, floor, splayed)
     else:
-        head = _new_head(plan, floor, roof)
+        head = _new_head(plan, floor, roof, _highest_head(site))
     _lay_wall(mb, spec, site, frame, head, floor, roof)
     if site.back is not None:
         _lay_loft(mb, cor, spec, site, frame, head, floor)
@@ -811,14 +822,36 @@ def _doorway_head(site: Site, floor: _Line, splayed: bool) -> list:
     return [(low, floor.at(low)), (low, top), (high, top), (high, floor.at(high))]
 
 
-def _new_head(plan: Plan, floor: _Line, roof: _Line) -> list:
+def _highest_head(site: Site) -> float:
+    """The highest a mouth's head may stand over the room's floor: ``MOST_OVER`` over the roof
+    of the passage where it stopped, which lies lower where the passage falls away, and never
+    under the doorway's own head."""
+    lowest = min(point[2] for point in site.back) - site.floor
+    return max(site.plan.height, lowest + site.plan.height + MOST_OVER)
+
+
+def _new_head(plan: Plan, floor: _Line, roof: _Line, highest: float) -> list:
     """The new mouth's outline from foot to foot: up one jamb, over, and down the other. The
-    head is the room's roof, or level where it stops short of it."""
+    head is the room's roof, or level where it stops short of it, and nowhere over
+    ``highest``."""
     if plan.gap is None:
-        over = roof.between(plan.a_top, plan.b_top)
+        over = _no_higher(roof.between(plan.a_top, plan.b_top), highest)
     else:
-        over = [(plan.a_top, plan.gap), (plan.b_top, plan.gap)]
+        over = [(plan.a_top, min(plan.gap, highest)), (plan.b_top, min(plan.gap, highest))]
     return [(plan.a, floor.at(plan.a)), *over, (plan.b, floor.at(plan.b))]
+
+
+def _no_higher(line: list, highest: float) -> list:
+    """The ``(s, z)`` points of ``line`` brought down to ``highest`` where they stand over it,
+    with a point where the line crosses that height, so it turns level there."""
+    out = [(line[0][0], min(line[0][1], highest))]
+    for (s0, z0), (s1, z1) in zip(line, line[1:]):
+        if (z0 - highest) * (z1 - highest) < 0:
+            s = s0 + (s1 - s0) * (highest - z0) / (z1 - z0)
+            if min(s - s0, s1 - s) > 0.05:      # nearer an end it would leave a sliver of wall
+                out.append((s, highest))
+        out.append((s1, min(z1, highest)))
+    return out
 
 
 def _lay_wall(mb, spec, site: Site, frame: _Frame, head: list, floor: _Line, roof: _Line) -> None:

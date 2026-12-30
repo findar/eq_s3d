@@ -20,14 +20,14 @@
   },
   "seed": 5
  },
- "seconds": 15.6,
+ "seconds": 14.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "866ca7683ec97c7c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "16/16",
-  "faces": "7266/7334/24896",
+  "faces": "7266/7336/24899",
   "failed": [],
   "detail": "4d9cfc99d5ed60f2"
  },
@@ -60,7 +60,7 @@
    "decor_0150.lit": "dfcaa02359ce05fa",
    "decor_0056.lit": "0708d23a10483340",
    "decor_0105.lit": "d4345c49a0960cdd",
-   "ter_districts_intrusion.ter": "a432f81de44f807f",
+   "ter_districts_intrusion.ter": "51a1b580aa9947a4",
    "decor_0078.lit": "44db682959f0373f",
    "inside_corrupted_sanctum_abandoned_rock_ceiling.dds": "fdbec6891b11fe84",
    "decor_0087.lit": "f41dd6451ad7bd8b",
@@ -283,7 +283,7 @@
    "decor_0162.lit": "1b8e2e4cef626577",
    "prop_fixture_web.mod": "b5f935acf671aa12",
    "decor_0118.lit": "d941a2814511df78",
-   "ter_districts_intrusion.lit": "79dfe7885a7db01f",
+   "ter_districts_intrusion.lit": "b15ce63cb27c9a03",
    "corrupted_sanctum_abandoned_frieze_wall.dds": "ae430bfde8cc7256",
    "decor_0030.lit": "9f16c6a0f66feb24",
    "decor_0163.lit": "ef21b40037fc5e45",
@@ -300,12 +300,12 @@
    "decor_0027.lit": "4ca817b92818a498",
    "decor_0072.lit": "d25bd38f74b25023",
    "decor_0121.lit": "815fa3bf854988e6",
-   "(the archive)": "d3248c414daa0a9b"
+   "(the archive)": "7395283f6a12864b"
   },
-  "districts_intrusion.glb": "576cf97fc4d3c8cc",
+  "districts_intrusion.glb": "e69461297cda532e",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "b7865fa2b4cae3af",
+   "rooms": "3deca5bfa7016015",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
@@ -350,7 +350,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "03274579c78a0ed2",
+   "textures": "00fe3a9aefc35e50",
    "decor": "2eb0ce67c83eec50",
    "corridors": "35e62fc05a11b75a",
    "districts": "4d695aaeedf83ce2",
