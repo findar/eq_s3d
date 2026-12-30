@@ -52,7 +52,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: the files of task 4
   - Owns: `generators/mesh/passage/`, `generators/mesh/rooms.py`, `generators/geometry.py` (the mouths), `tests/test_rock_mouths.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 10. Hewn ceilings vary as the real ones do
+- [x] 10. Hewn ceilings vary as the real ones do
   - Card: [cards/10-hewn-ceilings.md](cards/10-hewn-ceilings.md)
   - Type: agent · Size: S · Depends: 7, 9
   - Held: allowed by the lead: `generators/mesh/rooms.py`, where a roof is laid
