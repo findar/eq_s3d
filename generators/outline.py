@@ -3692,6 +3692,9 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
             drop = _spread_fall(pts, scale, drop_seed, RACE_FLAT) * ceiling_fall
     elif roof_levels is not None and lean is None:
         drop = _spread_fall(pts, roof_scale or scale, drop_seed, *roof_levels) * ceiling_fall
+        # A door's mouth flares past its Throat and its collar, to the next wall vertex.
+        pinned = in_throat | within([(x0 - DOOR_STEP, y0 - DOOR_STEP, x1 + DOOR_STEP, y1 + DOOR_STEP)
+                                     for x0, y0, x1, y1 in keep])
     if lean is not None:
         drop = shaped_fall(outline, pts, lean) * ceiling_fall
         pinned = within(list(keep))

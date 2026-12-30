@@ -204,7 +204,7 @@ GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
                    # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-                   "85118e06c897e38e651a6c7af84413a11bafaa9357d8c41dae2906c5f97fd0b7"),
+                   "38c423e60efec980a1db3ecc69bf61220740a90f37b40ae8147854979f1a60ec"),
     # warren recaptured by S-457 task 2: corr_12 (room_6-room_9), a link its rules tagged
     # ``drop``, drops 15.1 u; with the engine's drop tags taken off, d60253ec again.
     # Back at d60253ec by S-457 task 7 (a drop never climbs to its lip): corr_12's two floors
@@ -218,7 +218,7 @@ GOLDENS = {
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
-               "930e34c77f48de34ec4d05222085478ecb4e254af885a98b8b72cb60c136cd11"),
+               "e35470cdd14cd81059df3451beba9a5a63a1f3a8d7ae1211d07b6c3ea23f4fdf"),
 # Two recaptured by S-436 task 1: a room with a pillar stands a Size_Class step taller, in its
 # race's band. warren: room_4 36.0 -> 50.91 u tall. ogre: barracks room_1 78.66 -> 90.0 u (10 H).
 # Each takes ``pillar_lift`` in its layout record; nothing else moves, its walls' relief included.

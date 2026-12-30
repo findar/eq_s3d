@@ -19,9 +19,9 @@
   },
   "seed": 2070
  },
- "seconds": 14.7,
+ "seconds": 14.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "2fd0735dff697799",
+ "planned": "63803c0acbc4daba",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -37,7 +37,7 @@
  "warnings": [],
  "files": {
   "districts_factional.attach.json": {
-   "attachments": "54973b61a8460dc7",
+   "attachments": "a7a329d871b912f7",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.eqg": {
@@ -107,7 +107,7 @@
    "decor_0004.lit": "4633c9e34dcf7fc0",
    "inside_temple_rock_wall.dds": "b1d1418f9ea516b6",
    "decor_0080.lit": "903617ae8fc7edff",
-   "ter_districts_factional.ter": "eab95a2b35a45c46",
+   "ter_districts_factional.ter": "9602850091285e36",
    "decor_0005.lit": "efdafb86d0be7de1",
    "decor_0103.lit": "4e92162125e2393a",
    "decor_0050.lit": "51f89a35ec0bc73a",
@@ -171,7 +171,7 @@
    "prop_fixture_spike_on_a_wall.mod": "58046575f0165c56",
    "decor_0062.lit": "aff783a259ff0399",
    "decor_0037.lit": "1fcc5e31e03851b3",
-   "ter_districts_factional.lit": "a180522ea05393c5",
+   "ter_districts_factional.lit": "bbfc427f20f67247",
    "temple_wall.dds": "8af4de02f98d2a74",
    "decor_0018.lit": "3356e569b5b13b02",
    "decor_0109.lit": "00a5f9c7cd677c3d",
@@ -224,12 +224,12 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "b01d11d5382b6bf7",
    "decor_0072.lit": "393b94f817710b17",
-   "(the archive)": "ae4a30f1c9f0185e"
+   "(the archive)": "8e3e34ec5f6a2bfa"
   },
-  "districts_factional.glb": "0d0a5489a931aa03",
+  "districts_factional.glb": "f72180cc029a503f",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
-   "rooms": "532868010b90bc8c",
+   "rooms": "aadbf3ff4872abce",
    "version": "d4735e3a265e16ee"
   },
   "districts_factional.spec.json": {
@@ -243,7 +243,7 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "69dc44fc6ba3b878",
    "materials": "e1014316cd3e35d9",
-   "rooms": "133ff9fa9203c905",
+   "rooms": "ea4764a1263a2f85",
    "corridors": "cd49f97a408e1332",
    "lights": "ce45165360a292e5",
    "regions": "cdccf3ef55b7c733",

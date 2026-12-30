@@ -224,11 +224,21 @@ def _width_at(faces, z):
     return total
 
 
+def _top_at(run, point):
+    """The top of a fall's wall beside ``point``: between the two places of ``run`` it stands by."""
+    spans = []
+    for (a, _, top_a), (b, _, top_b) in zip(run, run[1:]):
+        a, b = np.array(a), np.array(b)
+        t = float(np.clip((point[:2] - a) @ (b - a) / max((b - a) @ (b - a), 1e-12), 0.0, 1.0))
+        spans.append((float(np.linalg.norm(point[:2] - a - t * (b - a))), top_a + t * (top_b - top_a)))
+    return min(spans)[1]
+
+
 def test_no_lava_on_a_wall_reaches_the_walls_top():
+    """The wall's top where the lava is: a roof comes down along a wall (S-505-Req-1)."""
     for rid, lava, run, _, _ in _falls():
         assert len(lava), rid
-        top = min(hi for _, _, hi in run)
-        assert lava[:, :, 2].max() < top - 0.2, rid
+        assert max(v[2] - _top_at(run, v) for tri in lava for v in tri) < -0.2, rid
 
 
 def test_a_fall_widens_as_it_runs_down():

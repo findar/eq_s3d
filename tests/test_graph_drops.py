@@ -154,7 +154,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 1, ()):
-        "b3ccdc697fb5b88d96bc1eaba41b1307ec6d88e1e34c267403645caac52752a4",
+        "e55c094d14963c8d646369896746e73676b9ca8be18af6f6dc5fef9cdc64c656",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -164,7 +164,7 @@ BEFORE = {
     # S-505 task 7: and one keeps a left-out boulder's height, for the headroom over its floor.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('warren', 16, 2, ()):
-        "5994ace22a2f3d03c202e5e9b81c5f59d5790b2479b7afe2f98eed0d867b938b",
+        "ed29440b52bc5659fbadd467e5059baf6c63994cac5b272957748947405b93da",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -172,7 +172,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('tomb', 30, 3, ()):
-        "76fdbdedb04fd0002b0a64c45bdbc0de313d6d4edc3d75485a92b80bbf83042a",
+        "97bbfbb56c96ed30f40a273ba5fdba59181bf08522d2929c31b18f1b2515358d",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -180,14 +180,14 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('classic_eq', 16, 4, (('locks', 2),)):
-        "f2c592b2fb0152654b5bedcf8d4c28f186e89a7ff6fd218f34c89bbfaa38ab5a",
+        "b80f2730e67c9e3e21254912a5ab21ae650e8fa665fb42923816e2c7a183134d",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "62ae7f88900b566ac85e077b358b86b92d4208275cab6be7107a33ae30b5bf89",
+        "52c669c0e62df9ba4ce732f6185506d11dfacce5e8d45c701867d86a9b93c395",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -196,7 +196,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "252415a3c9858b2f3369073e7788017bb34bb4d4262e16c8de3ef299bb83aaf3",
+        "6d661a22ed77effe85d3e40c7cd93c534a1f54049a29c69aa1ccdccfd7353947",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -204,7 +204,7 @@ BEFORE = {
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     ('linear', 30, 7, ()):
-        "c9ae6f08ff55374830dec7a7306bb965ee3ca6df36f1b15b9f300ab33c971d68",
+        "9ca618df614718ff88e6b29af096631756c68111b15ed70149843fc77c97de21",
 }
 
 

@@ -14,6 +14,8 @@
 6. Task 7: a mound is a platform Feature with no `steps_side`: its `plan` is the flat top, and its slope and foot follow from the top, the height and the walls (`shapes/mound.py`). A pillar may rise out of its slope; a block, a cut, a pool or a doorway there, or floor shut off behind it, and the room has no platform.
 7. Task 9: a passage whose two doors stand on one line of wall takes no mouth (`passage.mouths` is keyed by that
    line). A mouth's room wall reads the width of each wall piece's picture from `ctx.plane_runs`' sixth value.
+8. Task 10: a hewn roof's fall is set by `wall_styles.HEWN_ROOF_LEVELS` and `HEWN_ROOF_SCALE_H` (the shares of a
+   room's points that stay up and that hang full). A 15 u room can fall only 0.2 of its height (2 H of headroom).
 
 ## Follow-ups
 
