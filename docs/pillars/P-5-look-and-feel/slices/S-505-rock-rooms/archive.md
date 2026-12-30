@@ -2,6 +2,15 @@
 
 ## What landed
 
+| Tasks | What landed | Merges |
+|---|---|---|
+| 1 | A room that wears rock, earth or ice is shaped as hewn, never as a mason's box | on master by `d7a9573e` |
+| 2, 3, 4, 9 | Tunnel mouths in the picked shape (80 of 107 in three dungeons), and the nine faults they brought | `efbb94b2`, `2857bb56` |
+| 5, 6, 7 | Mounds for platforms (48 over twelve themes, 15 left out), no boulders in raw rock | `0fecb3a2` |
+| 10 | Hewn roofs come down over part of every room: `ceil_spread` 0.191 to 0.244 | `584189ec` |
+| 11 | The gate refuses 0 of 280 first draws (5 before) | the merge of `da86ae49` |
+| 8 | [The third blind look](../../../../acceptance/RESULTS-2026-12-29-blind.md): the ice keep passes, seven of twelve do | — |
+
 ## Decisions
 
 1. Opening (2026-12-27): the plan had been to bring leaning walls back. Measured against ten real dungeons, that is not what sets ours apart, so mouths, floor cuts, box rooms and boulders come first.

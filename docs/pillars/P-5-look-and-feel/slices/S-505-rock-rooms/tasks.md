@@ -64,7 +64,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/mesh/`, `generators/geometry.py`, where a cause sits
   - Owns: the file each cause sits in (name it in the commit), its test; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 8. The third blind look, and the close
+- [x] 8. The third blind look, and the close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: M · Depends: 1, 4, 7, 9, 10
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/
