@@ -727,6 +727,24 @@ def rug() -> Shape:
     return Shape().box("sacking", 8, 5.4, .06).box("red_cloth", 7.4, 4.8, .1).box("gold", 4.6, 2.4, .12).box("blue_cloth", 4.2, 2.0, .14)
 
 
+def _runner(paint: str, edge: str, stripe: str) -> Shape:
+    """One length of a runner, laid end to end along its Y: a strip with its two long sides edged."""
+    s = Shape().box(paint, 4, 4, .08)
+    for x in (-1.7, 1.7):
+        s.box(edge, .6, 4, .12, x).box(stripe, .2, 4, .14, x)
+    return s
+
+
+@model("rug", "runner")
+def runner() -> Shape:
+    return _runner("red_cloth", "gold", "blue_cloth")
+
+
+@model("rug", "hide_runner")
+def hide_runner() -> Shape:
+    return _runner("hide", "leather", "bone")
+
+
 @model("anvil")
 def anvil() -> Shape:
     s = Shape().turned("bark", [(1.2, 0), (1.1, 1.5)], 8).box("iron", 1.6, 1.0, .4, z=1.5).box("iron", .9, .6, .5, z=1.9)
@@ -1344,6 +1362,11 @@ def goblin_fur_stack() -> Shape:
     for k, q in enumerate((.2, 1.0, -.4)):
         s.put(Shape().turned("hide", [(1.9 - .3 * k, 0), (1.8 - .3 * k, .3)], 7), z=.3 * k, yaw=q)
     return s.put(_skull(), .3, -.2, .9)
+
+
+@model("rug", "goblin_hide_runner", set="goblin")
+def goblin_hide_runner() -> Shape:
+    return _runner("hide", "bone", "leather")
 
 
 @goblin("banner")

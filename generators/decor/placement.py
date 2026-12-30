@@ -251,6 +251,43 @@ THRONE_OVER_SITTER = 6.0
 #: How far (u) behind its room's POI a throne is looked for, and in steps of what.
 THRONE_REACH = 60.0
 THRONE_STEP = 1.0
+#: What leads the eye to a throne (S-426 task 7), its court: two fires on stands, one each side of
+#: it, two banners on the wall behind it, and a runner from the door's end to its foot. A fire is
+#: the first of these kinds a pack has, this share of the throne's top over the floor tall.
+COURT_FIRE_KINDS = ("brazier", "candelabra", "torch")
+COURT_FIRE_SHARE = 0.6
+#: A fire stands this far (u) to the side of the throne or further, in steps of ``COURT_STEP`` up
+#: to ``COURT_FIRE_REACH``, level with the throne or as near that as ``COURT_FIRE_ALONG`` allows
+#: (u toward the door). The two stand on floor no further apart in height than ``COURT_LEVEL``.
+COURT_FIRE_GAP = 2.0
+COURT_STEP = 2.0
+COURT_FIRE_REACH = 40.0
+COURT_FIRE_ALONG = (0.0, 3.0, -3.0, 6.0, -6.0, 10.0, -10.0, 14.0, 18.0)
+COURT_LEVEL = 0.5
+#: A banner is this share of its wall's height tall (never under its pack's size, never over
+#: ``COURT_BANNER_MOST`` u) and its foot this share up the wall; where a side of it won't fit
+#: there, the smaller sizes of ``COURT_BANNER_SIZES`` are tried. It hangs ``COURT_BANNER_OUT`` u
+#: or more further to the side than its fire, looked for outward and then inward.
+COURT_BANNER_SHARE = 0.4
+COURT_BANNER_FOOT = 0.4
+COURT_BANNER_MOST = 36.0
+COURT_BANNER_SIZES = (1.0, 0.75, 0.55, 0.4)
+COURT_BANNER_OUT = 4.0
+COURT_BANNER_SPREAD = (0.0, 2.0, 4.0, 6.0, 9.0, 12.0, 16.0, -2.0, -4.0, -6.0, -8.0, 20.0, 26.0, 32.0,
+                       -10.0, -13.0, -16.0, -20.0)
+#: The two banners' walls stand no further apart than this (u) seen from the door: a wall of raw
+#: rock steps in and out.
+COURT_BANNER_DEPTHS = 24.0
+#: A runner is a rug whose model's name holds ``RUNNER``: laid end to end, never as a room's rug.
+#: In a room of raw rock one whose name holds ``HIDE`` is taken first. It is this many times as
+#: wide as the throne, narrower where that won't lie (``COURT_RUNNER_WIDTHS``, shares of it), and
+#: flat: the floor under one length of it rises no more than ``COURT_RUNNER_FLAT`` u.
+RUNNER = "runner"
+HIDE = "hide"
+RAW_ROCK_STYLES = ("rough", "hewn")
+COURT_RUNNER_SHARE = 1.4
+COURT_RUNNER_WIDTHS = (1.0, 0.75, 0.55)
+COURT_RUNNER_FLAT = 0.2
 #: A recipe's floor light line in a room whose boss's flanking lights stand drops, for this
 #: reason (S-365-Req-3: the flanks are the room's floor lights).
 FLANKED = "flanked"
@@ -1985,6 +2022,8 @@ class _Chooser:
         self.once = frozenset(getattr(rules, "once", ()))
         self.taken: set = set()
         self.by: Dict[Tuple[str, str, str], List[Model]] = {}
+        #: The runners (``RUNNER``), kept apart from the rugs: only a throne's court lays one.
+        self.runners: List[Model] = []
         # A Site stands on open ground the wilderness gate judges: only models its screen
         # takes (the catalogue's ``open_ground``, measured once by prop_catalogue.py screen).
         site = ctx.source == "site"
@@ -2002,7 +2041,20 @@ class _Chooser:
                 continue
             if self.looks.active and not self.looks.ok(_model_looks(m)):
                 continue
+            if t.kind == "rug" and RUNNER in m.key:
+                self.runners.append(m)
+                continue
             self.by.setdefault((t.kind, t.mount, t.set), []).append(m)
+
+    def runner(self, raw_rock: bool) -> Optional[Model]:
+        """The runner of the room's own culture, else a neutral one; None where no pack has one.
+        In raw rock a runner of hides is taken first (``HIDE``)."""
+        for s in self.sets:
+            pool = [m for m in self.runners if m.tags.set == s and self.fits(s) and self.suits(m)]
+            if pool:
+                hides = [m for m in pool if (HIDE in m.key) == raw_rock]
+                return self.rng.choice(hides or pool)
+        return None
 
     def fits(self, s: str) -> bool:
         return all(self.rules.sets.may_share(s, u) for u in self.used)
@@ -2489,7 +2541,9 @@ class _Placer:
     # -- wall -------------------------------------------------------------------
 
     def _put_wall(self, model: Model, sz: Size, faces: Iterable[_Face], step, line, at, spacing: float,
-                  poi=None) -> Optional[Prop]:
+                  poi=None, at_z: Optional[float] = None) -> Optional[Prop]:
+        """``at_z``: the Prop's origin's height, where its place on the wall is already worked out
+        (a throne's banners); else stock's height over the floor before the face."""
         r = self.room
         light = model.tags.category == "light"
         over = sz.over if sz.over is not None and 0.5 <= sz.over <= 40 else \
@@ -2510,7 +2564,7 @@ class _Placer:
             level = f.floor
             if light:       # over the level the room's lights use where this floor is near it
                 level = next((v for v in r.light_levels if abs(v - f.floor) <= LIGHT_LEVEL), f.floor)
-            z = level + over
+            z = level + over if at_z is None else at_z
             if z + sz.h > w.top - 0.25 or z - sz.below < w.bottom - 0.01:
                 continue
             if r.into_a_wall(w, across, half):
@@ -3121,6 +3175,10 @@ class _Placer:
                     self.out.drops.append(Drop("dressing", _where(line), _what(line), "no model", k))
                     continue
                 behind = line.at == "behind" and line.mount != "wall"
+                # The court's fires are the throne's flanking lights. The line is still placed and
+                # then taken back, so it draws as it did and no later draw of the room's moves.
+                shadow = self._save() if line.at == "flank" and self._court_fires_stand(k) else None
+                dropped = len(self.out.drops)
                 for t in range(self.chooser.most(model, n)):
                     if behind and self._seats_the_ruler(poi, model) and self._enthrone(k, poi, model, line):
                         continue
@@ -3138,6 +3196,11 @@ class _Placer:
                             break
                     if got is None:
                         self.out.drops.append(Drop("dressing", _where(line), _what(line), why, k))
+                if shadow is not None:
+                    self._restore(shadow)
+                    del self.out.drops[dropped:]
+                if behind:
+                    self._court(k, poi, line)
 
     # -- a throne ------------------------------------------------------------------
 
@@ -3200,6 +3263,205 @@ class _Placer:
             x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
             found.append((math.hypot(x - px, y - py), x, y, self.room.ctx.box[2] + float(feature["height"])))
         return min(found)[1:] if found else None
+
+    # -- a throne's court (S-426 task 7) -------------------------------------------
+
+    def _court(self, k: int, poi: dict, line: Line) -> None:
+        """Fires, banners and a runner leading to the throne of a throne room's boss, where one
+        stands. A recipe then adds no banner and no rug of its own to what the court laid."""
+        if self.ctx.room_type != "throne" or poi.get("purpose") != "boss":
+            return
+        throne = next((p for p in self.out.props if p.kind == "throne" and p.poi == k), None)
+        if throne is None:
+            return
+        # A stream of its own: the court's draws move no later draw of the room's, so whether
+        # the room is bare (and the zone's cap on bare rooms) stays as it was.
+        shared, own = self.rng, random.Random(f"{self.salt}/court/{k}")
+        self.rng = self.chooser.rng = own
+        way = self._way_in(poi)
+        fires = self._court_fires(k, throne, way, line)
+        if self._court_banners(k, throne, way, fires, line):
+            self.chooser.taken.add("banner")
+        if self._court_runner(k, throne, way, line):
+            self.chooser.taken.add("rug")
+        self.rng = self.chooser.rng = shared
+
+    def _court_fires_stand(self, k: int) -> bool:
+        """Do the court's two fires stand by POI ``k``?"""
+        return sum(1 for p in self.out.props
+                   if p.poi == k and p.at == "flank" and p.kind in COURT_FIRE_KINDS) >= 2
+
+    def _footing(self, throne: Prop) -> Tuple[float, float]:
+        """What the throne stands on, as the fires must clear it: half its width (u), and how far
+        over the floor round it the throne's foot is."""
+        half = max(throne.w, throne.d) / 2
+        for feature in self.ctx.features:
+            if feature.get("kind") != "plinth" or len(feature.get("plan") or ()) < 3:
+                continue
+            plan = np.asarray(feature["plan"], dtype=np.float64)
+            if _polygon_depth(np.array([throne.x]), np.array([throne.y]), plan)[0] > 0.0:
+                half = max(half, float((plan.max(axis=0) - plan.min(axis=0)).max()) / 2)
+        r = self.room
+        near = r.ok & (np.hypot(r.gx - throne.x, r.gy - throne.y) <= half + COURT_FIRE_REACH / 2)
+        foot = throne.z - throne.below
+        return half, max(foot - float(np.median(r.floor[near])), 0.0) if near.any() else 0.0
+
+    def _court_fires(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+        """Two fires alike, the same way to each side of the throne and at one height, facing the
+        way in: the pair, or nothing."""
+        model = self.chooser.choose(COURT_FIRE_KINDS, "floor")
+        if model is None:
+            return []
+        stock = size_of(model)
+        half, rise = self._footing(throne)
+        tall = COURT_FIRE_SHARE * (throne.h + throne.below + rise)
+        sz = rescaled(stock, stock.scale * tall / (stock.h + stock.below))
+        ax, ay = way
+        yaw = math.atan2(ay, ax) - sz.front
+        nearest = half + max(sz.w, sz.d) / 2 + COURT_FIRE_GAP
+        steps = int((max(COURT_FIRE_REACH, nearest + 12.0) - nearest) / COURT_STEP) + 1
+        for along in COURT_FIRE_ALONG:
+            for i in range(steps):
+                side = nearest + i * COURT_STEP
+                saved = self._save()
+                pair = []
+                for hand in (1.0, -1.0):
+                    spot = (throne.x + ax * along - ay * side * hand, throne.y + ay * along + ax * side * hand, yaw)
+                    got = self._put_floor(model, sz, [spot], "dressing", line, "flank", self.room.dais, poi=k)
+                    if got is None:
+                        break
+                    pair.append(got)
+                if len(pair) == 2 and abs(pair[0].z - pair[1].z) <= COURT_LEVEL and pair[0].scale == pair[1].scale:
+                    return pair
+                self._restore(saved)
+        return []
+
+    def _faces_behind(self, throne: Prop, way: Tuple[float, float]) -> List[Tuple[float, float, _Face]]:
+        """The wall faces behind the throne that look toward the way in, clear of doors, each with
+        how far to the side of the throne it is (u, with a sign) and how far behind it."""
+        ax, ay = way
+        out = []
+        for f in self.room.faces:
+            dx, dy = f.face.x - throne.x, f.face.y - throne.y
+            behind = -(dx * ax + dy * ay)
+            if not f.door and behind > 0.0 and f.face.nx * ax + f.face.ny * ay > 0.5:
+                out.append((dy * ax - dx * ay, behind, f))
+        return out
+
+    def _court_banners(self, k: int, throne: Prop, way: Tuple[float, float], fires: Sequence[Prop],
+                       line: Line) -> List[Prop]:
+        """Two banners on the wall behind the throne, set evenly about it, outside its fires and as
+        large as their wall is tall: the pair, or nothing."""
+        model = self.chooser.choose(("banner",), "wall")
+        faces = self._faces_behind(throne, way)
+        if model is None or not faces:
+            return []
+        stock = size_of(model)
+        fire_side = max((abs((p.x - throne.x) * way[1] - (p.y - throne.y) * way[0]) + max(p.w, p.d) / 2
+                         for p in fires), default=max(throne.w, throne.d) / 2)
+        for share in COURT_BANNER_SIZES:
+            for spread in COURT_BANNER_SPREAD:
+                pair = self._banner_pair(k, model, stock, share, fire_side, spread, faces, line)
+                if pair:
+                    return pair
+        return []
+
+    def _banner_pair(self, k: int, model: Model, stock: Size, share: float, fire_side: float, spread: float,
+                     faces: Sequence[Tuple[float, float, _Face]], line: Line) -> List[Prop]:
+        """The two banners at ``share`` of their full size, ``spread`` u past their first place to
+        each side: each on the nearest wall behind the throne there. Nothing unless both hang."""
+        full = stock.h + stock.below
+        # How tall the wall behind the throne is: the middle one of its faces' heights.
+        tops = [f.face.top - f.floor for _, _, f in faces]
+        wall = sorted(tops)[len(tops) // 2]
+        tall = max(full, min(COURT_BANNER_SHARE * wall, COURT_BANNER_MOST)) * share
+        half = max(stock.w, stock.d) / 2 * tall / full
+        side = fire_side + COURT_BANNER_OUT + half + spread
+        if side < half + GAP:
+            return []                       # the two would run into each other
+        found = []
+        for hand in (1.0, -1.0):
+            near = [(behind, f) for lat, behind, f in faces if abs(lat - side * hand) <= self.room.cell * 2]
+            if not near:
+                return []
+            found.append(min(near, key=lambda bf: (bf[0], abs(bf[1].face.x), abs(bf[1].face.y))))
+        if abs(found[0][0] - found[1][0]) > COURT_BANNER_DEPTHS:
+            return []
+        floor = max(f.floor for _, f in found)
+        top = min(f.face.top for _, f in found)
+        sz = rescaled(stock, stock.scale * tall / full)
+        foot = max(min(floor + COURT_BANNER_FOOT * (top - floor), top - tall - 0.5), floor + HEAD_HEIGHT)
+        if foot + tall > top - 0.5:
+            return []                       # no room over a head for it
+        saved = self._save()
+        pair = []
+        for _, f in found:
+            got = self._put_wall(model, sz, [f], "dressing", line, "on_wall", 0.0, poi=k, at_z=foot + sz.below)
+            if got is None:
+                self._restore(saved)
+                return []
+            pair.append(got)
+        return pair
+
+    def _court_runner(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+        """A runner on the throne's middle line from the foot of what it stands on toward the
+        door's end of the room, in lengths laid end to end on flat floor: the longest run of them,
+        the widest that lies (nearly) as long as any."""
+        model = self.chooser.runner(self.ctx.style in RAW_ROCK_STYLES)
+        if model is None:
+            return []
+        stock = size_of(model)
+        wide = COURT_RUNNER_SHARE * min(throne.w, throne.d)
+        runs = []
+        for share in COURT_RUNNER_WIDTHS:
+            sz = rescaled(stock, stock.scale * wide * share / stock.wide)
+            run = self._runner_run(sz, throne, way)
+            runs.append((len(run) * sz.deep, sz, run))
+        longest = max(length for length, _, _ in runs)
+        if not longest:
+            return []
+        _, sz, run = next(r for r in runs if r[0] >= 0.8 * longest)
+        yaw = math.atan2(way[1], way[0]) - sz.front
+        laid = []
+        for x, y, z, cells in run:
+            self.room.occupied[cells] = True
+            laid.append(self._prop(model, sz, x, y, z, yaw, "floor", False, "dressing", line, "centre", poi=k))
+        return laid
+
+    def _runner_run(self, sz: Size, throne: Prop, way: Tuple[float, float]) -> List[tuple]:
+        """The longest run of lengths of a runner of size ``sz`` on the line from the throne toward
+        the way in: (x, y, z, cells) each, from the throne's end."""
+        ax, ay = way
+        yaw = math.atan2(ay, ax) - sz.front
+        far = float(np.hypot(self.room.gx - throne.x, self.room.gy - throne.y).max())
+        t = max(throne.w, throne.d) / 2 + sz.deep / 2
+        best: List[tuple] = []
+        run: List[tuple] = []
+        while t < far:
+            x, y = throne.x + ax * t, throne.y + ay * t
+            laid = self._runner_lies(sz, x, y, yaw)
+            if laid is not None:
+                run.append((x, y) + laid)
+                t += sz.deep
+            else:
+                run = []
+                t += 1.0
+            if len(run) > len(best):
+                best = list(run)
+        return best
+
+    def _runner_lies(self, sz: Size, x: float, y: float, yaw: float) -> Optional[tuple]:
+        """(z, cells) where one length of a runner lies flat at (x, y): all on reached floor that
+        is level, on no Feature, under no other Prop and in no wall; else None."""
+        r = self.room
+        cells = r.rect_cells(x, y, yaw, sz.w, sz.d)
+        if cells is None or not r.ok[cells].all() or r.occupied[cells].any() or r.feature[cells].any():
+            return None
+        floor = r.floor[cells]
+        if float(floor.max() - floor.min()) > COURT_RUNNER_FLAT or \
+                r.wall_gap(_SiteBounds.corners(x, y, yaw, sz.w, sz.d)) < 0.0 or self._on_feature(x, y, yaw, sz):
+            return None
+        return float(floor.max()) + sz.below + LIFT, cells
 
     def _dress_lower(self, k: int, poi: dict, model: Model, line: Line, t: int, behind: bool,
                      within: Optional[Model] = None) -> Tuple[Optional[Prop], str]:
