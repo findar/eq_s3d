@@ -18,4 +18,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-343190cee · quick 7276 passed, its 1 failure fixed (735 passed over the touched files) · open: `lavafall_path` and `lava_islands` still read `semantic_type`, so `test_advisory_clearing` can fail on a lava forge · 6 rooms of 452 still over 60 u, named in the commit · gate and full: lead batch
+0da5adfde · 981 passed, 1 failed over the files it touches (`test_decor_bands` dungeon-21: the survey counts one more chamber, 0.75 Props a room, floor 0.89) · open: `lavafall_path` and `lava_islands` still read `semantic_type`, so `test_advisory_clearing` can fail on a lava forge · 6 rooms of 452 still over 60 u, named in the commit · gate and full: lead batch
