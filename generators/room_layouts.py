@@ -1745,12 +1745,18 @@ def _heap_top(height: float) -> float:
     return height * (1.0 + mound.HEAP_BUMP)
 
 
+def _heap_highest(room, feat) -> float:
+    """How high the heap ``feat`` stands as it is built: its highest corner over the floor."""
+    built = mound.faces(room, feat.plan, feat.height, 1.0, True)
+    return max(z for face in built for _x, _y, z in face.corners) - room.floor_z
+
+
 def _heap_lift(spec, room, body_height: float) -> float:
     """How far ``room`` stands taller so a player on any of its heaps keeps his headroom: no
     less than a roof's step, so no hair of wall shows over a passage (S-493-Req-8), and no
     taller than it may stand (``_most_height``, which its heaps were held to)."""
     from .semantics import ROOF_STEP_LEAST
-    short = max((_heap_top(feat.height) + _head_over(room, mound.foot(room, feat.plan, feat.height, True), body_height)
+    short = max((_heap_highest(room, feat) + _head_over(room, mound.foot(room, feat.plan, feat.height, True), body_height)
                  for feat in room.features if feat.kind == DAIS and feat.steps_side == HEAPED),
                 default=0.0) - room.height
     if short <= 0.01:
