@@ -480,7 +480,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 423 | [own door model](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) | P-3 | done 2026-12-12 |
 | 424 | [liquid test zone and liquid rules](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md) | P-5 | queued |
 | 425 | [locks leave geometry alone](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/tasks.md) | P-7 | done 2026-12-12 |
-| 426 | [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | P-5 | in flight |
+| 426 | [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | P-5 | waiting on the user's look |
 | 427 | [sunken aisle and bare dais rooms](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | P-5 | waiting on the user's look |
 | 428 | [doorway frames](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | P-5 | done 2026-12-16 |
 | 429 | [roof variety](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | P-5 | done 2026-12-16 |
