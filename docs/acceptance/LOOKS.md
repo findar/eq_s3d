@@ -255,9 +255,9 @@ each test.
 
 **Answered 2026-12-29: no.** From the door the throne was too small to draw the eye, and it stood beside its plinth.
 [Task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/06-throne.md) put it on the plinth and made it
-taller, the size the classic game's rulers' thrones have. It still looks small against so tall a wall, so
-**don't look yet:** two fires, two banners and a runner from the door come first
-([task 7](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/07-throne-dressing.md)).
+taller. [Task 7](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/cards/07-throne-dressing.md) then set things
+around it to lead the eye: two fires on stands beside it, two banners on the wall behind it, and a runner
+from the door to the stage. Look again.
 
 The stage passed on 2026-12-17. Left: the throne on it. The throne room is now **room_11** in
 seed 3: step 455 and its task 10 laid the fortresses out again (a sarnak with no theme builds a
@@ -268,6 +268,7 @@ Decor (the page's default) no throne is placed.
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=3&generate=1&focus=room_11)
 
 - [ ] **[SHOULD]** Does the throne on the stage look like the room's focus from the doors?
+- [ ] **[SHOULD]** Do the fires, the banners and the runner lead your eye to it, and look like they belong there?
 
 #### Known, not this step
 

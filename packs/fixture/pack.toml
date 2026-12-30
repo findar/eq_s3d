@@ -49,6 +49,8 @@ bed = { kind = "bed" }
 bookcase = { kind = "bookcase" }
 shelf = { kind = "shelf" }
 rug = { kind = "rug" }
+runner = { kind = "rug" }
+hide_runner = { kind = "rug" }
 anvil = { kind = "anvil" }
 forge = { kind = "forge", looks = ["fire", "workshop"] }
 workbench = { kind = "workbench", indoors = true }
@@ -119,5 +121,6 @@ goblin_stool = { kind = "stool", set = "goblin" }
 goblin_bench = { kind = "bench", set = "goblin" }
 goblin_bed = { kind = "bed", set = "goblin" }
 goblin_fur_stack = { kind = "fur_stack", set = "goblin" }
+goblin_hide_runner = { kind = "rug", set = "goblin" }
 goblin_banner = { kind = "banner", set = "goblin" }
 goblin_rack = { kind = "rack", set = "goblin" }

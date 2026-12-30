@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import math
+import random
 from dataclasses import replace
 from pathlib import Path
 
@@ -1715,3 +1716,47 @@ def test_a_lone_prop_that_cuts_floor_has_a_spot_to_move_to(path):
     for q in spots:
         assert (q.key, q.line, q.mount) == (p.key, p.line, p.mount)
         assert math.hypot(q.x - p.x, q.y - p.y) >= 1.0
+
+
+# --- a throne's court (S-426 task 7) ------------------------------------------------------------
+
+
+def _court_room(seed=7):
+    """A throne room 120 x 100 x 50 u with its door in the south wall and its boss near the north."""
+    return box_room(120.0, 100.0, 50.0, room_type="throne", kind="deep", seed=seed,
+                    pois=[{"purpose": "boss", "name": "", "x": 60.0, "y": 80.0, "z": 0.0, "feature": None}])
+
+
+@pytest.mark.parametrize("control", ["sparse", "normal", "dense"])
+def test_a_throne_has_two_fires_two_banners_and_a_runner(control):
+    """S-426 task 7: two fires alike, one each side of the throne at one height; two banners set
+    evenly about it on the wall behind; a runner on its middle line toward the door."""
+    from generators.decor.catalogue import shipped
+    for seed in range(1, 6):
+        d = place(_court_room(seed), load_decor(), shipped(), control)
+        throne, = [p for p in d.props if p.kind == "throne"]
+        fires = [p for p in d.props if p.at == "flank" and p.light]
+        banners = [p for p in d.props if p.kind == "banner"]
+        runner = [p for p in d.props if "runner" in p.key]
+        for pair in (fires, banners):
+            assert len(pair) == 2 and pair[0].key == pair[1].key and pair[0].scale == pair[1].scale, (seed, pair)
+            assert pair[0].z == pytest.approx(pair[1].z, abs=0.5)
+            assert pair[0].x + pair[1].x == pytest.approx(2 * throne.x, abs=4.0), (seed, pair)
+        assert all(p.y > throne.y for p in banners), (seed, banners)        # behind it, on the north wall
+        assert len(runner) >= 3 and not any(p.blocks for p in runner), (seed, runner)
+        assert all(p.x == pytest.approx(throne.x) and p.y < throne.y for p in runner), (seed, runner)
+
+
+def test_no_decor_draws_no_court():
+    from generators.decor.catalogue import shipped
+    assert place(_court_room(), load_decor(), shipped(), "none").props == []
+
+
+def test_a_runner_is_never_a_rooms_rug():
+    """A rug line draws rugs; a runner is laid by a throne's court alone."""
+    from generators.decor.catalogue import shipped
+    from generators.decor.placement import _Chooser
+    chooser = _Chooser(shipped(), load_decor(), _court_room(), random.Random(1))
+    assert {chooser.choose(("rug",), "floor").key for _ in range(50)} == {"fixture.rug"}
+    assert chooser.runner(False).key == "fixture.runner"
+    assert chooser.runner(True).key == "fixture.hide_runner"
