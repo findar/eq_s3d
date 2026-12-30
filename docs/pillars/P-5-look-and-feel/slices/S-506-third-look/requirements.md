@@ -1,6 +1,6 @@
 # Requirements — S-506 What the third blind look proved (roadmap step 506)
 
-> **STATUS: roadmap step 506, opened 2026-12-29.**
+> **STATUS: done 2026-12-30 (roadmap step 506, opened 2026-12-29).**
 > Serves: Priority 0; G-1
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 

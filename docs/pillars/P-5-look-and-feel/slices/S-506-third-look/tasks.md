@@ -27,7 +27,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/mesh/` (where a stair's fronts and a door's lining are laid)
   - Owns: those, `styles/texture_sheet.json`, their tests; the corpus and pins, re-recorded
 
-- [ ] 4. The fourth blind look, and the close
+- [x] 4. The fourth blind look, and the close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: M · Depends: 1, 2, 3
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/

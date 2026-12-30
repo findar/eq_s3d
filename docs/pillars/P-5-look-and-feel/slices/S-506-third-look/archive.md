@@ -2,6 +2,13 @@
 
 ## What landed
 
+| Tasks | What landed | Merges |
+|---|---|---|
+| 1 | Collapsed galleries of raw rock hold heaps and pillars: none over 6,000 square units is bare (22 of 42 were) | `f57117b3` |
+| 2 | Tunnel mouths with a level head, no hood and no jamb that ends in a point (1,099 mouths counted) | the merge of `af1d9c9b` |
+| 3 | A warren's step fronts wear bare earth; no strip of wall under 3 u between two linings (54 before) | `f57117b3` |
+| 4 | [The fourth blind look](../../../../acceptance/RESULTS-2026-12-30-blind.md): tomb, warren and lava forge pass, ten of twelve do | — |
+
 ## Decisions
 
 1. Opening (2026-12-29): only faults the checker proved are taken. A collapsed gallery is filled with shapes the owner has already picked (mounds, pillars of the room's rock), so no new pick is needed.
