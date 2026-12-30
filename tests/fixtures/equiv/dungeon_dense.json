@@ -10,14 +10,14 @@
   },
   "seed": 7
  },
- "seconds": 3.9,
+ "seconds": 3.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "3c4e6fe03b9aedaf",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "8/8",
-  "faces": "3619/3643/19025",
+  "faces": "3603/3627/18961",
   "failed": [],
   "detail": "cfea564184140c53"
  },
@@ -34,7 +34,7 @@
   "dungeon_dense.eqg": {
    "tomb_panel_wall.dds": "5f7a022352ecf4c9",
    "craft_trim_sill_wall.dds": "3b284db7f389ef83",
-   "ter_dungeon_dense.lit": "b0b55ff79557ffc0",
+   "ter_dungeon_dense.lit": "6810859abc47f93a",
    "craft_trim_skulls_wall.dds": "d29ba2af5a2424df",
    "rail_clear.dds": "87a1bae81b4e74e0",
    "doorway_tomb_wall.dds": "089fe9d6f61174c9",
@@ -43,12 +43,12 @@
    "tomb_floor.dds": "663dc75f501e130d",
    "tomb_frieze_wall.dds": "ab1b879d87d14a29",
    "tomb_wall.dds": "8af037c15947442d",
-   "ter_dungeon_dense.ter": "16a89c48e1af7dac",
+   "ter_dungeon_dense.ter": "f319c71eb7e7f205",
    "dungeon_dense.zon": "e74c8deaeebe9510",
    "craft_ossuary_shelves_wall.dds": "5f1a1ed9f13aec42",
-   "(the archive)": "6ea826076a813c63"
+   "(the archive)": "de8dbf2a109fcf3d"
   },
-  "dungeon_dense.glb": "df9bbbd7f6ba28bf",
+  "dungeon_dense.glb": "b393c08f21e79517",
   "dungeon_dense.rooms.json": {
    "recipe": "3dcbcdd23d1b32b5",
    "rooms": "4f53cda18c2baa0c",
@@ -88,14 +88,14 @@
   "dungeon_dense.zone.json": {
    "name": "af0280b79ca528a4",
    "bounds": "51e36d851d8c2a49",
-   "metrics": "e72aafe3c6709119",
+   "metrics": "3c7b5b5d37902d8a",
    "lights": "7f93c4f4e4225d82",
    "regions": "4f53cda18c2baa0c",
    "rooms": "ba120f893cd71b80",
    "gates": "4f53cda18c2baa0c",
    "content": "915c294380c0f8ef",
    "zone_type": "fa91629af8d2220d",
-   "textures": "5b4742be4138c3b1",
+   "textures": "0d4975c8b6b03370",
    "sockets": "e0e7ae68acd56877",
    "seeds": "e87d6135f79efdda",
    "layout": "5ff1ba23aa3c10b5"
