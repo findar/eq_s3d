@@ -31,7 +31,7 @@
    }
   ]
  },
- "seconds": 5.3,
+ "seconds": 6.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "018f717d1f10c869",
  "walk": {
@@ -57,21 +57,21 @@
    "inside_temple_rock_wall.dds": "b1d1418f9ea516b6",
    "temple_ceiling.dds": "7e8fbb7a6572e4a2",
    "obj_eqsdoor_084.mod": "622693f1a042b53c",
-   "ter_edit_replay.ter": "7092fe046d868a57",
+   "ter_edit_replay.ter": "12498d7b3902629c",
    "temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "inside_temple_rock_ceiling.dds": "b1d1418f9ea516b6",
    "temple_rock_wall.dds": "1b758258160f69ed",
    "edit_replay.zon": "a0a96df8b0487a4b",
-   "ter_edit_replay.lit": "c139a1d847284876",
+   "ter_edit_replay.lit": "dd2331cbb3dc35d6",
    "temple_floor.dds": "5d5059be6967d736",
    "temple_panel_wall.dds": "b2811ff27c530bdd",
    "temple_wall.dds": "8af4de02f98d2a74",
    "temple_frieze_wall.dds": "b025f156d78c7bdc",
    "eqs_door_temple.dds": "b4116eaeb41e1607",
    "temple_rock_floor.dds": "1b758258160f69ed",
-   "(the archive)": "5196019c1126f964"
+   "(the archive)": "f2dcf1aa4bae2e4f"
   },
-  "edit_replay.glb": "03236574bf7e85aa",
+  "edit_replay.glb": "24ab2a5451145efe",
   "edit_replay.rooms.json": {
    "recipe": "811c251bd11f87ea",
    "rooms": "4f53cda18c2baa0c",
@@ -111,14 +111,14 @@
   "edit_replay.zone.json": {
    "name": "bb7dba68e1d17b14",
    "bounds": "3c02bedf33ae3ee6",
-   "metrics": "29c0eacdb7a72e86",
+   "metrics": "b4fbdf0e697f51bb",
    "lights": "82305d9fbde55f1e",
    "regions": "4f53cda18c2baa0c",
    "rooms": "7852a8297f9a9782",
    "gates": "f5943c556620c2e0",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "1a57fc8b8cdf0f05",
+   "textures": "5087617afceb55f0",
    "sockets": "a960a631a76b0041",
    "seeds": "e87d6135f79efdda",
    "layout": "3da43c15563ec180"

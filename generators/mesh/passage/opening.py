@@ -336,7 +336,8 @@ def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float,
             return (plane + inward * u, a, z) if axis == 0 else (a, plane + inward * u, z)
 
         foot, head = floor - 1.0, top + BREACH_RIM_OVER
-        ins = (reaches[-1], drop, reaches[1])
+        aside = _stands_aside(cor, spec, end, axis, plane, inward, (c0 + c1) / 2)
+        ins = (_beside_aslant(reaches[-1], -aside), drop, _beside_aslant(reaches[1], aside))
         rock, m_r = breach_outline(c0, c1, foot, top, ins, (0.0, 0.0, 0.0), rng)
         rock_rear = breach_slant(rock, m_r, c0, c1, top, ins, (0.0, 0.0, 0.0), rng)
         mb._add_broken_piece(world, n_in, -BREACH_SET_BACK, -BREACH_RIM_OUT,
@@ -350,6 +351,37 @@ def _add_breach_rim(mb, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float,
                                  line_u=(line - plane) * inward)
         mb.ctx.breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
                                       random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
+
+
+#: How far behind a door a passage is asked where it stands (u), and the least it stands aside
+#: of the door there to count: a passage that leaves its door square stays within it.
+ASIDE_AT, ASIDE_LEAST = 8.0, 1.0
+
+
+def _stands_aside(cor: CorridorSpec, spec: ZoneSpec, end: str, axis: int, plane: float,
+                  inward: float, middle: float) -> float:
+    """How far to one side of its door the passage's middle line stands ``ASIDE_AT`` behind the
+    wall, along the wall: above 0 toward the door's high end, below 0 toward its low end, and
+    0 for a passage that leaves the door square."""
+    from ...geometry import corridor_route
+    rooms = {r.id: r for r in spec.rooms}
+    points = list(cor.path or corridor_route(cor, rooms).waypoints)
+    if end == "to":
+        points.reverse()
+    deep = [(-inward * (p[axis] - plane), p[1 - axis]) for p in points]
+    for (near, s0), (far, s1) in zip(deep, deep[1:]):
+        if far >= ASIDE_AT > near:
+            aside = s0 + (s1 - s0) * (ASIDE_AT - near) / (far - near) - middle
+            return aside if abs(aside) >= ASIDE_LEAST else 0.0
+    return 0.0
+
+
+def _beside_aslant(reach: float, away: float) -> float:
+    """How far a breach's jamb comes in from one side of its door, where the passage stands
+    ``away`` u clear of that side. A passage that leaves its door aslant has already drawn that
+    far back from the jamb's line, so the jamb comes in that much less: else it stands out
+    into the passage as a thin slab (S-507-Req-3)."""
+    return max(reach - max(away, 0.0), 0.0)
 
 
 def add_breach_break(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
