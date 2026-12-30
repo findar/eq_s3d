@@ -353,3 +353,22 @@ def test_a_sunken_flights_stones_do_not_stand_over_one_another(side):
     over = [(starts[key][0], starts[above][0]) for key in starts for above in starts
             if key[:2] == above[:2] and 0.3 < above[2] - key[2] <= RISER]
     assert over and not [pair for pair in over if pair[0] == pair[1]]
+
+
+@pytest.mark.parametrize("floor", ["warren_floor", "goblin_warren_abandoned_floor"])
+def test_no_upright_face_wears_a_floor_picture_with_things_lying_on_it(floor):
+    wall, roof = floor.replace("floor", "wall"), floor.replace("floor", "ceiling")
+    spec = ZoneSpec(name="steps", zone_type="dungeon")
+    spec.corridors.append(CorridorSpec("s", from_x=0, from_y=0, to_x=60, to_y=0, from_z=0.0, to_z=12.0,
+                                       width=20, height=20, steps=6, floor_material=floor,
+                                       wall_material=wall, ceiling_material=roof))
+    for name in (floor, wall, roof):
+        spec.add_material(name, f"{name}.dds")
+    _ensure_materials(spec)
+    add_stone_materials(spec)
+    mb = build_mesh(spec)
+    fronts = _risers_across_x(mb)
+    assert len(fronts) == 2 * 6
+    assert {name for name, _uv in fronts} == {roof}           # the same ground, not the wall's
+    _corners, _uvs, normals, names = _faces(mb)
+    assert not np.any((np.abs(normals[:, 2]) < 0.5) & (names == floor))

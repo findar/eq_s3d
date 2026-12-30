@@ -152,7 +152,8 @@ from generators.layout import room_links
 # Hewn recaptured by S-505 task 10: its rooms' roofs come down (the Outlines' drops). Rough and built keep theirs.
 # Rough and hewn recaptured by S-506 task 2 (a mouth's level head and whole jambs): the mouths, and
 # the floor and roof of the rooms where the turned-in jamb had a corner. Built keeps its hash.
-NAMED = {"rough": "9621dfe73ba7d2f18467955f4f07d0ce9ff539bc92961260bc155457db95b485", "hewn": "96a552abf38426e78d12c053f24cce4ea265824d055486539e23f7e24312a026", "built": "1e3ac86b5de4ce75114368dd3cdbd723d1a2b42cd7edb683667e4fe63cc78e5e"}
+# Built recaptured by S-506 task 3 (one passage 8 u long: its two linings meet, no strip of wall): terrain and light.
+NAMED = {"rough": "9621dfe73ba7d2f18467955f4f07d0ce9ff539bc92961260bc155457db95b485", "hewn": "96a552abf38426e78d12c053f24cce4ea265824d055486539e23f7e24312a026", "built": "6a1ef5e7ea86a1f40a632004c30a00641fc3152142fb7925af95f8ab95a3c46a"}
 
 
 def _plan(**fields):

@@ -1,6 +1,7 @@
 """A framed door's reveal: a modifier per end.
 
-Its functions: ``_wrap_reveals`` (task 7).
+Its functions: ``_wrap_reveals`` (task 7), and what it asks how deep a lining goes:
+``_lining_depth`` and ``_meeting_depth``.
 
 Each function takes the builder first, as ``mb``, and the corridor's ``passage`` where it reads
 one. The module imports at load only the standard library, ``typing`` and ``..context``; it reads
@@ -13,10 +14,56 @@ from __future__ import annotations
 
 from dataclasses import replace
 import math
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Optional
 
 if TYPE_CHECKING:
     from ...zone_spec import CorridorSpec
+
+
+#: The least passage wall that may show between two doors' linings (S-506-Req-3). Less reads as a
+#: stripe of the wrong material, so the two linings meet halfway instead.
+LEAST_WALL_BETWEEN = 3.0
+
+
+def _lining_depth(mb, cor: CorridorSpec, start: int, r: dict) -> float:
+    """How far into the passage the lining of the framed door ``r`` (``ctx.reveals``) goes: one
+    jamb's width, no deeper than a quarter of the passage, so a short one between two framed
+    doors still shows its own walls between its two mouths."""
+    from ...geometry import REVEAL_SHARE, SURROUND_SNAP
+    k_ax = 0 if r["axis"] == 0 else 1
+    depth = lambda v: r["out"] * ((v.x, v.y)[k_ax] - r["at"])       # noqa: E731
+    along = (lambda v: v.y) if r["axis"] == 0 else (lambda v: v.x)  # noqa: E731
+    w = r["w"]
+    lo, hi = r["c0"] - w, r["c1"] + w
+    run_len = math.hypot(cor.to_x - cor.from_x, cor.to_y - cor.from_y)
+    if run_len > 0:
+        w = min(w, REVEAL_SHARE * run_len)
+    # The frame stops on a line the passage already has where one lies near its stone's
+    # depth (a step's edge, the passage's own grid): a cut a hair beside it would leave a
+    # strip of faces too thin to hold their texture's scale. Its stones stretch to suit.
+    ds = sorted({depth(mb.vertices[j]) for p in mb.polygons[start:]
+                 for j in (p.v1, p.v2, p.v3)
+                 if lo <= along(mb.vertices[j]) <= hi})
+    ds = [d for d in ds if abs(d - w) < SURROUND_SNAP * w]
+    if ds:
+        w = min(ds, key=lambda d: abs(d - w))
+    return w
+
+
+def _meeting_depth(mb, cor: CorridorSpec, start: int) -> Optional[float]:
+    """Half the way between a passage's two framed doors, where they face each other and their
+    linings would leave less than ``LEAST_WALL_BETWEEN`` of wall between them: both linings go
+    that deep and meet. None where each lining keeps its own depth."""
+    ends = [mb.ctx.reveals.get((cor.id, end)) for end in ("from", "to")]
+    if None in ends:
+        return None
+    near, far = ends
+    if near["axis"] != far["axis"] or near["out"] == far["out"] \
+            or max(near["c0"], far["c0"]) >= min(near["c1"], far["c1"]):
+        return None
+    between = near["out"] * (far["at"] - near["at"])
+    wall = between - sum(_lining_depth(mb, cor, start, r) for r in ends)
+    return between / 2 if 1e-3 < wall < LEAST_WALL_BETWEEN else None
 
 
 def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat: int) -> None:
@@ -25,9 +72,11 @@ def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat:
     the passage's sides and roof take the frame's stone one frame stone deep (its jamb's
     width), the sides in the jamb's courses, the roof in the head's upright stones, both
     running on from the face's own. Past that the passage keeps its own walls, whatever its
-    rooms call for (a rock passage stays rock). The floor keeps its own; every face across
+    rooms call for (a rock passage stays rock). Two linings that would leave a strip of wall
+    between them meet halfway (``_meeting_depth``). The floor keeps its own; every face across
     the line the frame stops at is cut on it, so the faces either side share their edges."""
-    from ...geometry import REVEAL_SHARE, SURROUND_SNAP, Polygon, _clip_keep
+    from ...geometry import Polygon, _clip_keep
+    meet = _meeting_depth(mb, cor, start)     # asked before either end cuts the passage
     for end in ("from", "to"):
         r = mb.ctx.reveals.get((cor.id, end))
         if r is None:
@@ -38,20 +87,7 @@ def _wrap_reveals(mb, cor: CorridorSpec, start: int, wall_mat: int, ceiling_mat:
         along = (lambda v: v.y) if axis == 0 else (lambda v: v.x)       # noqa: E731
         lo, hi = r["c0"] - w, r["c1"] + w
         strips, sur_mat, cols, courses = r["strips"], r["mat"], r["cols"], r["courses"]
-        # No deeper than a quarter of the passage, so a short one between two framed doors
-        # still shows its own walls between its two mouths.
-        run_len = math.hypot(cor.to_x - cor.from_x, cor.to_y - cor.from_y)
-        if run_len > 0:
-            w = min(w, REVEAL_SHARE * run_len)
-        # The frame stops on a line the passage already has where one lies near its stone's
-        # depth (a step's edge, the passage's own grid): a cut a hair beside it would leave a
-        # strip of faces too thin to hold their texture's scale. Its stones stretch to suit.
-        ds = sorted({depth(mb.vertices[j]) for p in mb.polygons[start:]
-                     for j in (p.v1, p.v2, p.v3)
-                     if lo <= along(mb.vertices[j]) <= hi})
-        ds = [d for d in ds if abs(d - w) < SURROUND_SNAP * w]
-        if ds:
-            w = min(ds, key=lambda d: abs(d - w))
+        w = meet if meet is not None else _lining_depth(mb, cor, start, r)
 
         def strip(name, x, strips=strips):
             y0, y1 = strips[name]

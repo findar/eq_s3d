@@ -21,7 +21,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/mesh/rooms.py` and `generators/geometry.py` (the mouths)
   - Owns: those, `tests/test_rock_mouths.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 3. Step fronts without straw, no strip between two linings
+- [x] 3. Step fronts without straw, no strip between two linings
   - Card: [cards/03-fronts-and-strips.md](cards/03-fronts-and-strips.md)
   - Type: agent · Size: S · Depends: 2
   - Held: allowed by the lead: `generators/mesh/` (where a stair's fronts and a door's lining are laid)
