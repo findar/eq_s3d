@@ -225,7 +225,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 504 | [`S-504-dungeon-light`](slices/S-504-dungeon-light/tasks.md) | in flight | — | A room's lamp has half the colour it had, as the owner picked, so more of the stone's own shows; the exported file lights a room as the page does; and a level opens without markers in the air |
 | 505 | [`S-505-rock-rooms`](slices/S-505-rock-rooms/tasks.md) | done 2026-12-29 | 6 merges | A room of bare rock reads as a cave: it is never shaped as a mason's room, its tunnels open as the cave going on, and pits, steps and fallen rock look worn, in shapes the owner picks |
 | 506 | [`S-506-third-look`](slices/S-506-third-look/tasks.md) | done 2026-12-30 | 2 merges | The faults the third blind look proved are mended: no large room stands bare, tunnel mouths have level heads, and no straw lies on an upright face |
-| 507 | [`S-507-fourth-look`](slices/S-507-fourth-look/tasks.md) | in flight | — | The faults the fourth blind look proved are mended: no block stands in raw rock, no large rock room is left bare, and a tunnel's mouth is in line with it and no taller than it needs |
+| 507 | [`S-507-fourth-look`](slices/S-507-fourth-look/tasks.md) | done 2026-12-30 | 2 merges | The faults the fourth blind look proved are mended: no block stands in raw rock, no large rock room is left bare, and a tunnel's mouth is in line with it and no taller than it needs |
+| 508 | [`S-508-fifth-look`](slices/S-508-fifth-look/tasks.md) | in flight | — | The faults the fifth blind look proved are mended: rock pictures large enough for a big wall, whole round a pillar, no gravel on a step front; the look has planted faults however few themes it judges |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

@@ -2,6 +2,12 @@
 
 ## What landed
 
+| Tasks | What landed | Merges |
+|---|---|---|
+| 1 | Rock rooms keep no block but a throne's, and large ones stand on their own rock: 199 of the large ones had a wide bare floor, 6 of 452 have now | `00e1c3e5` |
+| 2 | No tunnel mouth stands more than 8 u over its passage (631 of 1,159 did) | `f1d077a7` |
+| 3 | [The fifth blind look](../../../../acceptance/RESULTS-2026-12-30-blind-5.md): it had no planted faults and does not count; the mine is inside the limits, the cave is not | — |
+
 ## Decisions
 
 1. Opening (2026-12-30): bare rock takes no boulders and its platforms are swells of the floor ([step 505, decision 4](../S-505-rock-rooms/archive.md#decisions)). A plinth there is the same thing under another name, so the same choice holds for it: it goes, and what stood on it stands on the floor. Only a throne keeps its own.

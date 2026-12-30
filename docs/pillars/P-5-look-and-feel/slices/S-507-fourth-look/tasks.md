@@ -21,7 +21,7 @@ Expected merges into master: 2.
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/mesh/rooms.py` and `generators/geometry.py` (the mouths)
   - Owns: those, `tests/test_rock_mouths.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 3. The fifth blind look, and the close
+- [x] 3. The fifth blind look, and the close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/
