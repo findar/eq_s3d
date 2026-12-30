@@ -129,8 +129,7 @@ by [task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/cards/06-aisl
 Go to **room_11**, the throne room. Its walkway runs west to east through the middle, from its
 one door in the west wall; the floor along the south and the north walls is raised, with steps
 down to the walkway. The north side now goes all the way round the jog in the wall, at one height.
-It is lower than the south side, because the roof comes down over its corner. Its short end past
-the jog has its own narrow flight of steps.
+It is lower than the south side, because the roof comes down over its corner.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=sarnak&layout=graph&verticality=moderate&room_count=12&seed=13&generate=1&focus=room_11)
 

@@ -15,7 +15,7 @@
   "seed": 462,
   "export": "brellsarena"
  },
- "seconds": 3.0,
+ "seconds": 7.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "60fba9ed05845d50",
  "walk": {
@@ -47,7 +47,7 @@
    "version": "d4735e3a265e16ee"
   },
   "cp_doors.eqg": {
-   "ter_cp_doors.lit": "7640c30b1c0a4dff",
+   "ter_cp_doors.lit": "3a71884e4bdf3e20",
    "obj_eqsdoor_084.mod": "724b2f8124971363",
    "cp_doors.zon": "b4dc8f3c6be1f573",
    "fortress_wall.dds": "ce9410eed2f29684",
@@ -55,13 +55,13 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "9a1f56222bf6c937",
    "fortress_doorframe_wall.dds": "52012054db69e9a1",
-   "ter_cp_doors.ter": "5a1c93aca5a77976",
+   "ter_cp_doors.ter": "beba6c52b1667f25",
    "fortress_floor.dds": "14a0bbce09666d42",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "fortress_panel_wall.dds": "260487db3dcb415e",
-   "(the archive)": "22a9ca2bad512069"
+   "(the archive)": "81a6a010a02e88df"
   },
-  "cp_doors.glb": "69d16b5eefc212a1",
+  "cp_doors.glb": "7a7070e40248a061",
   "cp_doors.rooms.json": {
    "recipe": "de4550c14840271e",
    "rooms": "4f53cda18c2baa0c",
@@ -108,25 +108,25 @@
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c737807d7681de9f",
+   "textures": "e7c93d900922cc58",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "1142dfb5de27ace2"
   },
   "export/brellsarena/brellsarena.eqg": {
    "brellsarena.zon": "0a897e48e23c1248",
-   "ter_brellsarena.lit": "7640c30b1c0a4dff",
+   "ter_brellsarena.lit": "3a71884e4bdf3e20",
    "obj_eqsdoor_084.mod": "724b2f8124971363",
    "fortress_wall.dds": "ce9410eed2f29684",
    "fortress_ceiling.dds": "8ecf48be7869cb74",
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "9a1f56222bf6c937",
    "fortress_doorframe_wall.dds": "52012054db69e9a1",
-   "ter_brellsarena.ter": "5a1c93aca5a77976",
+   "ter_brellsarena.ter": "beba6c52b1667f25",
    "fortress_floor.dds": "14a0bbce09666d42",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "fortress_panel_wall.dds": "260487db3dcb415e",
-   "(the archive)": "ef5b91b297423c2e"
+   "(the archive)": "3bbe915fb34d37bb"
   },
   "export/brellsarena/brellsarena.sql": "b812f090679b5d21",
   "export/brellsarena/brellsarena.zone.json": {
@@ -139,7 +139,7 @@
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "c737807d7681de9f",
+   "textures": "e7c93d900922cc58",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
    "layout": "1142dfb5de27ace2",
