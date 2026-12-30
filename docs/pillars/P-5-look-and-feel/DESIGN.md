@@ -126,6 +126,12 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
   stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
   large slope (`wall_styles.HEWN_ROOF_LEVELS`).
+- A collapsed gallery of raw rock shows its collapse ([step 506](slices/S-506-third-look/tasks.md)): one to three heaps
+  of the floor lean on its walls (a mound with a rough crown, `steps_side` "heap") and a large one keeps a pillar or
+  two of its rock (`room_layouts._fall_in`). The room stands as tall as a player on the highest heap needs.
+- An upright face never wears a floor picture with things lying on it (`lying.floors` in the texture sheet: a warren's
+  straw); a step there has the bare ground of its set's roof. Two door linings that would leave under 3 u of wall
+  between them meet halfway (`mesh/passage/reveal.py`).
 - Painters are tileable and pure. Their output is graded toward the theme's classic median and
   into the band between its 10th and 90th percentiles (`conformance.grade`). A colour the owner
   picked is held through that: a recipe that names a `mean` comes out with exactly that mean
