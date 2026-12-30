@@ -718,8 +718,11 @@ def _above_limit(spec: ZoneSpec, room: RoomSpec, top: float) -> float:
     (``topology.embed.SLAB``). A leg's floor is the route's (flat at either end's height, the
     climb on its carry leg: ``geometry.MeshBuilder._waypoint_zs``); a leg under the room's floor
     is left out, and one climbing past ``top`` over the footprint holds the ceiling where it is.
-    The leg out of a door of this room is left out."""
+    The leg out of a door of this room is left out. A pool or a floor cut sunk under such a
+    room's floor keeps ``LAVA_ROOM_CLEAR`` over the ceiling too (S-507): its bed was seated
+    over this room as it stood then (``_below_limit``)."""
     from .geometry import MeshBuilder
+    from .room_features import CUT_KINDS
     from .routing import corridor_route
     from .topology.embed import SLAB
     limit = float("inf")
@@ -732,6 +735,15 @@ def _above_limit(spec: ZoneSpec, room: RoomSpec, top: float) -> float:
             continue
         if r.floor_z >= top - 1e-6:
             limit = min(limit, r.floor_z - SLAB)
+    floors = {r.id: r.floor_z for r in spec.rooms}
+    pits = [(p.room, p.rim, p.bed) for p in lava_pools(spec, strict=False)] if has_pools(spec) else []
+    pits += [(r.id, f.plan, r.floor_z + f.height) for r in spec.rooms for f in r.features if f.kind in CUT_KINDS]
+    for rid, rim, bed in pits:
+        if rid == room.id or floors[rid] < top - 1e-6:
+            continue
+        xs, ys = [q[0] for q in rim], [q[1] for q in rim]
+        if min(x1, max(xs)) > max(x0, min(xs)) and min(y1, max(ys)) > max(y0, min(ys)):
+            limit = min(limit, max(top, bed - LAVA_ROOM_CLEAR))
     by_id = {r.id: r for r in spec.rooms}
     for c in spec.corridors:
         if c.from_room not in by_id or c.to_room not in by_id:

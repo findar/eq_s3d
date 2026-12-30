@@ -182,3 +182,21 @@ def test_every_pillared_room_is_taller_than_its_plain_peers(race, theme):
     short = [x for x in lifted if x[0] in plain and x[1] <= statistics.median(plain[x[0]]) + 1e-6
              and x[1] < cap[x[0]] - 1e-6]
     assert not short, short[:10]
+
+
+def test_a_lifted_room_stays_under_the_pools_sunk_above_it():
+    """S-507: a dragon hall lifted for its columns rose into the pit of a pool in the room over
+    it, and the gate read an open seam. The pool was seated over the hall as it then stood, so
+    the lift keeps ``LAVA_ROOM_CLEAR`` under its bed."""
+    spec = plan_to_spec(ZonePlan(name="w11", zone_type="dungeon", room_count=8, layout="graph", walls="hewn",
+                                 rule_set="classic_eq", dungeon_race="dragon", verticality="moderate").validate(),
+                        seed=242886303)
+    hall = next(r for r in spec.rooms if r.id == "room_1")
+    (x0, y0, _), (x1, y1, top) = hall.bounds
+    over = [p for p in semantics.lava_pools(spec, strict=False)
+            if p.bed > hall.floor_z and p.room != hall.id
+            and min(x1, max(q[0] for q in p.rim)) > max(x0, min(q[0] for q in p.rim))
+            and min(y1, max(q[1] for q in p.rim)) > max(y0, min(q[1] for q in p.rim))]
+    assert "pillar_lift" in spec.layout["rooms"][hall.id] and over
+    assert top <= min(p.bed for p in over) - semantics.LAVA_ROOM_CLEAR + 1e-6
+
