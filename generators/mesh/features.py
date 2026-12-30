@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
     from ..geometry import _shows_top
-    from ..room_features import BOULDER, DAIS, PIT, PLINTH, SUNKEN
+    from ..room_features import BOULDER, DAIS, HEAPED, PIT, PLINTH, SUNKEN
     from ..room_layouts import rubble_material
     from ..shapes.pillars import reaches_roof
     from ..textures.recipes import NATURAL, resolve as resolve_recipe
@@ -40,7 +40,7 @@ def _add_features(mb, room: RoomSpec, spec: ZoneSpec) -> None:
         if feat.kind == PLINTH and _shows_top(feat, room):
             _add_plinth(mb, feat, room, spec)
             continue
-        if feat.kind == DAIS and not feat.steps_side:      # raw rock's: a swell of the floor
+        if feat.kind == DAIS and feat.steps_side in ("", HEAPED):   # raw rock's: a swell or a heap
             _add_mound(mb, feat, room, floor_mat)
             continue
         if feat.kind == DAIS:
@@ -86,9 +86,12 @@ def _add_platform(mb, feat, room: RoomSpec, spec: ZoneSpec, floor_mat: int) -> N
 
 
 def _add_mound(mb, feat, room: RoomSpec, floor_mat: int) -> None:
-    """A mound (S-505-Req-3): its shape is ``shapes.mound``'s, in the floor's picture."""
+    """A mound (S-505-Req-3) or a heap of fallen rock (S-506-Req-1): its shape is
+    ``shapes.mound``'s, in the floor's picture."""
+    from ..room_features import HEAPED
     from ..shapes.mound import faces
-    _add_stone_faces(mb, faces(room, feat.plan, feat.height, mb._uv_scale[floor_mat]), floor_mat, floor_mat)
+    solid = faces(room, feat.plan, feat.height, mb._uv_scale[floor_mat], feat.steps_side == HEAPED)
+    _add_stone_faces(mb, solid, floor_mat, floor_mat)
 
 
 #: A side with no floor this far out from it, anywhere along it, stands against a wall.
