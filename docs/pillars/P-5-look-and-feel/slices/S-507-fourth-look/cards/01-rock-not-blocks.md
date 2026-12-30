@@ -11,11 +11,11 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [x] They are filled with what is picked already: pillars of the room's own rock, of more than one thickness and never in a grid, and heaps against the walls where the room's kind allows; more in a larger room. Water and lava stay as they are.
 - [x] No door, way in, headroom or walk is lost, and no room stands taller than it needs.
 - [x] Stills of the mine's vault and the lava forge's storeroom of the run `look4` (`output/blind/look4/key.json` in the main checkout: `z02_02`, `z02_06`, `z04_04`, `z11_02`) and four more rooms by a fixed rule, before and after, looked at one by one, on one sheet: they read as a cave held up by its own rock, not as a hall of columns.
-- [ ] The corpus, the room recordings and the pins, each case that moves explained; `python scripts/tier.py quick`, and **the slow tests of every file that reads a room's features or height**, named in the report.
+- [x] The corpus, the room recordings and the pins, each case that moves explained; `python scripts/tier.py quick`, and **the slow tests of every file that reads a room's features or height**, named in the report.
 
 ## Pitfalls
 - The heights: [step 506 task 1](../../S-506-third-look/cards/01-galleries.md) stood rooms too tall at first, and a slow test nobody had run found it (`tests/test_pillar_height.py`).
 
 ## Result
 
-358d03565 · quick 7276 passed, 1 failed (`test_floor_seams`: the order of `floor_seams`, outside Owns) · 6 rooms of 452 still over 60 u, named in the commit · gate and full: lead batch
+343190cee · quick 7276 passed, its 1 failure fixed (735 passed over the touched files) · open: `lavafall_path` and `lava_islands` still read `semantic_type`, so `test_advisory_clearing` can fail on a lava forge · 6 rooms of 452 still over 60 u, named in the commit · gate and full: lead batch
