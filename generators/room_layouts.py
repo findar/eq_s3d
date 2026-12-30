@@ -139,6 +139,10 @@ class RoomGrid:
         self.taken = np.zeros(gx.shape, bool)
         self.raised = np.zeros(gx.shape, bool)      # what's taken by a dais you can walk over
         self.keep = np.zeros(gx.shape, bool)        # floor kept clear: a cut's way in (step 415)
+        #: A sunken aisle's walkway (S-427): no pillar stands in it, and it is bare on purpose.
+        self.walkway = np.zeros(gx.shape, bool)
+        #: The aisle's middle line: (the axis across it, 0 for x and 1 for y; where it lies).
+        self.aisle: Optional[Tuple[int, float]] = None
         for s in slots:
             self.taken |= self.rect(s)
         self.door_cells = [self._door_cell(d) for d in doors]
@@ -946,6 +950,9 @@ def _raised_height(grid: RoomGrid, ask: Ask, box) -> Optional[float]:
 #: against an end wall it takes no aisle, as the side would stop short of its wall.
 AISLE_SHARE = 1.0 / 3.0
 AISLE_PIECE_H = 4.0
+#: A sunken aisle's POI stands this far (in H) short of its walkway's far end: room behind it for
+#: what the walkway leads to, a throne (S-426 task 6).
+HEAD_BACK_H = 1.5
 
 
 def _bounds(plan) -> Tuple[float, float, float, float]:
@@ -1120,8 +1127,47 @@ def _aisle(grid: RoomGrid, ask: Ask, doors: Sequence,
             return None
         out += made
     # The side doors' ways stay clear of what's placed after, as the Spine does.
-    grid.spine |= way & ~grid.taken & ~((coords > lo) & (coords < hi))
+    walkway = (coords > lo) & (coords < hi)
+    grid.spine |= way & ~grid.taken & ~walkway
+    grid.walkway = way & ~grid.taken & walkway
+    grid.aisle = (k, _walkway_middle(out, k))
     return out
+
+
+def _walkway_middle(sides: Sequence[Feature], k: int) -> float:
+    """Where a sunken aisle's middle line lies across axis ``k``: halfway between the feet of
+    the steps of its two sides."""
+    low, high = [], []
+    for side in sides:
+        coords = [p[k] for p in side.plan]
+        run = _steps_run(side.height)
+        if side.steps_side in ("N", "E"):        # the low side: its steps go up the axis
+            low.append(max(coords) + run)
+        else:
+            high.append(min(coords) - run)
+    return (max(low) + min(high)) / 2
+
+
+def _walkway_head(grid: RoomGrid) -> Optional[Tuple[float, float]]:
+    """Where a sunken aisle's POI stands: on its middle line, ``HEAD_BACK_H`` short of the far
+    end of its floor, so a throne fits behind it at the head of the walkway. None where the
+    middle line has no open floor."""
+    k, middle = grid.aisle
+    along = 1 - k
+    far = _door_side(grid)[along]
+    sign = -1.0 if far < 0 else 1.0
+    reach = int(math.ceil(BODY_RADIUS / CELL)) + 1
+    walls = binary_dilation(np.pad(~grid.floor, 1, constant_values=True), iterations=reach)[1:-1, 1:-1]
+    free = grid.floor & ~walls & ~binary_dilation(grid.taken, iterations=reach)
+    xy = np.stack([grid.gx, grid.gy])
+    on_line = np.argwhere(free & (np.abs(xy[k] - middle) <= CELL / 2))
+    if not len(on_line):
+        return None
+    at = sign * xy[along][on_line[:, 0], on_line[:, 1]]
+    cell = on_line[int(np.abs(at - (at.max() - HEAD_BACK_H * grid.h)).argmin())]
+    point = [float(grid.xs[cell[0]]), float(grid.ys[cell[1]])]
+    point[k] = middle
+    return point[0], point[1]
 
 
 def _covers_poi(plan, pois: Sequence[POI]) -> bool:
@@ -1366,7 +1412,7 @@ def _bare_floor(grid: RoomGrid, features: Sequence[Feature]) -> np.ndarray:
     """The cells of floor nothing breaks up: clear of walls, pools and the Features' own
     outlines. A dais's steps and a cut's way in are bare, though ``grid.taken`` holds them too,
     and so is the floor under a Bridge's slot, which is a hole in the roof."""
-    bare = grid.floor.copy()
+    bare = grid.floor & ~grid.walkway
     for f in features:
         bare &= ~grid.footprint(f.plan)
     return bare
@@ -1411,6 +1457,7 @@ def _stand_pillars(grid: RoomGrid, spots: Sequence[Tuple[float, float]], form: s
         plan = solid_plan(form, *at, side, rng)
         cells = grid.footprint(plan)
         if (_covers_poi(plan, keep) or (binary_dilation(cells, iterations=gap) & before).any()
+                or (cells & grid.walkway).any()
                 or grid.hides_a_door(plan) or not grid.clear_for(cells) or not grid.doors_stay_joined(cells)):
             break
         grid.taken |= cells
@@ -1740,9 +1787,11 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                 aisled = True
                 if ask.poi:
                     # Its POI stands on the walkway's floor, at its end furthest from the doors.
-                    fx, fy = _door_side(grid)
-                    at = _open_floor_near(grid, (grid.x0 + grid.x1) / 2 + fx * (grid.x1 - grid.x0) / 2,
-                                          (grid.y0 + grid.y1) / 2 + fy * (grid.y1 - grid.y0) / 2)
+                    at = _walkway_head(grid)
+                    if at is None:
+                        fx, fy = _door_side(grid)
+                        at = _open_floor_near(grid, (grid.x0 + grid.x1) / 2 + fx * (grid.x1 - grid.x0) / 2,
+                                              (grid.y0 + grid.y1) / 2 + fy * (grid.y1 - grid.y0) / 2)
                     if at is None:
                         out.dropped.append(f"{ask.poi} POI at aisle")
                     else:
@@ -1758,6 +1807,10 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
             if ask.poi:
                 out.pois.append(POI(ask.poi, float(mx), float(my), grid.z0 + feat.height,
                                     feature=len(out.features) - 1))
+            continue
+        if aisled and ask.at == "on_dais" and not ask.poi:
+            # A block with no POI of its own (a throne's plinth) would stand in the walkway,
+            # before what the walkway leads to (S-426 task 6).
             continue
         side = ask.side_h * body_height
         placed = 0
@@ -1803,6 +1856,8 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                 continue
             cells = grid.footprint(plan)
             if grid.hides_a_door(plan) or not grid.clear_for(cells) or not grid.doors_stay_joined(cells):
+                continue
+            if ask.kind == PILLAR and (cells & grid.walkway).any():
                 continue
             height = 0.0 if ask.kind == PILLAR or not ask.height_h else \
                 _local_lift(room, plan) + ask.height_h * body_height

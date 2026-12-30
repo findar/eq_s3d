@@ -168,8 +168,9 @@ BEFORE = {
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
     # S-505 task 1: a masonry room that wears rock is shaped as hewn (these zones have such rooms).
     # S-505 task 7: rock rooms lose their boulders, and their platforms are mounds or gone.
+    # S-426 task 6: room_6's aisle keeps its ring pillar out of the walkway, so the room is not lifted.
     ('tomb', 30, 3, ()):
-        "fb0e8677e1211fef10d42aae6e6f5088b59e3dfbafabef244510d499829234f8",
+        "530e3bec9f66b6e8f308c7aec8d7e7ed397da30fb3c6a59782578b1aef72028f",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of

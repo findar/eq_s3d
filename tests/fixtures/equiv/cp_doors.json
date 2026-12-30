@@ -15,16 +15,16 @@
   "seed": 462,
   "export": "brellsarena"
  },
- "seconds": 7.0,
+ "seconds": 3.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "60fba9ed05845d50",
+ "planned": "2cd6ed7a6c1eadb0",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "3065/3078/15457",
+  "faces": "3030/3043/15394",
   "failed": [],
-  "detail": "8176343d90771c18"
+  "detail": "26dc0b3511fd6dcb"
  },
  "format": {
   "passed": true,
@@ -43,11 +43,11 @@
  },
  "files": {
   "cp_doors.attach.json": {
-   "attachments": "20a5d21b5347be97",
+   "attachments": "cc094fea99a666e2",
    "version": "d4735e3a265e16ee"
   },
   "cp_doors.eqg": {
-   "ter_cp_doors.lit": "3a71884e4bdf3e20",
+   "ter_cp_doors.lit": "e034a06cd44a2c08",
    "obj_eqsdoor_084.mod": "724b2f8124971363",
    "cp_doors.zon": "b4dc8f3c6be1f573",
    "fortress_wall.dds": "ce9410eed2f29684",
@@ -55,13 +55,13 @@
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "9a1f56222bf6c937",
    "fortress_doorframe_wall.dds": "52012054db69e9a1",
-   "ter_cp_doors.ter": "beba6c52b1667f25",
+   "ter_cp_doors.ter": "5e5ff262c10763ae",
    "fortress_floor.dds": "14a0bbce09666d42",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "fortress_panel_wall.dds": "260487db3dcb415e",
-   "(the archive)": "81a6a010a02e88df"
+   "(the archive)": "9969442d75ba465a"
   },
-  "cp_doors.glb": "7a7070e40248a061",
+  "cp_doors.glb": "a72f38db7766e4c2",
   "cp_doors.rooms.json": {
    "recipe": "de4550c14840271e",
    "rooms": "4f53cda18c2baa0c",
@@ -78,12 +78,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "cadd5acd77b4dc7e",
    "materials": "92d34c11ad81b563",
-   "rooms": "de682de5441b2406",
+   "rooms": "a21a35ac67fe5ba0",
    "corridors": "89c5ac77f2efb5b7",
    "lights": "7d5157fee719635f",
    "regions": "4f53cda18c2baa0c",
    "gates": "64d3b24e6b785732",
-   "layout": "01ea119ae8d59a88",
+   "layout": "ab893a64884dfed5",
    "decor": "30a0924a3360be68",
    "decor_seed": "da4d43f295ce9263",
    "rooms_seed": "da4d43f295ce9263",
@@ -100,49 +100,49 @@
   },
   "cp_doors.zone.json": {
    "name": "a0e6464fd3429d62",
-   "bounds": "bc63c498814b6702",
-   "metrics": "47afd16fc5419683",
+   "bounds": "5a233a31c2e1ad90",
+   "metrics": "4e31fdaa1be5a23b",
    "lights": "80d8bdb7dde564de",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d5b5d3724162b456",
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "e7c93d900922cc58",
+   "textures": "27557819899cd697",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
-   "layout": "1142dfb5de27ace2"
+   "layout": "101e928ef20b46f7"
   },
   "export/brellsarena/brellsarena.eqg": {
    "brellsarena.zon": "0a897e48e23c1248",
-   "ter_brellsarena.lit": "3a71884e4bdf3e20",
+   "ter_brellsarena.lit": "e034a06cd44a2c08",
    "obj_eqsdoor_084.mod": "724b2f8124971363",
    "fortress_wall.dds": "ce9410eed2f29684",
    "fortress_ceiling.dds": "8ecf48be7869cb74",
    "eqs_door_fortress.dds": "ec492aa076735d15",
    "fortress_frieze_wall.dds": "9a1f56222bf6c937",
    "fortress_doorframe_wall.dds": "52012054db69e9a1",
-   "ter_brellsarena.ter": "beba6c52b1667f25",
+   "ter_brellsarena.ter": "5e5ff262c10763ae",
    "fortress_floor.dds": "14a0bbce09666d42",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "fortress_panel_wall.dds": "260487db3dcb415e",
-   "(the archive)": "3bbe915fb34d37bb"
+   "(the archive)": "439eb8dd3cf4565b"
   },
   "export/brellsarena/brellsarena.sql": "b812f090679b5d21",
   "export/brellsarena/brellsarena.zone.json": {
    "name": "a0e6464fd3429d62",
-   "bounds": "bc63c498814b6702",
-   "metrics": "47afd16fc5419683",
+   "bounds": "5a233a31c2e1ad90",
+   "metrics": "4e31fdaa1be5a23b",
    "lights": "80d8bdb7dde564de",
    "regions": "4f53cda18c2baa0c",
    "rooms": "d5b5d3724162b456",
    "gates": "46f1186255ced2be",
    "content": "ffdc32c7e7d4e5f4",
    "zone_type": "fa91629af8d2220d",
-   "textures": "e7c93d900922cc58",
+   "textures": "27557819899cd697",
    "sockets": "70725cac22ca7562",
    "seeds": "d57eaeb442f9c07c",
-   "layout": "1142dfb5de27ace2",
+   "layout": "101e928ef20b46f7",
    "shortname": "f08c6cffff47c3c6",
    "export": "afa6b39f3a43773b"
   },

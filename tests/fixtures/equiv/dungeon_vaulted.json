@@ -10,9 +10,9 @@
   },
   "seed": 2134
  },
- "seconds": 8.7,
+ "seconds": 4.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
- "planned": "2dce0fd1b79d841e",
+ "planned": "742cf18ce754257c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
@@ -28,7 +28,7 @@
  "warnings": [],
  "files": {
   "dungeon_vaulted.attach.json": {
-   "attachments": "eed934b0a958c947",
+   "attachments": "b2655d7d4352a886",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_vaulted.eqg": {
@@ -66,12 +66,12 @@
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "fa286f032084e669",
    "materials": "ec214520b2b74610",
-   "rooms": "84a1efcf3e1a9f72",
+   "rooms": "ed754b8eaae80223",
    "corridors": "94ec2f39638cb27b",
    "lights": "11c1b3408f09e456",
    "regions": "77d667b5f94719dc",
    "gates": "4f53cda18c2baa0c",
-   "layout": "93f7b7b9be9b1d97",
+   "layout": "7079cdd8f41b739f",
    "decor": "30a0924a3360be68",
    "decor_seed": "44d39c6e5e7b45bf",
    "rooms_seed": "9b21b03d9048a5e6",
@@ -99,7 +99,7 @@
    "textures": "195cb854a3ad17c7",
    "sockets": "70725cac22ca7562",
    "seeds": "eeeffa10ee5854b3",
-   "layout": "50480686920b66c8",
+   "layout": "5f128fadd7b80975",
    "oneway": "de4f8db7a8a4a781"
   }
  }
