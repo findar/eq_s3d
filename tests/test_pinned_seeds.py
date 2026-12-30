@@ -53,6 +53,7 @@ def test_a_mouth_stops_short_of_its_own_stair_well():
 
 @pytest.mark.parametrize("theme, seed", [
     ("tomb", 17),   # a surround's corner and the roof's fell either side of a hundredth
+    ("cave", 17),   # a winding leg came in past a breach's jambs: 11.8 u clear for 12
 ])
 def test_the_walk_gate_passes_the_mesh(theme, seed, tmp_path):
     spec = _spec(theme, seed)
