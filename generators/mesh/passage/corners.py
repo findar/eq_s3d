@@ -967,12 +967,16 @@ def _lay_edge(mb, edge: Edge, nodes: Nodes, at_a: int, at_b: int, ends: dict, ro
     to_a = _run_to_end(nodes, at_a, edge, ends, run)
     to_b = _run_to_end(nodes, at_b, edge, ends, run)
     cuts = {0.0, 1.0}
-    # Where the run-out begins along this edge; not within a sliver of either end.
-    if SLIVER < run - to_a < length - SLIVER:
-        cuts.add((run - to_a) / length)
-    if SLIVER < run - to_b < length - SLIVER:
-        cuts.add(1 - (run - to_b) / length)
     size_a, size_b = _size(nodes, at_a), _size(nodes, at_b)
+    # How far along the edge each end's mitre reaches.
+    way = (b - a)[:2] / max(float(np.hypot(*(b - a)[:2])), 1e-9)
+    reach_a = max(float(_mitre(nodes, at_a, edge)[:2] @ way) * size_a, 0.0)
+    reach_b = max(-float(_mitre(nodes, at_b, edge)[:2] @ way) * size_b, 0.0)
+    # Where the run-out begins along this edge; not within a sliver of either end, nor where
+    # an end's mitre reaches past it: the piece between would twist over and show its back.
+    for at, near, far in ((run - to_a, reach_a, reach_b), (length - (run - to_b), reach_a, reach_b)):
+        if max(SLIVER, near) < at < length - max(SLIVER, far):
+            cuts.add(at / length)
     stations = []
     for share in sorted(cuts):
         full = size_a + (size_b - size_a) * share
@@ -989,9 +993,14 @@ def _lay_edge(mb, edge: Edge, nodes: Nodes, at_a: int, at_b: int, ends: dict, ro
     facing = edge.normal - np.array((0.0, 0.0, 1.0))
     material = edge.face.material
     scale = mb._uv_scale[material]
+    # A mitre that reaches further along than the edge is long folds its pieces over: they may
+    # show their backs, so they are laid on both sides.
+    backed = max(abs(float(_mitre(nodes, i, edge)[:2] @ way)) * size
+                 for i, size in ((at_a, size_a), (at_b, size_b))) > float(np.hypot(*(b - a)[:2]))
     before = None
     for (low_a, high_a), (low_b, high_b) in zip(stations, stations[1:]):
-        before = _lay_piece(mb, (low_a, high_a, high_b, low_b), scale, facing, material, before)
+        before = _lay_piece(mb, (low_a, high_a, high_b, low_b), scale, facing, material, before,
+                            backed)
     for at, station, out in ((at_a, stations[0], a - b), (at_b, stations[-1], b - a)):
         if ends.get(at, ("",))[0] == "cap":
             _lay_cap(mb, nodes.points[at], station, out, material)
@@ -1031,7 +1040,8 @@ def _station(mb, edge: Edge, top, inward, size: float, end, roofs, k: float):
     return (low, _wall_place(edge.face, low)), high
 
 
-def _lay_piece(mb, piece: tuple, scale: float, facing, material: int, before) -> tuple:
+def _lay_piece(mb, piece: tuple, scale: float, facing, material: int, before,
+               backed: bool) -> tuple:
     """One piece of a cut, between two stations: ``((wall point, its picture's place), roof
     point, roof point, (wall point, its place))``. The wall's picture goes on up the slope:
     each triangle is unrolled from the side it shares, at the picture's own size, however the
@@ -1049,7 +1059,7 @@ def _lay_piece(mb, piece: tuple, scale: float, facing, material: int, before) ->
     for points, uvs in (([low_a, high_a, high_b], [uv_low_a, uv_high_a, uv_high_b]),
                         ([low_a, high_b, low_b], [uv_low_a, uv_high_b, uv_low_b])):
         _lay_triangle(mb, points, uvs, facing, material)
-        if _folded_over(points, facing):
+        if backed or _folded_over(points, facing):
             _lay_triangle(mb, points, uvs, -facing, material)
     normal = np.cross(high_b - low_a, low_b - low_a)
     length = float(np.linalg.norm(normal))
