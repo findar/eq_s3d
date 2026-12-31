@@ -247,6 +247,23 @@ def test_a_long_level_passage_is_cut_along_both_roof_edges(monkeypatch):
 
 
 # The section, and how it ends: a straight tunnel 100 long along x, 18 wide and 15 high
+@pytest.mark.parametrize("rise, on, twists", [(2.5, False, True), (0.0, False, False),
+                                              (2.5, True, False)])
+def test_a_cut_stops_before_a_short_steep_fold_that_would_twist_it(rise, on, twists):
+    """A piece 3 long that climbs 2.5 and turns away, where the cut runs out: laid, it would
+    show its back. A level one is cut, and so is one the edge goes on past."""
+    way = np.array((np.cos(np.pi / 6), -np.sin(np.pi / 6), 0.0))
+    start = np.array((0.0, 0.0, 10.0))
+    end = start + way * 3.0 + (0.0, 0.0, rise)
+    normal = np.array((-way[1], way[0], 0.0))
+    edges = [corners.Edge(start - (10.0, 0.0, 0.0), start, np.array((0.0, 1.0, 0.0)), None, 4.0),
+             corners.Edge(start, end, normal, None, 4.0)]
+    if on:
+        edges.append(corners.Edge(end, end + way * 10.0, normal, None, 4.0))
+    nodes = corners._join(edges)
+    assert corners._twists(nodes, *nodes.edges[1], 1.0) is twists
+
+
 # ---------------------------------------------------------------------------
 
 def _tunnel(laid_from=100.0, doorway_at_start=False, frames=(), width=18.0, height=15.0):

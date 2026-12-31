@@ -66,6 +66,11 @@ ROOF_DOWN = 0.3
 WALL_LEANS = 2.0
 #: A cut's edge is not parted this near its end: the piece would be too small to show (u).
 SLIVER = 0.25
+#: A piece of edge shorter than this, level, that rises more than ``STEEP`` of its length is a
+#: steep fold of the roof edge (u); a floor ramps at no more than that.
+SHORT_FOLD, STEEP = 6.0, 0.5
+#: A mitre that reaches this far back past the end of its piece twists a steep one (u).
+REACHES_BACK = 0.5
 #: Two ends of wall edges this near in plan and in height are one corner (u).
 SAME_PLAN, SAME_HEIGHT = 0.05, 2.5
 
@@ -524,6 +529,9 @@ def cut_roof_corners(mb, cor: CorridorSpec, spec: ZoneSpec, faces: list, corners
     _measure(edges, faces, cor, k)
     edges = [e for e in edges if e.size >= LEAST_CUT * k]
     nodes = _join(edges)
+    twisted = {id(e) for e, a, b in nodes.edges if _twists(nodes, e, a, b, k)}
+    if twisted:                                 # the cut runs out before one and starts after it
+        nodes = _join([e for e in edges if id(e) not in twisted])
     ends = _ends(mb, cor, spec, nodes, corners, slots, passage, k)
     roofs = _roof_faces(mb, faces)
     doorways = _doorway_planes(cor, spec, passage)
@@ -782,6 +790,20 @@ def _join(edges: List[Edge]) -> Nodes:
             at[i].append(edge)
         joined.append((edge, *ends))
     return Nodes(points, at, joined)
+
+
+def _twists(nodes: Nodes, edge: Edge, at_a: int, at_b: int, k: float) -> bool:
+    """Whether the cut along ``edge`` would twist over and show its back: a short steep fold of
+    the roof edge, at the cut's end, with a mitre that reaches back past one of its ends."""
+    import numpy as np
+    a, b = nodes.points[at_a], nodes.points[at_b]
+    run = float(np.hypot(*(b - a)[:2]))
+    if run >= SHORT_FOLD * k or abs(b[2] - a[2]) <= STEEP * run \
+            or _bends(nodes.at[at_a]) and _bends(nodes.at[at_b]):
+        return False
+    way = (b - a)[:2] / run
+    return any(float(_mitre(nodes, i, edge)[:2] @ way) * sign * _size(nodes, i) < -REACHES_BACK * k
+               for i, sign in ((at_a, 1.0), (at_b, -1.0)))
 
 
 def _bends(here: list) -> bool:
