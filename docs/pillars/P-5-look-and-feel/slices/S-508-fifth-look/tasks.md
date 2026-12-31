@@ -19,7 +19,6 @@ Expected merges into master: 5.
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead: `generators/geometry.py` (a picture's size)
   - Owns: that, `generators/builder.py`, `generators/materials.py`, `styles/texture_sheet.json`, `rules/themes/`, their tests; the corpus and pins, re-recorded
-  - Waits: the owner's pick of the size, from a sheet
 
 - [ ] 3. Pictures whole round a pillar, no gravel on a step front
   - Card: [cards/03-pillars-and-steps.md](cards/03-pillars-and-steps.md)
@@ -38,7 +37,6 @@ Expected merges into master: 5.
   - Type: agent · Size: M · Depends: 2, 3
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/geometry.py`
   - Owns: those, their tests; the corpus and pins, re-recorded
-  - Waits: the owner's pick of the shape, from a sheet
 
 - [ ] 6. The sixth blind look, and the close
   - Card: [cards/06-close.md](cards/06-close.md)
