@@ -11,7 +11,7 @@
 5. Task 5: the owner picked a tunnel with both roof corners cut (five faces round where there were three), like the doorways cut in rock, over one cut corner, a low arch, walls that lean in and uneven corners.
 
 3. Task 3: a rock pillar's picture is never cut; what its shape draws out past `pillar.rock_give` (21% of the face area, at most 1.69 to 1) is not mended by moving the picture's places, only by more faces or another shape. The card's per-face clause is open for the owner or lead.
-4. Task 3: `lying.floors` names `warren_floor` and `mine_delve_floor`; a front over either wears its set's roof picture.
+4. Task 3: `lying.floors` names `warren_floor` and `mine_delve_floor`; a front over either wears its set's roof picture. The ends of mounds and heaps, where a wall cuts them, still wear the floor's: they stand in the wall (3 of 2,290 plumb ones counted do not stand on a wall line).
 
 ## Follow-ups
 
