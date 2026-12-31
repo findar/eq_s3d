@@ -1,7 +1,7 @@
 # Updates
 
 Short news about the work, for the owner's Discord channel. Each update is a page in this folder, with a picture
-beside it if it has one. Nothing here posts itself: see [Posting](#posting).
+beside it if it has one. A post goes out only when somebody starts it: see [Posting](#posting).
 
 An update is written for a big step only, such as a set of themes passing the blind look, or a release. A single
 slice gets none.
@@ -39,16 +39,57 @@ text over 1200 letters, and notes hidden in a picture. It can't see whose art a 
 
 ## Posting
 
-This repository is public, so a draft is public as soon as it is pushed.
+The owner has said yes to updates once and for all. Whoever leads the work decides whether one is worth posting and
+posts it, without asking. This repository is public, so a page is public as soon as it is pushed.
 
-1. Write the page and the picture, and leave both uncommitted.
-2. Run `python scripts/discord_post.py show <name>`, where `<name>` is the file name without `.md`.
-3. Show the owner the whole text and the picture, and wait for a yes.
-4. Commit and push them to `master`. The workflow posts only from there.
-5. On GitHub: Actions, **Discord**, Run workflow, the update's name, and `post`. Or run
-   `gh workflow run discord.yml -f update=<name> -f do=post`.
+1. Write the page and the picture. `<name>` is the page's file name without `.md`.
+2. Check them, and read the post as somebody in the channel would, with the picture open. Is it news to them, is it
+   clear, and is the picture good? If not, mend it or drop it.
 
-An update goes out once. To send it again, tick `again`. A post that is wrong is deleted in Discord.
+   ```
+   python scripts/discord_post.py check
+   python scripts/discord_post.py show <name>
+   ```
+
+3. Commit them on `master` and push. A tag posts only a commit that is on `master`.
+
+   ```
+   git add docs/updates/<name>.md docs/updates/<picture>
+   git commit -F <message-file>
+   git push origin master
+   ```
+
+4. Push the show tag. Nothing is posted. Read the run's summary: the words as Discord gets them, and the name the
+   webhook posts under.
+
+   ```
+   git tag discord-show-<name>
+   git push origin discord-show-<name>
+   gh run list --workflow discord.yml --limit 3
+   gh run watch <run-id> --exit-status
+   gh run view <run-id> --web
+   ```
+
+   `gh run view <run-id> --log` prints the same words without a browser.
+
+5. Push the post tag, and see that the run is green.
+
+   ```
+   git tag discord-post-<name>
+   git push origin discord-post-<name>
+   gh run list --workflow discord.yml --limit 3
+   gh run watch <run-id> --exit-status
+   ```
+
+To start a tag's run again, after mending the page or a failed run, delete the tag in both places and repeat its
+step: `git push origin --delete <tag>`, then `git tag -d <tag>`. If a post failed, look in the channel first: it may
+be there. GitHub's own "Re-run" is refused for a post.
+
+By hand, on GitHub: Actions, **Discord**, Run workflow, the update's name, and `show` or `post`. Or run
+`gh workflow run discord.yml -f update=<name> -f do=post`.
+
+An update goes out once, whichever way it was started. To send it again, start it by hand and tick `again`. A post
+that is wrong is deleted in Discord.
 
 ## The webhook address
 

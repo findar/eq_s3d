@@ -305,3 +305,46 @@ def test_post_needs_the_secret_and_goes_out_once(folder, monkeypatch, capsys):
 ])
 def test_which_addresses_are_webhooks(address, fits):
     assert bool(post.WEBHOOK.fullmatch(address)) is fits
+
+
+GOOD = "https://discord.com/api/webhooks/1/secret-token"
+
+
+@pytest.mark.parametrize("title, posted", [
+    (f"Post {NAME}", True), (f"discord-post-{NAME}", True), (f"Show {NAME}", False), (f"discord-show-{NAME}", False),
+    (f"discord-post-{NAME}-again", False),
+])
+@pytest.mark.parametrize("by", ["hand", "tag"])
+def test_a_post_of_either_way_is_seen_by_the_other(folder, monkeypatch, title, posted, by):
+    refused(PAGE)
+    sent = []
+    monkeypatch.setattr(post, "send", lambda *said: sent.append(said))
+    runs = json.dumps({"workflow_runs": [{"display_title": title}]}).encode()
+    monkeypatch.setattr(post.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(runs))
+    env = {"GITHUB_API_URL": "https://api", "GITHUB_REPOSITORY": "a/b", "GITHUB_TOKEN": "t", "DISCORD_WEBHOOK": GOOD}
+    env |= {"TAG": f"discord-post-{NAME}"} if by == "tag" else {"TAG": "", "DO": "post", "UPDATE": NAME}
+    for key in ("TAG", "DO", "UPDATE", "AGAIN", "GITHUB_RUN_ATTEMPT", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    assert post.main(["run"]) == int(posted) and len(sent) == int(not posted)
+
+
+@pytest.mark.parametrize("tag, code", [
+    (f"discord-show-{NAME}", 0), ("discord-show-", 1), (f"discord-send-{NAME}", 1), ("discord-show-../README", 1),
+    (f"discord-show-{NAME};ls", 1),
+])
+def test_a_tag_says_what_to_do_and_to_which_update(folder, monkeypatch, capsys, tag, code):
+    refused(PAGE)
+    monkeypatch.setattr(post, "send", lambda *said: pytest.fail("a show posts nothing"))
+    for key in ("DISCORD_WEBHOOK", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("TAG", tag)
+    monkeypatch.setenv("DO", "post")  # a tag's run goes by its tag alone
+    assert post.main(["run"]) == code
+
+
+def test_the_workflow_titles_its_runs_as_the_guard_reads_them():
+    flow = (ROOT / ".github" / "workflows" / "discord.yml").read_text(encoding="utf-8")
+    assert "github.event_name == 'push' && github.ref_name || format('{0} {1}', inputs.do == 'post' && 'Post'" in flow
+    assert 'tags: ["discord-show-*", "discord-post-*"]' in flow
