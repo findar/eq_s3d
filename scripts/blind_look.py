@@ -15,7 +15,9 @@ them, as shuffled pictures for judges who know nothing of the project. The page
 ten pictures to judges, a folder each in ``output/blind/<run>/judges/``, and writes what they
 show to ``output/blind/<run>/key.json``, which the judges never see: two sets of different
 views for each of our zones, a real dungeon for each judge, and test sets with planted faults,
-so every look also tests the judges. ``score`` turns the judges' answers into the table.
+so every look also tests the judges. A look at one or two themes plants them in zones of
+other themes, which ``build`` makes in ``output/blind/<run>/planted/``; ``draw`` stops at a look
+with no planted fault, unless ``--without-faults`` lets a trial go on. ``score`` turns the judges' answers into the table.
 ``count`` counts the known kinds of fault in the run's zones (``analyzer.look_faults``). The
 same run name gives the same zones and the same pictures, byte for byte. Stills are
 ``analyzer.still``'s: no ladders, doors, props or shadows. A real dungeon's stills hold its
@@ -109,33 +111,36 @@ def _generate(folder: Path, theme: str, seed: int, pack: str) -> Optional[str]:
     return f"exit {done.returncode}: " + " | ".join(lines[start:][:6])
 
 
-def build_zone(run: str, theme: str,
-               pack: str) -> Tuple[str, Optional[int], List[Tuple[int, str]]]:
-    """Build one theme's zone, replacing what an earlier build of this run left. A seed the
+def build_zone(run: str, theme: str, pack: str,
+               place: str = "zones") -> Tuple[str, Optional[int], List[Tuple[int, str]]]:
+    """Build one theme's zone in ``place``, replacing what an earlier build of this run left. A seed the
     build refuses gives way to the run's next one for the theme, up to :data:`DRAWS` in all, as
     a person who presses Generate gets another. Returns the theme, the seed that built (None
     when none did) and each refused seed with why."""
     refused: List[Tuple[int, str]] = []
     for draw in range(DRAWS):
         seed = seed_of(run, theme, draw)
-        why = _generate(OUTPUT / run / "zones" / theme, theme, seed, pack)
+        why = _generate(OUTPUT / run / place / theme, theme, seed, pack)
         if why is None:
             return theme, seed, refused
         refused.append((seed, why))
     return theme, None, refused
 
 
-def built_zones(run: str) -> Dict[str, Path]:
-    """Each theme this run has built, to its ``.eqg``."""
+def built_zones(run: str, place: str = "zones") -> Dict[str, Path]:
+    """Each theme this run has built in ``place``, to its ``.eqg``: ``zones`` holds those the
+    look judges, ``planted`` those made only to hold planted faults."""
     return {path.parents[2].name: path
-            for path in sorted((OUTPUT / run / "zones").glob("*/*/v1/*.eqg"))}
+            for path in sorted((OUTPUT / run / place).glob("*/*/v1/*.eqg"))}
 
 
 def build(args: argparse.Namespace) -> int:
     start = time.time()
+    wanted = [(theme, "zones") for theme in args.themes]
+    wanted += [(theme, "planted") for theme in planted_themes(args.themes, args.name)]
     with ThreadPoolExecutor(args.jobs) as pool:
-        results = list(pool.map(lambda theme: build_zone(args.name, theme, args.pack),
-                                args.themes))
+        results = list(pool.map(lambda one: build_zone(args.name, one[0], args.pack, one[1]),
+                                wanted))
     for theme, _seed, refused in results:
         for seed, why in refused:
             print(f"refused {theme} (seed {seed}): {why}")
@@ -161,14 +166,24 @@ class Set:
     name: str = ""                      # z01 and on, which says nothing of the above
 
 
+def planted_themes(themes: Sequence[str], run: str) -> List[str]:
+    """The themes whose zones hold the planted faults of a look at one or two ``themes``: one a
+    judge, none of them judged, picked by the run's name. None for a look at more themes, which
+    plants its faults in other views of the judged zones."""
+    if len(themes) >= 3:
+        return []
+    others = sorted(set(VALID_DUNGEON_THEMES) - set(themes))
+    return random.Random(f"{run} planted themes").sample(others, SETS_A_ZONE)
+
+
 def judges_for(zones: int) -> Tuple[int, int]:
     """How many judges and test sets a look at this many of our zones has. A judge is dealt
     four sets, one of them real: the other three are ours or tests. A test set is a quarter of
     the zones, or what fills the judges' hands. One or two zones leave no judge without the
-    zone, so they get no test."""
+    zone, so each judge's test is of a zone outside the look (:func:`planted_themes`)."""
     ours = SETS_A_ZONE * zones
     if zones < 3:
-        return SETS_A_ZONE, 0
+        return SETS_A_ZONE, SETS_A_ZONE
     judges = math.ceil((ours + math.ceil(zones / 4)) / 3)
     return judges, 3 * judges - ours
 
@@ -176,25 +191,27 @@ def judges_for(zones: int) -> Tuple[int, int]:
 def deal(themes: Sequence[str], reals: Sequence[str], run: str) -> List[Set]:
     """The sets of a look, in the order of their names: each theme's zone to two judges, one
     real dungeon of ``reals`` to each judge (none where ``reals`` is empty), and each test set
-    to a judge who has not that zone. ``run`` shuffles it all."""
+    to a judge who has not that zone, or, with one or two themes, of a theme that is not
+    judged. ``run`` shuffles it all."""
     rng = random.Random(f"{run} deal")
     zones = rng.sample(sorted(themes), len(themes))
     judges, tests = judges_for(len(zones))
     order = rng.sample(range(1, judges + 1), judges)
     testers, others = order[:tests], order[tests:]
     # Judges take their zones in turn off one round of them after another, so nobody gets the
-    # same zone twice.
-    hand = 3 if tests else len(zones)
-    turns = iter(zones * (SETS_A_ZONE if tests else judges))
-    held = {judge: [next(turns) for _ in range(hand - (judge in testers))]
+    # same zone twice. In a small look every judge holds every zone, and the test besides.
+    small = len(zones) < 3
+    turns = iter(zones * (judges if small else SETS_A_ZONE))
+    held = {judge: [next(turns) for _ in range(len(zones) if small
+                                               else 3 - (judge in testers))]
             for judge in testers + others}
     sets, seen = [], {}
     for judge in sorted(held):
         for zone in held[judge]:
             sets.append(Set("ours", zone, judge, part=seen.get(zone, 0)))
             seen[zone] = seen.get(zone, 0) + 1
-    sets += [Set("test", zone, judge)
-             for judge, zone in zip(testers, _test_zones(testers, held, zones, rng))]
+    tested = planted_themes(zones, run) if small else _test_zones(testers, held, zones, rng)
+    sets += [Set("test", zone, judge) for judge, zone in zip(testers, tested)]
     real = random.Random(f"{run} real").sample(sorted(reals), min(judges, len(reals)))
     sets += [Set("real", name, judge) for judge, name in enumerate(real, 1)]
     names = rng.sample([f"z{number:02d}" for number in range(1, len(sets) + 1)], len(sets))
@@ -429,6 +446,17 @@ def draw(args: argparse.Namespace) -> int:
     if not folder:
         print("EQ_PATH is not set: no real dungeon is drawn, so no theme can pass by this run")
     sets = deal(sorted(eqgs), reals, args.name)
+    planted = built_zones(args.name, "planted")
+    for theme in planted_themes(sorted(eqgs), args.name):
+        if theme in planted:
+            eqgs[theme] = planted[theme]
+    unbuilt = sorted({one.zone for one in sets if one.what != "real" and one.zone not in eqgs})
+    if unbuilt:
+        print(f"no zone to plant faults in for {', '.join(unbuilt)}: run build again")
+        sets = [one for one in sets if one.what == "real" or one.zone in eqgs]
+    if not any(one.what == "test" for one in sets) and not args.without_faults:
+        return _stop_without_faults()
+    eqgs = dict(sorted(eqgs.items()))
     run = OUTPUT / args.name
     judges = run / "judges"
     shutil.rmtree(judges, ignore_errors=True)
@@ -443,14 +471,25 @@ def draw(args: argparse.Namespace) -> int:
         results = list(pool.map(draw_place, *zip(*jobs)))
 
     pictures = {name: line for key, _ in results for name, line in key.items()}
+    for _, note in results:
+        print(note)
+    if not any(line["planted"] for line in pictures.values()) and not args.without_faults:
+        shutil.rmtree(judges)
+        (run / "key.json").unlink(missing_ok=True)
+        return _stop_without_faults()
     (run / "key.json").write_text(
         json.dumps({"run": args.name, "pictures": dict(sorted(pictures.items()))}, indent=1),
         encoding="utf-8", newline="\n")
-    for _, note in results:
-        print(note)
     print(f"{len(pictures)} pictures for {len({one.judge for one in sets})} judges in {judges}, "
           f"the key beside it, in {time.time() - start:.0f} s")
     return 0
+
+
+def _stop_without_faults() -> int:
+    """Say that this look would not count, and give the command's exit code."""
+    print("STOPPED: no planted fault, so this look would not count and nobody should judge it. "
+          "--without-faults draws it anyway, for a trial.")
+    return 1
 
 
 # Scoring
@@ -664,6 +703,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                  help="the answers, a JSON file a judge")
             continue
         command.add_argument("--jobs", type=int, default=JOBS, help=f"at once (default {JOBS})")
+        if name == "draw":
+            command.add_argument("--without-faults", action="store_true",
+                                 help="draw a look with no planted fault, for a trial: it "
+                                      "does not count")
         if name == "build":
             command.add_argument("--themes", nargs="+", choices=VALID_DUNGEON_THEMES,
                                  default=list(VALID_DUNGEON_THEMES), metavar="THEME")

@@ -9,7 +9,7 @@ Expected merges into master: 5.
 
 ## Tasks
 
-- [ ] 1. Planted faults in a small look
+- [x] 1. Planted faults in a small look
   - Card: [cards/01-planted.md](cards/01-planted.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py`, `docs/acceptance/BLIND.md`
