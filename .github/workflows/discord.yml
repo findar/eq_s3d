@@ -1,0 +1,54 @@
+# Posts one update from docs/updates/ to Discord, or shows what would go out. It starts only by hand: the Actions
+# tab, Discord, Run workflow. The channel's webhook address is the repository secret DISCORD_WEBHOOK.
+name: Discord
+run-name: ${{ inputs.do == 'post' && 'Post' || 'Show' }} ${{ inputs.update }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: The update's file name without .md, such as 2026-12-31-the-mine
+        required: true
+      do:
+        description: Show it here, or post it to Discord
+        type: choice
+        options: [show, post]
+        default: show
+      again:
+        description: Post it even if it was posted before
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read       # to see whether it was posted before
+
+concurrency:
+  group: discord
+  cancel-in-progress: false
+
+jobs:
+  discord:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show it
+        if: inputs.do != 'post'
+        env:
+          UPDATE: ${{ inputs.update }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}     # only to ask Discord for the webhook's name
+        run: python3 scripts/discord_post.py show "$UPDATE"
+
+      - name: Post it
+        if: inputs.do == 'post'
+        env:
+          UPDATE: ${{ inputs.update }}
+          AGAIN: ${{ inputs.again }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/discord_post.py post "$UPDATE"
