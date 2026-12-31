@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 8.6,
+ "seconds": 10.2,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -41,7 +41,7 @@
    "decor_0002.lit": "a2e0321aa9e8b259",
    "decor_0015.lit": "0546aa7a5f1d10fe",
    "ter_rebuild_decor.lit": "33c4ace677acb49e",
-   "tomb_panel_wall.dds": "5f7a022352ecf4c9",
+   "tomb_panel_wall.dds": "522cf3bccd3b943d",
    "decor_0000.lit": "23f98b6e26818156",
    "craft_trim_sill_wall.dds": "3b284db7f389ef83",
    "decor_0017.lit": "759e7585aa843a17",
@@ -110,9 +110,9 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "e5c900d541c14fd3",
    "ter_rebuild_decor.ter": "698436bfb0c9114d",
-   "(the archive)": "da72f86d06157c6d"
+   "(the archive)": "3a47ef61a199429d"
   },
-  "rebuild_decor.glb": "4df46ea45924ce8e",
+  "rebuild_decor.glb": "f2e15d55f1feebf4",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
    "rooms": "fa7e9f48419c0539",
