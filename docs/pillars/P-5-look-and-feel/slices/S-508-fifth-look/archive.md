@@ -13,7 +13,10 @@
 7. Task 3: a rock pillar's picture is never cut; what its shape draws out past `pillar.rock_give` (21% of the face area, at most 1.69 to 1) is not mended by moving the picture's places, only by more faces or another shape. The lead takes that as it is.
 8. Task 3: `lying.floors` names `warren_floor` and `mine_delve_floor`; a front over either wears its set's roof picture. The ends of mounds and heaps, where a wall cuts them, still wear the floor's: they stand in the wall (3 of 2,290 plumb ones counted do not stand on a wall line).
 9. Tasks 2 and 3 together: at 48 u one picture closes round a thin column only when it is drawn smaller, up to 4.4 times at a kobold column's waist (2,774 columns, 356 zones). The owner saw it beside a cut picture and chose it, so `ROCK_PILLAR_BOUNDS` in `tests/test_wall_texel.py` is 0.45 to 5 for rock columns only; brick pillars and walls keep their bounds.
+10. Task 5: the section is laid in front of the square corner, in `passage/corners.py`, and takes nothing away. A frame keeps a square slot; a cave mouth keeps its shape and the cut runs out at its back, since cutting it put rock in the doorway it replaced.
 
 ## Follow-ups
+
+- A wall torch whose top is over 11 u stands partly in a tunnel's cut (17 of 104 wall props in raw passages, mine, cave and warren seeds 1-3, up to 1.1 u deep): `decor/placement.py` places it from the upright wall's height.
 
 ## Notes
