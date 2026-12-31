@@ -1,8 +1,10 @@
 # The quick tier, the import checker, the lint check, the checkers of what the mesh code's moves put
 # in place, and the link check on every push, with no EverQuest install (EQ_PATH unset), so tests
-# that need one skip themselves. scripts/ci_report.py puts the failures and the skips on the run as
-# annotations, which anyone can read. The quick tier here leaves out the tests marked `timed`: they
-# fail on a busy machine, and `python scripts/tier.py` runs them alone.
+# that need one skip themselves. The checks run once, in a job of their own. The quick tier runs in
+# 3 parts, dealt as the nightly run's are (`pytest --part <k>/3`, by tests/parts.json).
+# scripts/ci_report.py puts each part's failures and skips on the run as annotations, which anyone
+# can read. The quick tier here leaves out the tests marked `timed`: they fail on a busy machine,
+# and `python scripts/tier.py` runs them alone.
 name: Tests
 
 on:
@@ -18,7 +20,7 @@ concurrency:
   cancel-in-progress: false     # a push waits for the run before it; only the newest waits
 
 jobs:
-  quick:
+  checks:
     # The recorded hashes are of builds made on Windows on an AVX2 processor. Linux's maths
     # library rounds some calls another way, and OpenBLAS takes other routines on an AVX-512
     # processor, as GitHub's are (docs/LESSONS.md, "Environment / tooling").
@@ -36,15 +38,7 @@ jobs:
           python-version: "3.13"
           cache: pip
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - run: pip install -r requirements-dev.txt
-
-      - name: The frontend's packages, which the page's tests run on
-        working-directory: web
-        run: npm install --no-audit --no-fund
 
       - name: Imports point down the part map
         run: python scripts/check_parts.py
@@ -67,10 +61,38 @@ jobs:
           }
           exit $failed
 
-      - name: The quick tier
-        if: always()
-        run: python -m pytest tests/ -q -n 4 -m "not slow and not gate and not timed" --hypothesis-profile quick --junitxml=quick.xml
+  quick:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    runs-on: windows-latest     # why, and why Haswell: as above
+    env:
+      OPENBLAS_CORETYPE: Haswell
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # some tests read the history
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: pip install -r requirements-dev.txt
+
+      - name: The frontend's packages, which the page's tests run on
+        working-directory: web
+        run: npm install --no-audit --no-fund
+
+      - name: One part of the quick tier
+        run: python -m pytest tests/ -q -n 4 -m "not slow and not gate and not timed" --hypothesis-profile quick --part ${{ matrix.part }}/3 --junitxml=quick-${{ matrix.part }}.xml
 
       - name: What failed and what skipped
         if: always()
-        run: python scripts/ci_report.py quick.xml
+        run: python scripts/ci_report.py quick-${{ matrix.part }}.xml
