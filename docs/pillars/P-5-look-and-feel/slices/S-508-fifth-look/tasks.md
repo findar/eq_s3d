@@ -14,7 +14,7 @@ Expected merges into master: 5.
   - Type: agent · Size: S · Depends: —
   - Owns: `scripts/blind_look.py`, `tests/test_blind_look.py`, `docs/acceptance/BLIND.md`
 
-- [ ] 2. Rock pictures the size of a real dungeon's
+- [x] 2. Rock pictures the size of a real dungeon's
   - Card: [cards/02-rock-size.md](cards/02-rock-size.md)
   - Type: agent · Size: M · Depends: —
   - Held: allowed by the lead: `generators/geometry.py` (a picture's size)
