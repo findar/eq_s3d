@@ -17,6 +17,7 @@
 11. Task 4, approach: in the mine's and the cave's own rock only, a room over 4,000 u2 that holds nothing takes columns or a swell at its sides; other themes keep 6,000.
 12. Task 5: the section is laid in front of the square corner, in `passage/corners.py`, and takes nothing away. A frame keeps a square slot; a cave mouth keeps its shape and the cut runs out at its back, since cutting it put rock in the doorway it replaced.
 13. Task 5: what hangs on a raw passage's wall hangs under the cut (`corners.cut_depth`, read into the corridor's context), and a short steep fold of the roof edge where a cut runs out stays square, since cut it showed its back.
+14. Task 5: a mitre that reaches past its own short piece turns it over. The cut takes no run-out station inside that reach and lays both sides of such a piece; sizes from kobold to dragon are swept, as the constants scale with the size.
 
 ## Follow-ups
 
