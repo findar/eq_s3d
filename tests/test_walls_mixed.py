@@ -158,7 +158,9 @@ from generators.layout import room_links
 # those cuts, in place of the old ones behind the doorways. Built keeps its hash.
 # Rough and hewn recaptured again by S-508 task 5: a short steep fold of a roof edge stays square,
 # and two flat pieces of a cut share one picture on their side. Built keeps its hash.
-NAMED = {"rough": "245db776d3caf1f1716ae19b854606af2070bfaa58a07318c9f5ea2aa7a3237a", "hewn": "7bb603440ec6d9166b74714b2af2a8e8be23997e93af066b680d705ed73881db", "built": "6a1ef5e7ea86a1f40a632004c30a00641fc3152142fb7925af95f8ab95a3c46a"}
+# Rough and hewn recaptured again by S-508 task 5: where a mitre reaches past its piece the cut
+# has no extra station and lays both sides. Built keeps its hash.
+NAMED = {"rough": "4345db787c0a7f3b4a7e4203eaf2bf30ff73afd3cb014ffaecf9e29060917d74", "hewn": "d69254f5c3acbdeca8bb2bfe1acceecd20ce22bc62f7bcd1ceb9d7219542177c", "built": "6a1ef5e7ea86a1f40a632004c30a00641fc3152142fb7925af95f8ab95a3c46a"}
 
 
 def _plan(**fields):

@@ -16,7 +16,7 @@
   "passed": true,
   "corridors_passed": true,
   "rooms": "17/17",
-  "faces": "13636/15261/27031",
+  "faces": "13636/15261/27041",
   "failed": [],
   "detail": "2ddbc80d4e119098"
  },
@@ -40,7 +40,7 @@
    "veg_conifer.mod": "9d40604ae3b69258",
    "inside_dungeon_rock_ceiling.dds": "5e4bf7d36ea9a844",
    "outdoor_dungeon_medium.zon": "730a7358175cb045",
-   "ter_outdoor_dungeon_medium.ter": "c460a710716c1d11",
+   "ter_outdoor_dungeon_medium.ter": "4a8b5f48d16bcdfc",
    "veg_conifer_bark.dds": "f177cc149f78bd8b",
    "site_fence_rail_timber_thatch.mod": "574b21c44b8c1355",
    "site_thatch.dds": "60091e7f30b22ad7",
@@ -58,9 +58,9 @@
    "wild_rim.dds": "60e7fcdb5b330a5b",
    "dungeon_rock_ceiling.dds": "2a49a4afef2d9d63",
    "wild_rock.dds": "98e894592bee2267",
-   "(the archive)": "6cd129465041b81c"
+   "(the archive)": "b67b211692a40b38"
   },
-  "outdoor_dungeon_medium.glb": "348b9c563cb6522d",
+  "outdoor_dungeon_medium.glb": "c3528ff71b7668a1",
   "outdoor_dungeon_medium.rooms.json": {
    "recipe": "1bcbdc1b61f10767",
    "rooms": "4f53cda18c2baa0c",
@@ -101,7 +101,7 @@
   "outdoor_dungeon_medium.zone.json": {
    "name": "4268bee79731b73d",
    "bounds": "d3e6e0dc60faeb78",
-   "metrics": "b994da46bf2daab7",
+   "metrics": "4f7bb7e0eafea21d",
    "lights": "f5e04b88954a203a",
    "regions": "4f53cda18c2baa0c",
    "rooms": "00a7d22be00391ea",
@@ -117,7 +117,7 @@
    "outdoor_dungeon": "6ba223e97d251efb",
    "vegetation": "85a58125edccbae9",
    "sites": "5b664858d3b6ea79",
-   "textures": "17bcc2cab3b12d36",
+   "textures": "a2b6b8b963da427c",
    "sockets": "61cd457451411957",
    "seeds": "1833ae11a9b48f92",
    "layout": "65445f747361524c"
