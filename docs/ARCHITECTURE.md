@@ -174,6 +174,7 @@ yet are listed in [the pillar README](pillars/README.md#proposed-product-require
 - Research verdicts: [`docs/RESEARCH.md`](RESEARCH.md)
 - The re-architecture now under way: [`docs/REARCHITECTURE.md`](REARCHITECTURE.md)
 - Loading an export on a local EQEmu server: [`docs/GUIDE.md`](GUIDE.md)
+- Posting an update to Discord ([`scripts/discord_post.py`](../scripts/discord_post.py)): [`docs/updates/README.md`](updates/README.md)
 - The original target design, partly out of date (each pillar's `DESIGN.md` says what is true now): [`docs/umbrella/design.md`](umbrella/design.md)
 - House rules for these docs: [`docs/STYLE.md`](STYLE.md)
 
