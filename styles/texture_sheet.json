@@ -1,6 +1,11 @@
 {
   "about": "The texture sheet: every kind of texture a build draws (a slot), how its tile is laid out and what it must match. The generator reads its layout numbers from here, and scripts/texture_brief.py writes an artist's brief and a template picture per slot from it. Add a slot here for every new kind of texture part (a stair's trim, a decoration's sheet, ...): tests/test_texture_sheet.py fails on any material no slot matches, and on a recipe family a slot's families leave out. The user, Dec 19, 2026.",
   "tile_px": 256,
+  "raw_rock": {
+    "about": "The picture of raw rock or earth on the walls and roofs, pillars, pool rims, tunnels and mouths of these sets, dark copies too: one repeat spans repeat units, as large as the real dungeons' (S-508), or what the theme and the builder's race already make it, whichever is larger. A set is named without its race's word or its wear word. Floors keep their theme's size.",
+    "repeat": 48,
+    "sets": ["cave", "mine_delve"]
+  },
   "frame": {
     "about": "A laid doorway frame (S-453): the wall's own stone or brick in horizontal strips, one per kind of frame stone, each stone this much larger than the wall's both ways (the user, Dec 18).",
     "scale": 1.75,
@@ -62,7 +67,7 @@
     "blunt_turn": 45
   },
   "pillar": {
-    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. joint_clear is how many pixels of the picture a sloping side's stones stop short of at each end, so no corner cuts a joint slantwise. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column.",
+    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. joint_clear is how many pixels of the picture a sloping side's stones stop short of at each end, so no corner cuts a joint slantwise. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give is the most a rock column's picture should be drawn out one way against the other: the picture is never cut to meet it, and a narrow waist under a wide head draws some faces out further, so a test holds it over most of the face of a zone's columns.",
     "stone_length": 4.5,
     "joint_clear": 6,
     "brick_give": 0.333,
@@ -73,8 +78,8 @@
     "share": 0.65
   },
   "lying": {
-    "about": "The floor pictures that show things lying on the ground, such as the straw of a warren (S-506). Things do not lie on an upright face: a step's front over one of these floors wears its set's roof picture, the same ground without them. A floor is named without its race's word or its wear word.",
-    "floors": ["warren_floor"]
+    "about": "The floor pictures that show loose things lying on the ground: the straw of a warren (S-506) and the loose gravel and coal crumbs of a mine (S-508). Loose things do not lie on an upright face: a step's front over one of these floors wears its set's roof picture, without them (bare earth in a warren, bare rock in a mine). A floor is named without its race's word or its wear word.",
+    "floors": ["warren_floor", "mine_delve_floor"]
   },
   "passage_frame": {
     "about": "The frames along a long passage (step 497). Lengths are in units for a human and grow with the passage; a part takes whole pieces of about that length. Dressed stone: the jamb and head strips of a door frame's picture, a stone about stone_length units long. A block cut from the wall: block_along pixels of rows block_across, about block_length units. Timber: the plank of the rail block, about plank_length units. A moulded band, as iron's: band_along pixels of rows band_across, at the length its recipe gives.",

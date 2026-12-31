@@ -355,7 +355,8 @@ def test_a_sunken_flights_stones_do_not_stand_over_one_another(side):
     assert over and not [pair for pair in over if pair[0] == pair[1]]
 
 
-@pytest.mark.parametrize("floor", ["warren_floor", "goblin_warren_abandoned_floor"])
+@pytest.mark.parametrize("floor", ["warren_floor", "goblin_warren_abandoned_floor",
+                                   "mine_delve_floor", "ogre_mine_delve_ruined_floor"])
 def test_no_upright_face_wears_a_floor_picture_with_things_lying_on_it(floor):
     wall, roof = floor.replace("floor", "wall"), floor.replace("floor", "ceiling")
     spec = ZoneSpec(name="steps", zone_type="dungeon")
