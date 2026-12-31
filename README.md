@@ -281,11 +281,13 @@ source-available: you may use it, change it and share it for anything but busine
 levels for a game that is sold is business too. If you want to do that, ask first by opening an
 issue. Every version published before this licence took its place stays under MIT.
 
+The painted pictures in [`packs/painted_all/`](packs/painted_all) are under the same licence. Those
+published under MIT, up to December 30, 2026, stay under MIT.
+
 The licence doesn't cover the CC0 art in [`packs/fixture/`](packs/fixture),
 [`packs/made_props/`](packs/made_props), [`packs/wildenza_psx/`](packs/wildenza_psx) and
 [`assets/textures/kenney-retro-fantasy/`](assets/textures/kenney-retro-fantasy), which stays free
-for anyone. Nor does it cover the painted pictures in [`packs/painted_all/`](packs/painted_all),
-which say MIT themselves.
+for anyone.
 
 EverQuest is a registered trademark of Daybreak Game Company LLC. This project is not
 affiliated with or endorsed by Daybreak Game Company LLC. No EverQuest game assets are included

@@ -16,7 +16,8 @@ Merged in `caeaf3f3`.
 2. The two column tables in `generators/sqlexport.py` stay. They are the names of the database an export loads into; they match the server's in name and order because they must.
 3. The owner's answers, 2026-12-25: the licence is PolyForm Noncommercial 1.0.0; the copyright line names Andrew Hodge; no extra permission is given for levels in games that are sold, so making one is a commercial use and needs asking first; the Stay Retro mushrooms go, because their page asks people not to hand them on.
 4. An `EQTZ` area's ground is now `EqtzZone.ground_at` at its own point (0 where there is none): 13 of the 121 stock water boxes moved by over 0.5 u, direwind's by 154 u. No recorded number was measured again.
-5. The owner's decision, 2026-12-25: the painted pictures in `packs/painted_all/` keep MIT, the ones added later too. Anyone may use or sell a picture; the noncommercial terms cover the code and the levels it makes.
+5. The owner's decision, 2026-12-25: the painted pictures in `packs/painted_all/` keep MIT, the ones added later too. Anyone may use or sell a picture; the noncommercial terms cover the code and the levels it makes. Replaced by decision 6.
+6. The owner's decision, 2026-12-30: the painted pictures in `packs/painted_all/` are PolyForm Noncommercial 1.0.0 like the code, so that all the art we hand out is non-commercial. Pictures published before stay MIT for whoever has them; the CC0 packs and three.js's notice stay.
 
 ## Follow-ups
 

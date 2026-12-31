@@ -8,7 +8,7 @@ whole.
 |---|---|
 | What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 22 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
-| Licence | MIT |
+| Licence | [PolyForm Noncommercial 1.0.0](../../LICENSE), as the rest of the project. The pictures published here under MIT, up to 2026-12-30, stay under MIT |
 | Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `63e34be`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
 | Accepted | 2026-12-23 to 27, by the owner, from the pipeline's contact sheets |
 
