@@ -9,8 +9,8 @@ whole.
 | What | 77 wall, bone wall, floor, ceiling, cornice, sill, door frame, iron door casing, carved band, carved panel, rough wall and doorway pictures for the twelve dungeon themes, and 22 liquids, 256 pixels a side |
 | Author | Andrew Hodge |
 | Licence | [PolyForm Noncommercial 1.0.0](../../LICENSE), as the rest of the project. The pictures published here under MIT, up to 2026-12-30, stay under MIT |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `63e34be`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
-| Accepted | 2026-12-23 to 27, by the owner, from the pipeline's contact sheets |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `76944d0`, from this project's theme briefs ([`docs/BRIEF_FORMAT.md`](../../docs/BRIEF_FORMAT.md)); plain material slabs painted by Stable Diffusion XL base 1.0 on the owner's machine, then cut, lit and laid by the pipeline's own code |
+| Accepted | 2026-12-23 to 31, by the owner, from the pipeline's contact sheets |
 
 [`ledger.json`](ledger.json) says, for each picture, the brief it answers (a fingerprint of the
 slot, its tile size and its layout), the seed and method it was made with, and when it was
@@ -20,6 +20,9 @@ The laid, carved and bone pictures were brought down on 2026-12-25 to the real g
 strength, a contrast of 7.4 (they had about 11.6), with nothing painted again: every stone and joint
 is where it was. The ledger's method for each says from what to what. The ice keep's wall and roof
 are soft folds of ice drawn by a rule; a painted slab gives only their grain.
+
+The four carved panels of the wizard's lair, the temple, the corrupted sanctum and the tomb had their carving drawn anew by a rule
+on 2026-12-31: a crescent, a laurel in a ring, a closed laurel and an urn. No pixel outside the carved field changed.
 
 [`spare/`](spare/) holds five accepted pictures of set stones (the fortress's wall and floor, and the
 temple's, tomb's and wizard's lair's walls) that solid rock replaced on 2026-12-25: they are kept

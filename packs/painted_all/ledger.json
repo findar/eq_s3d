@@ -231,10 +231,10 @@
    "style": "2a4210c035b53b9b"
   },
   "corrupted_sanctum_panel_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-31",
    "candidate": 0,
    "fingerprint": "6485ea705c7b298924a551ea121c4227df8ad3853295181968846642691fb008",
-   "method": "recipe",
+   "method": "recipe, mended: carved anew, drawn by rule: laurel_closed",
    "paintings": {
     "granite": {
      "avoid": "cobblestones, separate stones, pebbles, boulders, paving, cracked mud, cracks, fissures, rivets, layers, bricks, tiles, joints, mortar, plants, grass, leaves, trees, water, sky, landscape, horizon, tunnel, cave opening, tools, people, faces, letters, symbols, deep shadows, black holes, one big shape, one big crack, diagonal, stripes, border, frame",
@@ -287,7 +287,7 @@
     }
    ],
    "seed": 1,
-   "sha256": "543ee54f09715a09d8a7b0ff44fac538149fe09b953e9d686647aa95255626fa",
+   "sha256": "744a84a602c81163f98a51dedcff8c96bba8852d057a9b8d480960f5ebbe0ad1",
    "style": "2a4210c035b53b9b"
   },
   "corrupted_sanctum_rock_ceiling.png": {
@@ -1855,12 +1855,12 @@
    "style": "5dc861e82eba3de0"
   },
   "temple_panel_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-31",
    "candidate": 1,
    "fingerprint": "00bb670db927ec747563aa2a46e40a6583a1c41b15c2514ae92d4781287c6867",
-   "method": "slab, quieted from 11.7 and 4.0 to 7.4 and 2.7",
+   "method": "slab, quieted from 11.7 and 4.0 to 7.4 and 2.7, mended: carved anew, drawn by rule: laurel_ring",
    "seed": 1,
-   "sha256": "a38db7593782ca2fca46dcaaea8a5be7b4c21dd9c9de05faf3b5d124cbff0b5f",
+   "sha256": "e41bab19478dc39820a99731b72fdbd463e103bb41c92837def7e0c3656ddd57",
    "style": "5dc861e82eba3de0"
   },
   "temple_rock_wall.png": {
@@ -1918,12 +1918,12 @@
    "style": "5dc861e82eba3de0"
   },
   "tomb_panel_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-31",
    "candidate": 2,
    "fingerprint": "6bdaace950fbfd0f2ba5c059383d51fa348790bad47a5dd337fa9487aa8eaaba",
-   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8",
+   "method": "slab, quieted from 11.6 and 4.1 to 7.4 and 2.8, mended: carved anew, drawn by rule: urn",
    "seed": 1,
-   "sha256": "a95185b966ba80b3b1b27ee2ae6d93da95b3ab0a5d7c10d8c013992c41203f43",
+   "sha256": "8fc0b16910479f1c1907544d0b6a0880653e104994c31e39b06616b10dfe43b4",
    "style": "5dc861e82eba3de0"
   },
   "tomb_rock_floor.png": {
@@ -2635,12 +2635,12 @@
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_panel_wall.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-31",
    "candidate": 1,
    "fingerprint": "e154bc738302e15b8b582492e941511a8f8531c5fc97ebf0b887658cd16468fc",
-   "method": "slab, mended: joints tinted (17 to 0 from the stone), quieted from 11.2 and 4.0 to 7.4 and 2.7",
+   "method": "slab, mended: joints tinted (17 to 0 from the stone), quieted from 11.2 and 4.0 to 7.4 and 2.7, mended: carved anew, drawn by rule: crescent",
    "seed": 1,
-   "sha256": "72e241d06dc42e5c2177a97715096d510117b33d1c1ce24110b31a7a3945be0e",
+   "sha256": "b90d5450c3015f9920034293840d5abe30558e5659351a38a9c15c831a4e8826",
    "style": "5dc861e82eba3de0"
   },
   "wizard_lair_rock_wall.png": {

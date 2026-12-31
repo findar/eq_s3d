@@ -16,8 +16,8 @@ hold it.
   and shows what the words say.
 
 If it passes, post it. If not, hold it, say why in one line of the next report to the owner, and look again when
-more lands. If it reads like the last post with the nouns swapped, join the two or find another angle. At most one
-post a day (Pacific time). A good post held only by that goes out the next day.
+more lands. If it reads like the last post with the nouns swapped, join the two or find another angle. There is no
+limit on how often: a post goes out as soon as it is ready and passes the bar.
 
 For this repository a post is about a release with something new, or something big that people can build or walk
 through in the browser.
@@ -73,6 +73,6 @@ that, and post no correction until the owner has answered. Otherwise do every li
   owner at once, and in each report until there is an answer. For a secret, say which one to replace. Mention none
   of it in a post.
 - **It misleads about what people can see, play or download, or when, or a credit is missing:** post a one-line
-  correction as soon as it is found: what was wrong and what is right. The bar and the daily limit don't apply.
+  correction as soon as it is found: what was wrong and what is right. The bar doesn't apply.
 - **Another wrong fact, or a next thing that was dropped:** put it right in the next post.
 - **Wrong bot:** tell the owner. **A typo or a picture's description:** mend the page only.
