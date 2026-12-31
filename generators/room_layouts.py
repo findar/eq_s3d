@@ -1778,17 +1778,19 @@ def _heap_lift(spec, room, body_height: float) -> float:
 
 
 def _heap_at(grid: RoomGrid, placed: Placed, spot, taken: Sequence, holes: Sequence,
-             tall: float, scale: float, rng: random.Random) -> Optional[Tuple[Feature, list]]:
+             tall: float, scale: float, rng: random.Random,
+             heaped: bool = True) -> Optional[Tuple[Feature, list]]:
     """A heap leaning on the wall at ``spot``, with its foot, or None where none stands whole
     in a room that may stand ``tall``: its crown on the floor, headroom over it, every face in
     the room walkable, its foot clear of every doorway, of ``holes``, of every cut and solid
     but a pillar, of the other heaps (``taken``, their feet) and of every POI, its crown off
-    every pillar, and no floor shut off behind it."""
+    every pillar, and no floor shut off behind it. Not ``heaped``: a smooth swell of the floor,
+    lower, held to the same (S-508-Req-4)."""
     room, h = grid.room, grid.h
     point, along = spot
     half_long = rng.uniform(*HEAP_LONG_H) * scale * h
     half_short = rng.uniform(*HEAP_SHORT_H) * scale * h
-    height = rng.uniform(*HEAP_HIGH_H) * scale * h
+    height = rng.uniform(*(HEAP_HIGH_H if heaped else SWELL_HIGH_H)) * scale * h
     # Into the room from the wall: the walls run counter-clockwise or not, so read the floor.
     for side in (1.0, -1.0):
         centre = (point[0] - along[1] * side * (half_short + 1.0), point[1] + along[0] * side * (half_short + 1.0))
@@ -1797,11 +1799,12 @@ def _heap_at(grid: RoomGrid, placed: Placed, spot, taken: Sequence, holes: Seque
             break
     else:
         return None
-    most = (tall - _head_over(room, mound.foot(room, top, height, True), h)) / _heap_top(1.0)
+    # A swell has no lumps, and may be as low as a low room's platform.
+    most = (tall - _head_over(room, mound.foot(room, top, height, heaped), h)) / (_heap_top(1.0) if heaped else 1.0)
     height = round(min(height, most), 3)
-    if height < HEAP_LEAST_H * h:
+    if height < (HEAP_LEAST_H if heaped else DAIS_LOW_H) * h:
         return None
-    ground = mound.foot(room, top, height, True)
+    ground = mound.foot(room, top, height, heaped)
     if grid.hides_a_door(top) or any(_inside_plan(ground, p.x, p.y) for p in placed.pois):
         return None
     if not all(mound.clear_of(ground, line, HEAP_OFF_DOOR) for line in _door_lines(room, grid.doors)):
@@ -1817,9 +1820,9 @@ def _heap_at(grid: RoomGrid, placed: Placed, spot, taken: Sequence, holes: Seque
         return None
     if not _leaves_no_pocket(grid, ground, [*solids, *pillars, *taken]):
         return None
-    if not mound.walks_all_over(room, top, height, True):
+    if not mound.walks_all_over(room, top, height, heaped):
         return None
-    return Feature(DAIS, top, height=height, steps_side=HEAPED), ground
+    return Feature(DAIS, top, height=height, steps_side=HEAPED if heaped else ""), ground
 
 
 def _heaps(grid: RoomGrid, placed: Placed, holes: Sequence, count: int, tall: float,
@@ -1891,12 +1894,16 @@ def _fall_in(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Seque
 
 # ---------------------------------------------------------------------------
 # A large room of raw rock (S-507-Req-2): whatever its kind, no wide stretch of it is bare.
+# A room of the mine's or the cave's own rock is large sooner (S-508-Req-4)
 # Heaps lean on its walls where its kind allows, and columns of its rock, thick and thin, stand
 # where the floor is widest
 # ---------------------------------------------------------------------------
 
 #: A room of raw rock over this floor (u2) is held up by its own rock.
 LARGE_ROCK_ROOM = LARGE_GALLERY
+#: The same for a room of the mine's or the cave's own rock (``_own_rock``), which also holds
+#: something whatever its widest circle (``_fill_empty``): an empty one read as bare.
+OWN_ROCK_ROOM = 4000.0
 #: The widest circle (u across) such a room may keep with nothing standing in it, the way
 #: through counted as bare: swells and platforms are floor, not something standing.
 #: A room built for a body taller than a human's may keep ``BARE_WIDEST_H`` of its H, the same
@@ -2051,7 +2058,7 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
     walk to the doors reads them as floor: a Bridge's slot is a hole in the roof, and one by a
     door would otherwise read as shutting it, so that no column could stand. The heaps are listed before the pillars of a bare floor, the columns with
     them."""
-    if _floor_area(grid) <= LARGE_ROCK_ROOM:
+    if _floor_area(grid) <= (OWN_ROCK_ROOM if _own_rock(room) else LARGE_ROCK_ROOM):
         return
     margin = max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
     for slot in slots:
@@ -2098,6 +2105,141 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
         columns += 1
     if (_reach(_standing_bare(grid, placed.features)) > radius).any():
         placed.dropped.append(NO_ROOM_TO_HOLD)
+
+
+# ---------------------------------------------------------------------------
+# A room of the mine's or the cave's own rock that holds nothing (S-508-Req-4): a column of its
+# rock or a swell of its floor, off to the side of the way through
+# ---------------------------------------------------------------------------
+
+#: A swell's height, in H: a platform's.
+SWELL_HIGH_H = (DAIS_LOW_H, DAIS_RISE_H)
+#: A room longer than each of these (u) takes one piece more.
+LONGER_TAKES_MORE = (90.0, 160.0)
+#: A column stands within this (H) of a wall, and this share of the room's narrower side off
+#: its middle line.
+SIDE_REACH_H = 4.0
+OFF_MIDDLE = 0.2
+#: Pieces stand this far apart (u), and no two mirror each other about the middle of the
+#: room's length more nearly than this share of it.
+PIECES_APART = 30.0
+UNEVEN_BY = 0.08
+#: What the record says of such a room that takes nothing: no column or swell fits in it.
+NO_ROOM_TO_FILL = "pillar in a bare room"
+
+
+def _own_rock(room) -> bool:
+    """Whether ``room``'s wall is the mine's or the cave's own rock: a set the texture sheet
+    names under ``raw_rock``, race and wear words aside."""
+    from .semantics import VARIANTS, set_race
+    from .textures.sheet import load_sheet
+    tex_set = room.wall_material.rpartition("_")[0]
+    if set_race(tex_set):
+        tex_set = tex_set.partition("_")[2]
+    head, _, last = tex_set.rpartition("_")
+    if head and last in VARIANTS:
+        tex_set = head
+    return tex_set in load_sheet()["raw_rock"]["sets"]
+
+
+def _holds_something(spec, room, placed: Placed, lava: Sequence) -> bool:
+    """Whether a player sees anything from ``room``'s floor: a Feature, a pool or a crack
+    (``lava``: their rims), water over the floor, or a ledge a drop enters by."""
+    from .geometry import door_sills, room_water_line
+    return bool(placed.features or lava or door_sills(room, spec)
+                or (room_water_line(room, spec) or room.floor_z) > room.floor_z)
+
+
+def _beside_the_way(grid: RoomGrid, slots: Sequence) -> None:
+    """Keep clear of ``grid`` the straight line from each doorway to each other, a corridor's
+    clear width wide, and what a Bridge's slot leaves open over the floor."""
+    middles = [np.array((grid.xs[i], grid.ys[j])) for i, j in grid.door_cells]
+    for n, start in enumerate(middles):
+        for end in middles[n + 1:]:
+            grid.keep |= _near_line(grid, start, end, SPINE_HALF_H * grid.h)
+    margin = max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
+    for slot in slots:
+        grid.keep |= binary_dilation(grid.rect(slot), iterations=margin)
+
+
+def _stands_unevenly(room, at: Tuple[float, float], others: Sequence[Tuple[float, float]]) -> bool:
+    """Whether a piece at ``at`` stands well apart from the pieces at ``others``, and mirrors
+    none of them about the middle of the room's length."""
+    axis = 0 if room.width >= room.depth else 1
+    middle, length = (room.center_x, room.center_y)[axis], max(room.width, room.depth)
+    return all(math.dist(at, other) >= PIECES_APART
+               and abs(at[axis] + other[axis] - 2 * middle) >= UNEVEN_BY * length for other in others)
+
+
+def _side_column(grid: RoomGrid, placed: Placed, others: Sequence, rng: random.Random
+                 ) -> Optional[Feature]:
+    """A column of the room's rock near a wall and off the room's middle line, or None."""
+    room = grid.room
+    reach = distance_transform_edt(np.pad(grid.floor, 1))[1:-1, 1:-1] * CELL
+    across = np.abs(grid.gy - room.center_y if room.width >= room.depth else grid.gx - room.center_x)
+    cand = np.argwhere(grid.floor & (reach <= SIDE_REACH_H * grid.h)
+                       & (across >= OFF_MIDDLE * min(room.width, room.depth))
+                       & ~(grid.spine | grid.keep | grid.taken))
+    keep = [*placed.pois, POI("", room.center_x, room.center_y, grid.z0)]    # the lamp
+    order = list(range(len(cand)))
+    rng.shuffle(order)
+    for n, k in enumerate(order[:HELD_LAST_TRY]):
+        at = float(grid.xs[cand[k, 0]]), float(grid.ys[cand[k, 1]])
+        if not _stands_unevenly(room, at, others):
+            continue
+        wide = HELD_THIN_H if n >= HELD_TRIES else rng.uniform(*HELD_SIDE_H)
+        stood = _stand_pillars(grid, [at], ROUGH, rng, keep, wide_h=wide)
+        if stood is not None:
+            grid.taken |= stood[1]
+            return stood[0][0]
+    return None
+
+
+def _side_swell(grid: RoomGrid, placed: Placed, others: Sequence, holes: Sequence, tall: float,
+                rng: random.Random) -> Optional[Feature]:
+    """A swell of the floor against a wall, under the columns already stood, or None."""
+    spots = _wall_spots(grid)
+    rng.shuffle(spots)
+    feet = [mound.foot(grid.room, f.plan, f.height) for f in placed.features if f.kind == DAIS]
+    for scale in HEAP_SCALES:
+        for spot in [s for s in spots if _stands_unevenly(grid.room, s[0], others)][:HEAP_TRIES]:
+            found = _heap_at(grid, placed, spot, feet, holes, tall, scale, rng, heaped=False)
+            if found is not None:
+                return found[0]
+    return None
+
+
+def _fill_empty(spec, room, placed: Placed, doors: Sequence, slots: Sequence, lava: Sequence,
+                body_height: float, rng: random.Random) -> None:
+    """Give a large room of the mine's or the cave's own rock that holds nothing
+    (``_holds_something``) columns of its rock or swells of its floor, whichever fits, to the
+    side of the way from door to door; a long room more than one. Whatever the room's Scales.
+    The room is no taller for it than its pillars make any room."""
+    if not _own_rock(room) or _holds_something(spec, room, placed, lava):
+        return
+    grid = RoomGrid(room, doors, [], body_height, lava)
+    if _floor_area(grid) <= OWN_ROCK_ROOM:
+        return
+    _beside_the_way(grid, slots)
+    pieces = 1 + sum(max(room.width, room.depth) > longer for longer in LONGER_TAKES_MORE)
+    holes = [list(rim) for rim in lava]
+    stood: List[Tuple[float, float]] = []
+    for n in range(pieces):
+        ways = [lambda: _side_column(grid, placed, stood, rng),
+                lambda: _side_swell(grid, placed, stood, holes, room.height, rng)]
+        if n and rng.random() < 0.5:
+            ways.reverse()
+        piece = next((found for found in (way() for way in ways) if found is not None), None)
+        if piece is None:
+            break
+        if piece.kind == PILLAR:
+            placed.features.append(piece)
+            placed.bare_pillars += 1
+        else:       # before the columns, which are listed last
+            placed.features.insert(len(placed.features) - placed.bare_pillars, piece)
+        stood.append(tuple(np.array(piece.plan).mean(axis=0)))
+    if not stood:
+        placed.dropped.append(NO_ROOM_TO_FILL)
 
 
 def _rest_on_mounds(room) -> None:
@@ -2647,6 +2789,9 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
                        natural=_is_natural(room.wall_material),
                        rocks=(record.get("scales") or {}).get(CLUTTER, AS_WRITTEN) >= AS_WRITTEN,
                        tall=_most_height(spec, room, height))
+        if _is_natural(room.wall_material):
+            _fill_empty(spec, room, placed, doors, slots, lava, height,
+                        random.Random(f"{seed}:{room.id}:fill"))
         room.features, room.pois = placed.features, placed.pois
         _add_rubble_material(spec, room)
         want = []

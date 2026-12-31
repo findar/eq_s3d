@@ -26,7 +26,7 @@ Expected merges into master: 5.
   - Held: allowed by the lead: `generators/mesh/features.py`
   - Owns: that, `styles/texture_sheet.json`, their tests; the corpus and pins, re-recorded
 
-- [ ] 4. No empty rock room over 4,000 square units
+- [x] 4. No empty rock room over 4,000 square units
   - Card: [cards/04-smaller-rooms.md](cards/04-smaller-rooms.md)
   - Type: agent · Size: S · Depends: 3
   - Held: allowed by the lead: `generators/room_layouts.py`

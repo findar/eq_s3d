@@ -130,7 +130,9 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
 - A collapsed gallery of raw rock shows its collapse ([step 506](slices/S-506-third-look/tasks.md)): one to three heaps
   of the floor lean on its walls (a mound with a rough crown, `steps_side` "heap") and a large one keeps a pillar or
   two of its rock (`room_layouts._fall_in`). The room stands as tall as a player on the highest heap needs.
-- A raw rock room keeps no cut block but a throne's; what stood on one stands on the floor. One over 6,000 u² is held up by
+- A raw rock room keeps no cut block but a throne's; what stood on one stands on the floor. One over 6,000 u²
+  (4,000 in the mine's and the cave's own rock, where one that holds nothing also gets columns or a swell of its floor, off
+  the way through: [step 508](slices/S-508-fifth-look/tasks.md)) is held up by
   its own rock ([step 507](slices/S-507-fourth-look/tasks.md)): heaps at its walls where its kind allows, then columns of
   several widths until no bare circle is over ten body heights across (60 u for a human), the way through counted as
   bare (`room_layouts._hold_up`). A room raised for its columns stops under any pool or pit sunk above it
