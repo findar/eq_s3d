@@ -51,26 +51,23 @@ This repository is public, so a page is public as soon as it is pushed.
    git push origin master
    ```
 
-4. Push the show tag. Nothing is posted. Read the run's summary: the words as Discord gets them, and the name the
-   webhook posts under.
+4. Push the show tag. Nothing is posted.
 
    ```
    git tag discord-show-<name>
    git push origin discord-show-<name>
-   gh run list --workflow discord.yml --limit 3
-   gh run watch <run-id> --exit-status
-   gh run view <run-id> --web
    ```
 
-   `gh run view <run-id> --log` prints the same words without a browser.
+   See the run on the [Discord runs](https://github.com/findar/eq_s3d/actions/workflows/discord.yml) page. A green
+   show run means that the webhook's name is right, `DUNGEON-BOT`. The run's page shows its annotations, the name or
+   why it was refused, without signing in, and so does
+   `https://api.github.com/repos/findar/eq_s3d/check-runs/<job id>/annotations`.
 
 5. Push the post tag, and see that the run is green.
 
    ```
    git tag discord-post-<name>
    git push origin discord-post-<name>
-   gh run list --workflow discord.yml --limit 3
-   gh run watch <run-id> --exit-status
    ```
 
 To start a tag's run again, after mending the page or a failed run, delete the tag in both places and repeat its

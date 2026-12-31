@@ -8,6 +8,9 @@
 
 An update is a page in docs/updates/ (its README says how to write one). `post` reads the channel's webhook
 address from DISCORD_WEBHOOK. Whoever has that address can post to the channel, so it is never printed.
+
+A post, and a show run by the workflow, are refused unless Discord names the webhook as BOT. In the workflow the
+result is also an annotation, which can be read without signing in.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ WEBHOOK = re.compile(r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/(?:v\
 LONGEST = 1200  # letters. Discord takes 4096, and nobody reads that many
 LARGEST = 8_000_000  # bytes. Discord takes 20 MiB
 COLOUR = 0x7C9A3D
+BOT = "DUNGEON-BOT"  # the name the webhook must have in Discord
 AGENT = "DiscordBot (https://github.com/findar, 1)"
 LOOK = "Look in the channel before you try again: it may be there"
 
@@ -245,6 +249,28 @@ def webhook_name(address: str) -> str:
         raise Refused(f"Discord did not say which webhook this is ({type(error).__name__})") from None
 
 
+def require_bot(address: str) -> None:
+    """Refuse a webhook under any other name than BOT. Sends nothing."""
+    name = webhook_name(address)
+    if name != BOT:
+        raise Refused(f"the webhook in DISCORD_WEBHOOK is named {name!r}, not {BOT!r}. Nothing was sent")
+
+
+def without_address(text: str) -> str:
+    """*text* with no webhook address in it, whether the secret's own or another."""
+    secret = os.environ.get("DISCORD_WEBHOOK", "").strip()
+    if secret:
+        text = text.replace(secret, "(address)")
+    return WEBHOOK.sub("(address)", text)
+
+
+def annotate(kind: str, text: str) -> None:
+    """In the workflow, say *text* as an annotation of the run, `error` or `notice`."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        text = without_address(text).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::{kind}::{text}", flush=True)
+
+
 def posted_before(name: str) -> bool:
     """Whether a run of the workflow has already posted *name*.
 
@@ -301,8 +327,14 @@ def main(words: list[str]) -> int:
             address = os.environ.get("DISCORD_WEBHOOK", "").strip()
             fits = "is set" if WEBHOOK.fullmatch(address) else "is not the address of a Discord webhook"
             secret = f"The secret DISCORD_WEBHOOK {fits if address else 'is missing'}."
+            workflow = bool(os.environ.get("GITHUB_ACTIONS"))
             if words[0] == "show":
-                if fits == "is set":
+                if workflow:  # a green run must mean that the name is right
+                    if fits != "is set":
+                        raise Refused(secret)
+                    require_bot(address)
+                    secret = f"It would post as the webhook {BOT!r}."
+                elif fits == "is set":
                     secret = f"It would post as the webhook {webhook_name(address)!r}."
                 print(f"\n{secret}")
             else:
@@ -312,17 +344,20 @@ def main(words: list[str]) -> int:
                     raise Refused("this is an old run started again, which could post twice. Start a new one")
                 if os.environ.get("AGAIN") != "true" and posted_before(update["name"]):
                     raise Refused(f"{update['name']} was posted before. To post it once more, start it by hand and tick `again`")
+                require_bot(address)
                 send(address, *message(update))
                 print("\nPosted.")
             summary = os.environ.get("GITHUB_STEP_SUMMARY")
             if summary:
                 head = "Posted to Discord" if words[0] == "post" else "Not posted. This is what would go out"
                 Path(summary).write_text(f"### {head}\n\n{text}\n\n{secret}\n", encoding="utf-8")
+            annotate("notice", f"{'Posted' if words[0] == 'post' else 'Shown, not posted,'} as {BOT}")
         else:
             print(__doc__)
             return 2
     except Refused as why:
-        print(why, file=sys.stderr)
+        print(without_address(str(why)), file=sys.stderr)
+        annotate("error", str(why))
         return 1
     return 0
 

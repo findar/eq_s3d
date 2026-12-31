@@ -35,6 +35,13 @@ credit: own
 """
 
 
+@pytest.fixture(autouse=True)
+def at_home(monkeypatch):
+    """The tests also run on GitHub, where these are set. A test of the workflow sets them itself."""
+    for key in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GITHUB_RUN_ATTEMPT"):
+        monkeypatch.delenv(key, raising=False)
+
+
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
     monkeypatch.setattr(post, "ROOT", tmp_path)
@@ -288,6 +295,9 @@ def test_post_needs_the_secret_and_goes_out_once(folder, monkeypatch, capsys):
     monkeypatch.setattr(post, "posted_before", lambda name: True)
     assert post.main(["post", NAME]) == 1 and not sent
     monkeypatch.setenv("AGAIN", "true")
+    assert post.main(["post", NAME]) == 1 and not sent
+    assert "'Art'" in capsys.readouterr().err
+    monkeypatch.setattr(post, "webhook_name", lambda address: post.BOT)
     assert post.main(["post", NAME]) == 0 and len(sent) == 1
     said = capsys.readouterr()
     assert "secret-token" not in said.out + said.err
@@ -319,6 +329,7 @@ def test_a_post_of_either_way_is_seen_by_the_other(folder, monkeypatch, title, p
     refused(PAGE)
     sent = []
     monkeypatch.setattr(post, "send", lambda *said: sent.append(said))
+    monkeypatch.setattr(post, "webhook_name", lambda address: post.BOT)
     runs = json.dumps({"workflow_runs": [{"display_title": title}]}).encode()
     monkeypatch.setattr(post.urllib.request, "urlopen", lambda request, timeout: io.BytesIO(runs))
     env = {"GITHUB_API_URL": "https://api", "GITHUB_REPOSITORY": "a/b", "GITHUB_TOKEN": "t", "DISCORD_WEBHOOK": GOOD}
@@ -348,3 +359,73 @@ def test_the_workflow_titles_its_runs_as_the_guard_reads_them():
     flow = (ROOT / ".github" / "workflows" / "discord.yml").read_text(encoding="utf-8")
     assert "github.event_name == 'push' && github.ref_name || format('{0} {1}', inputs.do == 'post' && 'Post'" in flow
     assert 'tags: ["discord-show-*", "discord-post-*"]' in flow
+
+
+@pytest.fixture
+def workflow(folder, monkeypatch):
+    """A run of the workflow: the update, the secret, and what was sent."""
+    refused(PAGE)
+    sent = []
+    monkeypatch.setattr(post, "send", lambda *said: sent.append(said))
+    monkeypatch.setattr(post, "posted_before", lambda name: False)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("DISCORD_WEBHOOK", GOOD)
+    return sent
+
+
+@pytest.mark.parametrize("do", ["show", "post"])
+@pytest.mark.parametrize("found", ["Art", "dungeon-bot", "DUNGEON-BOT "])
+def test_a_wrong_name_is_refused_before_anything_is_sent(workflow, monkeypatch, capsys, do, found):
+    monkeypatch.setattr(post, "webhook_name", lambda address: found)
+    assert post.main([do, NAME]) == 1 and not workflow
+    said = capsys.readouterr()
+    assert f"::error::the webhook in DISCORD_WEBHOOK is named {found!r}" in said.out and "::notice::" not in said.out
+    assert "secret-token" not in said.out + said.err
+
+
+@pytest.mark.parametrize("do, notice, sends", [
+    ("show", "Shown, not posted, as DUNGEON-BOT", 0), ("post", "Posted as DUNGEON-BOT", 1),
+])
+def test_the_right_name_goes_through_and_is_noted(workflow, monkeypatch, capsys, do, notice, sends):
+    monkeypatch.setattr(post, "webhook_name", lambda address: "DUNGEON-BOT")
+    assert post.main([do, NAME]) == 0 and len(workflow) == sends
+    said = capsys.readouterr().out
+    assert f"::notice::{notice}\n" in said and "secret-token" not in said
+
+
+@pytest.mark.parametrize("do", ["show", "post"])
+@pytest.mark.parametrize("address", ["", "https://example.com/secret-token"])
+def test_in_the_workflow_a_missing_or_bad_secret_is_refused(workflow, monkeypatch, capsys, do, address):
+    monkeypatch.setenv("DISCORD_WEBHOOK", address)
+    monkeypatch.setattr(post, "webhook_name", lambda address: pytest.fail("there is nobody to ask"))
+    assert post.main([do, NAME]) == 1 and not workflow
+    said = capsys.readouterr()
+    assert "::error::The secret DISCORD_WEBHOOK is " in said.out and "secret-token" not in said.out + said.err
+
+
+def test_at_home_a_show_needs_no_secret_and_makes_no_annotation(folder, monkeypatch, capsys):
+    refused(PAGE)
+    monkeypatch.delenv("DISCORD_WEBHOOK", raising=False)
+    assert post.main(["show", NAME]) == 0
+    said = capsys.readouterr().out
+    assert "It rolls" in said and "::" not in said
+
+
+def test_a_name_not_told_is_no_post_that_may_have_gone_out(workflow, server, monkeypatch, capsys):
+    address, got, answers = server
+    ask = post.webhook_name
+    monkeypatch.setattr(post, "webhook_name", lambda _: ask(address))
+    for code, answer in ((404, b"{}"), (500, b""), (200, b"no")):
+        answers.append((code, {}, answer))
+        assert post.main(["post", NAME]) == 1 and not workflow
+        said = capsys.readouterr()
+        assert "::error::Discord " in said.out and "Look in the channel" not in said.out + said.err
+    assert all(body is None for _, _, body in got)  # asked only, never posted
+
+
+def test_an_annotation_is_one_line_and_holds_no_address(monkeypatch, capsys):
+    other = "https://discord.com/api/webhooks/2/other-token"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("DISCORD_WEBHOOK", "not-an-address-secret-token\n")
+    post.annotate("error", f"100%\r\n::notice::no not-an-address-secret-token {other}")
+    assert capsys.readouterr().out == "::error::100%25%0D%0A::notice::no (address) (address)\n"
