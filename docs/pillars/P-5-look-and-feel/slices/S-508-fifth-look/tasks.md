@@ -20,7 +20,7 @@ Expected merges into master: 5.
   - Held: allowed by the lead: `generators/geometry.py` (a picture's size)
   - Owns: that, `generators/builder.py`, `generators/materials.py`, `styles/texture_sheet.json`, `rules/themes/`, their tests; the corpus and pins, re-recorded
 
-- [ ] 3. Pictures whole round a pillar, no gravel on a step front
+- [-] 3. Pictures whole round a pillar, no gravel on a step front
   - Card: [cards/03-pillars-and-steps.md](cards/03-pillars-and-steps.md)
   - Type: agent · Size: S · Depends: —
   - Held: allowed by the lead: `generators/mesh/features.py`

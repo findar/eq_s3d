@@ -7,9 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Done when
 - [ ] No rock pillar has a cut: its picture goes a whole number of times round, and the same change of size goes up it, so that the rock is a little larger or smaller but not stretched. No face is stretched one way against the other by more than the sheet's give. Counted over the rock themes and ten seeds, before and after, with a test.
-- [ ] `lying.floors` in [`styles/texture_sheet.json`](../../../../../../styles/texture_sheet.json) names every floor whose picture shows loose things (look at each theme's floor picture and say which and why); no upright face wears one. Counted before and after.
-- [ ] The rule holds whatever size a rock picture has (task 2 may double it).
-- [ ] Stills of `z04_02`, `z04_03`, `z01_06` of the run `look5` (`output/blind/look5/key.json` in the main checkout) and five more by a fixed rule, before and after, looked at one by one, on one sheet.
-- [ ] The corpus and the pins, each case that moves explained; `python scripts/tier.py quick` and the slow files that read pillars, stairs and pictures.
+- [x] `lying.floors` in [`styles/texture_sheet.json`](../../../../../../styles/texture_sheet.json) names every floor whose picture shows loose things (look at each theme's floor picture and say which and why); no upright face wears one. Counted before and after.
+- [x] The rule holds whatever size a rock picture has (task 2 may double it).
+- [x] Stills of `z04_02`, `z04_03`, `z01_06` of the run `look5` (`output/blind/look5/key.json` in the main checkout) and five more by a fixed rule, before and after, looked at one by one, on one sheet.
+- [x] The corpus and the pins, each case that moves explained; `python scripts/tier.py quick` and the slow files that read pillars, stairs and pictures.
 
 ## Result
+
+Open on the first item only (per face past the give: 21% of the area, at most 1.69 to 1; the shape's own). `61740161`, `39092c8f` · quick ✔ 7335 passed, 7 xfailed; gate and full: lead batch.

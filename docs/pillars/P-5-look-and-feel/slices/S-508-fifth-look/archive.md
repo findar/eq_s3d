@@ -10,6 +10,9 @@
 4. Task 2: the owner picked 48 u for a raw rock picture, twice today's, and only for the mine and the cave, so that the ten themes that passed keep the look they were judged on. At 48 u it has 5.3 texels a unit; the walls of permafrost and the Warrens have 6.1, Blackburrow's 5.1.
 5. Task 5: the owner picked a tunnel with both roof corners cut (five faces round where there were three), like the doorways cut in rock, over one cut corner, a low arch, walls that lean in and uneven corners.
 
+3. Task 3: a rock pillar's picture is never cut; what its shape draws out past `pillar.rock_give` (21% of the face area, at most 1.69 to 1) is not mended by moving the picture's places, only by more faces or another shape. The card's per-face clause is open for the owner or lead.
+4. Task 3: `lying.floors` names `warren_floor` and `mine_delve_floor`; a front over either wears its set's roof picture.
+
 ## Follow-ups
 
 ## Notes
