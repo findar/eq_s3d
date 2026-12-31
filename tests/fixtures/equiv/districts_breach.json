@@ -18,7 +18,7 @@
   },
   "seed": 1877
  },
- "seconds": 11.7,
+ "seconds": 12.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "16f6f0057e397061",
  "walk": {
@@ -86,10 +86,10 @@
    "temple_rock_floor.dds": "1b758258160f69ed",
    "inside_cave_abandoned_wall.dds": "631605d89fa58758",
    "inside_cave_abandoned_ceiling.dds": "631605d89fa58758",
-   "ter_districts_breach.ter": "f241ee94c47cf467",
-   "(the archive)": "319a5387f7460b81"
+   "ter_districts_breach.ter": "4edde0e536e1c8e2",
+   "(the archive)": "53d01f5a37cdd68d"
   },
-  "districts_breach.glb": "6cfc024f895b3b40",
+  "districts_breach.glb": "07e0b8067f3154df",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",
@@ -105,7 +105,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "dc537ca2febf135d",
-   "materials": "8ca1c445097b2e85",
+   "materials": "2d7df93b03527d2c",
    "rooms": "c9daea90bac204eb",
    "corridors": "a66ef368469918b7",
    "lights": "97cc3fdc513f6068",

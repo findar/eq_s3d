@@ -218,3 +218,23 @@ def test_the_brief_writes_a_pack_manifest_the_pack_check_passes(tmp_path, capsys
     for name in doc["textures"]:
         Image.new("RGB", (tile, tile), names[name]).save(folder / f"{name}.png")
     assert check_pack.main([str(folder)]) == 0, capsys.readouterr().out
+
+
+def test_raw_rock_of_the_mine_and_cave_is_drawn_as_large_as_the_sheet_says():
+    """S-508: a raw rock wall or roof of the named sets spans ``raw_rock.repeat`` units, or what
+    a big builder's race already makes it; floors, laid work and other themes' rock do not."""
+    from types import SimpleNamespace
+
+    from generators.builder import material_density
+
+    def density(name):
+        return material_density(SimpleNamespace(dungeon_race="default"), name)
+
+    large = load_sheet()["raw_rock"]["repeat"]
+    for name in ("cave_wall", "cave_ceiling", "inside_cave_wall", "mine_delve_ceiling",
+                 "ogre_mine_delve_abandoned_wall"):
+        assert density(name) == large
+    assert density("giant_cave_wall") > large
+    for name in ("cave_floor", "mine_delve_floor", "warren_wall", "temple_wall",
+                 "mine_delve_doorframe_wall"):
+        assert density(name) < large

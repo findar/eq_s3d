@@ -138,7 +138,8 @@ def material_density(spec: ZoneSpec, name: str) -> float:
     ``assign_texel_densities`` lays it: the theme profile's median for its
     surface times ``semantics.texture_scale`` of its set's race word, else the
     zone's race (S-315 design "The rule"). A bone wall's sill is laid
-    across several of the wall's tiles (S-487, the texture sheet's ``ossuary.sill``)."""
+    across several of the wall's tiles (S-487, the texture sheet's ``ossuary.sill``).
+    Raw rock the sheet names is never smaller than it asks (:func:`raw_rock_repeat`)."""
     from . import semantics
     from .textures.conformance import theme_for
     from .textures.matched import ledge_span
@@ -146,7 +147,36 @@ def material_density(spec: ZoneSpec, name: str) -> float:
     tex_set, surface, _ = surface_of(name)
     race = semantics.set_race(tex_set) or spec.dungeon_race
     density = texel_density(theme_for(tex_set), surface) * semantics.texture_scale(race)
-    return density * (ledge_span(name) or 1)
+    return max(density * (ledge_span(name) or 1), raw_rock_repeat(name))
+
+
+def raw_rock_repeat(name: str) -> float:
+    """The least world units per repeat the texture sheet's ``raw_rock`` asks of material
+    *name* (S-508): its ``repeat`` for a wall or roof of raw rock or earth (a dark or hidden
+    copy too) in one of its ``sets``, else 0."""
+    from .textures.recipes import NATURAL, resolve
+    from .textures.sheet import load_sheet
+
+    tex_set, surface, _ = surface_of(name)
+    if surface not in ("wall", "ceiling"):
+        return 0.0
+    recipe = resolve(f"{tex_set}_{surface}")
+    if recipe is None or recipe.family not in NATURAL:
+        return 0.0
+    rock = load_sheet()["raw_rock"]
+    return float(rock["repeat"]) if _bare_set(tex_set) in rock["sets"] else 0.0
+
+
+def _bare_set(tex_set: str) -> str:
+    """Texture_Set *tex_set* without its builder race's word and its wear word:
+    ``mine_delve`` of ``ogre_mine_delve_abandoned``."""
+    from packs.sheets import VARIANTS
+    from . import semantics
+
+    if semantics.set_race(tex_set):
+        tex_set = tex_set.partition("_")[2]
+    head, _, last = tex_set.rpartition("_")
+    return head if head and last in VARIANTS else tex_set
 
 
 def shape_measures(spec: ZoneSpec) -> dict:

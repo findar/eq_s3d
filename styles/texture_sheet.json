@@ -1,6 +1,11 @@
 {
   "about": "The texture sheet: every kind of texture a build draws (a slot), how its tile is laid out and what it must match. The generator reads its layout numbers from here, and scripts/texture_brief.py writes an artist's brief and a template picture per slot from it. Add a slot here for every new kind of texture part (a stair's trim, a decoration's sheet, ...): tests/test_texture_sheet.py fails on any material no slot matches, and on a recipe family a slot's families leave out. The user, Dec 19, 2026.",
   "tile_px": 256,
+  "raw_rock": {
+    "about": "The picture of raw rock or earth on the walls and roofs, pillars, pool rims, tunnels and mouths of these sets, dark copies too: one repeat spans repeat units, as large as the real dungeons' (S-508), or what the theme and the builder's race already make it, whichever is larger. A set is named without its race's word or its wear word. Floors keep their theme's size.",
+    "repeat": 48,
+    "sets": ["cave", "mine_delve"]
+  },
   "frame": {
     "about": "A laid doorway frame (S-453): the wall's own stone or brick in horizontal strips, one per kind of frame stone, each stone this much larger than the wall's both ways (the user, Dec 18).",
     "scale": 1.75,

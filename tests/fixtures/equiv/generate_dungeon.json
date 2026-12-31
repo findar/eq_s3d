@@ -13,7 +13,7 @@
   "seed": 1,
   "export": "arena"
  },
- "seconds": 8.4,
+ "seconds": 10.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 271041745,
  "attempts": 1,
@@ -112,7 +112,7 @@
    "liquid_lava_f03.dds": "95226423af01c4e3",
    "liquid_dark_water_f02.dds": "ee8e33a85a7b980e",
    "decor_0095.lit": "472f0c9fb1b8949b",
-   "ter_arena.ter": "3ab395c4ece30272",
+   "ter_arena.ter": "83ca39ea6e0a224c",
    "decor_0010.lit": "80caee86270ed968",
    "decor_0045.lit": "9e1f2b44df59da63",
    "liquid_lava.dds": "8d9abd6492c3b7d5",
@@ -196,7 +196,7 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "1799d77176855f54",
    "decor_0072.lit": "6e78b35f7cf84f6b",
-   "(the archive)": "2ffbf9d7c50376e6"
+   "(the archive)": "6da6f89eb87abb94"
   },
   "export/arena/arena.sql": "2382bbad5e45f5de",
   "export/arena/arena.zone.json": {
@@ -360,7 +360,7 @@
    "decor_0020.lit": "0d9f4b89390a79f9",
    "prop_fixture_db2ca98d7e.dds": "0a7de12130551372",
    "decor_0048.lit": "2ca20f20b062ffff",
-   "ter_generate_dungeon.ter": "3ab395c4ece30272",
+   "ter_generate_dungeon.ter": "83ca39ea6e0a224c",
    "decor_0032.lit": "fa0a27199c530c9f",
    "decor_0067.lit": "9843eaaef66704ea",
    "decor_0025.lit": "b275619cce11a4ae",
@@ -390,9 +390,9 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "1799d77176855f54",
    "decor_0072.lit": "6e78b35f7cf84f6b",
-   "(the archive)": "85ee387daf4dc408"
+   "(the archive)": "3ac1ff8f533499d6"
   },
-  "generate_dungeon.glb": "7644178193c1ee17",
+  "generate_dungeon.glb": "9367ffdc6448acc3",
   "generate_dungeon.map.svg": "12157cb299078807",
   "generate_dungeon.request.json": {
    "plan": "45b0b1e0cdfb4ab1",
@@ -416,7 +416,7 @@
    "elemental_tint": "12ae32cb1ec02d01",
    "ambient_light": "6a946e1e3945d8b7",
    "safe_point": "57bb2e0d309d4502",
-   "materials": "5cf4caaf3cc58ff7",
+   "materials": "c3b4fd11d35727a8",
    "rooms": "7c4a32d63e1bb2a3",
    "corridors": "a3bf0ce2a738baa7",
    "lights": "9f16c1808cf2b1d3",
