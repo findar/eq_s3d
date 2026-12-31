@@ -12,7 +12,7 @@
   },
   "seed": 3
  },
- "seconds": 8.7,
+ "seconds": 7.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "90343eff0b8fae3c",
  "walk": {
@@ -43,7 +43,7 @@
    "doorway_tomb_rock_wall.dds": "fa8487ec83e864cb",
    "site_fire_ring_stone_timber_thatch.mod": "503888b01cba219c",
    "wild_cliff.dds": "51e10742cd98e437",
-   "tomb_panel_wall.dds": "5f7a022352ecf4c9",
+   "tomb_panel_wall.dds": "522cf3bccd3b943d",
    "craft_trim_sill_wall.dds": "3b284db7f389ef83",
    "site_timber.dds": "4468546de9a84cb6",
    "veg_broadleaf_bark.dds": "c2056c90227c671b",
@@ -109,9 +109,9 @@
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "5b049faba5c92825"
+   "(the archive)": "dd97e66358e8ab7d"
   },
-  "outdoor_dungeon_decor.glb": "baca81e617276bcf",
+  "outdoor_dungeon_decor.glb": "0f2aef34cb760f81",
   "outdoor_dungeon_decor.rooms.json": {
    "recipe": "46edd89654b31647",
    "rooms": "894a09108df7b977",
