@@ -23,8 +23,10 @@ pictures goes round its room, and round a pillar, plinth or dais in it (S-494-Re
 unrolled rock, which ``tests/test_boulders.py`` judges.
 
 The sides of a pillar that reaches its roof (step 497) end its brick on a joint and fit its rock
-round it, so they are let off by where they stand and held between two thirds and one and a half
-of the material's scale.
+round it, so they are let off by where they stand. A brick one is held between two thirds and one
+and a half of the material's scale. A rock one takes its picture a whole number of times round,
+never cut, and as much larger or smaller up it as round it (S-508-Req-3), so between its wide head
+and its narrow waist a face is held only between under a half and twice the scale.
 
 Seeds 1-40 cycle through several races and themes; each is a plain build (no gate), as
 the planner makes it from a ZonePlan, so the sweep covers what the generator draws.
@@ -56,8 +58,9 @@ WALL_NZ = 0.3
 #: A face whose least height (twice its area over its longest edge) is under this many world
 #: units is a sliver (a cut's leftover), too thin to show its texture.
 SLIVER = 0.05
-#: A pillar's side may be this far off the material's scale.
-PILLAR_LEAST, PILLAR_MOST = 2 / 3, 1.5
+#: A brick pillar's side may be this far off the material's scale, and a rock column's this far.
+PILLAR_BOUNDS = (2 / 3, 1.5)
+ROCK_PILLAR_BOUNDS = (0.45, 2.0)
 
 #: The sweep's plans, a seed's taking ``CONFIGS[seed % len(CONFIGS)]``: the user's look first,
 #: then races and themes whose walls come from rooms, halls (rough or square), stairs and
@@ -192,10 +195,12 @@ def _pillar_rings(spec) -> list:
             for room in spec.rooms for feature in room.features if reaches_roof(feature)]
 
 
-def _of_a_pillar(face, rings) -> bool:
-    """Whether the off face (``measure``'s) stands on a pillar and is within its bounds."""
-    _, _, ru, rv, centre = face
-    if not (PILLAR_LEAST <= ru <= PILLAR_MOST and PILLAR_LEAST <= rv <= PILLAR_MOST):
+def _of_a_pillar(face, rings, rock) -> bool:
+    """Whether the off face (``measure``'s) stands on a pillar and is within its bounds; a
+    material in ``rock`` is a rock column's."""
+    _, name, ru, rv, centre = face
+    least, most = ROCK_PILLAR_BOUNDS if name in rock else PILLAR_BOUNDS
+    if not (least <= ru <= most and least <= rv <= most):
         return False
     for ring in rings:
         along = np.roll(ring, -1, axis=0) - ring
@@ -229,7 +234,7 @@ def build_and_measure(seed: int, out_dir) -> Tuple[list, list]:
                          frame_footprints(spec), {cor.frames for cor in spec.corridors if cor.frames},
                          post_joints(spec))
     rings = _pillar_rings(spec)
-    return [face for face in off if not _of_a_pillar(face, rings)], seams
+    return [face for face in off if not _of_a_pillar(face, rings, rock)], seams
 
 
 def _boulder_boxes(spec) -> list:
