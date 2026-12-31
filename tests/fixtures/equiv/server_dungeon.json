@@ -9,7 +9,7 @@
   },
   "seed": 13
  },
- "seconds": 6.3,
+ "seconds": 7.3,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "answer": {
   "id": "6ca249e890ab495b",
@@ -59,12 +59,12 @@
    "inside_mine_delve_ceiling.dds": "734220edfe4a8835",
    "inside_mine_delve_wall.dds": "4f283e56cb656126",
    "liquid_lava.txt": "49bc4a98bf69d8a0",
-   "ter_server_dungeon.ter": "1263df147502c5a9",
+   "ter_server_dungeon.ter": "48b68240cf83a54f",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "server_dungeon.zon": "a2b66cfb2a3a8754",
-   "(the archive)": "82ef254f6dd1b944"
+   "(the archive)": "df8908dfceb0c89b"
   },
-  "server_dungeon.glb": "c5d0604b8ec22992",
+  "server_dungeon.glb": "59521be7be55b95c",
   "server_dungeon.map.svg": "341d5ee180d17fe6",
   "server_dungeon.request.json": {
    "mode": "733ccaa991e783a5",
@@ -119,7 +119,7 @@
    "gates": "4f53cda18c2baa0c",
    "content": "6044cc7c6515afd8",
    "zone_type": "fa91629af8d2220d",
-   "textures": "7dd061bdb2d97e8a",
+   "textures": "b7d7f50e140375bc",
    "sockets": "e0e7ae68acd56877",
    "seeds": "5991e31a04f9213a",
    "layout": "8ae9fb6f1e62239f",
