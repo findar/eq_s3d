@@ -115,9 +115,10 @@ def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> N
     wall = mb.material_id(spec.materials[cor.wall_material])
     corners = _cut_doorways(mb, cor, spec, faces, passage)
     cut_roof_corners(mb, cor, spec, faces, corners, passage)
+    # Behind a door whose cut goes on too: the roof may fold before the first section, and this
+    # piece closes what the sloping rock leaves open there.
     for corner in corners:
-        if not corner.taken:
-            _run_out_behind(mb, cor, faces, corner, corners, wall)
+        _run_out_behind(mb, cor, faces, corner, corners, wall)
 
 
 def keep_roof_picture(mb, cor: CorridorSpec, start: int) -> None:
@@ -568,8 +569,8 @@ def _edges_under_roof(mb, faces: list, passage) -> List[Edge]:
         for i in range(3):
             a, b, third = face.corners[i], face.corners[(i + 1) % 3], face.corners[(i + 2) % 3]
             length = np.hypot(*(b - a)[:2])
-            if length < 0.05:
-                continue
+            if length < 0.05 or abs(b[2] - a[2]) > length:
+                continue                                    # an end, or a fold of the roof
             share = float((third - a)[:2] @ (b - a)[:2]) / length ** 2
             if third[2] > a[2] + (b[2] - a[2]) * share - 0.05:
                 continue                                    # not the face's top
@@ -700,16 +701,17 @@ def _measure(edges: List[Edge], faces: list, cor: CorridorSpec, k: float) -> Non
         across = _ray(triangles, start, edge.normal)
         half = cor.width / 2 if across is None else (across + 0.3) / 2
         edge.size = _room_for(k, height, half)
-        if not _wall_reaches(triangles, edge, edge.size):
-            edge.size = 0.0                     # a step between two roofs, over open air
+        if not _wall_reaches(triangles, edge, max(edge.size, CUT * k)):
+            edge.size = 0.0                     # a step between two roofs, not a wall
 
 
-def _wall_reaches(triangles, edge: Edge, size: float) -> bool:
-    """Whether the wall under ``edge`` goes down as far as a cut of ``size`` comes."""
+def _wall_reaches(triangles, edge: Edge, depth: float) -> bool:
+    """Whether the wall under ``edge`` goes ``depth`` down: a face that only closes a step
+    between two roofs is no wall to cut against."""
     import numpy as np
     for share in (0.1, 0.5, 0.9):
         under = edge.a + (edge.b - edge.a) * share + edge.normal * 0.3
-        under = under - np.array((0.0, 0.0, max(size - 0.05, 0.0)))
+        under = under - np.array((0.0, 0.0, depth - 0.05))
         behind = _ray(triangles, under, -edge.normal)
         if behind is None or behind > WALL_LEANS:
             return False
@@ -796,12 +798,18 @@ def _mitre(nodes: Nodes, i: int, edge: Edge):
 
 
 def _size(nodes: Nodes, i: int) -> float:
-    """The largest cut every edge at corner ``i`` has room for; at a turn no more than the
-    shorter piece of wall beside it is long, so a jagged wall's mitres stay near it."""
+    """The largest cut every edge at corner ``i`` has room for. At a turn, and at a bend
+    beside a piece of wall much shorter than the cut, no more than the shorter piece is long:
+    so a jagged wall's mitres stay near it and don't cross."""
     import numpy as np
-    size = min(e.size for e in nodes.at[i])
-    if _bends(nodes.at[i]) and float(nodes.at[i][0].normal @ nodes.at[i][1].normal) < 0.9:
-        size = min(size, max(min(float(np.linalg.norm(e.b - e.a)) for e in nodes.at[i]), 4.0))
+    here = nodes.at[i]
+    size = min(e.size for e in here)
+    if not _bends(here):
+        return size
+    shortest = min(float(np.linalg.norm(e.b - e.a)) for e in here)
+    turn = float(here[0].normal @ here[1].normal)
+    if turn < 0.9 or turn < 0.99 and shortest < 0.75 * size:
+        size = min(size, max(shortest, 4.0))
     return size
 
 
@@ -987,9 +995,24 @@ def _lay_piece(mb, piece: tuple, scale: float, facing, material: int) -> None:
     (low_a, uv_low_a), high_a, high_b, (low_b, uv_low_b) = piece
     uv_high_b = _unrolled((low_a, uv_low_a), (low_b, uv_low_b), high_b, scale, None)
     uv_high_a = _unrolled((low_a, uv_low_a), (high_b, uv_high_b), high_a, scale, uv_low_b)
-    _lay_triangle(mb, [low_a, high_a, high_b], [uv_low_a, uv_high_a, uv_high_b], facing,
-                  material)
-    _lay_triangle(mb, [low_a, high_b, low_b], [uv_low_a, uv_high_b, uv_low_b], facing, material)
+    for points, uvs in (([low_a, high_a, high_b], [uv_low_a, uv_high_a, uv_high_b]),
+                        ([low_a, high_b, low_b], [uv_low_a, uv_high_b, uv_low_b])):
+        _lay_triangle(mb, points, uvs, facing, material)
+        if _folded_over(points, facing):
+            _lay_triangle(mb, points, uvs, -facing, material)
+
+
+def _folded_over(points: list, facing) -> bool:
+    """Whether a piece of a cut twists so far that, turned to face ``facing``, it looks up: its
+    back would then show from the tunnel, so it is laid on both sides."""
+    import numpy as np
+    normal = np.cross(points[1] - points[0], points[2] - points[0])
+    length = np.linalg.norm(normal)
+    if length < 1e-6:
+        return False
+    if normal @ facing < 0:
+        normal = -normal
+    return bool(normal[2] > 0.05 * length)
 
 
 def _unrolled(start, end, point, scale: float, away_from) -> tuple:
@@ -1033,9 +1056,11 @@ def _wall_place(face, point):
 
 def _lay_cap(mb, top, station, out, material: int) -> None:
     """Close a cut's end with a triangle across the tunnel, facing ``out`` from the cut, in
-    the wall's picture: between its point on the wall, its point on the roof and the corner."""
+    the wall's picture: between its point on the wall, its point on the roof and the corner.
+    It has a back: a short piece of wall beside it may let a player see in behind."""
     import numpy as np
     (low, _uv), high = station
     points = [low, high, top]
     uvs = _uvs_in_own_plane(points, mb._uv_scale[material], points)
-    _lay_triangle(mb, points, uvs, out / np.linalg.norm(out), material)
+    for facing in (out, -out):
+        _lay_triangle(mb, points, uvs, facing / np.linalg.norm(out), material)

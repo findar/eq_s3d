@@ -355,7 +355,16 @@ def test_a_timber_frame_stands_in_a_square_slot():
     mesh, before = built
     caps = [p for p in mesh.polygons[before:]
             if len({round(mesh.vertices[i].x, 6) for i in (p.v1, p.v2, p.v3)}) == 1]
-    assert len(caps) == 4
+    assert len(caps) == 8                              # four, each with its back
+
+
+def test_a_piece_that_twists_to_look_up_is_laid_on_both_sides():
+    """Its back would show from the tunnel otherwise."""
+    facing = np.array((0.0, 1.0, -1.0))
+    down = [np.array(p, dtype=float) for p in ((0, 0, 0), (4, 0, 0), (4, 4, 4))]
+    up = [np.array(p, dtype=float) for p in ((0, 0, 0), (4, 0, 0), (4, -1, 4))]
+    assert not corners._folded_over(down, facing)
+    assert corners._folded_over(up, facing)
 
 
 def test_a_cut_ends_where_the_rock_does():

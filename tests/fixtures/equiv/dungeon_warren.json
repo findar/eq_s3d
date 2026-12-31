@@ -10,14 +10,14 @@
   },
   "seed": 2669
  },
- "seconds": 13.4,
+ "seconds": 11.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2a9fcb599f85c029",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "7447/7500/24185",
+  "faces": "7447/7500/24311",
   "failed": [],
   "detail": "3dd1c9379ed00f51"
  },
@@ -62,7 +62,7 @@
    "decor_0055.lit": "7d071ce0369d17be",
    "decor_0000.lit": "4b178666f5c1a55e",
    "decor_0085.lit": "5a8ea412fb6821a9",
-   "ter_dungeon_warren.ter": "917808de348afb46",
+   "ter_dungeon_warren.ter": "97ae2253db7a5931",
    "prop_fixture_727cad14f7.dds": "003813475a6d5524",
    "decor_0038.lit": "ca37b7163ef5412e",
    "decor_0092.lit": "8c20a2104f6bbc57",
@@ -169,7 +169,7 @@
    "prop_fixture_db2ca98d7e.dds": "0a7de12130551372",
    "decor_0048.lit": "e21517f7598dfa7d",
    "decor_0098.lit": "a51af0b6c9efcc1a",
-   "ter_dungeon_warren.lit": "d76907747d29231e",
+   "ter_dungeon_warren.lit": "26aff8ba2d49f540",
    "decor_0032.lit": "77687316b8e8c587",
    "decor_0067.lit": "c6a36b5a6f369043",
    "decor_0025.lit": "911fab52860d4323",
@@ -206,9 +206,9 @@
    "decor_0027.lit": "e116d2ca64d75d17",
    "decor_0072.lit": "88e7ac38adc487a9",
    "decor_0121.lit": "4c96827c901a4b05",
-   "(the archive)": "71ca3da960180b42"
+   "(the archive)": "8654f07073588016"
   },
-  "dungeon_warren.glb": "1aaf89fa8e8c01c5",
+  "dungeon_warren.glb": "9e68bfee60f8821d",
   "dungeon_warren.rooms.json": {
    "recipe": "99068e1315485a34",
    "rooms": "11e89d87f51bd7b5",
@@ -248,14 +248,14 @@
   "dungeon_warren.zone.json": {
    "name": "425a965bf9ae5697",
    "bounds": "a39978b5e9b8d686",
-   "metrics": "59afc3f10de47116",
+   "metrics": "f37c759c21bd79ba",
    "lights": "0227bee1ac499e33",
    "regions": "e67d5d1dcfdc9209",
    "rooms": "c721a413f5fdbc1a",
    "gates": "4f53cda18c2baa0c",
    "content": "57ba798aedfc4bab",
    "zone_type": "fa91629af8d2220d",
-   "textures": "933555297ad91f14",
+   "textures": "5b54ba4b27c7c622",
    "decor": "c98bfed71ad9b1a7",
    "corridors": "7c9de34931183789",
    "sockets": "70725cac22ca7562",
