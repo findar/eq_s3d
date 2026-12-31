@@ -10,6 +10,9 @@
 4. Task 2: the owner picked 48 u for a raw rock picture, twice today's, and only for the mine and the cave, so that the ten themes that passed keep the look they were judged on. At 48 u it has 5.3 texels a unit; the walls of permafrost and the Warrens have 6.1, Blackburrow's 5.1.
 5. Task 5: the owner picked a tunnel with both roof corners cut (five faces round where there were three), like the doorways cut in rock, over one cut corner, a low arch, walls that lean in and uneven corners.
 6. Task 2: the size is the texture sheet's `raw_rock` (the sets `cave` and `mine_delve`, race and wear words aside), a least size read by `builder.raw_rock_repeat`; it goes with the set, so another theme's breach dug in the cave set is large too.
+7. Task 3: a rock pillar's picture is never cut; what its shape draws out past `pillar.rock_give` (21% of the face area, at most 1.69 to 1) is not mended by moving the picture's places, only by more faces or another shape. The lead takes that as it is.
+8. Task 3: `lying.floors` names `warren_floor` and `mine_delve_floor`; a front over either wears its set's roof picture. The ends of mounds and heaps, where a wall cuts them, still wear the floor's: they stand in the wall (3 of 2,290 plumb ones counted do not stand on a wall line).
+9. Tasks 2 and 3 together: at 48 u one picture closes round a thin column only when it is drawn smaller, up to 4.4 times at a kobold column's waist (2,774 columns, 356 zones). The owner saw it beside a cut picture and chose it, so `ROCK_PILLAR_BOUNDS` in `tests/test_wall_texel.py` is 0.45 to 5 for rock columns only; brick pillars and walls keep their bounds.
 
 ## Follow-ups
 

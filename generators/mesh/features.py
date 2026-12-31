@@ -586,25 +586,51 @@ def _share_run(side) -> float:
     return math.sqrt(max(0.0, ff * du * du - 2 * ef * du * dv + ee * dv * dv) / gram)
 
 
+#: The most a sloping face of a natural column lengthens the picture's way up it.
+_MOST_SLANT = 1.3
+
+
 def _add_rock_pillar(mb, sides, material: int) -> None:
     """Lay a natural column in the wall's rock: the picture runs on round it, a whole number of
-    times where that stretches it little enough, else at its own size and broken once; up it at
-    the world's height. A level end takes it from above. A column is narrower at its waist than
-    at its ends, and a face splayed into the roof loses more, so its size round is the one that
-    leaves the most stretched face and the most squeezed one equally far off."""
-    from ..textures.sheet import load_sheet
-    give = load_sheet()["pillar"]["rock_give"]
+    times, so it is nowhere cut, and as much larger or smaller up it as round it
+    (``_rock_heights``). A level end takes it from above. A column is narrower at its waist than
+    at its ends, and a face splayed into the roof loses more, so the number of times is the one
+    that leaves the picture at the widest and the narrowest girth equally far from its size."""
     scale = mb._uv_scale[material]
     runs = [run for side in sides if side.share for run in [_share_run(side)] if run]
-    rounds = scale / math.sqrt(min(runs) * max(runs)) if runs else 0.0
-    whole = max(1, round(rounds))
-    # A whole number closes the picture on itself, where it leaves every face near its size.
-    fits = 1 / (1 + give) <= rounds / whole <= 1 + give and all(
-        0.7 <= whole * run / scale <= 1.43 for run in runs)
-    times = whole if fits else rounds
+    middle = math.sqrt(min(runs) * max(runs)) if runs else scale
+    times = max(1, round(scale / middle))
+    heights = _rock_heights(sides, times, middle)
     for side in sides:
         if side.share:
-            uvs = [(share * times, -p[2] * scale) for share, p in zip(side.share, side.corners)]
+            uvs = [(share * times, heights[corner[2]]) for share, corner in zip(side.share, side.corners)]
         else:
             uvs = [(x * scale, -y * scale) for x, y, _z in side.corners]
         mb._add_face(list(side.corners), uvs, _facing(side.corners[:3]), material)
+
+
+def _rock_heights(sides, times: int, middle: float) -> dict:
+    """How far down its picture each height of a natural column stands, ``times`` pictures going
+    round it. Between one height of its corners and the next, the picture is as large up the
+    faces there as it is round them (by their area), and longer by their slant: smaller at a
+    waist, larger at a wide head. One place a height, so a level line of the picture stays
+    level. ``middle``: ``_share_run`` of the middle girth, which places the foot by the world's
+    height."""
+    faces = []                                  # (lowest, highest, run up a unit of height, area)
+    for side in sides:
+        run = _share_run(side) if side.share else 0.0
+        if run:
+            a, b, c = side.corners[:3]
+            u, v = [q - p for p, q in zip(a, b)], [q - p for p, q in zip(a, c)]
+            normal = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+            area = math.hypot(*normal)
+            upright = math.hypot(*normal[:2]) / area
+            zs = [corner[2] for corner in side.corners]
+            faces.append((min(zs), max(zs), run / max(upright, 1 / _MOST_SLANT), area))
+    levels = sorted({corner[2] for side in sides if side.share for corner in side.corners})
+    heights = {levels[0]: -levels[0] * times * middle} if levels else {}
+    for low, high in zip(levels, levels[1:]):
+        near = [(run, area) for foot, head, run, area in faces if foot <= (low + high) / 2 <= head]
+        run = sum(r * area for r, area in near) / sum(area for _r, area in near) if near else middle
+        heights[high] = heights[low] - (high - low) * times * run
+    return heights

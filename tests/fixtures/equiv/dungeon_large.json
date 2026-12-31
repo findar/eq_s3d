@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 28.8,
+ "seconds": 33.4,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "9c1ccac79e5c7f5a",
  "walk": {
@@ -41,16 +41,16 @@
    "obj_eqsdoor_084.mod": "53fb8745465d9c7f",
    "warren_ceiling.dds": "f4fc72765a5061df",
    "liquid_bog_mud.txt": "eb1f0694ac456a59",
-   "ter_dungeon_large.ter": "e26f94be3db0e838",
+   "ter_dungeon_large.ter": "d1ec17b19fcf8a98",
    "liquid_bog_mud_f01.dds": "f9891943c7d61303",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
    "liquid_bog_mud_f02.dds": "970248f2d7813072",
    "eqs_door_warren.dds": "4df92090323f663d",
    "dungeon_large.zon": "1d2ec51aac7a9b65",
    "liquid_bog_mud_f03.dds": "41b5f630dd0bd868",
-   "(the archive)": "09774be5755fb416"
+   "(the archive)": "60bbd865d3b839ab"
   },
-  "dungeon_large.glb": "c0a37a0b9b95e6cb",
+  "dungeon_large.glb": "a1cf0e7826258e4c",
   "dungeon_large.rooms.json": {
    "recipe": "d44b2d4cc1774de3",
    "rooms": "4f53cda18c2baa0c",
