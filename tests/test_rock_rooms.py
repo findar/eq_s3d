@@ -1,6 +1,7 @@
 """A room whose walls are raw rock, earth or ice is never shaped as a mason's room (S-505-Req-1),
 holds no cut block but a throne's (S-507-Req-1) and, where large, no wide bare stretch
-(S-507-Req-2).
+(S-507-Req-2). A room of the mine's or the cave's own rock is large from 4,000 square units,
+and none of those stands empty (S-508-Req-4).
 
 Plans only: the twelve themes at three seeds each, planned and dressed, nothing built. Each
 zone is dressed twice, as it is now and with every room keeping the style it drew (the rule
@@ -18,7 +19,8 @@ from scipy.ndimage import distance_transform_edt
 from ai.expand import plan_to_spec
 from ai.schema import VALID_DUNGEON_THEMES, ZonePlan
 from generators import room_layouts, wall_styles
-from generators.geometry import _bridge_slots, room_doors
+from generators.builder import raw_rock_repeat
+from generators.geometry import _bridge_slots, door_sills, room_doors, room_water_line
 from generators.room_features import DAIS, HEAPED, PILLAR, PLINTH
 from generators.semantics import body_height, lava_slots, room_race
 from generators.textures.recipes import NATURAL, resolve
@@ -96,8 +98,36 @@ def test_a_rock_room_holds_no_block_and_no_wide_bare_stretch(theme):
             if room.semantic_type != "throne":
                 assert not [f for f in room.features if f.kind == PLINTH], where
             floor, widest = _widest_empty_circle(spec, room)
-            if floor > 6000 and room_layouts.NO_ROOM_TO_HOLD not in spec.layout["rooms"][room.id]["dropped"]:
+            large = 4000 if raw_rock_repeat(room.wall_material) else 6000
+            if floor > large and room_layouts.NO_ROOM_TO_HOLD not in spec.layout["rooms"][room.id]["dropped"]:
                 assert widest <= 60.0, f"{where}: {widest:.0f} u bare on {floor:.0f} u2"
+
+
+def _holds_nothing(spec, room) -> bool:
+    """Whether a player sees nothing from ``room``'s floor: no Feature, pool, water or ledge."""
+    water = room_water_line(room, spec)
+    return not (room.features or room_layouts.lava_rims(room, spec) or door_sills(room, spec)
+                or (water is not None and water > room.floor_z))
+
+
+@pytest.mark.parametrize("theme", sorted(VALID_DUNGEON_THEMES))
+def test_no_large_room_of_the_mine_s_or_cave_s_rock_holds_nothing(theme):
+    """One that takes nothing by the rules stays empty, and its record says so."""
+    for seed in SEEDS:
+        spec = _spec(theme, seed)
+        for room in (r for r in spec.rooms if raw_rock_repeat(r.wall_material)):
+            floor, _widest = _widest_empty_circle(spec, room)
+            if floor > 4000 and room_layouts.NO_ROOM_TO_FILL not in spec.layout["rooms"][room.id]["dropped"]:
+                assert not _holds_nothing(spec, room), f"{theme} seed {seed} {room.id}: {floor:.0f} u2"
+
+
+def test_the_marked_room_of_the_fifth_blind_look_holds_something():
+    """A mine's passage of 5,180 u2, 48 u wide, too narrow to read as bare, held nothing."""
+    spec = _spec("mine_delve", 1826322109)
+    room = next(r for r in spec.rooms if r.id == "room_2")
+    floor, _widest = _widest_empty_circle(spec, room)
+    assert floor > 4000 and raw_rock_repeat(room.wall_material)
+    assert len(room.features) > 1, "one piece in a room over 90 u long"
 
 
 def test_the_columns_of_a_large_room_differ_in_width():
