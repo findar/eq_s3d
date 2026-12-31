@@ -32,7 +32,7 @@ Expected merges into master: 5.
   - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: that, `tests/test_rock_rooms.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 5. Tunnels that are no square box
+- [x] 5. Tunnels that are no square box
   - Card: [cards/05-tunnels.md](cards/05-tunnels.md)
   - Type: agent · Size: M · Depends: 2, 3
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/geometry.py`
