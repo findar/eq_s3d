@@ -1,25 +1,36 @@
-"""The cut corners of a passage dug in natural rock (S-502-Req-3): a modifier per end, and along
-a long level edge of its roof.
+"""The cut corners of a passage dug in natural rock (S-502-Req-3, S-508-Req-5): a modifier per
+end, and over its whole length.
 
 A passage that is dark inside (it wears its rock's dark copy) has no square corner under its
-roof. At a doorway cut bare in a natural wall both top corners are cut off, each its own size,
-in the room's own rock. Behind it the cut runs out within a step, and along a level edge of the
-roof of 1.6 passage heights or more it goes on, one station after another, each its own size.
-The floor, the walls and the width at a body's height stay as they are.
+roof: it is five faces round and not a square box. At a doorway cut bare in a natural wall
+both top corners are cut off, each its own size, in the room's own rock. Behind it, over the
+passage's whole length, the section cuts every edge where a natural wall reaches a natural
+roof. A doorway's cut that meets none runs out within a step. The floor, the walls and the
+width at a body's height stay as they are.
+
+The section is laid as sloping rock in front of the square corner, which stays behind it:
+nothing of the passage is taken away. It is found on the passage as laid, so one rule serves
+every kind of leg, bend, stair and shaft. The picture of the wall runs on up the slope at its
+own size. A corner is ``CUT`` wide and ``CUT`` deep. It is smaller, or left square, where it
+would leave less than ``CLEAR_OVER`` of headroom over the middle ``MIDDLE`` of the tunnel, or
+come down to less than ``LEAST_OVER_FLOOR`` over the floor under it. A frame across the
+passage is square and stands in a square slot of the section: the cut stops at each of its
+faces, closed by a triangle of rock, so a timber beam rests on its posts and a stone head on
+its jambs. A cave's mouth keeps its own shape: the cut runs out at its back.
 
 Its functions: ``cut_corners``, which ``route.add_corridor`` calls, and what it is made of. The
 module imports at load only the standard library and ``typing``; it reads numpy and the
 project's names inside its bodies, when they run.
 
 Sizes are in units for a passage ``NOMINAL_HEIGHT`` high and grow with a passage's height
-over it; ``scale`` below is that share.
+over it; ``scale`` and ``k`` below are that share.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import random
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, List, Optional
 
 if TYPE_CHECKING:
     from ...zone_spec import CorridorSpec, ZoneSpec
@@ -34,17 +45,29 @@ RUN_BEHIND = (2.5, 5.0)
 LEAST_DROP = 0.5
 #: No cut comes down to less than this over the floor (u): a body passes under it.
 LEAST_OVER_FLOOR = 7.5
-#: A level roof edge of this many passage heights or more is cut along its whole length ...
-LONG_EDGE = 1.6
-#: ... with a station about every this many passage heights.
-STATION_EVERY = 1.35
-#: A long cut that meets no doorway's cut runs out to the roof's edge this far short of the
-#: edge's end (u).
-END_SHORT = 1.0
-#: How far a long cut stops short of a frame, a breach or a painted stone doorway (u).
-CLEAR_OF_STONE = 4.0
 #: A doorway this near a frame standing across the passage keeps its square corners (u).
 FRAME_AT_DOOR = 6.0
+
+#: The whole-length section: what one corner loses, along the roof and down the wall (u).
+CUT = 4.0
+#: The middle of the tunnel that keeps ``CLEAR_OVER`` of headroom (u).
+MIDDLE = 10.0
+CLEAR_OVER = 12.1
+#: A cut smaller than this isn't worth its faces: the corner is left square (u).
+LEAST_CUT = 0.5
+#: Where a cut ends with nothing to meet, it runs out to the edge over this length (u).
+RUN_OUT = 4.0
+#: How far a cut stops short of a frame's faces (u).
+CLEAR_OF_FRAME = 0.1
+#: A face whose normal points down by this much is roof: a roof may climb steeply where an
+#: uneven one comes back to its height.
+ROOF_DOWN = 0.3
+#: How far behind an edge's line the wall under it may stand, leaning or uneven (u).
+WALL_LEANS = 2.0
+#: A cut's edge is not parted this near its end: the piece would be too small to show (u).
+SLIVER = 0.25
+#: Two ends of wall edges this near in plan and in height are one corner (u).
+SAME_PLAN, SAME_HEIGHT = 0.05, 2.5
 
 UP = (0.0, 0.0, 1.0)
 #: For a side of a room: the axis its wall plane is square to, the index into the room's
@@ -54,10 +77,12 @@ SIDES = {"E": (0, 1, -1.0), "W": (0, 0, 1.0), "N": (1, 1, -1.0), "S": (1, 0, 1.0
 
 @dataclass
 class Face:
-    """One triangle of the passage as laid: its material id, corners and unit normal."""
+    """One triangle of the passage as laid: its material id, corners, unit normal and its
+    picture's place at each corner."""
     material: int
     corners: object
     normal: object
+    uvs: object = None
 
 
 @dataclass
@@ -89,7 +114,7 @@ def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> N
     faces = _faces_since(mb, start)
     wall = mb.material_id(spec.materials[cor.wall_material])
     corners = _cut_doorways(mb, cor, spec, faces, passage)
-    _cut_long_edges(mb, cor, spec, faces, corners, wall)
+    cut_roof_corners(mb, cor, spec, faces, corners, passage)
     for corner in corners:
         if not corner.taken:
             _run_out_behind(mb, cor, faces, corner, corners, wall)
@@ -124,7 +149,9 @@ def _faces_since(mb, start: int) -> List[Face]:
         normal = np.cross(corners[1] - corners[0], corners[2] - corners[0])
         length = np.linalg.norm(normal)
         if length > 1e-9:
-            faces.append(Face(polygon.material, corners, normal / length))
+            uvs = np.array([(mb.vertices[i].u, mb.vertices[i].v)
+                            for i in (polygon.v1, polygon.v2, polygon.v3)])
+            faces.append(Face(polygon.material, corners, normal / length, uvs))
     return faces
 
 
@@ -332,146 +359,8 @@ def _wall_run(runs, middle: float, heights: tuple):
     return lambda across: at_a + (across - a) / (b - a) * (at_b - at_a)
 
 
-# The long level edges
+# The cut's own faces
 # ---------------------------------------------------------------------------
-
-def _cut_long_edges(mb, cor: CorridorSpec, spec: ZoneSpec, faces: List[Face],
-                    corners: List[DoorCorner], wall: int) -> None:
-    """Cut each long level edge between a natural wall of the passage and its roof that has a
-    facing edge one passage width away: a cut along a flight of steps, or along one side of a
-    hall, could be seen through or would read as a fault."""
-    import numpy as np
-    scale = cor.height / NOMINAL_HEIGHT
-    edges = _level_edges(mb, faces, LONG_EDGE * cor.height)
-    stones = _stone_across(mb, cor, spec)
-    for p, q, normal in edges:
-        length = float(np.linalg.norm(q - p))
-        along = (q - p) / np.linalg.norm(q - p)
-        s0, s1 = _faced_stretch(edges, p, along, normal, length, cor.width, scale)
-        first = _corner_at(corners, p) if s0 < 0.01 else None
-        last = _corner_at(corners, q) if s1 > length - 0.01 else None
-        for x, y in stones:
-            offset = np.array([x, y, p[2]]) - p
-            s = float(offset @ along)
-            aside = np.linalg.norm(offset - along * s)
-            clear = CLEAR_OF_STONE * scale
-            if aside < cor.width and -clear < s < length + clear:
-                # Keep to the longer side of what stands across the passage.
-                if s > length / 2:
-                    s1, last = min(s1, s - clear), None
-                else:
-                    s0, first = max(s0, s + clear), None
-        if s1 - s0 < LONG_EDGE * cor.height:
-            continue
-        sections = _edge_sections(cor, p, q, along, normal, s0, s1, first, last)
-        _lay_strip(mb, sections, normal - np.array(UP) * 0.5, wall)
-        for corner in (first, last):
-            if corner is not None:
-                corner.taken = True
-
-
-def _stone_across(mb, cor: CorridorSpec, spec: ZoneSpec) -> list:
-    """The ``(x, y)`` of each thing of stone a long cut stops short of: the frame or breach
-    across the passage, and each doorway with a painted stone frame, whose stone takes the
-    passage's sides and roof but no slanting face (``_wrap_reveals``)."""
-    places = []
-    stone = _across_the_passage(cor)
-    if stone is not None:
-        places.append((stone.x, stone.y))
-    for end in ("from", "to"):
-        frame = mb.ctx.reveals.get((cor.id, end))
-        if frame is not None:
-            middle = (frame["c0"] + frame["c1"]) / 2
-            places.append((frame["at"], middle) if frame["axis"] == 0 else (middle, frame["at"]))
-    return places
-
-
-def _level_edges(mb, faces: List[Face], least: float) -> list:
-    """The level straight edges at least ``least`` long where a natural wall of the passage
-    meets its roof, as ``(one end, the other, the wall's inward normal)``."""
-    import numpy as np
-
-    def key(a, b):
-        return frozenset((tuple(np.round(a, 3)), tuple(np.round(b, 3))))
-
-    sides = ((0, 1), (1, 2), (2, 0))
-    roof = {key(f.corners[a], f.corners[b]) for f in faces if f.normal[2] < -0.7
-            for a, b in sides}
-    pieces = [(f.corners[a], f.corners[b], f.normal) for f in faces
-              if abs(f.normal[2]) < 0.01 and _natural(mb.materials[f.material].name)
-              for a, b in sides
-              if abs(f.corners[a][2] - f.corners[b][2]) < 0.01
-              and key(f.corners[a], f.corners[b]) in roof]
-    edges = []
-    while pieces:
-        p, q, normal = _join_pieces(pieces)
-        if np.linalg.norm(q - p) >= least:
-            edges.append((p, q, normal))
-    return edges
-
-
-def _join_pieces(pieces: list):
-    """Take the last of ``pieces`` and every piece of the same straight edge that carries it on,
-    end to end, and return the whole edge."""
-    p, q, normal = pieces.pop()
-    joined = True
-    while joined:
-        joined = False
-        for i, (a, b, other) in enumerate(pieces):
-            if other @ normal < 0.9999:
-                continue
-            if _same_point(a, q) or _same_point(b, q):
-                q = b if _same_point(a, q) else a
-            elif _same_point(a, p) or _same_point(b, p):
-                p = b if _same_point(a, p) else a
-            else:
-                continue
-            pieces.pop(i)
-            joined = True
-            break
-    return p, q, normal
-
-
-def _faced_stretch(edges: list, p, along, normal, length: float, width: float, scale: float):
-    """``(from, to)``, measured from ``p``, of the longest stretch of the edge that another
-    edge faces, a passage's width away; ``(0, 0)`` where none does."""
-    over = [sorted(((a - p) @ along, (b - p) @ along)) for a, b, other in edges
-            if other @ normal < -0.999 and abs(a[2] - p[2]) < 0.01
-            and abs((a - p) @ normal - width) < 2 * scale]
-    return max(((max(0.0, a), min(length, b)) for a, b in over),
-               key=lambda stretch: stretch[1] - stretch[0], default=(0.0, 0.0))
-
-
-def _corner_at(corners: List[DoorCorner], point):
-    """The cut doorway corner at ``point``, or None."""
-    return next((c for c in corners if _same_point(c.corner, point)), None)
-
-
-def _edge_sections(cor: CorridorSpec, p, q, along, normal, s0: float, s1: float, first, last
-                   ) -> list:
-    """The cross sections of a long cut from ``s0`` to ``s1`` along its edge, as ``(distance,
-    points from wall to roof)``. An end at a doorway's corner takes that corner's cut; any
-    other runs out to one point on the roof's edge."""
-    import numpy as np
-    scale = cor.height / NOMINAL_HEIGHT
-    rng = random.Random(f"edge {p[0] + q[0]:.1f} {p[1] + q[1]:.1f} {p[2]:.1f} "
-                        f"{normal[0]:.1f} {normal[1]:.1f}")
-    count = max(1, round((s1 - s0) / (STATION_EVERY * cor.height)))
-    stations = [s0 + (s1 - s0) * (i + 0.5 + rng.uniform(-0.2, 0.2)) / count for i in range(count)]
-
-    def section(s: float) -> list:
-        width, drop = _draw_cut(rng, scale)
-        point = p + along * s
-        return [point - np.array(UP) * min(drop, cor.height / 2), point + normal * width]
-
-    def end(corner, s: float, short: float):
-        if corner is not None:
-            return s, corner.cut
-        return s + short, [p + along * (s + short)]
-
-    middle = [(s, section(s)) for s in stations]
-    return [end(first, s0, END_SHORT * scale)] + middle + [end(last, s1, -END_SHORT * scale)]
-
 
 def _lay_strip(mb, sections: list, facing, material: int) -> None:
     """The sloping rock between cross sections ``(distance along, points from wall to roof)``;
@@ -492,7 +381,7 @@ def _lay_strip(mb, sections: list, facing, material: int) -> None:
                           [uv(s_a, a, i), uv(s_b, b, i + 1), uv(s_b, b, i)], facing, material)
 
 
-# Behind a doorway whose cut goes on along no long edge
+# Behind a doorway whose cut goes on along no edge
 # ---------------------------------------------------------------------------
 
 def _run_out_behind(mb, cor: CorridorSpec, faces: List[Face], corner: DoorCorner,
@@ -603,3 +492,550 @@ def _lay_triangle(mb, points: list, uvs: list, facing, material: int) -> None:
         points, uvs, normal = points[::-1], uvs[::-1], -normal
     mb._add_face([tuple(map(float, p)) for p in points], [tuple(map(float, u)) for u in uvs],
                  tuple(map(float, normal / length)), material)
+
+
+# The section along the whole passage
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Edge:
+    """One straight piece of the edge where a wall of the passage reaches its roof: its two
+    ends at the roof's height, the wall's level normal into the tunnel, the wall face under it,
+    and the largest cut it has room for."""
+    a: object
+    b: object
+    normal: object
+    face: object
+    size: float = 0.0
+
+
+def cut_roof_corners(mb, cor: CorridorSpec, spec: ZoneSpec, faces: list, corners: list,
+                     passage) -> None:
+    """Cut every edge between a natural wall and a natural roof among the passage's ``faces``.
+    ``corners`` are its doorways' cut corners: a cut that reaches one takes its shape there,
+    and it is marked ``taken``."""
+    k = _scale(cor.height)
+    edges = _edges_under_roof(mb, faces, passage)
+    slots = _slots(passage, k)
+    for slot in slots:
+        edges = _clear_of(edges, slot)
+    _measure(edges, faces, cor, k)
+    edges = [e for e in edges if e.size >= LEAST_CUT * k]
+    nodes = _join(edges)
+    ends = _ends(mb, cor, spec, nodes, corners, slots, passage, k)
+    roofs = _roof_faces(mb, faces)
+    doorways = _doorway_planes(cor, spec)
+    for edge, at_a, at_b in nodes.edges:
+        _lay_edge(mb, edge, nodes, at_a, at_b, ends, roofs, doorways, k)
+
+
+def _scale(height: float) -> float:
+    """A passage's sizes as a share of the nominal ones."""
+    return height / NOMINAL_HEIGHT
+
+
+def _room_for(k: float, height: float, half: float) -> float:
+    """The largest cut a passage ``height`` high at its wall and ``half`` wide from wall to
+    middle has room for, keeping its headroom over the middle: never over ``CUT``."""
+    return min(CUT * k, height - CLEAR_OVER * k + half - MIDDLE * k / 2,
+               height - LEAST_OVER_FLOOR * k)
+
+
+# The edges
+# ---------------------------------------------------------------------------
+
+def _roof_faces(mb, faces: list):
+    """The corners of every natural face of ``faces`` that looks down."""
+    import numpy as np
+    return np.array([f.corners for f in faces
+                     if f.normal[2] < -ROOF_DOWN and _natural(mb.materials[f.material].name)])
+
+
+def _edges_under_roof(mb, faces: list, passage) -> List[Edge]:
+    """Every top edge of an upright natural face that a natural face looking down lies on, but
+    for the faces of a cave's mouth, which has its own shape."""
+    import numpy as np
+    natural = {m: _natural(mb.materials[m].name) for m in {f.material for f in faces}}
+    roofs = _roof_faces(mb, faces)
+    if not len(roofs):
+        return []
+    mouths = _mouths_stopped(passage)
+    edges, seen = [], set()
+    for face in faces:
+        if abs(face.normal[2]) > 0.05 or not natural[face.material]:
+            continue
+        for i in range(3):
+            a, b, third = face.corners[i], face.corners[(i + 1) % 3], face.corners[(i + 2) % 3]
+            length = np.hypot(*(b - a)[:2])
+            if length < 0.05:
+                continue
+            share = float((third - a)[:2] @ (b - a)[:2]) / length ** 2
+            if third[2] > a[2] + (b[2] - a[2]) * share - 0.05:
+                continue                                    # not the face's top
+            middle = (a + b) / 2
+            normal = np.array([face.normal[0], face.normal[1], 0.0])
+            normal = normal / np.linalg.norm(normal)
+            roof = _height_at(roofs, middle + normal * 0.1, middle[2] - SAME_HEIGHT,
+                              middle[2] + 0.6)
+            if roof is None or any(_in_mouth(middle, site) for site in mouths):
+                continue
+            key = frozenset((tuple(np.round(a, 2)), tuple(np.round(b, 2))))
+            if key in seen:
+                continue
+            seen.add(key)
+            top_a, top_b = (np.array([p[0], p[1], _top(roofs, p, middle, normal)])
+                            for p in (a, b))
+            edges.append(Edge(top_a, top_b, normal, face))
+    return edges
+
+
+def _top(roofs, end, middle, normal) -> float:
+    """The roof's height at one end of an edge, looked up a little way in from it."""
+    inside = end + (middle - end) * 0.02 + normal * 0.05
+    found = _height_at(roofs, inside, end[2] - SAME_HEIGHT, end[2] + SAME_HEIGHT)
+    return float(end[2]) if found is None else min(found, float(end[2]) + 0.05)
+
+
+def _height_at(triangles, point, low: float, high: float) -> Optional[float]:
+    """The lowest height between ``low`` and ``high`` that one of ``triangles`` has over or
+    under ``point``; None where none does."""
+    import numpy as np
+    a, e, f = triangles[:, 0], triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+    det = e[:, 0] * f[:, 1] - e[:, 1] * f[:, 0]
+    ok = np.abs(det) > 1e-9
+    safe = np.where(ok, det, 1.0)
+    d = point[:2] - a[:, :2]
+    u = (d[:, 0] * f[:, 1] - d[:, 1] * f[:, 0]) / safe
+    v = (e[:, 0] * d[:, 1] - e[:, 1] * d[:, 0]) / safe
+    ok &= (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+    z = a[:, 2] + u * e[:, 2] + v * f[:, 2]
+    ok &= (z >= low) & (z <= high)
+    return float(z[ok].min()) if ok.any() else None
+
+
+def _mouths_stopped(passage) -> list:
+    """Each cave mouth the passage was stopped behind, as its ``site``."""
+    sites = (getattr(mouth, "site", None) for mouth in passage.mouths.values())
+    return [site for site in sites if site is not None and site.back is not None]
+
+
+def _in_mouth(point, site) -> bool:
+    """Whether ``point`` is in a cave mouth's stretch, from its wall to short of its back,
+    which may stand aslant."""
+    plan = site.plan
+    floor = site.back[0][2]
+    if not floor - SAME_HEIGHT < point[2] < floor + 2 * plan.height:
+        return False                                # another level of a shaft
+    across = point[1 - plan.axis]
+    (s0, d0), (s1, d1) = sorted((p[1 - plan.axis], -plan.inward * (p[plan.axis] - plan.plane))
+                                for p in site.back)
+    share = min(max((across - s0) / (s1 - s0), 0.0), 1.0)
+    depth = -plan.inward * (point[plan.axis] - plan.plane)
+    return (-0.5 < depth < d0 + (d1 - d0) * share - 0.01
+            and min(plan.a, s0) - 0.5 < across < max(plan.b, s1) + 0.5)
+
+
+@dataclass
+class Slot:
+    """A stretch of the passage that stays square for a frame: ``half`` either side of
+    ``at`` along ``axis``, for the edges between ``low`` and ``high`` across it."""
+    axis: int
+    at: float
+    half: float
+    low: float
+    high: float
+
+    def beside(self, one, two) -> bool:
+        """Whether any of the piece from ``one`` to ``two`` is level with the slot, across."""
+        low, high = sorted((one[1 - self.axis], two[1 - self.axis]))
+        return low <= self.high and high >= self.low
+
+    def ends_at(self, point) -> bool:
+        """Whether ``point`` stands on either face of the slot."""
+        return self.beside(point, point) \
+            and abs(abs(point[self.axis] - self.at) - self.half) < 0.01
+
+
+def _slots(passage, k: float) -> List[Slot]:
+    """The square stretches the passage's frames stand in."""
+    return [Slot(0 if frame.along_x else 1, frame.line, frame.reach + CLEAR_OF_FRAME * k,
+                 frame.middle - frame.half - 0.5, frame.middle + frame.half + 0.5)
+            for frame in passage.frames]
+
+
+def _clear_of(edges: List[Edge], slot: Slot) -> List[Edge]:
+    """The edges without what of them lies in ``slot``."""
+    kept = []
+    for edge in edges:
+        off_a, off_b = edge.a[slot.axis] - slot.at, edge.b[slot.axis] - slot.at
+        beside = slot.beside(edge.a, edge.b)
+        if not beside or min(off_a, off_b) >= slot.half or max(off_a, off_b) <= -slot.half:
+            kept.append(edge)
+            continue
+        for side in (-1.0, 1.0):
+            far_a, far_b = off_a * side >= slot.half, off_b * side >= slot.half
+            if far_a == far_b:
+                continue                # the edge doesn't leave the slot on this side
+            share = (slot.half * side - off_a) / (off_b - off_a)
+            at_face = edge.a + (edge.b - edge.a) * share
+            kept.append(Edge(edge.a if far_a else at_face, edge.b if far_b else at_face,
+                             edge.normal, edge.face))
+    return kept
+
+
+def _measure(edges: List[Edge], faces: list, cor: CorridorSpec, k: float) -> None:
+    """The largest cut each edge has room for, from the floor under it and the wall across."""
+    import numpy as np
+    triangles = np.array([f.corners for f in faces])
+    floors = np.array([f.corners for f in faces if f.normal[2] > 0.5])
+    for edge in edges:
+        middle = (edge.a + edge.b) / 2
+        inside = middle + edge.normal * 0.3
+        floor = None if not len(floors) else \
+            _height_at(floors, inside, middle[2] - 3 * cor.height, middle[2] - 0.1)
+        height = cor.height if floor is None else \
+            middle[2] - max(floor, _highest_floor(floors, inside, middle[2]))
+        start = np.array([inside[0], inside[1], middle[2] - CUT * k])
+        across = _ray(triangles, start, edge.normal)
+        half = cor.width / 2 if across is None else (across + 0.3) / 2
+        edge.size = _room_for(k, height, half)
+        if not _wall_reaches(triangles, edge, edge.size):
+            edge.size = 0.0                     # a step between two roofs, over open air
+
+
+def _wall_reaches(triangles, edge: Edge, size: float) -> bool:
+    """Whether the wall under ``edge`` goes down as far as a cut of ``size`` comes."""
+    import numpy as np
+    for share in (0.1, 0.5, 0.9):
+        under = edge.a + (edge.b - edge.a) * share + edge.normal * 0.3
+        under = under - np.array((0.0, 0.0, max(size - 0.05, 0.0)))
+        behind = _ray(triangles, under, -edge.normal)
+        if behind is None or behind > WALL_LEANS:
+            return False
+    return True
+
+
+def _highest_floor(floors, point, roof: float) -> float:
+    """The highest floor under ``point`` and below ``roof``."""
+    found, low = -1e9, -1e9
+    while True:
+        z = _height_at(floors, point, low, roof - 0.1)
+        if z is None:
+            return found
+        found, low = z, z + 0.01
+
+
+def _ray(triangles, start, way) -> Optional[float]:
+    """How far from ``start`` along the unit ``way`` the nearest of ``triangles`` stands."""
+    import numpy as np
+    a = triangles[:, 0]
+    e, f = triangles[:, 1] - a, triangles[:, 2] - a
+    h = np.cross(way, f)
+    det = (e * h).sum(axis=1)
+    ok = np.abs(det) > 1e-9
+    inverse = 1.0 / np.where(ok, det, 1.0)
+    s = start - a
+    u = (s * h).sum(axis=1) * inverse
+    q = np.cross(s, e)
+    v = (q @ way) * inverse
+    t = (f * q).sum(axis=1) * inverse
+    hit = ok & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1 + 1e-7) & (t > 1e-4)
+    return float(t[hit].min()) if hit.any() else None
+
+
+# The corners the edges meet at
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Nodes:
+    """The edges joined end to end: each corner point, the edges at it, and each edge with the
+    number of its two corners."""
+    points: list
+    at: list
+    edges: list
+
+
+def _join(edges: List[Edge]) -> Nodes:
+    """Join the edges where their ends meet."""
+    import numpy as np
+    points, at, joined = [], [], []
+
+    def number(p, normal) -> int:
+        for i, q in enumerate(points):
+            if np.hypot(*(p - q)[:2]) < SAME_PLAN and abs(p[2] - q[2]) < SAME_HEIGHT \
+                    and all(float(e.normal @ normal) > -0.5 for e in at[i]):    # one side
+                if p[2] < q[2]:
+                    points[i] = p
+                return i
+        points.append(p)
+        at.append([])
+        return len(points) - 1
+
+    for edge in edges:
+        ends = number(edge.a, edge.normal), number(edge.b, edge.normal)
+        if ends[0] == ends[1]:
+            continue                            # a step in the roof, not a stretch of edge
+        for i in ends:
+            at[i].append(edge)
+        joined.append((edge, *ends))
+    return Nodes(points, at, joined)
+
+
+def _bends(here: list) -> bool:
+    """Whether two edges meeting at a corner go on round it, and don't fold back."""
+    return len(here) == 2 and float(here[0].normal @ here[1].normal) > -0.5
+
+
+def _mitre(nodes: Nodes, i: int, edge: Edge):
+    """The way a cut goes in along the roof at corner ``i``, a unit in from each wall there."""
+    if not _bends(nodes.at[i]):
+        return edge.normal
+    one, two = (e.normal for e in nodes.at[i])
+    return (one + two) / (1.0 + float(one @ two))
+
+
+def _size(nodes: Nodes, i: int) -> float:
+    """The largest cut every edge at corner ``i`` has room for; at a turn no more than the
+    shorter piece of wall beside it is long, so a jagged wall's mitres stay near it."""
+    import numpy as np
+    size = min(e.size for e in nodes.at[i])
+    if _bends(nodes.at[i]) and float(nodes.at[i][0].normal @ nodes.at[i][1].normal) < 0.9:
+        size = min(size, max(min(float(np.linalg.norm(e.b - e.a)) for e in nodes.at[i]), 4.0))
+    return size
+
+
+# How a cut ends
+# ---------------------------------------------------------------------------
+
+def _ends(mb, cor: CorridorSpec, spec: ZoneSpec, nodes: Nodes, corners: list, slots: list,
+          passage, k: float) -> dict:
+    """What a cut does at each corner it ends on, by the corner's number:
+    ``("door", corner)`` takes the doorway's own cut;
+    ``("cap", axis)`` is closed by a triangle across the tunnel, in the plane square to
+    ``axis`` that something stands in there (a junction's square, a frame);
+``("out", run)`` runs out to
+    the edge."""
+    import numpy as np
+    ends = {}
+    for i, point in enumerate(nodes.points):
+        if _bends(nodes.at[i]):
+            continue
+        door = next((c for c in corners if np.hypot(*(c.corner - point)[:2]) < 0.05
+                     and abs(c.corner[2] - point[2]) < SAME_HEIGHT
+                     # The edge must lead away from the doorway, not along its wall.
+                     and abs(float(c.out @ nodes.at[i][0].normal)) < 0.7), None)
+        if door is not None:
+            door.taken = True
+            ends[i] = ("door", door)
+        elif (axis := _stopped_by(point, cor, slots, passage.cuts)) is not None:
+            ends[i] = ("cap", axis)
+        else:
+            ends[i] = ("out", RUN_OUT * k)
+    return ends
+
+
+def _doorway_planes(cor: CorridorSpec, spec: ZoneSpec) -> list:
+    """Each doorway of ``cor`` as ``(end, axis, plane, the way into its room, c0, c1)``."""
+    from ...geometry import _corridor_openings
+    planes = []
+    for room in spec.rooms:
+        if room.id not in (cor.from_room, cor.to_room):
+            continue
+        for _c, end, side, c0, c1, *_rest in _corridor_openings(room, spec, [cor]):
+            axis, bound, inward = SIDES[side]
+            planes.append((end, axis, room.bounds[bound][axis], inward, c0, c1))
+    return planes
+
+
+def _short_of_rooms(point, wall_end, doorways: list):
+    """``point`` of a cut's roof, held at the plane of a doorway it would pass into the room
+    by: the mitre at a turn close behind a door reaches that far. ``wall_end`` is a point of
+    the cut's own edge, on the passage's side of that doorway."""
+    for _end, axis, plane, inward, c0, c1 in doorways:
+        if inward * (point[axis] - plane) > 0.01 and inward * (wall_end[axis] - plane) <= 0.05 \
+                and c0 - 1.0 <= point[1 - axis] <= c1 + 1.0 \
+                and abs(point[axis] - plane) < 2 * CUT:
+            point = point.copy()
+            point[axis] = plane
+    return point
+
+
+def _stopped_by(point, cor: CorridorSpec, slots: list, cuts) -> Optional[int]:
+    """The axis of the plane something stands in at ``point``: a frame's slot, or a
+    junction's square (``passage.cuts``); None where nothing does."""
+    for slot in slots:
+        if slot.ends_at(point):
+            return slot.axis
+    for axis, cross, low, high, _z in cuts:
+        if min(abs(point[axis] - low), abs(point[axis] - high)) < 0.05 \
+                and abs(point[1 - axis] - cross) <= cor.width / 2 + 0.05:
+            return axis
+    return None
+
+
+def _in_plane(normal, axis: int):
+    """The mitre that keeps a cut's end in the plane square to ``axis``: the way in along that
+    plane, a unit in from the wall whose normal is ``normal``. ``normal`` itself where the wall
+    lies too nearly in the plane for one."""
+    import numpy as np
+    way = np.zeros(3)
+    way[1 - axis] = 1.0
+    share = float(way @ normal)
+    return way / share if abs(share) > 0.5 else normal
+
+
+def _run_to_end(nodes: Nodes, start: int, edge: Edge, ends: dict, limit: float) -> float:
+    """How far it is from corner ``start`` along the edges, leaving by ``edge``'s other side,
+    to a corner where the cut runs out; ``limit`` where that is no nearer."""
+    import numpy as np
+    total, i, came = 0.0, start, edge
+    while total < limit:
+        if ends.get(i, ("",))[0] == "out":
+            return total
+        if not _bends(nodes.at[i]):
+            return limit
+        came = next(e for e in nodes.at[i] if e is not came)
+        a, b = next((a, b) for e, a, b in nodes.edges if e is came)
+        i = b if a == i else a
+        # Between the joined corners, as the edge is laid: both pieces at a turn agree.
+        total += float(np.linalg.norm(nodes.points[b] - nodes.points[a]))
+    return limit
+
+
+# Laying it
+# ---------------------------------------------------------------------------
+
+def _lay_edge(mb, edge: Edge, nodes: Nodes, at_a: int, at_b: int, ends: dict, roofs, doorways: list, k: float) -> None:
+    """The sloping rock along one edge: in one piece, or cut where it starts to run out."""
+    import numpy as np
+    a, b = nodes.points[at_a], nodes.points[at_b]
+    length = float(np.linalg.norm(b - a))
+    run = RUN_OUT * k
+    # How far each end of the edge is from where the cut runs out, going on past that end.
+    to_a = _run_to_end(nodes, at_a, edge, ends, run)
+    to_b = _run_to_end(nodes, at_b, edge, ends, run)
+    cuts = {0.0, 1.0}
+    # Where the run-out begins along this edge; not within a sliver of either end.
+    if SLIVER < run - to_a < length - SLIVER:
+        cuts.add((run - to_a) / length)
+    if SLIVER < run - to_b < length - SLIVER:
+        cuts.add(1 - (run - to_b) / length)
+    size_a, size_b = _size(nodes, at_a), _size(nodes, at_b)
+    stations = []
+    for share in sorted(cuts):
+        full = size_a + (size_b - size_a) * share
+        size = full * min(1.0, (to_a + share * length) / run, (to_b + (1 - share) * length) / run)
+        i = at_a if share == 0.0 else at_b if share == 1.0 else None
+        end = None if i is None else ends.get(i)
+        inward = edge.normal if i is None else _mitre(nodes, i, edge)
+        if end is not None and end[0] == "cap":
+            inward = _in_plane(edge.normal, end[1])
+        stations.append(_station(mb, edge, a + (b - a) * share, inward, size, end, roofs, k))
+    fixed = [ends.get(at, ("",))[0] in ("door", "cap") for at in (at_a, at_b)]
+    stations = _unfolded(stations, b - a, *fixed)
+    stations = [(low, _short_of_rooms(high, edge.a, doorways)) for low, high in stations]
+    facing = edge.normal - np.array((0.0, 0.0, 1.0))
+    material = edge.face.material
+    scale = mb._uv_scale[material]
+    for (low_a, high_a), (low_b, high_b) in zip(stations, stations[1:]):
+        _lay_piece(mb, (low_a, high_a, high_b, low_b), scale, facing, material)
+    for at, station, out in ((at_a, stations[0], a - b), (at_b, stations[-1], b - a)):
+        if ends.get(at, ("",))[0] == "cap":
+            _lay_cap(mb, nodes.points[at], station, out, material)
+
+
+def _unfolded(stations: list, way, first_fixed: bool, last_fixed: bool) -> list:
+    """The stations, the roof points of a piece drawn together where they run the other way
+    than its wall does: a piece shorter than the mitres at its ends would fold over. A fixed
+    end (a doorway's own point) stays, and the other comes to it."""
+    for i in range(len(stations) - 1):
+        (low_a, high_a), (low_b, high_b) = stations[i], stations[i + 1]
+        if float((high_b - high_a)[:2] @ way[:2]) < 0:
+            if i == 0 and first_fixed:
+                middle = high_a
+            elif i == len(stations) - 2 and last_fixed:
+                middle = high_b
+            else:
+                middle = (high_a + high_b) / 2
+            stations[i] = (low_a, middle)
+            stations[i + 1] = (low_b, middle)
+    return stations
+
+
+def _station(mb, edge: Edge, top, inward, size: float, end, roofs, k: float):
+    """The cut at one point of an edge, as ``((point on the wall, its picture's place), point
+    on the roof)``."""
+    import numpy as np
+    if end is not None and end[0] == "door":
+        low, high = end[1].wall_point, end[1].roof_point
+    else:
+        low = top - np.array((0.0, 0.0, size))
+        high = top + inward * size
+        near = SAME_HEIGHT * max(k, 1.0)        # a tall tunnel's roof climbs further
+        roof = _height_at(roofs, high, high[2] - near, high[2] + near)
+        if roof is not None and size:
+            high = np.array((high[0], high[1], roof))
+    return (low, _wall_place(edge.face, low)), high
+
+
+def _lay_piece(mb, piece: tuple, scale: float, facing, material: int) -> None:
+    """One piece of a cut, between two stations: ``((wall point, its picture's place), roof
+    point, roof point, (wall point, its place))``. The wall's picture goes on up the slope:
+    each triangle is unrolled from the side it shares, at the picture's own size, however the
+    piece leans or twists."""
+    (low_a, uv_low_a), high_a, high_b, (low_b, uv_low_b) = piece
+    uv_high_b = _unrolled((low_a, uv_low_a), (low_b, uv_low_b), high_b, scale, None)
+    uv_high_a = _unrolled((low_a, uv_low_a), (high_b, uv_high_b), high_a, scale, uv_low_b)
+    _lay_triangle(mb, [low_a, high_a, high_b], [uv_low_a, uv_high_a, uv_high_b], facing,
+                  material)
+    _lay_triangle(mb, [low_a, high_b, low_b], [uv_low_a, uv_high_b, uv_low_b], facing, material)
+
+
+def _unrolled(start, end, point, scale: float, away_from) -> tuple:
+    """The picture's place at ``point`` of a triangle whose side from ``start`` to ``end``
+    (each a point and its place) is already placed. It lies across that side from the place
+    ``away_from``; with None, on the side the picture's top is."""
+    import numpy as np
+    along = end[0] - start[0]
+    length = float(np.linalg.norm(along))
+    if length < 1e-6:                                   # the side is one point
+        return float(start[1][0]), float(start[1][1] - np.linalg.norm(point - start[0]) * scale)
+    along = along / length
+    step = point - start[0]
+    ahead = float(step @ along)
+    aside = float(np.linalg.norm(step - along * ahead))
+    run = np.array(end[1], dtype=float) - np.array(start[1], dtype=float)
+    size = float(np.linalg.norm(run))
+    run = run / size if size > 1e-9 else np.array((1.0, 0.0))
+    across = np.array((run[1], -run[0]))
+    if away_from is None:
+        if across[1] > 0:                               # a wall's picture goes down as v grows
+            across = -across
+    elif float(across @ (np.array(away_from) - np.array(start[1]))) > 0:
+        across = -across
+    place = np.array(start[1]) + (run * ahead + across * aside) * scale
+    return float(place[0]), float(place[1])
+
+
+def _wall_place(face, point):
+    """The place in its picture a wall ``face`` shows at ``point``, carried on past its
+    edges."""
+    import numpy as np
+    one, two = face.corners[1] - face.corners[0], face.corners[2] - face.corners[0]
+    basis = np.array((one, two, face.normal))
+    step = point - face.corners[0]
+    weights = np.linalg.solve(basis.T, step)
+    uv = face.uvs[0] + weights[0] * (face.uvs[1] - face.uvs[0]) \
+        + weights[1] * (face.uvs[2] - face.uvs[0])
+    return float(uv[0]), float(uv[1])
+
+
+def _lay_cap(mb, top, station, out, material: int) -> None:
+    """Close a cut's end with a triangle across the tunnel, facing ``out`` from the cut, in
+    the wall's picture: between its point on the wall, its point on the roof and the corner."""
+    import numpy as np
+    (low, _uv), high = station
+    points = [low, high, top]
+    uvs = _uvs_in_own_plane(points, mb._uv_scale[material], points)
+    _lay_triangle(mb, points, uvs, out / np.linalg.norm(out), material)
