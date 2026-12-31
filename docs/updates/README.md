@@ -3,8 +3,8 @@
 Short news about the work, for the owner's Discord channel. Each update is a page in this folder, with a picture
 beside it if it has one. A post goes out only when somebody starts it: see [Posting](#posting).
 
-An update is written for a big step only, such as a set of themes passing the blind look, or a release. A single
-slice gets none.
+[When to post, and what a post may say](../POSTING.md) holds the rules. Read it before writing one: where this page
+disagrees with it, that page wins.
 
 ## Writing one
 
@@ -25,22 +25,14 @@ Name it by date and subject, `<YYYY-MM-DD>-<a-few-words>.md`.
 
 The note looks like this, on lines of its own: `<!-- post`, then the lines above, then `-->`.
 
-## What a post may show and say
+## What the tool checks
 
-- Nothing taken from an EverQuest install.
-- No picture of a real EverQuest zone, and no client art.
-- A picture shows only levels made with our own accepted pictures.
-- No words about the tools the work is made with, and no claim such as "hand-made", which is not true of
-  everything here.
-- Links only to <https://findar.github.io/>.
-
-`python scripts/discord_post.py check` finds some of this: a missing yes or credit, barred words, other links, a
+`python scripts/discord_post.py check` finds some mistakes: a missing yes or credit, barred words, other links, a
 text over 1200 letters, and notes hidden in a picture. It can't see whose art a picture shows.
 
 ## Posting
 
-The owner has said yes to updates once and for all. Whoever leads the work decides whether one is worth posting and
-posts it, without asking. This repository is public, so a page is public as soon as it is pushed.
+This repository is public, so a page is public as soon as it is pushed.
 
 1. Write the page and the picture. `<name>` is the page's file name without `.md`.
 2. Check them, and read the post as somebody in the channel would, with the picture open. Is it news to them, is it
