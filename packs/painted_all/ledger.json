@@ -10,9 +10,9 @@
    "style": "199c88774876d551"
   },
   "cave_wall.png": {
-   "accepted": "2026-12-26",
+   "accepted": "2026-12-30",
    "candidate": 0,
-   "fingerprint": "bc4a74b408b2fca5aeb5fbb1a8dfb7da6d20a0644e7e91f4f63db01c585e93ff",
+   "fingerprint": "213440588b24524ff75adfef7034aa11bbe51929f82b6b2204af8b4372bc75a6",
    "method": "whole, mended: 3 spots covered",
    "seed": 1,
    "sha256": "b54182f325a6209a56646273efa74ab39ea5054367cc781006dd4ca9ac3eed9b",
@@ -1638,9 +1638,9 @@
    "units": 40
   },
   "mine_delve_ceiling.png": {
-   "accepted": "2026-12-25",
+   "accepted": "2026-12-30",
    "candidate": 0,
-   "fingerprint": "726011ec18d70d3cb11a514af996f09893b2738e80249209397746cf33fdb3a2",
+   "fingerprint": "8e4f5b01a4784c4894002441e7f0643bc4ca310ebb607a3d6ce88b8cf2b6e5be",
    "method": "recipe",
    "paintings": {
     "coal": {
@@ -1728,9 +1728,9 @@
    "style": "2a4210c035b53b9b"
   },
   "mine_delve_wall.png": {
-   "accepted": "2026-12-26",
+   "accepted": "2026-12-30",
    "candidate": 0,
-   "fingerprint": "0dbe33b8e3698004e8682068b143c1eff06dca4238fb1f2cec6d13de701caa7f",
+   "fingerprint": "2a64f1f6b5223faaaaeea78734d812810c65d6dcedd7e2c69d63edd3b8557ae4",
    "method": "recipe, mended: 2 spots covered",
    "paintings": {
     "coal": {
