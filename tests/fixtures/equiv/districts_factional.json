@@ -19,7 +19,7 @@
   },
   "seed": 2070
  },
- "seconds": 19.8,
+ "seconds": 13.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6b817c9df1b412db",
  "walk": {
@@ -100,7 +100,7 @@
    "decor_0046.lit": "d8a749be4242b03f",
    "decor_0013.lit": "5a9cb6346536dd89",
    "decor_0069.lit": "0fc25f231010c007",
-   "corrupted_sanctum_abandoned_panel_wall.dds": "e8f8819ba03a21d0",
+   "corrupted_sanctum_abandoned_panel_wall.dds": "19c41ba31ae8cc23",
    "decor_0096.lit": "e77e513102ecf558",
    "decor_0081.lit": "ac565e5b4005dd54",
    "prop_fixture_banner.mod": "1b9cab1e870be214",
@@ -167,7 +167,7 @@
    "decor_0034.lit": "8282af34bc20a07c",
    "decor_0061.lit": "729c2edd79db006a",
    "prop_fixture_chest_gilded.mod": "90bef063ce721c59",
-   "temple_panel_wall.dds": "b2811ff27c530bdd",
+   "temple_panel_wall.dds": "0bd922edf519f9ee",
    "decor_0108.lit": "65c2c339e6e01986",
    "decor_0021.lit": "dc428fd12e8a8a61",
    "decor_0074.lit": "9b2729dc19ee8899",
@@ -233,9 +233,9 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "decor_0027.lit": "b01d11d5382b6bf7",
    "decor_0072.lit": "37deb0cd2ef4d811",
-   "(the archive)": "84511a24b534b428"
+   "(the archive)": "e7843ed211fd5035"
   },
-  "districts_factional.glb": "30ccd318569f0108",
+  "districts_factional.glb": "5f86dbdaed8a1d23",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
    "rooms": "25f07a01d7349b39",
