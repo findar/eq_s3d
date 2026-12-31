@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 4.6,
+ "seconds": 4.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "a4218ff9273e5cde",
  "walk": {
@@ -54,10 +54,10 @@
    "liquid_acid.txt": "60e9a4153646e75e",
    "liquid_lava.txt": "49bc4a98bf69d8a0",
    "doorway_wall_wood_trimsheet_wall.dds": "ca4efb31aac8e67b",
-   "ter_dungeon_hewn.ter": "df0ab23c4171a6ba",
-   "(the archive)": "769358510e8af2b1"
+   "ter_dungeon_hewn.ter": "35f09584f9c03e81",
+   "(the archive)": "be75ecea6ba98fd2"
   },
-  "dungeon_hewn.glb": "651a8e49ff6231cf",
+  "dungeon_hewn.glb": "62f6d040c11e771b",
   "dungeon_hewn.rooms.json": {
    "recipe": "b1fc8a6485ac1248",
    "rooms": "4f53cda18c2baa0c",

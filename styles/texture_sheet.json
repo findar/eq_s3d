@@ -62,7 +62,7 @@
     "blunt_turn": 45
   },
   "pillar": {
-    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. joint_clear is how many pixels of the picture a sloping side's stones stop short of at each end, so no corner cuts a joint slantwise. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give the same for a rock picture to meet itself round a column.",
+    "about": "A pillar that reaches the roof (step 497), at a human's size; a wider one's parts are bigger. stone_length is how long a stone of its foot and cap is, about. joint_clear is how many pixels of the picture a sloping side's stones stop short of at each end, so no corner cuts a joint slantwise. brick_give is the most its body's bricks are stretched or squeezed for a side to end on a joint; rock_give is the most a rock column's picture should be drawn out one way against the other: the picture is never cut to meet it, and a narrow waist under a wide head draws some faces out further, so a test holds it over most of the face of a zone's columns.",
     "stone_length": 4.5,
     "joint_clear": 6,
     "brick_give": 0.333,

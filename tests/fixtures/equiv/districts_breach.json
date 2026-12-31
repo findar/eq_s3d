@@ -18,7 +18,7 @@
   },
   "seed": 1877
  },
- "seconds": 11.7,
+ "seconds": 12.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "16f6f0057e397061",
  "walk": {
@@ -86,10 +86,10 @@
    "temple_rock_floor.dds": "1b758258160f69ed",
    "inside_cave_abandoned_wall.dds": "631605d89fa58758",
    "inside_cave_abandoned_ceiling.dds": "631605d89fa58758",
-   "ter_districts_breach.ter": "f241ee94c47cf467",
-   "(the archive)": "319a5387f7460b81"
+   "ter_districts_breach.ter": "950ee76cd92d1197",
+   "(the archive)": "4b3626b96d570fb6"
   },
-  "districts_breach.glb": "6cfc024f895b3b40",
+  "districts_breach.glb": "b67a96b0aa9d3b30",
   "districts_breach.rooms.json": {
    "recipe": "42e58f6326b5635c",
    "rooms": "4f53cda18c2baa0c",

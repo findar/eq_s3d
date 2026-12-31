@@ -6,6 +6,7 @@ and nothing reads any part of it as floor.
 The shapes are read over the twelve themes at seeds 1 to 3, and with gnolls, ogres and frogloks.
 """
 
+import functools
 import math
 from collections import Counter
 
@@ -19,12 +20,13 @@ from analyzer.traverse import check_features, AgentModel, build_walk_surface
 from core.ter import TerFile
 from generators import mapgeom
 from generators.geometry import MeshBuilder, _ensure_materials, build_mesh, feature_top_faces
-from generators.mesh.features import _add_pillar
+from generators.mesh.features import _add_pillar, _add_rock_pillar
 from generators.semantics import flood_level
 from generators.shapes.courses import corners_of, turn
 from generators.shapes.pillars import (BODY, HEADS_APART, HIDDEN, INSIDE, ROCK, ground_of, head_out,
                                        lowest_ledge, pillar_of, reach_of, reaches_roof, scale_of)
 from generators.stonework import DRESSED, pillar_stone
+from generators.textures.sheet import load_sheet
 
 THEMES = tuple(t.name for t in themes())
 RACES = (("fortress", "gnoll"), ("wizard_lair", "ogre"), ("temple", "froglok"), ("mine_delve", "gnoll"),
@@ -33,7 +35,9 @@ ZONES = [(theme, seed, "") for theme in THEMES for seed in (1, 2, 3)] + [
     (theme, 1, race) for theme, race in RACES]
 
 
+@functools.lru_cache(maxsize=None)
 def _spec(theme, seed, race):
+    """The zone planned once a test run's worker, for the tests that only read it."""
     plan = ZonePlan(name="c", zone_type="dungeon", room_count=16, dungeon_theme=theme,
                     layout="graph", verticality="moderate", dungeon_race=race).validate()
     return plan_to_spec(plan, seed=seed)
@@ -254,3 +258,55 @@ def test_a_sloping_foot_shows_one_size_on_wide_and_narrow_sides():
                     stretched[room.id] = max(stretched.get(room.id, 1.0), along / up, up / along)
     assert stretched, "a pillar with a sloping foot"
     assert max(stretched.values()) < 1.4, stretched
+
+
+class _Laid:
+    """Stands for a mesh builder whose one picture takes ``1 / scale`` units: keeps the faces
+    laid, as (corners, pictures' places)."""
+
+    def __init__(self, scale):
+        self._uv_scale, self.faces = {0: scale}, []
+
+    def _add_face(self, corners, uvs, _normal, _material):
+        self.faces.append((np.array(corners), np.array(uvs)))
+
+
+def _drawn_out(corners, uvs):
+    """How much further one way than the other a triangle's picture is drawn (1: not at all)."""
+    edges = corners[1:] - corners[0]
+    across = edges[0] / np.linalg.norm(edges[0])
+    down = edges[1] - across * (edges[1] @ across)
+    flat = edges @ np.array([across, down / np.linalg.norm(down)]).T
+    most, least = np.linalg.svd(np.linalg.solve(flat, uvs[1:] - uvs[0]), compute_uv=False)
+    return most / least
+
+
+@pytest.mark.parametrize("zone", ZONES, ids=lambda z: "-".join(str(v) for v in z if v))
+def test_a_rock_columns_picture_is_nowhere_cut_and_is_drawn_out_little(zone):
+    """S-508-Req-3: whatever size the picture, it goes a whole number of times round, so faces
+    that share a corner show the same spot of it there. By their area, most faces of a zone's
+    columns are drawn out one way by no more than the sheet's give. Not every face: a column
+    drawn in at its waist has faces its own shape draws further, never past ``worst``."""
+    give, worst = load_sheet()["pillar"]["rock_give"], 1.75
+    spec = _spec(*zone)
+    hewn = [sides for room, _feat, sides, _water in _pillars(spec)
+            if pillar_stone(room.wall_material, room.wall_base, room.door_surround)[0] != DRESSED]
+    for repeat in (12.0, 24.0, 48.0, 96.0):             # units a picture takes
+        over, area = 0.0, 0.0
+        for sides in hewn:
+            laid = _Laid(1 / repeat)
+            _add_rock_pillar(laid, sides, 0)
+            places = {}
+            for side, (corners, uvs) in zip(sides, laid.faces):
+                if not side.share:
+                    continue
+                for corner, place in zip(side.corners, uvs):
+                    first = places.setdefault(corner, place)
+                    assert abs(place[0] - first[0] - round(place[0] - first[0])) < 1e-6, (repeat, corner)
+                    assert abs(place[1] - first[1]) < 1e-6, (repeat, corner)
+                size = np.linalg.norm(np.cross(corners[1] - corners[0], corners[2] - corners[0])) / 2
+                if size >= 1.0:                         # a sliver shows no picture to speak of
+                    drawn = _drawn_out(corners, uvs)
+                    assert drawn <= worst, (repeat, drawn)
+                    area, over = area + size, over + size * (drawn > 1 + give)
+        assert over <= 0.4 * area, (repeat, over / area)

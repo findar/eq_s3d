@@ -10,7 +10,7 @@
   },
   "seed": 2
  },
- "seconds": 11.0,
+ "seconds": 11.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "df1c43b2f155a247",
  "walk": {
@@ -48,11 +48,11 @@
    "liquid_lava.txt": "49bc4a98bf69d8a0",
    "inside_lava_ceiling.dds": "9e5790f16d76ed38",
    "doorway_lava_wall.dds": "99a917e5fc73784d",
-   "ter_tint_lava.ter": "fc4365c814cf0ffb",
+   "ter_tint_lava.ter": "234f3e53a4963666",
    "lava_floor.dds": "e562d35ec042b898",
-   "(the archive)": "8417a92f15d5e962"
+   "(the archive)": "b64911832bbe7281"
   },
-  "tint_lava.glb": "d3bfee103acab825",
+  "tint_lava.glb": "adea431d8fd7b3fe",
   "tint_lava.rooms.json": {
    "recipe": "5ec7e89f5707c02e",
    "rooms": "4f53cda18c2baa0c",
