@@ -10,7 +10,7 @@
   },
   "seed": 4
  },
- "seconds": 7.8,
+ "seconds": 10.7,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "walk": {
   "passed": true,
@@ -115,7 +115,7 @@
   "rebuild_decor.glb": "a8f1ade37f8127d0",
   "rebuild_decor.rooms.json": {
    "recipe": "c232bc0e249bde5c",
-   "rooms": "ed703cc3aabff2f5",
+   "rooms": "fa7e9f48419c0539",
    "version": "d4735e3a265e16ee"
   },
   "rebuild_decor.spec.json": {

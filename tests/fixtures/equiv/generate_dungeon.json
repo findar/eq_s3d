@@ -13,7 +13,7 @@
   "seed": 1,
   "export": "arena"
  },
- "seconds": 10.1,
+ "seconds": 10.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "seed": 271041745,
  "attempts": 1,
@@ -403,7 +403,7 @@
   },
   "generate_dungeon.rooms.json": {
    "recipe": "3f61221a56eb0db8",
-   "rooms": "f8410010e0ffa744",
+   "rooms": "abbe4aadedecfa98",
    "version": "d4735e3a265e16ee"
   },
   "generate_dungeon.spec.json": {

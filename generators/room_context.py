@@ -163,7 +163,7 @@ class RoomContext:
     #: where the mesh's wall stands off it (a run-out's mouth). Not recorded, as ``wall_lines``.
     floor_plans: List[list] = field(default_factory=list)
     #: How far under its walls' tops sloping rock stands in front of them: a tunnel's cut
-    #: (``corners.cut_depth``), 0 elsewhere. Not recorded, as ``wall_lines``.
+    #: (``corners.cut_depth``), 0 elsewhere. Written to JSON only when not 0.
     cut_under: float = 0.0
     #: The room's tags (``generators.tags``, rule design change 2): its zone's, District's,
     #: wing's and graph node's, which filter the models that fill its needs.
@@ -189,6 +189,7 @@ class RoomContext:
             "pois": [_clean(p) for p in self.pois],
             "clear": [_clean(c) for c in self.clear],
             **({"tags": list(self.tags)} if self.tags else {}),
+            **({"cut_under": _r(self.cut_under)} if self.cut_under else {}),
         }
 
     @classmethod
@@ -209,7 +210,8 @@ class RoomContext:
             walls=[WallFace(*w) for w in d["walls"]],
             doors=[Door.from_dict(x) for x in d["doors"]],
             features=[dict(f) for f in d["features"]], pois=[dict(p) for p in d["pois"]],
-            clear=[dict(c) for c in d["clear"]], tags=tuple(d.get("tags", ())))
+            clear=[dict(c) for c in d["clear"]], tags=tuple(d.get("tags", ())),
+            cut_under=d.get("cut_under", 0.0))
 
     def to_json(self) -> str:
         return dumps(self.to_dict())

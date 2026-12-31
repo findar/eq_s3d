@@ -12,7 +12,7 @@
   },
   "seed": 3
  },
- "seconds": 7.4,
+ "seconds": 8.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "90343eff0b8fae3c",
  "walk": {
@@ -114,7 +114,7 @@
   "outdoor_dungeon_decor.glb": "58a25b28e5ba2638",
   "outdoor_dungeon_decor.rooms.json": {
    "recipe": "46edd89654b31647",
-   "rooms": "894a09108df7b977",
+   "rooms": "126e19736f28755f",
    "version": "d4735e3a265e16ee"
   },
   "outdoor_dungeon_decor.spec.json": {

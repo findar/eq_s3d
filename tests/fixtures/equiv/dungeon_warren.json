@@ -10,7 +10,7 @@
   },
   "seed": 2669
  },
- "seconds": 13.5,
+ "seconds": 12.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "2a9fcb599f85c029",
  "walk": {
@@ -211,7 +211,7 @@
   "dungeon_warren.glb": "e8036cb8f74737d8",
   "dungeon_warren.rooms.json": {
    "recipe": "99068e1315485a34",
-   "rooms": "11e89d87f51bd7b5",
+   "rooms": "6c267db001a2039f",
    "version": "d4735e3a265e16ee"
   },
   "dungeon_warren.spec.json": {

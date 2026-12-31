@@ -20,7 +20,7 @@
   },
   "seed": 5
  },
- "seconds": 15.6,
+ "seconds": 16.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "7d00cd42c1cd0f4c",
  "walk": {
@@ -305,7 +305,7 @@
   "districts_intrusion.glb": "0ca0fe289d2eaeda",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
-   "rooms": "bb6915e64e6a17c9",
+   "rooms": "cf8c0d7643600a4c",
    "version": "d4735e3a265e16ee"
   },
   "districts_intrusion.spec.json": {
