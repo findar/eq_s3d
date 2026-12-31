@@ -1,9 +1,13 @@
-# Posts one update from docs/updates/ to Discord, or shows what would go out. It starts only by hand: the Actions
-# tab, Discord, Run workflow. The channel's webhook address is the repository secret DISCORD_WEBHOOK.
+# Posts one update from docs/updates/ to Discord, or shows what would go out. It starts by hand (the Actions
+# tab, Discord, Run workflow) or on a pushed tag: discord-show-<name> shows, discord-post-<name> posts. The
+# channel's webhook address is the repository secret DISCORD_WEBHOOK.
 name: Discord
-run-name: ${{ inputs.do == 'post' && 'Post' || 'Show' }} ${{ inputs.update }}
+# scripts/discord_post.py reads these titles to see what was posted: `Post <name>` by hand, the tag by tag.
+run-name: ${{ github.event_name == 'push' && github.ref_name || format('{0} {1}', inputs.do == 'post' && 'Post' || 'Show', inputs.update) }}
 
 on:
+  push:
+    tags: ["discord-show-*", "discord-post-*"]
   workflow_dispatch:
     inputs:
       update:
@@ -29,26 +33,30 @@ concurrency:
 
 jobs:
   discord:
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.event_name == 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0          # the history, to see that a tag is on master
+          filter: blob:none
 
-      - name: Show it
-        if: inputs.do != 'post'
+      - name: A tag posts only what is on master
+        if: github.event_name == 'push'
         env:
-          UPDATE: ${{ inputs.update }}
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}     # only to ask Discord for the webhook's name
-        run: python3 scripts/discord_post.py show "$UPDATE"
+          MASTER: ${{ github.event.repository.default_branch }}
+        run: |
+          git merge-base --is-ancestor HEAD "origin/$MASTER" ||
+            { echo "::error::The tagged commit is not on $MASTER. Push it there first, then tag it."; exit 1; }
 
-      - name: Post it
-        if: inputs.do == 'post'
+      - name: Show it, or post it
         env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}   # the script reads what to do from it
+          DO: ${{ inputs.do }}                    # by hand only, as are UPDATE and AGAIN
           UPDATE: ${{ inputs.update }}
           AGAIN: ${{ inputs.again }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 scripts/discord_post.py post "$UPDATE"
+        run: python3 scripts/discord_post.py run

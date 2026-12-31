@@ -4,6 +4,7 @@
     python scripts/discord_post.py check         is every update fit to post
     python scripts/discord_post.py show <name>   the words of one, as Discord gets them
     python scripts/discord_post.py post <name>   send it (.github/workflows/discord.yml does this)
+    python scripts/discord_post.py run           the workflow's own: show or post, as TAG, or DO and UPDATE, say
 
 An update is a page in docs/updates/ (its README says how to write one). `post` reads the channel's webhook
 address from DISCORD_WEBHOOK. Whoever has that address can post to the channel, so it is never printed.
@@ -25,6 +26,7 @@ from pathlib import Path
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / ".git").exists())
 UPDATES = ROOT / "docs" / "updates"
 NAME = re.compile(r"\d{4}-\d\d-\d\d-[a-z0-9]+(-[a-z0-9]+)*")
+TAG = re.compile(r"discord-(show|post)-(.*)")  # a pushed tag that starts the workflow: what to do, and the name
 WEBHOOK = re.compile(r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
 LONGEST = 1200  # letters. Discord takes 4096, and nobody reads that many
 LARGEST = 8_000_000  # bytes. Discord takes 20 MiB
@@ -244,7 +246,10 @@ def webhook_name(address: str) -> str:
 
 
 def posted_before(name: str) -> bool:
-    """Whether a run of the workflow has already posted *name*. A run is titled `Post <name>`."""
+    """Whether a run of the workflow has already posted *name*.
+
+    A run started by hand is titled `Post <name>`, one started by a tag is titled as the tag, `discord-post-<name>`.
+    """
     where = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/discord.yml/runs"
     headers = {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json"}
     for page in range(1, 11):
@@ -254,11 +259,22 @@ def posted_before(name: str) -> bool:
                 runs = json.load(answer)["workflow_runs"]
         except OSError as error:
             raise Refused(f"GitHub did not say whether it was posted before: {error}") from None
-        if any(run["display_title"] == f"Post {name}" for run in runs):
+        if any(run["display_title"] in (f"Post {name}", f"discord-post-{name}") for run in runs):
             return True
         if len(runs) < 100:
             break
     return False
+
+
+def asked() -> list[str]:
+    """What this run of the workflow is to do, as the words of a command: from its tag, or from the form."""
+    tag = os.environ.get("TAG", "")
+    if not tag:
+        return [os.environ.get("DO", ""), os.environ.get("UPDATE", "")]
+    found = TAG.fullmatch(tag)
+    if not found:
+        raise Refused(f"{tag}: a tag is discord-show-<name> or discord-post-<name>")
+    return [found[1], found[2]]
 
 
 def shown(update: dict) -> str:
@@ -270,6 +286,8 @@ def shown(update: dict) -> str:
 
 def main(words: list[str]) -> int:
     try:
+        if words == ["run"]:
+            words = asked()
         if words == ["check"]:
             names = sorted(p.stem for p in UPDATES.glob("*.md") if p.name != "README.md")
             for name in names:
@@ -293,7 +311,7 @@ def main(words: list[str]) -> int:
                 if os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1":
                     raise Refused("this is an old run started again, which could post twice. Start a new one")
                 if os.environ.get("AGAIN") != "true" and posted_before(update["name"]):
-                    raise Refused(f"{update['name']} was posted before. Tick `again` to post it once more")
+                    raise Refused(f"{update['name']} was posted before. To post it once more, start it by hand and tick `again`")
                 send(address, *message(update))
                 print("\nPosted.")
             summary = os.environ.get("GITHUB_STEP_SUMMARY")
