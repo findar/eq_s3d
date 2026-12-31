@@ -2567,6 +2567,13 @@ class _Placer:
             z = level + over if at_z is None else at_z
             if z + sz.h > w.top - 0.25 or z - sz.below < w.bottom - 0.01:
                 continue
+            # A tunnel in rock has its cut under the wall's top: hang it wholly below that.
+            # Lights keep the height the first one took, so a later face too low is passed by.
+            lowered = bool(self.ctx.cut_under) and z + sz.h > w.top - self.ctx.cut_under + 0.05
+            if lowered:
+                z = w.top - self.ctx.cut_under - sz.h
+                if light and r.light_over is not None or z - sz.below < w.bottom - 0.01:
+                    continue
             if r.into_a_wall(w, across, half):
                 continue
             x, y = w.x + w.nx * off, w.y + w.ny * off
@@ -2596,7 +2603,7 @@ class _Placer:
             r.blocked, r.as_read = blocked, as_read
             r.wall_props.append((x, y, half, light))
             if light:
-                r.light_over = over
+                r.light_over = z - level if lowered else over
                 if level not in r.light_levels:
                     r.light_levels.append(level)
             return self._prop(model, sz, x, y, z, yaw, "wall", blocks, step, line, at, poi)

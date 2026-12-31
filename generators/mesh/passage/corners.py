@@ -111,10 +111,8 @@ class DoorCorner:
 
 def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> None:
     """Cut the top corners of the passage ``cor``, whose faces are those laid from ``start``.
-    Only a passage that is dark inside is cut: laid passages and the classic layout stay
-    square."""
-    from ...textures.recipes import plain_rock
-    if plain_rock(cor.wall_material) == cor.wall_material:
+    Only a passage that is dark inside is cut (:func:`is_cut`)."""
+    if not is_cut(cor):
         return
     faces = _faces_since(mb, start)
     wall = mb.material_id(spec.materials[cor.wall_material])
@@ -124,6 +122,19 @@ def cut_corners(mb, cor: CorridorSpec, spec: ZoneSpec, start: int, passage) -> N
     # piece closes what the sloping rock leaves open there.
     for corner in corners:
         _run_out_behind(mb, cor, faces, corner, corners, wall)
+
+
+def is_cut(cor: CorridorSpec) -> bool:
+    """Whether ``cor``'s corners are cut: it is dark inside, dug in natural rock. Laid passages
+    and the classic layout stay square."""
+    from ...textures.recipes import plain_rock
+    return plain_rock(cor.wall_material) != cor.wall_material
+
+
+def cut_depth(cor: CorridorSpec) -> float:
+    """How far under the roof sloping rock may stand in front of ``cor``'s upright walls, away
+    from its doorways: what hangs on them stays under it. 0 where it is square."""
+    return CUT * _scale(cor.height) if is_cut(cor) else 0.0
 
 
 def keep_roof_picture(mb, cor: CorridorSpec, start: int) -> None:

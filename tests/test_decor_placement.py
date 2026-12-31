@@ -10,6 +10,7 @@ round rock, a spindle stalactite) read a stock model's measures from ``stock_mod
 from __future__ import annotations
 
 import ast
+import json
 import math
 import random
 from dataclasses import replace
@@ -1760,3 +1761,42 @@ def test_a_runner_is_never_a_rooms_rug():
     assert {chooser.choose(("rug",), "floor").key for _ in range(50)} == {"fixture.rug"}
     assert chooser.runner(False).key == "fixture.runner"
     assert chooser.runner(True).key == "fixture.hide_runner"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("theme, seed", [("mine_delve", 1), ("mine_delve", 2), ("warren", 1),
+                                         ("warren", 3), ("cave", 2)])
+def test_no_wall_prop_in_a_rock_tunnel_stands_in_its_cut(theme, seed, tmp_path, monkeypatch):
+    """A tunnel in rock slopes in under its roof (S-508-Req-5): what hangs on its wall hangs on
+    the upright part. Level rays at the wall along each Prop's height meet nothing that the same
+    tunnel left square doesn't have."""
+    from generators.builder import ZoneBuilder
+    from generators.mesh.passage.corners import is_cut
+    from generators.room_context import corridor_contexts
+    from tests.test_passage_corners import _plan, _ray, _triangles, _with_and_without
+
+    spec = _plan(theme, seed, decor="normal")
+    result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
+    cut, plain = _with_and_without(spec, monkeypatch)
+    with_cut, without = _triangles(cut), _triangles(plain)
+    walls = {c.id: c.walls for c in corridor_contexts(spec, cut)}
+    raw = {c.id for c in spec.corridors if is_cut(c)}
+    looked, inside = 0, []
+    for row in side["corridors"]:
+        if row["id"] not in raw:
+            continue
+        for prop in (p for p in row["props"] if p["mount"] == "wall"):
+            x, y, z0 = prop["x"], prop["y"], prop["z"]
+            top = prop["below"] if prop.get("roll") else prop["h"]
+            face = min(walls[row["id"]], key=lambda w: math.hypot(w.x - x, w.y - y) +
+                       max(w.bottom - z0, z0 - w.top, 0.0))
+            off = np.array([face.nx, face.ny, 0.0])
+            back = (x - face.x) * face.nx + (y - face.y) * face.ny
+            for z in np.linspace(z0 - prop["below"] + 0.1, z0 + top - 0.1, 5):
+                start = np.array([x, y, z]) + off * (6.0 - back)
+                if _ray(with_cut, start, -off) < _ray(without, start, -off) - 0.05:
+                    inside.append((row["id"], prop["key"], round(float(z), 2)))
+                    break
+            looked += 1
+    assert looked and not inside, (looked, inside)

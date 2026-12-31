@@ -162,6 +162,9 @@ class RoomContext:
     #: reads only cell middles, so a Prop's plan can reach most of half a cell past the strip
     #: where the mesh's wall stands off it (a run-out's mouth). Not recorded, as ``wall_lines``.
     floor_plans: List[list] = field(default_factory=list)
+    #: How far under its walls' tops sloping rock stands in front of them: a tunnel's cut
+    #: (``corners.cut_depth``), 0 elsewhere. Not recorded, as ``wall_lines``.
+    cut_under: float = 0.0
     #: The room's tags (``generators.tags``, rule design change 2): its zone's, District's,
     #: wing's and graph node's, which filter the models that fill its needs.
     tags: Tuple[str, ...] = ()
@@ -1023,6 +1026,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
     Features. Its whole floor is the Spine: decor lights a corridor on its walls and keeps
     every Prop off its way through."""
     from generators.geometry import MeshBuilder
+    from generators.mesh.passage.corners import cut_depth
     from generators.room_layouts import CELL
     from generators.routing import built_line, corridor_route, junctions, tunnel_for, winding_legs
     from generators.semantics import body_height, corridor_race
@@ -1215,7 +1219,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
             body_height=_r(h), scales={}, box=tuple(_rr((x0, y0, z0, x1, y1, z1))), cell=CELL,
             origin=(_r(xs[0]), _r(ys[0])), floor=floor, reached=reached, ceiling=ceiling,
             spine=~np.isnan(floor), walls=walls, doors=doors, features=features,
-            floor_plans=floor_plans))
+            floor_plans=floor_plans, cut_under=cut_depth(cor)))
     return out
 
 
