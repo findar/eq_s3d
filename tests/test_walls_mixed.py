@@ -156,7 +156,7 @@ from generators.layout import room_links
 # Rough and hewn recaptured by S-507 task 2 (no mouth over 8 u above its passage): walls and roof at the mouths.
 # Rough and hewn recaptured by S-508 task 5 (both roof corners cut along every passage in raw rock):
 # those cuts, in place of the old ones behind the doorways. Built keeps its hash.
-NAMED = {"rough": "125c8daa65da9d3c338be814ef78b8183465787dbacb237888d85946ef8bf42d", "hewn": "a2e3d8d33e3a07d34685a6e4e62893033628d288da251f353855826b45422bb6", "built": "6a1ef5e7ea86a1f40a632004c30a00641fc3152142fb7925af95f8ab95a3c46a"}
+NAMED = {"rough": "6fda687b23609b5b10176d5afd39deed180d02fde43ea88547100534fadd4c29", "hewn": "b82d1ff1ef90bdcd207902bd0ae66728e7a5f36c20ddfdc9ab933086abf9c522", "built": "6a1ef5e7ea86a1f40a632004c30a00641fc3152142fb7925af95f8ab95a3c46a"}
 
 
 def _plan(**fields):

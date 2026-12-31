@@ -526,7 +526,7 @@ def cut_roof_corners(mb, cor: CorridorSpec, spec: ZoneSpec, faces: list, corners
     nodes = _join(edges)
     ends = _ends(mb, cor, spec, nodes, corners, slots, passage, k)
     roofs = _roof_faces(mb, faces)
-    doorways = _doorway_planes(cor, spec)
+    doorways = _doorway_planes(cor, spec, passage)
     for edge, at_a, at_b in nodes.edges:
         _lay_edge(mb, edge, nodes, at_a, at_b, ends, roofs, doorways, k)
 
@@ -843,29 +843,39 @@ def _ends(mb, cor: CorridorSpec, spec: ZoneSpec, nodes: Nodes, corners: list, sl
     return ends
 
 
-def _doorway_planes(cor: CorridorSpec, spec: ZoneSpec) -> list:
-    """Each doorway of ``cor`` as ``(end, axis, plane, the way into its room, c0, c1)``."""
+def _doorway_planes(cor: CorridorSpec, spec: ZoneSpec, passage) -> list:
+    """Each doorway of ``cor`` as ``(end, axis, plane, the way into its room, c0, c1, top)``, as
+    wide and high as it was built where its mouth is splayed."""
     from ...geometry import _corridor_openings
     planes = []
     for room in spec.rooms:
         if room.id not in (cor.from_room, cor.to_room):
             continue
-        for _c, end, side, c0, c1, *_rest in _corridor_openings(room, spec, [cor]):
+        for _c, end, side, c0, c1, top, _floor in _corridor_openings(room, spec, [cor]):
             axis, bound, inward = SIDES[side]
-            planes.append((end, axis, room.bounds[bound][axis], inward, c0, c1))
+            plane = room.bounds[bound][axis]
+            low, high, up = _splay(passage, axis, plane)
+            planes.append((end, axis, plane, inward, c0 - low, c1 + high, top + up))
     return planes
 
 
 def _short_of_rooms(point, wall_end, doorways: list):
     """``point`` of a cut's roof, held at the plane of a doorway it would pass into the room
-    by: the mitre at a turn close behind a door reaches that far. ``wall_end`` is a point of
-    the cut's own edge, on the passage's side of that doorway."""
-    for _end, axis, plane, inward, c0, c1 in doorways:
-        if inward * (point[axis] - plane) > 0.01 and inward * (wall_end[axis] - plane) <= 0.05 \
-                and c0 - 1.0 <= point[1 - axis] <= c1 + 1.0 \
-                and abs(point[axis] - plane) < 2 * CUT:
+    by: the mitre at a turn close behind a door reaches that far. On the plane and inside the
+    opening it is taken up to the lintel, where only the jambs and the lintel stand
+    (S-256-Req-1): the cut runs out there. ``wall_end`` is a point of the cut's own edge, on
+    the passage's side of that doorway."""
+    for _end, axis, plane, inward, c0, c1, top in doorways:
+        if inward * (wall_end[axis] - plane) > 0.05 or abs(point[axis] - plane) >= 2 * CUT \
+                or not c0 - 1.0 <= point[1 - axis] <= c1 + 1.0:
+            continue
+        if inward * (point[axis] - plane) > 0.01:
             point = point.copy()
             point[axis] = plane
+        if abs(point[axis] - plane) <= 0.02 and c0 + 0.01 < point[1 - axis] < c1 - 0.01 \
+                and point[2] < top - 0.01:
+            point = point.copy()
+            point[2] = top
     return point
 
 

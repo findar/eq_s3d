@@ -20,7 +20,7 @@
   },
   "seed": 5
  },
- "seconds": 15.1,
+ "seconds": 20.6,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "7d00cd42c1cd0f4c",
  "walk": {
@@ -60,7 +60,7 @@
    "decor_0150.lit": "dfcaa02359ce05fa",
    "decor_0056.lit": "0708d23a10483340",
    "decor_0105.lit": "d4345c49a0960cdd",
-   "ter_districts_intrusion.ter": "bea0bec02f3c272c",
+   "ter_districts_intrusion.ter": "c6b619bcec711b0d",
    "decor_0078.lit": "44db682959f0373f",
    "inside_corrupted_sanctum_abandoned_rock_ceiling.dds": "fdbec6891b11fe84",
    "decor_0087.lit": "9c2de537a8fb91b1",
@@ -283,7 +283,7 @@
    "decor_0162.lit": "1b8e2e4cef626577",
    "prop_fixture_web.mod": "b5f935acf671aa12",
    "decor_0118.lit": "d941a2814511df78",
-   "ter_districts_intrusion.lit": "0672fe6059cda7ad",
+   "ter_districts_intrusion.lit": "9776a64bddfc06ee",
    "corrupted_sanctum_abandoned_frieze_wall.dds": "ae430bfde8cc7256",
    "decor_0030.lit": "2081441f4f4fc106",
    "decor_0163.lit": "ef21b40037fc5e45",
@@ -300,9 +300,9 @@
    "decor_0027.lit": "16f843d1a095daae",
    "decor_0072.lit": "d25bd38f74b25023",
    "decor_0121.lit": "815fa3bf854988e6",
-   "(the archive)": "d98449414ffe01cc"
+   "(the archive)": "e4f9bca40460d9f5"
   },
-  "districts_intrusion.glb": "463cbc08f81bc1e0",
+  "districts_intrusion.glb": "32e272a22229cf3d",
   "districts_intrusion.rooms.json": {
    "recipe": "5a70bba36ed3c69d",
    "rooms": "bb6915e64e6a17c9",
