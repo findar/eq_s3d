@@ -978,8 +978,9 @@ def _lay_edge(mb, edge: Edge, nodes: Nodes, at_a: int, at_b: int, ends: dict, ro
     facing = edge.normal - np.array((0.0, 0.0, 1.0))
     material = edge.face.material
     scale = mb._uv_scale[material]
+    before = None
     for (low_a, high_a), (low_b, high_b) in zip(stations, stations[1:]):
-        _lay_piece(mb, (low_a, high_a, high_b, low_b), scale, facing, material)
+        before = _lay_piece(mb, (low_a, high_a, high_b, low_b), scale, facing, material, before)
     for at, station, out in ((at_a, stations[0], a - b), (at_b, stations[-1], b - a)):
         if ends.get(at, ("",))[0] == "cap":
             _lay_cap(mb, nodes.points[at], station, out, material)
@@ -1019,19 +1020,38 @@ def _station(mb, edge: Edge, top, inward, size: float, end, roofs, k: float):
     return (low, _wall_place(edge.face, low)), high
 
 
-def _lay_piece(mb, piece: tuple, scale: float, facing, material: int) -> None:
+def _lay_piece(mb, piece: tuple, scale: float, facing, material: int, before) -> tuple:
     """One piece of a cut, between two stations: ``((wall point, its picture's place), roof
     point, roof point, (wall point, its place))``. The wall's picture goes on up the slope:
     each triangle is unrolled from the side it shares, at the picture's own size, however the
-    piece leans or twists."""
+    leans or twists. ``before`` is what the piece before it returned, ``(its unit normal, the
+    picture's place at its roof point, at its other wall point)``: a piece that lies flat on
+    with it takes that place, so their shared side shows one picture."""
+    import numpy as np
     (low_a, uv_low_a), high_a, high_b, (low_b, uv_low_b) = piece
-    uv_high_b = _unrolled((low_a, uv_low_a), (low_b, uv_low_b), high_b, scale, None)
-    uv_high_a = _unrolled((low_a, uv_low_a), (high_b, uv_high_b), high_a, scale, uv_low_b)
+    if before is not None and _flat_on(before[0], (low_a, high_a, high_b)):
+        uv_high_a = before[1]
+        uv_high_b = _unrolled((low_a, uv_low_a), (high_a, uv_high_a), high_b, scale, before[2])
+    else:
+        uv_high_b = _unrolled((low_a, uv_low_a), (low_b, uv_low_b), high_b, scale, None)
+        uv_high_a = _unrolled((low_a, uv_low_a), (high_b, uv_high_b), high_a, scale, uv_low_b)
     for points, uvs in (([low_a, high_a, high_b], [uv_low_a, uv_high_a, uv_high_b]),
                         ([low_a, high_b, low_b], [uv_low_a, uv_high_b, uv_low_b])):
         _lay_triangle(mb, points, uvs, facing, material)
         if _folded_over(points, facing):
             _lay_triangle(mb, points, uvs, -facing, material)
+    normal = np.cross(high_b - low_a, low_b - low_a)
+    length = float(np.linalg.norm(normal))
+    return None if length < 1e-6 else (normal / length, uv_high_b, uv_low_a)
+
+
+def _flat_on(normal, points: tuple) -> bool:
+    """Whether the triangle ``points`` has an area and lies in a plane square to the unit
+    ``normal``."""
+    import numpy as np
+    other = np.cross(points[1] - points[0], points[2] - points[0])
+    length = float(np.linalg.norm(other))
+    return length > 1e-6 and abs(float(other @ normal)) > 0.999 * length
 
 
 def _folded_over(points: list, facing) -> bool:
