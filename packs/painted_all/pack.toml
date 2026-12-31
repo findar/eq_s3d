@@ -4,7 +4,7 @@
 name = "painted_all"
 source = "https://github.com/findar/procedural-asset-pipeline"
 author = "Andrew Hodge"
-licence = "MIT"
+licence = "PolyForm-Noncommercial-1.0.0"
 may_commit = true
 
 [textures]
