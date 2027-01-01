@@ -17,6 +17,7 @@
 
 tomb = { layers = ["tomb"] }
 cave = { layers = ["cave"] }
+warren = { layers = ["warren"] }
 
 # A race takes a layer the same way, under [races]:
 #

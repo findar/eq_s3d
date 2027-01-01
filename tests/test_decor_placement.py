@@ -485,12 +485,12 @@ def test_a_throne_stands_behind_or_beside_its_boss_not_in_front(rules):
     assert n >= 12
 
 
-def _throne_in(room_features, poi_feature=None, poi=(30.0, 30.0, 0.0), race_height=6.0):
+def _throne_in(room_features, poi_feature=None, poi=(30.0, 30.0, 0.0), race_height=6.0, theme=""):
     """The throne of a box throne room holding ``room_features``, and its context."""
     from dataclasses import replace
     throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
     cat = Catalogue(models={throne.key: throne}, kinds=dict(KINDS), sets=(NEUTRAL,))
-    c = box_room(room_type="throne", kind="deep", h=40.0, features=room_features,
+    c = box_room(room_type="throne", kind="deep", h=40.0, features=room_features, theme=theme,
                  pois=[{"purpose": "boss", "name": "", "x": poi[0], "y": poi[1], "z": poi[2],
                         "feature": poi_feature}])
     c.body_height = race_height
@@ -1853,3 +1853,32 @@ def test_a_later_packs_smaller_model_stands_in_where_the_earlier_one_finds_no_sp
     first = chooser.choose(["table"], "floor")
     assert first.key == "first.table"
     assert [m.key for m in chooser.smaller(["table"], "floor", first)] == ["second.little"]
+
+
+# --- what a warren holds (S-509-Req-5) -----------------------------------------------------
+
+
+def test_a_warrens_rooms_take_its_own_set_and_a_goblins_takes_both():
+    sets = load_decor().sets
+    assert sets.sets_for("dungeon", "kobold", "warren") == ("warren", NEUTRAL)
+    assert sets.sets_for("dungeon", "goblin", "warren") == ("goblin", "warren", NEUTRAL)
+    assert sets.may_share("goblin", "warren")
+    assert sets.sets_for("dungeon", "goblin", "temple") == ("goblin", NEUTRAL)
+
+
+def test_the_warren_layer_asks_for_each_of_its_own_kinds():
+    rules = load_decor(layers=("warren",))
+    lines = list(rules.every.lines) + [ln for r in rules.types.values() for ln in r.lines]
+    asked = {ln.kinds[0] for ln in lines if ln.kinds and ln.where[0].endswith("warren.toml")}
+    assert {"basket", "cage", "tiki", "trophy"} <= asked
+
+
+@pytest.mark.parametrize("theme, half, perched", (("warren", 3.0, False), ("warren", 8.0, True),
+                                                   ("temple", 3.0, True)))
+def test_a_warrens_throne_wants_a_seat_as_wide_as_itself(theme, half, perched):
+    """A boulder narrower than the throne leaves it on the floor; another theme's stands as it did."""
+    plinth = {"kind": "plinth", "height": 8.0, "steps_side": "",
+              "plan": [[30.0 - half, 40.0 - half], [30.0 + half, 40.0 - half],
+                       [30.0 + half, 40.0 + half], [30.0 - half, 40.0 + half]]}
+    got, _c = _throne_in([plinth], poi=(30.0, 24.0, 0.0), race_height=9.0, theme=theme)
+    assert (got.z > 4.0) == perched

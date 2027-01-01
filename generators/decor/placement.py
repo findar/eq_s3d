@@ -251,6 +251,11 @@ THRONE_OVER_SITTER = 6.0
 #: How far (u) behind its room's POI a throne is looked for, and in steps of what.
 THRONE_REACH = 60.0
 THRONE_STEP = 1.0
+#: How much wider than its plinth (u) a warren's throne may be and still stand on it.
+SEAT_SLACK = 0.5
+#: The Categories whose line mixes its kind's models in a warren (``_Chooser.another``): stores
+#: and what lies about. Seats, beds and lights of one line match.
+MIXED = ("container", "debris")
 #: What leads the eye to a throne (S-426 task 7), its court: two fires on stands, one each side of
 #: it, two banners on the wall behind it, and a runner from the door's end to its foot. A fire is
 #: the first of these kinds a pack has, this share of the throne's top over the floor tall.
@@ -2026,6 +2031,10 @@ class _Chooser:
         # look the room excludes, or that lacks a look the room requires, is left out; one with
         # a look the room prefers is drawn before the rest of its Set's.
         self.looks = _room_looks(getattr(ctx, "tags", ()))
+        # A warren (S-509-Req-5): the one theme furnished from a pack with several models of a
+        # kind that has been looked over in pictures. Its lines mix them (:meth:`another`), and
+        # its rock floor takes a runner of hides from any pack (:meth:`runner`).
+        self.warren = ctx.theme == "warren"
         self.used: List[str] = []
         self.condition: Optional[str] = None
         #: Kinds a room holds at most once (rules ``once``, task 22) and those it holds.
@@ -2058,16 +2067,20 @@ class _Chooser:
 
     def runner(self, raw_rock: bool) -> Optional[Model]:
         """The runner of the room's own culture, else a neutral one; None where no pack has one.
-        In raw rock a runner of hides is taken first (``HIDE``)."""
+        In raw rock a runner of hides is taken first (``HIDE``); in a warren, before a cloth one
+        of an earlier pack, as a preferred look is."""
         pools = []
         for i, s in enumerate(self.sets):
             pool = [m for m in self.runners if m.tags.set == s and self.fits(s) and self.suits(m)]
             if pool:
+                if self.warren and raw_rock:
+                    pool = [m for m in pool if HIDE in m.key] or pool
                 rank = min(m.rank for m in pool)
-                pools.append((rank, i, [m for m in pool if m.rank == rank]))
+                miss = self.warren and raw_rock and not any(HIDE in m.key for m in pool)
+                pools.append((miss, rank, i, [m for m in pool if m.rank == rank]))
         if not pools:
             return None
-        pool = min(pools, key=lambda p: p[:2])[2]
+        pool = min(pools, key=lambda p: p[:3])[3]
         hides = [m for m in pool if (HIDE in m.key) == raw_rock]
         return self.rng.choice(hides or pool)
 
@@ -2091,6 +2104,15 @@ class _Chooser:
                 wts = [1.0 + math.log1p(m.placed_total) for m in pool]
                 return self.rng.choices(pool, weights=wts)[0]
         return None
+
+    def another(self, model: Model, mount: str) -> Model:
+        """The model for a line's next item: in a warren, a fresh draw among the models of
+        ``model``'s kind, so three crates in a row are not one crate three times. Elsewhere,
+        and where there is only one, ``model``, with no draw."""
+        if not self.warren:
+            return model
+        pool = self._pool(model.tags.kind, mount)
+        return self.rng.choice(pool) if len(pool) > 1 else model
 
     def _pool(self, kind: str, mount: str, fit=None) -> List[Model]:
         """The models of ``kind`` a draw is made from: one Set's, of one pack's rank. With one
@@ -2783,7 +2805,9 @@ class _Placer:
             self.light_set(model, line, step, n)
             return
         prev = None
-        for _ in range(n):
+        for k in range(n):
+            if k and model.tags.category in MIXED:
+                model = self.chooser.another(model, line.mount)
             got, why = self._item(model, line, step, prev)
             for other in (self.chooser.smaller(line.kinds, line.mount, model) if got is None and why == "no spot"
                           else ()):
@@ -3270,7 +3294,10 @@ class _Placer:
             return math.atan2(door[1] - y, door[0] - x) - sz.front
 
         plinth = self._plinth(poi)
-        if plinth is not None:
+        # A warren's throne wants a seat as wide as itself (S-509-Req-5): on a narrower
+        # boulder its legs hang over the edge, so it stands on the floor. The other themes'
+        # thrones stand as they did.
+        if plinth is not None and (self.ctx.theme != "warren" or self._seat_holds(poi, plinth, sz, facing)):
             x, y, top = plinth
             return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
                               "dressing", line, line.at, poi=k)
@@ -3285,6 +3312,19 @@ class _Placer:
             allow = self.room.feature_masks[fi]
             spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
         return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
+
+    def _seat_holds(self, poi: dict, plinth: Tuple[float, float, float], sz: Size, facing) -> bool:
+        """Is the room's plinth nearest ``poi`` at least as wide and as deep as a throne of
+        size ``sz`` facing the way in from its middle?"""
+        x, y, _ = plinth
+        plans = [np.asarray(f["plan"], dtype=np.float64) for f in self.ctx.features if f.get("kind") == "plinth"]
+        plan = min(plans, key=lambda p: math.hypot(*((p.min(axis=0) + p.max(axis=0)) / 2 - (x, y))))
+        # Its corners, against the plan's reach along the throne's own two axes.
+        corners = _SiteBounds.corners(x, y, facing(x, y), sz.w, sz.d)
+        turn = facing(x, y)
+        axes = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
+        seat, legs = (plan - (x, y)) @ axes.T, (np.asarray(corners) - (x, y)) @ axes.T
+        return bool(np.all(np.ptp(seat, axis=0) >= np.ptp(legs, axis=0) - SEAT_SLACK))
 
     def _wholly_on(self, top: np.ndarray, spot: Tuple[float, float, float], sz: Size) -> bool:
         """Does a Prop of size ``sz`` at ``spot`` stand with its whole plan on the cells ``top``?"""

@@ -67,11 +67,12 @@ KINDS: Dict[str, str] = {
 }
 #: Where a Prop attaches (design finding 1's Mounts; ``raised`` stands on another object).
 MOUNTS: Tuple[str, ...] = ("floor", "wall", "ceiling", "raised")
-#: The cultures models belong to (Req 5); ``neutral`` fills any room.
+#: The cultures models belong to (Req 5), and ``warren``, what a warren holds whoever digs it
+#: (S-509); ``neutral`` fills any room.
 SETS: Tuple[str, ...] = ("neutral", "gnoll", "goblin", "kobold", "froglok", "iksar", "ogre", "troll",
                          "dark_elf", "high_elf", "wood_elf", "dwarf", "gnome", "halfling",
                          "barbarian", "erudite", "human", "undead", "coldain", "vah_shir", "giant",
-                         "dragon", "planar")
+                         "dragon", "planar", "warren")
 #: A model's state (archive decision 25): a room's Props never mix ``ruined`` and ``pristine``;
 #: ``unknown`` (a model that says nothing of it) goes with either.
 UNKNOWN = "unknown"
