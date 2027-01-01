@@ -29,6 +29,7 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 
 Only the steps with open work. What a worker can start now: `python scripts/task_status.py --ready`.
 
+- **Shorter stairs**, [step 510](docs/pillars/P-2-traversable/slices/S-510-short-stairs/tasks.md): floors nearer together and longer flights, which the owner picked on 2027-01-01.
 - **Decorations**, [step 509](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md): the warren first, all the way, then the other themes.
 - **A failed look**, step [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md): it comes back with its item's fix ([P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201)).
 
@@ -549,7 +550,8 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 506 | [third look](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/tasks.md) | P-5 | done 2026-12-30 |
 | 507 | [fourth look](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/tasks.md) | P-5 | done 2026-12-30 |
 | 508 | [fifth look](docs/pillars/P-5-look-and-feel/slices/S-508-fifth-look/tasks.md) | P-5 | done 2026-12-31 |
-| 509 | [furnished warren](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md) | P-5 | in flight |
+| 509 | [furnished warren](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md) | P-5 | waiting on the user's look |
+| 510 | [short stairs](docs/pillars/P-2-traversable/slices/S-510-short-stairs/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
