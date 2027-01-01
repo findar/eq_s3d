@@ -21,4 +21,4 @@ Where a built passage's tiles can't run on from the room's, a strip of the door 
 
 ## Result
 
-✔ the `Behaviour:` commit trailed `Task: S-494-stone-edges/14` · 161 passed in the three touched test files, 448 in the pin files; 20 of 48 corpus cases moved; gate and full: lead batch
+✔ `d809f976f` · 830 passed (touched, pin and door test files, `-m ""`); 20 of 48 corpus cases moved; gate and full: lead batch
