@@ -1,0 +1,227 @@
+# Written by procedural-asset-pipeline (props.py deliver): change a piece there, not here.
+
+[pack]
+name = "painted_props"
+source = "https://github.com/findar/procedural-asset-pipeline"
+author = "Andrew Hodge"
+licence = "PolyForm-Noncommercial-1.0.0"
+may_commit = true
+
+[models]
+banner_bracket = { kind = "banner", file = "models/banner_bracket.gltf", set = "neutral", mount = "wall", condition = "pristine" }
+banner_point = { kind = "banner", file = "models/banner_point.gltf", set = "neutral", mount = "wall", condition = "pristine" }
+banner_rings = { kind = "banner", file = "models/banner_rings.gltf", set = "neutral", mount = "wall", condition = "pristine" }
+banner_swallow = { kind = "banner", file = "models/banner_swallow.gltf", set = "neutral", mount = "wall", condition = "pristine" }
+banner_torn = { kind = "banner", file = "models/banner_torn.gltf", set = "neutral", mount = "wall", condition = "ruined" }
+barrel_broken = { kind = "barrel", file = "models/barrel_broken.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+barrel_keg = { kind = "barrel", file = "models/barrel_keg.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+barrel_open = { kind = "barrel", file = "models/barrel_open.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+barrel_tubs = { kind = "barrel", file = "models/barrel_tubs.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+barrel_upright = { kind = "barrel", file = "models/barrel_upright.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+bed_bunk = { kind = "bed", file = "models/bed_bunk.gltf", set = "neutral", mount = "floor", indoors = true }
+bed_pallet = { kind = "bed", file = "models/bed_pallet.gltf", set = "neutral", mount = "floor", indoors = true }
+bed_plank = { kind = "bed", file = "models/bed_plank.gltf", set = "neutral", mount = "floor", indoors = true }
+bed_rope = { kind = "bed", file = "models/bed_rope.gltf", set = "neutral", mount = "floor", indoors = true }
+bed_stone = { kind = "bed", file = "models/bed_stone.gltf", set = "neutral", mount = "floor", indoors = true }
+bench_broken = { kind = "bench", file = "models/bench_broken.gltf", set = "neutral", mount = "floor", condition = "ruined", indoors = true }
+bench_log = { kind = "bench", file = "models/bench_log.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+bench_pew = { kind = "bench", file = "models/bench_pew.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+bench_plank = { kind = "bench", file = "models/bench_plank.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+bench_stone = { kind = "bench", file = "models/bench_stone.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+bone_pile_beast = { kind = "bone_pile", file = "models/bone_pile_beast.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bone_pile_round = { kind = "bone_pile", file = "models/bone_pile_round.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bone_pile_spill = { kind = "bone_pile", file = "models/bone_pile_spill.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bone_pile_stack = { kind = "bone_pile", file = "models/bone_pile_stack.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bone_pile_tumble = { kind = "bone_pile", file = "models/bone_pile_tumble.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bones_arm = { kind = "bones", file = "models/bones_arm.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bones_crossed = { kind = "bones", file = "models/bones_crossed.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bones_jaw = { kind = "bones", file = "models/bones_jaw.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+bones_skull = { kind = "bones", file = "models/bones_skull.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+book_clasp = { kind = "book", file = "models/book_clasp.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+book_open = { kind = "book", file = "models/book_open.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+book_row = { kind = "book", file = "models/book_row.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+book_ruin = { kind = "book", file = "models/book_ruin.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+book_stack = { kind = "book", file = "models/book_stack.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+brazier_basket = { kind = "brazier", file = "models/brazier_basket.gltf", set = "neutral", mount = "floor" }
+brazier_cresset = { kind = "brazier", file = "models/brazier_cresset.gltf", set = "neutral", mount = "floor" }
+brazier_dish = { kind = "brazier", file = "models/brazier_dish.gltf", set = "neutral", mount = "floor" }
+brazier_pillar = { kind = "brazier", file = "models/brazier_pillar.gltf", set = "neutral", mount = "floor" }
+brazier_tripod = { kind = "brazier", file = "models/brazier_tripod.gltf", set = "neutral", mount = "floor" }
+candle_cluster = { kind = "candle", file = "models/candle_cluster.gltf", set = "neutral", mount = "floor" }
+candle_dish = { kind = "candle", file = "models/candle_dish.gltf", set = "neutral", mount = "raised" }
+candle_ring = { kind = "candle", file = "models/candle_ring.gltf", set = "neutral", mount = "floor" }
+candle_tall = { kind = "candle", file = "models/candle_tall.gltf", set = "neutral", mount = "floor" }
+candle_three = { kind = "candle", file = "models/candle_three.gltf", set = "neutral", mount = "floor" }
+chain_cuff = { kind = "chain", file = "models/chain_cuff.gltf", set = "neutral", mount = "wall" }
+chain_long = { kind = "chain", file = "models/chain_long.gltf", set = "neutral", mount = "ceiling" }
+chain_loop = { kind = "chain", file = "models/chain_loop.gltf", set = "neutral", mount = "wall" }
+chain_pulley = { kind = "chain", file = "models/chain_pulley.gltf", set = "neutral", mount = "wall" }
+chain_three = { kind = "chain", file = "models/chain_three.gltf", set = "neutral", mount = "ceiling" }
+chair_arm = { kind = "chair", file = "models/chair_arm.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+chair_broken = { kind = "chair", file = "models/chair_broken.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+chair_fold = { kind = "chair", file = "models/chair_fold.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+chair_high = { kind = "chair", file = "models/chair_high.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+chair_ladder = { kind = "chair", file = "models/chair_ladder.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+chest = { kind = "chest", file = "models/chest.gltf", set = "neutral", mount = "floor", looks = ["treasury"] }
+chest_blanket = { kind = "chest", file = "models/chest_blanket.gltf", set = "neutral", mount = "floor", looks = ["treasury"] }
+chest_flat = { kind = "chest", file = "models/chest_flat.gltf", set = "neutral", mount = "floor", looks = ["treasury"] }
+chest_open = { kind = "chest", file = "models/chest_open.gltf", set = "neutral", mount = "floor", looks = ["treasury"] }
+chest_strongbox = { kind = "chest", file = "models/chest_strongbox.gltf", set = "neutral", mount = "floor", looks = ["treasury"] }
+crate_broken = { kind = "crate", file = "models/crate_broken.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+crate_long = { kind = "crate", file = "models/crate_long.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+crate_slats = { kind = "crate", file = "models/crate_slats.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+crate_square = { kind = "crate", file = "models/crate_square.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+crate_stack = { kind = "crate", file = "models/crate_stack.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+mushroom_bells = { kind = "mushroom", file = "models/mushroom_bells.gltf", set = "neutral", mount = "floor", looks = ["fungus"] }
+mushroom_bracket = { kind = "mushroom", file = "models/mushroom_bracket.gltf", set = "neutral", mount = "floor", looks = ["fungus"] }
+mushroom_cluster = { kind = "mushroom", file = "models/mushroom_cluster.gltf", set = "neutral", mount = "floor", looks = ["fungus"] }
+mushroom_giant = { kind = "mushroom", file = "models/mushroom_giant.gltf", set = "neutral", mount = "floor", looks = ["fungus"] }
+mushroom_puffballs = { kind = "mushroom", file = "models/mushroom_puffballs.gltf", set = "neutral", mount = "floor", looks = ["fungus"] }
+rack_aframe = { kind = "rack", file = "models/rack_aframe.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+rack_board = { kind = "rack", file = "models/rack_board.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+rack_broken = { kind = "rack", file = "models/rack_broken.gltf", set = "neutral", mount = "floor", condition = "ruined", indoors = true }
+rack_spears = { kind = "rack", file = "models/rack_spears.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+rack_stand = { kind = "rack", file = "models/rack_stand.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+rib_cage_back = { kind = "bones", file = "models/rib_cage_back.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+rib_cage_prone = { kind = "bones", file = "models/rib_cage_prone.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+rug_braid = { kind = "rug", file = "models/rug_braid.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+rug_fringe = { kind = "rug", file = "models/rug_fringe.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+rug_runner = { kind = "rug", file = "models/rug_runner.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+rug_skin = { kind = "rug", file = "models/rug_skin.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+rug_worn = { kind = "rug", file = "models/rug_worn.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+sack_full = { kind = "sack", file = "models/sack_full.gltf", set = "neutral", mount = "floor" }
+sack_open = { kind = "sack", file = "models/sack_open.gltf", set = "neutral", mount = "floor" }
+sack_slumped = { kind = "sack", file = "models/sack_slumped.gltf", set = "neutral", mount = "floor" }
+sack_spilt = { kind = "sack", file = "models/sack_spilt.gltf", set = "neutral", mount = "floor" }
+skull_beast = { kind = "skull", file = "models/skull_beast.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+skull_broken = { kind = "skull", file = "models/skull_broken.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+skull_fallen = { kind = "skull", file = "models/skull_fallen.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+skull_horned = { kind = "skull", file = "models/skull_horned.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+skull_whole = { kind = "skull", file = "models/skull_whole.gltf", set = "neutral", mount = "floor", looks = ["bone"] }
+stool_camp = { kind = "stool", file = "models/stool_camp.gltf", set = "neutral", mount = "floor" }
+stool_log = { kind = "stool", file = "models/stool_log.gltf", set = "neutral", mount = "floor" }
+stool_square = { kind = "stool", file = "models/stool_square.gltf", set = "neutral", mount = "floor" }
+stool_three = { kind = "stool", file = "models/stool_three.gltf", set = "neutral", mount = "floor" }
+table_broken = { kind = "debris", file = "models/table_broken.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+table_heavy = { kind = "table", file = "models/table_heavy.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+table_round = { kind = "table", file = "models/table_round.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+table_square = { kind = "table", file = "models/table_square.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+table_trestle = { kind = "table", file = "models/table_trestle.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+tableware_bowls = { kind = "tableware", file = "models/tableware_bowls.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+tableware_bread = { kind = "tableware", file = "models/tableware_bread.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+tableware_jug = { kind = "tableware", file = "models/tableware_jug.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+tableware_mug = { kind = "tableware", file = "models/tableware_mug.gltf", set = "neutral", mount = "raised", condition = "pristine" }
+tableware_spilt = { kind = "tableware", file = "models/tableware_spilt.gltf", set = "neutral", mount = "raised", condition = "ruined" }
+throne_bones = { kind = "throne", file = "models/throne_bones.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+throne_broken = { kind = "throne", file = "models/throne_broken.gltf", set = "neutral", mount = "floor", condition = "ruined", indoors = true }
+throne_carved = { kind = "throne", file = "models/throne_carved.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+throne_plain = { kind = "throne", file = "models/throne_plain.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+throne_wood = { kind = "throne", file = "models/throne_wood.gltf", set = "neutral", mount = "floor", condition = "pristine", indoors = true }
+torch_bone = { kind = "torch", file = "models/torch_bone.gltf", set = "neutral", mount = "wall" }
+torch_corbel = { kind = "torch", file = "models/torch_corbel.gltf", set = "neutral", mount = "wall" }
+torch_cup = { kind = "torch", file = "models/torch_cup.gltf", set = "neutral", mount = "wall" }
+torch_dish = { kind = "torch", file = "models/torch_dish.gltf", set = "neutral", mount = "wall" }
+torch_ring = { kind = "torch", file = "models/torch_ring.gltf", set = "neutral", mount = "wall" }
+urn_box = { kind = "urn", file = "models/urn_box.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+urn_burial = { kind = "urn", file = "models/urn_burial.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+urn_cracked = { kind = "urn", file = "models/urn_cracked.gltf", set = "neutral", mount = "floor", condition = "ruined" }
+urn_squat = { kind = "urn", file = "models/urn_squat.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+urn_tall = { kind = "urn", file = "models/urn_tall.gltf", set = "neutral", mount = "floor", condition = "pristine" }
+warren_banner_bones = { kind = "banner", file = "models/warren_banner_bones.gltf", set = "warren", mount = "wall", indoors = true }
+warren_banner_cloth = { kind = "banner", file = "models/warren_banner_cloth.gltf", set = "warren", mount = "wall", indoors = true }
+warren_banner_hand = { kind = "banner", file = "models/warren_banner_hand.gltf", set = "warren", mount = "wall", indoors = true }
+warren_banner_jaw = { kind = "banner", file = "models/warren_banner_jaw.gltf", set = "warren", mount = "wall", indoors = true }
+warren_banner_pelts = { kind = "banner", file = "models/warren_banner_pelts.gltf", set = "warren", mount = "wall", indoors = true }
+warren_barrel_clay = { kind = "barrel", file = "models/warren_barrel_clay.gltf", set = "warren", mount = "floor" }
+warren_barrel_lashed = { kind = "barrel", file = "models/warren_barrel_lashed.gltf", set = "warren", mount = "floor" }
+warren_barrel_log = { kind = "barrel", file = "models/warren_barrel_log.gltf", set = "warren", mount = "floor" }
+warren_barrel_patched = { kind = "barrel", file = "models/warren_barrel_patched.gltf", set = "warren", mount = "floor" }
+warren_barrel_tubs = { kind = "barrel", file = "models/warren_barrel_tubs.gltf", set = "warren", mount = "floor" }
+warren_basket_lidded = { kind = "basket", file = "models/warren_basket_lidded.gltf", set = "warren", mount = "floor" }
+warren_basket_mushrooms = { kind = "basket", file = "models/warren_basket_mushrooms.gltf", set = "warren", mount = "floor" }
+warren_basket_tall = { kind = "basket", file = "models/warren_basket_tall.gltf", set = "warren", mount = "floor" }
+warren_basket_tipped = { kind = "basket", file = "models/warren_basket_tipped.gltf", set = "warren", mount = "floor" }
+warren_basket_tray = { kind = "basket", file = "models/warren_basket_tray.gltf", set = "warren", mount = "floor" }
+warren_bed_frame = { kind = "bed", file = "models/warren_bed_frame.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bed_hammock = { kind = "bed", file = "models/warren_bed_hammock.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bed_nest = { kind = "bed", file = "models/warren_bed_nest.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bed_scoop = { kind = "bed", file = "models/warren_bed_scoop.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bed_stolen = { kind = "bed", file = "models/warren_bed_stolen.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bench_clay = { kind = "bench", file = "models/warren_bench_clay.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bench_log = { kind = "bench", file = "models/warren_bench_log.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bench_plank = { kind = "bench", file = "models/warren_bench_plank.gltf", set = "warren", mount = "floor", indoors = true }
+warren_bench_stolen = { kind = "bench", file = "models/warren_bench_stolen.gltf", set = "warren", mount = "floor", indoors = true }
+warren_brazier_bowl = { kind = "brazier", file = "models/warren_brazier_bowl.gltf", set = "warren", mount = "floor" }
+warren_brazier_hung = { kind = "brazier", file = "models/warren_brazier_hung.gltf", set = "warren", mount = "floor" }
+warren_brazier_pot = { kind = "brazier", file = "models/warren_brazier_pot.gltf", set = "warren", mount = "floor" }
+warren_brazier_stones = { kind = "brazier", file = "models/warren_brazier_stones.gltf", set = "warren", mount = "floor" }
+warren_brazier_stump = { kind = "brazier", file = "models/warren_brazier_stump.gltf", set = "warren", mount = "floor" }
+warren_cage_broken = { kind = "cage", file = "models/warren_cage_broken.gltf", set = "warren", mount = "floor", looks = ["prison"], indoors = true }
+warren_cage_dome = { kind = "cage", file = "models/warren_cage_dome.gltf", set = "warren", mount = "floor", looks = ["prison"], indoors = true }
+warren_cage_hung = { kind = "cage", file = "models/warren_cage_hung.gltf", set = "warren", mount = "floor", looks = ["prison"], indoors = true }
+warren_cage_tall = { kind = "cage", file = "models/warren_cage_tall.gltf", set = "warren", mount = "floor", looks = ["prison"], indoors = true }
+warren_cage_trap = { kind = "cage", file = "models/warren_cage_trap.gltf", set = "warren", mount = "floor", looks = ["prison"], indoors = true }
+warren_chain_antler = { kind = "chain", file = "models/warren_chain_antler.gltf", set = "warren", mount = "wall", indoors = true }
+warren_chain_bones = { kind = "chain", file = "models/warren_chain_bones.gltf", set = "warren", mount = "ceiling", indoors = true }
+warren_chain_knotted = { kind = "chain", file = "models/warren_chain_knotted.gltf", set = "warren", mount = "ceiling", indoors = true }
+warren_chain_mended = { kind = "chain", file = "models/warren_chain_mended.gltf", set = "warren", mount = "wall", indoors = true }
+warren_chair_branch = { kind = "chair", file = "models/warren_chair_branch.gltf", set = "warren", mount = "floor", indoors = true }
+warren_chair_mended = { kind = "chair", file = "models/warren_chair_mended.gltf", set = "warren", mount = "floor", indoors = true }
+warren_chair_sling = { kind = "chair", file = "models/warren_chair_sling.gltf", set = "warren", mount = "floor", indoors = true }
+warren_chair_stump = { kind = "chair", file = "models/warren_chair_stump.gltf", set = "warren", mount = "floor", indoors = true }
+warren_chair_tusk = { kind = "chair", file = "models/warren_chair_tusk.gltf", set = "warren", mount = "floor", indoors = true }
+warren_chest_branch = { kind = "chest", file = "models/warren_chest_branch.gltf", set = "warren", mount = "floor", looks = ["treasury"] }
+warren_chest_log = { kind = "chest", file = "models/warren_chest_log.gltf", set = "warren", mount = "floor", looks = ["treasury"] }
+warren_chest_mended = { kind = "chest", file = "models/warren_chest_mended.gltf", set = "warren", mount = "floor", looks = ["treasury"] }
+warren_chest_open = { kind = "chest", file = "models/warren_chest_open.gltf", set = "warren", mount = "floor", looks = ["treasury"] }
+warren_chest_teeth = { kind = "chest", file = "models/warren_chest_teeth.gltf", set = "warren", mount = "floor", looks = ["treasury"] }
+warren_crate_broken = { kind = "crate", file = "models/warren_crate_broken.gltf", set = "warren", mount = "floor", condition = "ruined" }
+warren_crate_carry = { kind = "crate", file = "models/warren_crate_carry.gltf", set = "warren", mount = "floor" }
+warren_crate_lashed = { kind = "crate", file = "models/warren_crate_lashed.gltf", set = "warren", mount = "floor" }
+warren_crate_patched = { kind = "crate", file = "models/warren_crate_patched.gltf", set = "warren", mount = "floor" }
+warren_crate_tall = { kind = "crate", file = "models/warren_crate_tall.gltf", set = "warren", mount = "floor" }
+warren_furs_log = { kind = "fur_stack", file = "models/warren_furs_log.gltf", set = "warren", mount = "floor", indoors = true }
+warren_furs_nest = { kind = "fur_stack", file = "models/warren_furs_nest.gltf", set = "warren", mount = "floor", indoors = true }
+warren_furs_rolls = { kind = "fur_stack", file = "models/warren_furs_rolls.gltf", set = "warren", mount = "floor", indoors = true }
+warren_furs_stack = { kind = "fur_stack", file = "models/warren_furs_stack.gltf", set = "warren", mount = "floor", indoors = true }
+warren_furs_wolf = { kind = "fur_stack", file = "models/warren_furs_wolf.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_frame = { kind = "trophy", file = "models/warren_hide_frame.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_hoop = { kind = "trophy", file = "models/warren_hide_hoop.gltf", set = "warren", mount = "wall", indoors = true }
+warren_hide_pegged = { kind = "trophy", file = "models/warren_hide_pegged.gltf", set = "warren", mount = "wall", indoors = true }
+warren_hide_pelts = { kind = "trophy", file = "models/warren_hide_pelts.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_pole = { kind = "trophy", file = "models/warren_hide_pole.gltf", set = "warren", mount = "floor", indoors = true }
+warren_rug_hide = { kind = "rug", file = "models/warren_rug_hide.gltf", set = "warren", mount = "floor", indoors = true }
+warren_rug_patched = { kind = "rug", file = "models/warren_rug_patched.gltf", set = "warren", mount = "floor", indoors = true }
+warren_rug_rush = { kind = "rug", file = "models/warren_rug_rush.gltf", set = "warren", mount = "floor", indoors = true }
+warren_rug_sewn = { kind = "rug", file = "models/warren_rug_sewn.gltf", set = "warren", mount = "floor", indoors = true }
+warren_rug_wolf = { kind = "rug", file = "models/warren_rug_wolf.gltf", set = "warren", mount = "floor", indoors = true }
+warren_sack_hide = { kind = "sack", file = "models/warren_sack_hide.gltf", set = "warren", mount = "floor" }
+warren_sack_hung = { kind = "sack", file = "models/warren_sack_hung.gltf", set = "warren", mount = "floor" }
+warren_sack_mushrooms = { kind = "sack", file = "models/warren_sack_mushrooms.gltf", set = "warren", mount = "floor" }
+warren_sack_pair = { kind = "sack", file = "models/warren_sack_pair.gltf", set = "warren", mount = "floor" }
+warren_sack_slumped = { kind = "sack", file = "models/warren_sack_slumped.gltf", set = "warren", mount = "floor" }
+warren_stool_drum = { kind = "stool", file = "models/warren_stool_drum.gltf", set = "warren", mount = "floor", indoors = true }
+warren_stool_fur = { kind = "stool", file = "models/warren_stool_fur.gltf", set = "warren", mount = "floor", indoors = true }
+warren_stool_mended = { kind = "stool", file = "models/warren_stool_mended.gltf", set = "warren", mount = "floor", indoors = true }
+warren_stool_sticks = { kind = "stool", file = "models/warren_stool_sticks.gltf", set = "warren", mount = "floor", indoors = true }
+warren_stool_stump = { kind = "stool", file = "models/warren_stool_stump.gltf", set = "warren", mount = "floor", indoors = true }
+warren_table_door = { kind = "table", file = "models/warren_table_door.gltf", set = "warren", mount = "floor", indoors = true }
+warren_table_hide = { kind = "table", file = "models/warren_table_hide.gltf", set = "warren", mount = "floor", indoors = true }
+warren_table_log = { kind = "table", file = "models/warren_table_log.gltf", set = "warren", mount = "floor", indoors = true }
+warren_table_planks = { kind = "table", file = "models/warren_table_planks.gltf", set = "warren", mount = "floor", indoors = true }
+warren_table_stump = { kind = "table", file = "models/warren_table_stump.gltf", set = "warren", mount = "floor", indoors = true }
+warren_throne_bone = { kind = "throne", file = "models/warren_throne_bone.gltf", set = "warren", mount = "floor", indoors = true }
+warren_throne_branches = { kind = "throne", file = "models/warren_throne_branches.gltf", set = "warren", mount = "floor", indoors = true }
+warren_throne_clay = { kind = "throne", file = "models/warren_throne_clay.gltf", set = "warren", mount = "floor", indoors = true }
+warren_throne_loot = { kind = "throne", file = "models/warren_throne_loot.gltf", set = "warren", mount = "floor", indoors = true }
+warren_throne_stolen = { kind = "throne", file = "models/warren_throne_stolen.gltf", set = "warren", mount = "floor", indoors = true }
+warren_torch_clay = { kind = "torch", file = "models/warren_torch_clay.gltf", set = "warren", mount = "wall" }
+warren_torch_horn = { kind = "torch", file = "models/warren_torch_horn.gltf", set = "warren", mount = "wall" }
+warren_torch_rag = { kind = "torch", file = "models/warren_torch_rag.gltf", set = "warren", mount = "wall" }
+warren_torch_ring = { kind = "torch", file = "models/warren_torch_ring.gltf", set = "warren", mount = "wall" }
+warren_torch_stake = { kind = "torch", file = "models/warren_torch_stake.gltf", set = "warren", mount = "wall" }
+warren_totem_flag = { kind = "tiki", file = "models/warren_totem_flag.gltf", set = "warren", mount = "floor" }
+warren_totem_fork = { kind = "tiki", file = "models/warren_totem_fork.gltf", set = "warren", mount = "floor" }
+warren_totem_horned = { kind = "tiki", file = "models/warren_totem_horned.gltf", set = "warren", mount = "floor" }
+warren_totem_skulls = { kind = "tiki", file = "models/warren_totem_skulls.gltf", set = "warren", mount = "floor" }
+warren_totem_stump = { kind = "tiki", file = "models/warren_totem_stump.gltf", set = "warren", mount = "floor" }

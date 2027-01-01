@@ -1,0 +1,4736 @@
+{
+ "files": {
+  ".gitattributes": "705fd4d6451a31d3",
+  "SOURCE.md": "c87b5cd019d5047d",
+  "models/banner_bracket.bin": "7a8140dd08ca3a85",
+  "models/banner_bracket.gltf": "71699ffc04b13ade",
+  "models/banner_point.bin": "1fb0a10551ae2166",
+  "models/banner_point.gltf": "efc91c41a2aff212",
+  "models/banner_rings.bin": "736353cf857ffd89",
+  "models/banner_rings.gltf": "2e756a175411f18e",
+  "models/banner_swallow.bin": "8f0e26f227abf625",
+  "models/banner_swallow.gltf": "b3fc1d3b46c5dabd",
+  "models/banner_torn.bin": "0f248a392ae6a62d",
+  "models/banner_torn.gltf": "d7556f4e0529bca8",
+  "models/barrel_broken.bin": "6bb00bf500dfd5b6",
+  "models/barrel_broken.gltf": "ff21b97fc522a84f",
+  "models/barrel_keg.bin": "73c98bf94cda9266",
+  "models/barrel_keg.gltf": "85c4339780ba9e60",
+  "models/barrel_open.bin": "866bdcd2f3733cba",
+  "models/barrel_open.gltf": "cd9e0eba068bc151",
+  "models/barrel_tubs.bin": "bb1f19cd20d9fb42",
+  "models/barrel_tubs.gltf": "e547d809b0cbeaf5",
+  "models/barrel_upright.bin": "50831eac2c1b77c6",
+  "models/barrel_upright.gltf": "b7df387dd730ac00",
+  "models/bed_bunk.bin": "a821c90f3bb93ef4",
+  "models/bed_bunk.gltf": "65a2162fd59f4e06",
+  "models/bed_pallet.bin": "6ea2b570197bf0cf",
+  "models/bed_pallet.gltf": "30a9e0301d372301",
+  "models/bed_plank.bin": "30989d379b6c118e",
+  "models/bed_plank.gltf": "ea950ca63fbef9f6",
+  "models/bed_rope.bin": "72f480c6564800de",
+  "models/bed_rope.gltf": "4f983c1c981e7567",
+  "models/bed_stone.bin": "f850b07774e6b562",
+  "models/bed_stone.gltf": "769216bd20e45f2f",
+  "models/bench_broken.bin": "0e92afdc770dabac",
+  "models/bench_broken.gltf": "90901d3daf45545f",
+  "models/bench_log.bin": "f89082ae63d1f438",
+  "models/bench_log.gltf": "06328d03e38657ac",
+  "models/bench_pew.bin": "b69b64ad08175b5d",
+  "models/bench_pew.gltf": "b118b31f95faa6f2",
+  "models/bench_plank.bin": "9ce7a92a0f0d067a",
+  "models/bench_plank.gltf": "b03619d208799f03",
+  "models/bench_stone.bin": "5d63ff3448a20d97",
+  "models/bench_stone.gltf": "acfa30902998349c",
+  "models/bone_pile_beast.bin": "992424ada2f1e3ac",
+  "models/bone_pile_beast.gltf": "0d5821176aba4149",
+  "models/bone_pile_round.bin": "b74477af1878781f",
+  "models/bone_pile_round.gltf": "249e1c3d045eaaac",
+  "models/bone_pile_spill.bin": "d97e2f0d5e1e520c",
+  "models/bone_pile_spill.gltf": "b748ac8c24d04a93",
+  "models/bone_pile_stack.bin": "59b4f70adec20d79",
+  "models/bone_pile_stack.gltf": "78912a1a1f66ab27",
+  "models/bone_pile_tumble.bin": "be23673f74380086",
+  "models/bone_pile_tumble.gltf": "6b2562d8d132816c",
+  "models/bones_arm.bin": "28ee24df30c514e4",
+  "models/bones_arm.gltf": "a9068a71713fd1a7",
+  "models/bones_crossed.bin": "c21f90c9c8b6cc0f",
+  "models/bones_crossed.gltf": "3b7c3af473bc475c",
+  "models/bones_jaw.bin": "a8b7a1dc3369b614",
+  "models/bones_jaw.gltf": "c27aa7ee428f9011",
+  "models/bones_skull.bin": "7245232e3e339cd7",
+  "models/bones_skull.gltf": "b1ccc96f24bae013",
+  "models/book_clasp.bin": "d28316911d7fedb4",
+  "models/book_clasp.gltf": "ace093fe8ad3753a",
+  "models/book_open.bin": "1fe98b651204f45a",
+  "models/book_open.gltf": "480e88420feae6b3",
+  "models/book_row.bin": "e99bbcf95c646291",
+  "models/book_row.gltf": "8b4b25e44c4db63d",
+  "models/book_ruin.bin": "7e4bcb1a608da460",
+  "models/book_ruin.gltf": "f666f1853d7acf4a",
+  "models/book_stack.bin": "f8657b63aa7085d2",
+  "models/book_stack.gltf": "6f5087211180fe10",
+  "models/brazier_basket.bin": "cff616b2e2b05568",
+  "models/brazier_basket.gltf": "5ef0b5b4f3519f80",
+  "models/brazier_cresset.bin": "8af18a90907532bd",
+  "models/brazier_cresset.gltf": "916b36d614166bca",
+  "models/brazier_dish.bin": "f31c0ea7e976e008",
+  "models/brazier_dish.gltf": "c8510d7ab708884a",
+  "models/brazier_pillar.bin": "050395754377eb3b",
+  "models/brazier_pillar.gltf": "bae8756dc1881557",
+  "models/brazier_tripod.bin": "68365248cb889cd7",
+  "models/brazier_tripod.gltf": "39ed8c00e72c1435",
+  "models/candle_cluster.bin": "1dbc3d05b6347a09",
+  "models/candle_cluster.gltf": "4ceab93a156097be",
+  "models/candle_dish.bin": "60d1057f8ae6991e",
+  "models/candle_dish.gltf": "3eb9b141edf0d579",
+  "models/candle_ring.bin": "c32938b1d6fc0fa2",
+  "models/candle_ring.gltf": "e0b761b38e08fedd",
+  "models/candle_tall.bin": "8311ea79e78847d5",
+  "models/candle_tall.gltf": "36dfb9ee7910b893",
+  "models/candle_three.bin": "e6cf39731c1a817a",
+  "models/candle_three.gltf": "f9019a8d68981f39",
+  "models/chain_cuff.bin": "b1f4c602d4f6919c",
+  "models/chain_cuff.gltf": "4d7b5125b469feda",
+  "models/chain_long.bin": "b1cbb31745eceb6e",
+  "models/chain_long.gltf": "4d33d48d691aceab",
+  "models/chain_loop.bin": "da0e473ff2168aca",
+  "models/chain_loop.gltf": "922c23f010764357",
+  "models/chain_pulley.bin": "845627706ccc9e79",
+  "models/chain_pulley.gltf": "08f70807a089c8af",
+  "models/chain_three.bin": "8be239c01c82d261",
+  "models/chain_three.gltf": "e8997d3a7ac7e959",
+  "models/chair_arm.bin": "1c7aa1c97c39eaa0",
+  "models/chair_arm.gltf": "5f405f195b564cbf",
+  "models/chair_broken.bin": "860aec12fbe5093b",
+  "models/chair_broken.gltf": "b7fb98f68657f397",
+  "models/chair_fold.bin": "f8e76a6948f37f2d",
+  "models/chair_fold.gltf": "f917956cdda735a9",
+  "models/chair_high.bin": "59eb8336606090e2",
+  "models/chair_high.gltf": "d7f5873f5f87b449",
+  "models/chair_ladder.bin": "6f0fca724daf9df9",
+  "models/chair_ladder.gltf": "09ceed97e80cb315",
+  "models/chest.bin": "457c9cff853e2301",
+  "models/chest.gltf": "f1ffd9a9740b56fa",
+  "models/chest_blanket.bin": "21d8c8097dddecf2",
+  "models/chest_blanket.gltf": "220bab02f19132ae",
+  "models/chest_flat.bin": "d46e14aeeeb5e967",
+  "models/chest_flat.gltf": "2128db4db1d4c6c6",
+  "models/chest_open.bin": "05b1b07378250e93",
+  "models/chest_open.gltf": "1172d3c1f699f9d0",
+  "models/chest_strongbox.bin": "a71522a657f2642b",
+  "models/chest_strongbox.gltf": "e1947520439bcd35",
+  "models/crate_broken.bin": "ff4dbb7e3f67cf63",
+  "models/crate_broken.gltf": "d5370a0c67122b37",
+  "models/crate_long.bin": "3b4eb483ce408362",
+  "models/crate_long.gltf": "681090df9599de6c",
+  "models/crate_slats.bin": "6ba4b3de595ba630",
+  "models/crate_slats.gltf": "2cbb692200d42414",
+  "models/crate_square.bin": "498dd16b5ee02692",
+  "models/crate_square.gltf": "a7e415127d0da3e0",
+  "models/crate_stack.bin": "dd493cb837864534",
+  "models/crate_stack.gltf": "008be3d11bb05921",
+  "models/mushroom_bells.bin": "c4f3af71b6e37f3a",
+  "models/mushroom_bells.gltf": "6354967709fba598",
+  "models/mushroom_bracket.bin": "40933759634aceef",
+  "models/mushroom_bracket.gltf": "cc12e6c1fec348d1",
+  "models/mushroom_cluster.bin": "c939436c5607a10f",
+  "models/mushroom_cluster.gltf": "c9fd22d4dd77814f",
+  "models/mushroom_giant.bin": "698c8e207b668596",
+  "models/mushroom_giant.gltf": "be619a687f4ab870",
+  "models/mushroom_puffballs.bin": "fecf65665e0fd7fa",
+  "models/mushroom_puffballs.gltf": "51221fc2ca728516",
+  "models/pictures/banner_a.png": "d2175d46c37c6159",
+  "models/pictures/banner_b.png": "5ce47d65ba26488d",
+  "models/pictures/banner_hand.png": "de89b8fa5a6fa16b",
+  "models/pictures/banner_keys.png": "536f0920db29c396",
+  "models/pictures/banner_torn.png": "d84b08a38106cbe5",
+  "models/pictures/bark.png": "3097b2f9f6aa6a04",
+  "models/pictures/bark_pale.png": "e9ff1428bbab327c",
+  "models/pictures/bed_fur_dark.png": "07b9764312746052",
+  "models/pictures/bed_straw.png": "b746bd9dae6444cb",
+  "models/pictures/blanket.png": "24da7c41649893e4",
+  "models/pictures/boards_d.png": "c2b1c0cb7070b697",
+  "models/pictures/bone.png": "bd3214e18f0f1428",
+  "models/pictures/bone_heap_warm.png": "9997ae154307e7d3",
+  "models/pictures/bone_warm.png": "cafdbb5021e28076",
+  "models/pictures/branch_end.png": "17364f107f1f865f",
+  "models/pictures/brazier_glow.png": "4b9af7b2b7d83050",
+  "models/pictures/bronze.png": "65e770e89fec590e",
+  "models/pictures/cap.png": "a614d961053b6785",
+  "models/pictures/cap_brown.png": "0f26dae14889bcb6",
+  "models/pictures/cap_pale.png": "007bc3aacc374ed1",
+  "models/pictures/chain_links.png": "690beca70c6fc752",
+  "models/pictures/chain_rusty.png": "a9972c8aca135377",
+  "models/pictures/chair_sling_hide.png": "2e033b2b0937c03e",
+  "models/pictures/chair_tusk_bone.png": "49831ab95f7ce6ae",
+  "models/pictures/chest_brass.png": "99bdbf262b44021c",
+  "models/pictures/chest_coins.png": "1f2d3355a79b814d",
+  "models/pictures/clay.png": "39f9fb25763b313b",
+  "models/pictures/coals.png": "d934c62bedad920f",
+  "models/pictures/crate_boards.png": "5208caf00130a05b",
+  "models/pictures/crock.png": "c7084367e3ac138f",
+  "models/pictures/crust.png": "47edf5c7c964d28e",
+  "models/pictures/cushion.png": "486bb3310eac595f",
+  "models/pictures/cuts.png": "ea60f332b971a518",
+  "models/pictures/daub_dark.png": "b2864845d3d93464",
+  "models/pictures/daub_face.png": "170fd12b25905ab4",
+  "models/pictures/feathers.png": "05710431bf69aaaf",
+  "models/pictures/flame.png": "dc2d554f40e4927b",
+  "models/pictures/flame_1.png": "21bc3eaf2055456a",
+  "models/pictures/flame_2.png": "bef8db68877284c3",
+  "models/pictures/flame_3.png": "92a4c0721bf1e613",
+  "models/pictures/flame_wide.png": "9bd70d077f970d1d",
+  "models/pictures/flame_wide_1.png": "120a3981ec9414dd",
+  "models/pictures/flame_wide_2.png": "ed48d71d2d6de84f",
+  "models/pictures/flame_wide_3.png": "ece3ea31f0937fea",
+  "models/pictures/fringe.png": "ee7f3bcc0ccf306d",
+  "models/pictures/fur_brown.png": "ce7deadcb2cc267e",
+  "models/pictures/fur_edge.png": "99deeb945c84dcdf",
+  "models/pictures/fur_grey.png": "69dc4ebd8483386a",
+  "models/pictures/gills.png": "acae1c19cf43132e",
+  "models/pictures/grain.png": "d2520cc462db4dee",
+  "models/pictures/heap_soft_warm.png": "75918ddb41358b13",
+  "models/pictures/hide_dark.png": "1ddfb2299d606c24",
+  "models/pictures/hide_flesh.png": "1a793e5e3e135b77",
+  "models/pictures/hide_raw.png": "16e9edd03c5bfec6",
+  "models/pictures/iron.png": "bf3c29de7430ea92",
+  "models/pictures/lashing.png": "326c2a58d3b32b79",
+  "models/pictures/leather.png": "0ed0f62e8feb2579",
+  "models/pictures/page_open.png": "a5dd5f657c432e6a",
+  "models/pictures/pages.png": "500c4e3869719674",
+  "models/pictures/pelt_grey.png": "01d64f07f25e36c5",
+  "models/pictures/pewter.png": "6951d6a15802d9e5",
+  "models/pictures/rug_a.png": "3af1c8346ec4efc5",
+  "models/pictures/rug_b.png": "4702e49c9b433c87",
+  "models/pictures/rug_hide.png": "c9ca71311a7948de",
+  "models/pictures/rug_round.png": "b373055fcf6ef852",
+  "models/pictures/sack_hide.png": "c65046aaa69169ee",
+  "models/pictures/sackcloth.png": "834928313282bc81",
+  "models/pictures/shaft.png": "cd1304e255c8b115",
+  "models/pictures/skull_front_warm.png": "c2a6fb3e6f3bb92a",
+  "models/pictures/skullwrap_brute.png": "49c753ff33327fd5",
+  "models/pictures/skullwrap_classic.png": "5aca248b988b2753",
+  "models/pictures/skullwrap_gaunt.png": "2466c99a795058b5",
+  "models/pictures/skullwrap_old.png": "d0e4943012c80e3a",
+  "models/pictures/skullwrap_trophy.png": "e59e750714d8d7fb",
+  "models/pictures/staves.png": "0f2ecae293d2f60d",
+  "models/pictures/stem.png": "1b8c84780e1bdcab",
+  "models/pictures/stone_dark.png": "213686970fb96d25",
+  "models/pictures/stone_seat.png": "e8d78d1e9065fa6e",
+  "models/pictures/straw.png": "7277d10fd0bb0056",
+  "models/pictures/table_wood.png": "18b7e68f9dd1fe92",
+  "models/pictures/teeth.png": "406e24f453d1f5b4",
+  "models/pictures/warren_banner_cloth.png": "0d87843847e9cb4c",
+  "models/pictures/warren_banner_hand.png": "c393299fcc5a257d",
+  "models/pictures/warren_banner_jaw.png": "b92eb9760b50586a",
+  "models/pictures/warren_bench_daub.png": "bc33590864ee54e5",
+  "models/pictures/warren_chest_logend.png": "bd004471264c14fe",
+  "models/pictures/warren_rug_rush.png": "a69d775995868ea2",
+  "models/pictures/warren_rug_thong.png": "004e919b72be42d3",
+  "models/pictures/wax.png": "89cb4076b85d8f58",
+  "models/pictures/wicker.png": "ac95422551ed3c39",
+  "models/pictures/wicker_rim.png": "5179f649f3f1209b",
+  "models/pictures/wood_end.png": "9475395cb7fdb42d",
+  "models/pictures/wrap.png": "08a170e989f4c0cc",
+  "models/rack_aframe.bin": "b2704415200edf82",
+  "models/rack_aframe.gltf": "da9371cae1783ad7",
+  "models/rack_board.bin": "a28d558262e87b3e",
+  "models/rack_board.gltf": "6f0bb6e73239740a",
+  "models/rack_broken.bin": "f8574ad1cbe72e51",
+  "models/rack_broken.gltf": "4459be9fde743b5c",
+  "models/rack_spears.bin": "6a09fd097b83f41e",
+  "models/rack_spears.gltf": "b0832d069aec23b3",
+  "models/rack_stand.bin": "7f0be7dd560e5147",
+  "models/rack_stand.gltf": "672daf5625aa90ac",
+  "models/rib_cage_back.bin": "11a82d0468a9e405",
+  "models/rib_cage_back.gltf": "05735c97bb4e64ad",
+  "models/rib_cage_prone.bin": "a366f6d2704a6596",
+  "models/rib_cage_prone.gltf": "55bb24ed83f544da",
+  "models/rug_braid.bin": "65477e43e64488a6",
+  "models/rug_braid.gltf": "54d572c642bad3bb",
+  "models/rug_fringe.bin": "6ead8bd25158a5be",
+  "models/rug_fringe.gltf": "f0b6ae02249b3885",
+  "models/rug_runner.bin": "d34a3107f585cc3d",
+  "models/rug_runner.gltf": "585c3a58d7dfd0bb",
+  "models/rug_skin.bin": "ae805903c5643ee5",
+  "models/rug_skin.gltf": "5862377c307214f8",
+  "models/rug_worn.bin": "d84d6d879d7603f1",
+  "models/rug_worn.gltf": "2d4e2c0219649926",
+  "models/sack_full.bin": "b5f66771c90bc677",
+  "models/sack_full.gltf": "85286cba2bf7b747",
+  "models/sack_open.bin": "2c7351cc702cb952",
+  "models/sack_open.gltf": "d207aed293a70619",
+  "models/sack_slumped.bin": "7d7b1d96524325a1",
+  "models/sack_slumped.gltf": "e96e90a5426a9682",
+  "models/sack_spilt.bin": "52d6e2a09e4d26ee",
+  "models/sack_spilt.gltf": "cdafeb952413c49f",
+  "models/skull_beast.bin": "3fa30433ce6b2ca2",
+  "models/skull_beast.gltf": "b44e62d50c9f10fc",
+  "models/skull_broken.bin": "26110c2a98a3b005",
+  "models/skull_broken.gltf": "7e1a190bb303b48c",
+  "models/skull_fallen.bin": "5b61f55b13e80a8b",
+  "models/skull_fallen.gltf": "6c64d9e82fdcf057",
+  "models/skull_horned.bin": "4fab406682dbdcac",
+  "models/skull_horned.gltf": "8a487b41bd9b92fa",
+  "models/skull_whole.bin": "6b3a9885f4069093",
+  "models/skull_whole.gltf": "3a0c377bc07d098d",
+  "models/stool_camp.bin": "3bb6d27f0a7ae85e",
+  "models/stool_camp.gltf": "1b48b53115587e99",
+  "models/stool_log.bin": "96ba845ed3c386d8",
+  "models/stool_log.gltf": "6d4ad80a2d553920",
+  "models/stool_square.bin": "d589ce0b3ac7d55d",
+  "models/stool_square.gltf": "29676b892a7affd2",
+  "models/stool_three.bin": "7892f3ba5be5aa31",
+  "models/stool_three.gltf": "991d0e06f743ca66",
+  "models/table_broken.bin": "9987ed03f0bca2a6",
+  "models/table_broken.gltf": "f89a8fa3319c9928",
+  "models/table_heavy.bin": "1ef4c84e66a284d7",
+  "models/table_heavy.gltf": "d83e29dab23fc5ee",
+  "models/table_round.bin": "06556c0a0f2257e4",
+  "models/table_round.gltf": "83d7668379df96e2",
+  "models/table_square.bin": "a98f71fd53b77ecb",
+  "models/table_square.gltf": "8d028f9a75e50524",
+  "models/table_trestle.bin": "a8104ede9c8ace98",
+  "models/table_trestle.gltf": "1fbd667683343135",
+  "models/tableware_bowls.bin": "1649ba5fca63bc41",
+  "models/tableware_bowls.gltf": "8165f168078e7ac7",
+  "models/tableware_bread.bin": "d11b38399e139d3a",
+  "models/tableware_bread.gltf": "bd1570690239763d",
+  "models/tableware_jug.bin": "d7efc88152e810dc",
+  "models/tableware_jug.gltf": "a6c81e65f94edac2",
+  "models/tableware_mug.bin": "cb6aa240877655d5",
+  "models/tableware_mug.gltf": "c10ce0871952f0d6",
+  "models/tableware_spilt.bin": "c866d85eba66728b",
+  "models/tableware_spilt.gltf": "15e0180ada0364ce",
+  "models/throne_bones.bin": "7f72cc7581da878f",
+  "models/throne_bones.gltf": "daa7907b05d67cc8",
+  "models/throne_broken.bin": "60c24e70424c000d",
+  "models/throne_broken.gltf": "c3080f697fce2f1f",
+  "models/throne_carved.bin": "7a27f77d8dc9dcce",
+  "models/throne_carved.gltf": "2001e7d50c4b83c3",
+  "models/throne_plain.bin": "585b67a4e1996687",
+  "models/throne_plain.gltf": "f52a98fd73cdb696",
+  "models/throne_wood.bin": "e507186092624c92",
+  "models/throne_wood.gltf": "518db1fbb6295c2c",
+  "models/torch_bone.bin": "1cd52c81a4a6226c",
+  "models/torch_bone.gltf": "8e2fc88d02937fb0",
+  "models/torch_corbel.bin": "6ca062699d24db1a",
+  "models/torch_corbel.gltf": "ccc08a6d5d657869",
+  "models/torch_cup.bin": "109ed17b7bec7924",
+  "models/torch_cup.gltf": "a951bf3156bc8408",
+  "models/torch_dish.bin": "7b3e233e27f98ecb",
+  "models/torch_dish.gltf": "eb0875c5eb2e819d",
+  "models/torch_ring.bin": "3e684f592e9ef968",
+  "models/torch_ring.gltf": "7979c26762e088cc",
+  "models/urn_box.bin": "64a1f2b5ce8e8e1f",
+  "models/urn_box.gltf": "42dc8d1801573394",
+  "models/urn_burial.bin": "f36780de45ddfea5",
+  "models/urn_burial.gltf": "a223a4edd531dd9d",
+  "models/urn_cracked.bin": "1fe217c582810bee",
+  "models/urn_cracked.gltf": "b06edaa545aa2df5",
+  "models/urn_squat.bin": "9c19b21110afd333",
+  "models/urn_squat.gltf": "31aacd9259a74117",
+  "models/urn_tall.bin": "e7e9cc6f3c7f9e45",
+  "models/urn_tall.gltf": "3a9195b9303d0f87",
+  "models/warren_banner_bones.bin": "f300f9fd2af4d311",
+  "models/warren_banner_bones.gltf": "2c813b7b0a63cf90",
+  "models/warren_banner_cloth.bin": "92e752d4b873051e",
+  "models/warren_banner_cloth.gltf": "21db511b478bf7c1",
+  "models/warren_banner_hand.bin": "f6a32e77d05e3f3d",
+  "models/warren_banner_hand.gltf": "d743d3200d759fe4",
+  "models/warren_banner_jaw.bin": "6aea206713ea9fe5",
+  "models/warren_banner_jaw.gltf": "fb77634d9d55119a",
+  "models/warren_banner_pelts.bin": "4ab333262a8fccb4",
+  "models/warren_banner_pelts.gltf": "b88a7d0eb3ccd1fc",
+  "models/warren_barrel_clay.bin": "61a803b6fea897e8",
+  "models/warren_barrel_clay.gltf": "09df581159b133d5",
+  "models/warren_barrel_lashed.bin": "c3a0bcb61917536b",
+  "models/warren_barrel_lashed.gltf": "183a8ff86f0760ed",
+  "models/warren_barrel_log.bin": "5f098deff76c9c38",
+  "models/warren_barrel_log.gltf": "fca4fbc38dcd4709",
+  "models/warren_barrel_patched.bin": "afb62687f3b24bd4",
+  "models/warren_barrel_patched.gltf": "3e43551ad69dc6d8",
+  "models/warren_barrel_tubs.bin": "eef9506a286586a1",
+  "models/warren_barrel_tubs.gltf": "555742fb50f7c6a8",
+  "models/warren_basket_lidded.bin": "851a4f1484d1275f",
+  "models/warren_basket_lidded.gltf": "9b6982c4dff1fba6",
+  "models/warren_basket_mushrooms.bin": "3bf25e48e200844c",
+  "models/warren_basket_mushrooms.gltf": "7b4faa4a26bd331e",
+  "models/warren_basket_tall.bin": "48ae969a8b2ff16b",
+  "models/warren_basket_tall.gltf": "e7a0a29b42005a41",
+  "models/warren_basket_tipped.bin": "7232756d36c3bb45",
+  "models/warren_basket_tipped.gltf": "d3fedcec3aa1f1ad",
+  "models/warren_basket_tray.bin": "d6c42035468e9cbe",
+  "models/warren_basket_tray.gltf": "503ef7a9f11aa95a",
+  "models/warren_bed_frame.bin": "f8a7953d422515b3",
+  "models/warren_bed_frame.gltf": "1aae1de58af7ecbc",
+  "models/warren_bed_hammock.bin": "ccb8cd4c8519212c",
+  "models/warren_bed_hammock.gltf": "eef36adfc119ebf8",
+  "models/warren_bed_nest.bin": "42f5a98868c42449",
+  "models/warren_bed_nest.gltf": "e7cbccb721f909a7",
+  "models/warren_bed_scoop.bin": "9a07deb685eb4761",
+  "models/warren_bed_scoop.gltf": "6ced99222f96a1ad",
+  "models/warren_bed_stolen.bin": "d279b6ee163981ee",
+  "models/warren_bed_stolen.gltf": "4427460f325dcc15",
+  "models/warren_bench_clay.bin": "4215ed35414c00e9",
+  "models/warren_bench_clay.gltf": "910ac070a0aaf754",
+  "models/warren_bench_log.bin": "af2b088b74d893e5",
+  "models/warren_bench_log.gltf": "7c7131b87f9fd95c",
+  "models/warren_bench_plank.bin": "ade37305ed627253",
+  "models/warren_bench_plank.gltf": "c18429640792a0ae",
+  "models/warren_bench_stolen.bin": "5c6b026bf340580b",
+  "models/warren_bench_stolen.gltf": "35651822ea1ed1c0",
+  "models/warren_brazier_bowl.bin": "7f57ba86813e3a02",
+  "models/warren_brazier_bowl.gltf": "1c58b831cf6815bd",
+  "models/warren_brazier_hung.bin": "9a38b273111002ab",
+  "models/warren_brazier_hung.gltf": "4e05160e8e4e2d9a",
+  "models/warren_brazier_pot.bin": "667a969180dd7dbb",
+  "models/warren_brazier_pot.gltf": "30f1f2bbb5478854",
+  "models/warren_brazier_stones.bin": "902b4f91274115bb",
+  "models/warren_brazier_stones.gltf": "dd6bd929646bb6a1",
+  "models/warren_brazier_stump.bin": "5919cbbd081c74d9",
+  "models/warren_brazier_stump.gltf": "ac1f404cfa3d37d9",
+  "models/warren_cage_broken.bin": "3488b68058c7fc7e",
+  "models/warren_cage_broken.gltf": "aab4038764a0e51b",
+  "models/warren_cage_dome.bin": "224731c1cd1ca845",
+  "models/warren_cage_dome.gltf": "3963e64f1df8359f",
+  "models/warren_cage_hung.bin": "4d99a043be2b55e4",
+  "models/warren_cage_hung.gltf": "f1d857010d290565",
+  "models/warren_cage_tall.bin": "2ed9422c1a9b6ec8",
+  "models/warren_cage_tall.gltf": "d68519cb4498260c",
+  "models/warren_cage_trap.bin": "ca5e159e0237b74c",
+  "models/warren_cage_trap.gltf": "022a797ccb808c74",
+  "models/warren_chain_antler.bin": "a5336bd668f40090",
+  "models/warren_chain_antler.gltf": "b68b771d41adc7d9",
+  "models/warren_chain_bones.bin": "e97ee5120dddb9c7",
+  "models/warren_chain_bones.gltf": "3d07a09256e9a480",
+  "models/warren_chain_knotted.bin": "b6b469970f191166",
+  "models/warren_chain_knotted.gltf": "9de402568f58fd03",
+  "models/warren_chain_mended.bin": "ada8121ec17315fd",
+  "models/warren_chain_mended.gltf": "4af16283d1b16025",
+  "models/warren_chair_branch.bin": "1d9b9e52b9bc7309",
+  "models/warren_chair_branch.gltf": "47edc6db74b904a6",
+  "models/warren_chair_mended.bin": "f439c2273f47d1e2",
+  "models/warren_chair_mended.gltf": "b0a56065b8bc4237",
+  "models/warren_chair_sling.bin": "957c4fa0ee7e507b",
+  "models/warren_chair_sling.gltf": "f71484b4fbb61fcf",
+  "models/warren_chair_stump.bin": "de438b87df0e7b32",
+  "models/warren_chair_stump.gltf": "775e275625f2138f",
+  "models/warren_chair_tusk.bin": "169ce5e94db61914",
+  "models/warren_chair_tusk.gltf": "d90bbdf581e195cc",
+  "models/warren_chest_branch.bin": "26253e7eb59499f3",
+  "models/warren_chest_branch.gltf": "ebad2f0d68e9e2e8",
+  "models/warren_chest_log.bin": "e479403ab81a056f",
+  "models/warren_chest_log.gltf": "8ecd25557ba08b84",
+  "models/warren_chest_mended.bin": "b39f05adb79763a5",
+  "models/warren_chest_mended.gltf": "e8b90cbf44b44981",
+  "models/warren_chest_open.bin": "d5abff7e776a85c0",
+  "models/warren_chest_open.gltf": "e97ee18cafaf66d4",
+  "models/warren_chest_teeth.bin": "69e660c936444059",
+  "models/warren_chest_teeth.gltf": "823414567a4a87cc",
+  "models/warren_crate_broken.bin": "0d5ea9d7f690ee0f",
+  "models/warren_crate_broken.gltf": "4cc80e77fcdd86a3",
+  "models/warren_crate_carry.bin": "8d9dac625bc038dc",
+  "models/warren_crate_carry.gltf": "7162258dad02a3f6",
+  "models/warren_crate_lashed.bin": "b843032086b566d7",
+  "models/warren_crate_lashed.gltf": "3e327602ed045d9b",
+  "models/warren_crate_patched.bin": "818c7158a8300f69",
+  "models/warren_crate_patched.gltf": "8db8226df9d76fb3",
+  "models/warren_crate_tall.bin": "f592cfb07b4aab29",
+  "models/warren_crate_tall.gltf": "65654a905c8fb574",
+  "models/warren_furs_log.bin": "890ffe376bfe9897",
+  "models/warren_furs_log.gltf": "b4034d27fbc44b01",
+  "models/warren_furs_nest.bin": "5c3194e443c36675",
+  "models/warren_furs_nest.gltf": "ef7428aed617b161",
+  "models/warren_furs_rolls.bin": "20dbd51cbf47f893",
+  "models/warren_furs_rolls.gltf": "6732ea1fea95e0a3",
+  "models/warren_furs_stack.bin": "64784f09af146b17",
+  "models/warren_furs_stack.gltf": "0248a2e51ace2908",
+  "models/warren_furs_wolf.bin": "45b4a0651db238ed",
+  "models/warren_furs_wolf.gltf": "eca9b02fd03698d7",
+  "models/warren_hide_frame.bin": "8e09acf5383f738b",
+  "models/warren_hide_frame.gltf": "b2458bec28ba0f20",
+  "models/warren_hide_hoop.bin": "4d1d39b4d1ab480b",
+  "models/warren_hide_hoop.gltf": "6d291435e08f4737",
+  "models/warren_hide_pegged.bin": "6a894cfd5dbb596d",
+  "models/warren_hide_pegged.gltf": "cb428d0c40ad2399",
+  "models/warren_hide_pelts.bin": "a063662b4dd2baca",
+  "models/warren_hide_pelts.gltf": "4b6b81de086905b6",
+  "models/warren_hide_pole.bin": "5cf4596e83eca05f",
+  "models/warren_hide_pole.gltf": "f5f0bd2a4c61359a",
+  "models/warren_rug_hide.bin": "312306aa2d7040de",
+  "models/warren_rug_hide.gltf": "008b44cf05e41a90",
+  "models/warren_rug_patched.bin": "87df462320b32abe",
+  "models/warren_rug_patched.gltf": "46853187520b3e48",
+  "models/warren_rug_rush.bin": "21b1612397f6c97c",
+  "models/warren_rug_rush.gltf": "3e15858505aeabad",
+  "models/warren_rug_sewn.bin": "63dca097239358e1",
+  "models/warren_rug_sewn.gltf": "324d6fabe7591a76",
+  "models/warren_rug_wolf.bin": "e701d51a95594f2f",
+  "models/warren_rug_wolf.gltf": "3f614d5bb123fcf9",
+  "models/warren_sack_hide.bin": "96ce288e2dcdd263",
+  "models/warren_sack_hide.gltf": "a5cdbdab9859fcc6",
+  "models/warren_sack_hung.bin": "28ff460207e95d45",
+  "models/warren_sack_hung.gltf": "7ce6abd8dd1d41d4",
+  "models/warren_sack_mushrooms.bin": "f2d5f59c40aa56aa",
+  "models/warren_sack_mushrooms.gltf": "72cbbaa6cb598d1c",
+  "models/warren_sack_pair.bin": "afd97e5930dad24e",
+  "models/warren_sack_pair.gltf": "0368a006534b2b7f",
+  "models/warren_sack_slumped.bin": "f775f729d66f360b",
+  "models/warren_sack_slumped.gltf": "a0464b2435b4caa0",
+  "models/warren_stool_drum.bin": "a7a316ef293d6639",
+  "models/warren_stool_drum.gltf": "11f8c788aff2b9ee",
+  "models/warren_stool_fur.bin": "fe8357a5fff24448",
+  "models/warren_stool_fur.gltf": "c701e5785f78a470",
+  "models/warren_stool_mended.bin": "e138db2a85d010fc",
+  "models/warren_stool_mended.gltf": "1dab8f9f1cdda6d6",
+  "models/warren_stool_sticks.bin": "0b9690c012bb7982",
+  "models/warren_stool_sticks.gltf": "3a17eca7a963e58b",
+  "models/warren_stool_stump.bin": "a96a2bc90b8f51bf",
+  "models/warren_stool_stump.gltf": "278bcf6d7d222278",
+  "models/warren_table_door.bin": "814e6b93d025dc58",
+  "models/warren_table_door.gltf": "6f504e301a9a7b0e",
+  "models/warren_table_hide.bin": "7003e2cd4178fdb9",
+  "models/warren_table_hide.gltf": "ab16a5fd0cbe4455",
+  "models/warren_table_log.bin": "9f17e05289d41946",
+  "models/warren_table_log.gltf": "6ec81d01849110ec",
+  "models/warren_table_planks.bin": "e82f85917407dc9d",
+  "models/warren_table_planks.gltf": "8c59c5ba22b9c810",
+  "models/warren_table_stump.bin": "bd90bd95b750b727",
+  "models/warren_table_stump.gltf": "ae7d934ba42cadc9",
+  "models/warren_throne_bone.bin": "c786e553c77eace0",
+  "models/warren_throne_bone.gltf": "9cc5f16366cbbd0e",
+  "models/warren_throne_branches.bin": "fa8448221d8e2ea0",
+  "models/warren_throne_branches.gltf": "555d510a52b46806",
+  "models/warren_throne_clay.bin": "851f2bb5ba107924",
+  "models/warren_throne_clay.gltf": "d88a1e01f4a7e7f0",
+  "models/warren_throne_loot.bin": "febf95511eca1c05",
+  "models/warren_throne_loot.gltf": "2b387221ab9ec625",
+  "models/warren_throne_stolen.bin": "4f8f48bf19313471",
+  "models/warren_throne_stolen.gltf": "e174c2d346837178",
+  "models/warren_torch_clay.bin": "1d81b5c9148cd4d3",
+  "models/warren_torch_clay.gltf": "2776e65b7bfbc7dd",
+  "models/warren_torch_horn.bin": "b83751a75a8ce01a",
+  "models/warren_torch_horn.gltf": "2279a2dae015010c",
+  "models/warren_torch_rag.bin": "b6f1ff8f15c57ab8",
+  "models/warren_torch_rag.gltf": "fa7093cf4b517694",
+  "models/warren_torch_ring.bin": "93e6e7b73f0aacd5",
+  "models/warren_torch_ring.gltf": "17a4979b93b61e44",
+  "models/warren_torch_stake.bin": "39a296322fec40ec",
+  "models/warren_torch_stake.gltf": "ccf892ad13010ac8",
+  "models/warren_totem_flag.bin": "8064b1da9836cc66",
+  "models/warren_totem_flag.gltf": "595114c8386cf482",
+  "models/warren_totem_fork.bin": "412610e1c50965d0",
+  "models/warren_totem_fork.gltf": "d1e9016585521b91",
+  "models/warren_totem_horned.bin": "e021ad55021c7308",
+  "models/warren_totem_horned.gltf": "f6f15638340c05a8",
+  "models/warren_totem_skulls.bin": "801ae15440903e68",
+  "models/warren_totem_skulls.gltf": "6940f190b9e35645",
+  "models/warren_totem_stump.bin": "72f97bc005068fda",
+  "models/warren_totem_stump.gltf": "d9eaf78c2dba4ff1",
+  "pack.toml": "918419e4869763cc"
+ },
+ "from": "procedural-asset-pipeline",
+ "props": {
+  "banner_bracket": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "banner",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.36,
+     2.8,
+     0.13
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "19fbf6729de14e66"
+  },
+  "banner_point": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "banner",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.42,
+     2.75,
+     0.13
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "24b2c9f0c1aff69d"
+  },
+  "banner_rings": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "banner",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.2,
+     2.35,
+     0.11
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "ee82d6650c7ae66b"
+  },
+  "banner_swallow": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "banner",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.38,
+     2.38,
+     0.13
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "1bf811effd6c2f24"
+  },
+  "banner_torn": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "banner",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.37,
+     2.5,
+     0.13
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "20974bc4d8e836be"
+  },
+  "barrel_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.97,
+     1.16,
+     1.25
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "b90a7b9ec44054c1"
+  },
+  "barrel_keg": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.79,
+     0.9,
+     1.05
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "87a7bb98fb29af63"
+  },
+  "barrel_open": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.14,
+     1.0,
+     1.04
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "41ee7cfe712feffa"
+  },
+  "barrel_tubs": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.58,
+     0.66,
+     0.96
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "c751df4814cfd122"
+  },
+  "barrel_upright": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.82,
+     1.16,
+     0.82
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "3ce652ab6b61f265"
+  },
+  "bed_bunk": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.96,
+     1.72,
+     2.06
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "18e7d4f1c43d01d9"
+  },
+  "bed_pallet": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.08,
+     0.24,
+     2.11
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "a9a8c871aa4b613b"
+  },
+  "bed_plank": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.96,
+     0.96,
+     2.05
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "b2bc51dce92d6d1f"
+  },
+  "bed_rope": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.9,
+     0.62,
+     1.93
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "ed73a6939f87a544"
+  },
+  "bed_stone": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.96,
+     0.76,
+     2.05
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "30e8e9d87b8569ce"
+  },
+  "bench_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.7,
+     0.45,
+     0.6
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "37549441604abc2a"
+  },
+  "bench_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.62,
+     0.46,
+     0.46
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "6db5f860f1b691d7"
+  },
+  "bench_pew": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.73,
+     1.08,
+     0.56
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "8b0db1ea596e4d7f"
+  },
+  "bench_plank": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.64,
+     0.46,
+     0.36
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "0c444da034acde55"
+  },
+  "bench_stone": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.56,
+     0.45,
+     0.48
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "f2b041ba5b3a3bab"
+  },
+  "bone_pile_beast": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bone_pile",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.64,
+     0.71,
+     1.24
+    ],
+    "solid": null,
+    "triangles_most": 300
+   },
+   "model": "6a43d8fa097de2e3"
+  },
+  "bone_pile_round": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bone_pile",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.57,
+     0.59,
+     1.36
+    ],
+    "solid": null,
+    "triangles_most": 300
+   },
+   "model": "25dc7bcf5e27601b"
+  },
+  "bone_pile_spill": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bone_pile",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.61,
+     0.67,
+     1.23
+    ],
+    "solid": null,
+    "triangles_most": 300
+   },
+   "model": "7c2c65662071b749"
+  },
+  "bone_pile_stack": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bone_pile",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.22,
+     0.48,
+     0.49
+    ],
+    "solid": null,
+    "triangles_most": 300
+   },
+   "model": "f542adfae5875f5b"
+  },
+  "bone_pile_tumble": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bone_pile",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.22,
+     0.41,
+     0.92
+    ],
+    "solid": null,
+    "triangles_most": 300
+   },
+   "model": "32518da9c8d828d1"
+  },
+  "bones_arm": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.19,
+     0.09,
+     0.24
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "7be67ba966af36d0"
+  },
+  "bones_crossed": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.76,
+     0.18,
+     0.88
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "75f661b33b64eef8"
+  },
+  "bones_jaw": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.81,
+     0.14,
+     0.68
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "1c4e37be2b11b0e7"
+  },
+  "bones_skull": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.98,
+     0.32,
+     0.55
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "2d0b12f93d15abff"
+  },
+  "book_clasp": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "book",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.36,
+     0.12,
+     0.32
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "818d7f86f0a126ce"
+  },
+  "book_open": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "book",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.43,
+     0.06,
+     0.36
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "1a0acbfbe4cdfde3"
+  },
+  "book_row": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "book",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.45,
+     0.32,
+     0.25
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "ab2b94abd6d78fc1"
+  },
+  "book_ruin": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "book",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.45,
+     0.14,
+     0.38
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "17e8f2dbacbfe8f6"
+  },
+  "book_stack": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "book",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.35,
+     0.225,
+     0.27
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "2178a922f7e2478c"
+  },
+  "brazier_basket": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.75,
+     1.55,
+     0.72
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "7b5df42b9d36c418"
+  },
+  "brazier_cresset": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.54,
+     1.7,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "77f92872cd522cad"
+  },
+  "brazier_dish": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.3,
+     1.1,
+     1.3
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "14d392991d19a02f"
+  },
+  "brazier_pillar": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.9,
+     1.6,
+     0.9
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "772c028a924978a5"
+  },
+  "brazier_tripod": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.15,
+     1.63,
+     1.0
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "cbe00128b0d1b8aa"
+  },
+  "candle_cluster": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "candle",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.42,
+     0.6,
+     0.35
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "061fe798c8f3489d"
+  },
+  "candle_dish": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "candle",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.52,
+     0.48,
+     0.41
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "e3704b64df5df1fe"
+  },
+  "candle_ring": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "candle",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.6,
+     1.87,
+     0.59
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "069e1c8174f31334"
+  },
+  "candle_tall": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "candle",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.54,
+     1.8,
+     0.46
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "33ec58753de321fb"
+  },
+  "candle_three": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "candle",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.9,
+     1.9,
+     0.42
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "9272168930572e57"
+  },
+  "chain_cuff": {
+   "accepted": "2026-12-31",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chain",
+    "looks": [],
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.25,
+     1.13,
+     0.11
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "30815821eec90b6d"
+  },
+  "chain_long": {
+   "accepted": "2026-12-31",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chain",
+    "looks": [],
+    "mount": "ceiling",
+    "set": "neutral",
+    "size_m": [
+     0.26,
+     2.29,
+     0.23
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "0362afc392c20457"
+  },
+  "chain_loop": {
+   "accepted": "2026-12-31",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chain",
+    "looks": [],
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     1.6,
+     0.95,
+     0.24
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "63cfe59238c738c6"
+  },
+  "chain_pulley": {
+   "accepted": "2026-12-31",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chain",
+    "looks": [],
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.67,
+     1.69,
+     0.47
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "84c669648c4eed88"
+  },
+  "chain_three": {
+   "accepted": "2026-12-31",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chain",
+    "looks": [],
+    "mount": "ceiling",
+    "set": "neutral",
+    "size_m": [
+     0.92,
+     2.14,
+     0.27
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "74264fad87f30270"
+  },
+  "chair_arm": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "chair",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.74,
+     0.9,
+     0.6
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "d2c16135f948b4e2"
+  },
+  "chair_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "chair",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.05,
+     0.48,
+     1.04
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "48aef1340cf6acd4"
+  },
+  "chair_fold": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "chair",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.48,
+     0.93,
+     0.54
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "7503c4a051a8346a"
+  },
+  "chair_high": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "chair",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.5,
+     1.35,
+     0.47
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "bba819233e1e3220"
+  },
+  "chair_ladder": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "chair",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.49,
+     1.0,
+     0.53
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "44a18aa02d9a3ce6"
+  },
+  "chest": {
+   "accepted": "2026-12-29",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.9,
+     1.45,
+     1.55
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "cb3b0c992d41f8de"
+  },
+  "chest_blanket": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.66,
+     0.74,
+     0.7
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "2c357977c72ae5a0"
+  },
+  "chest_flat": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.26,
+     0.75,
+     0.77
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "beef6d1fb67665ba"
+  },
+  "chest_open": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.18,
+     1.28,
+     0.96
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "87c63131f9a46bf1"
+  },
+  "chest_strongbox": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.86,
+     0.53,
+     0.62
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "1dec0034ccf6da58"
+  },
+  "crate_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "crate",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.88,
+     0.84,
+     1.26
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "647d2a876e5c4186"
+  },
+  "crate_long": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "crate",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.25,
+     0.45,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "c9aeaa11654c04b9"
+  },
+  "crate_slats": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "crate",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.72,
+     1.1,
+     0.72
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "ee6e17bd95183c72"
+  },
+  "crate_square": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "crate",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.92,
+     0.86,
+     0.91
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "b95409c6b5d5dd78"
+  },
+  "crate_stack": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "crate",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.94,
+     1.14,
+     0.82
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "7300ff3d5edb33a7"
+  },
+  "mushroom_bells": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "mushroom",
+    "looks": [
+     "fungus"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.57,
+     1.04,
+     0.38
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "072a091d37910a72"
+  },
+  "mushroom_bracket": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "mushroom",
+    "looks": [
+     "fungus"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.59,
+     0.9,
+     0.59
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "8052430e90a45aaa"
+  },
+  "mushroom_cluster": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "mushroom",
+    "looks": [
+     "fungus"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.85,
+     0.73,
+     0.63
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "601a4697592327f4"
+  },
+  "mushroom_giant": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "mushroom",
+    "looks": [
+     "fungus"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.92,
+     0.71,
+     0.91
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "72fba7bd7bce8046"
+  },
+  "mushroom_puffballs": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "mushroom",
+    "looks": [
+     "fungus"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.68,
+     0.33,
+     0.57
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "2a544152803b6ce0"
+  },
+  "rack_aframe": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "rack",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.42,
+     1.59,
+     1.0
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "3e986ef0f9b17c1c"
+  },
+  "rack_board": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "rack",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.36,
+     1.45,
+     0.77
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "51b445f5a3f8e43f"
+  },
+  "rack_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": true,
+    "kind": "rack",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.43,
+     1.92,
+     0.71
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "577f009ecd2428d4"
+  },
+  "rack_spears": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "rack",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.42,
+     1.96,
+     0.52
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "66315245ec64078b"
+  },
+  "rack_stand": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "rack",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.84,
+     2.05,
+     1.08
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "21261af55671bf41"
+  },
+  "rib_cage_back": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.47,
+     0.31,
+     0.52
+    ],
+    "solid": null,
+    "triangles_most": 220
+   },
+   "model": "608310c52e607a07"
+  },
+  "rib_cage_prone": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "bones",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.46,
+     0.31,
+     0.7
+    ],
+    "solid": null,
+    "triangles_most": 220
+   },
+   "model": "39e375cb8a371e4a"
+  },
+  "rug_braid": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "rug",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.8,
+     0.016,
+     1.8
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "2529768337bb1c7f"
+  },
+  "rug_fringe": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "rug",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.62,
+     0.016,
+     2.54
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "60ebd0e0339482af"
+  },
+  "rug_runner": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "rug",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.2,
+     0.016,
+     2.1
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "274dc6c74bd9f235"
+  },
+  "rug_skin": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "rug",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.8,
+     0.05,
+     2.3
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "81328f3412fd4d11"
+  },
+  "rug_worn": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "rug",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.7,
+     0.042,
+     2.49
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "f58fec1c2afa7be6"
+  },
+  "sack_full": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.7,
+     0.86,
+     0.53
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "75063ca0ba0d86d3"
+  },
+  "sack_open": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.7,
+     0.59,
+     0.58
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "788870437ea7cf62"
+  },
+  "sack_slumped": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.85,
+     0.68,
+     0.59
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "96348e30761738b6"
+  },
+  "sack_spilt": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.2,
+     0.43,
+     0.47
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "9545815a4e5bfc0f"
+  },
+  "skull_beast": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "skull",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.7,
+     0.44,
+     0.51
+    ],
+    "solid": null,
+    "triangles_most": 130
+   },
+   "model": "1e63d9eeb95cfa09"
+  },
+  "skull_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "skull",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.34,
+     0.4,
+     0.45
+    ],
+    "solid": null,
+    "triangles_most": 130
+   },
+   "model": "a41e603e3dcc0868"
+  },
+  "skull_fallen": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "skull",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.76,
+     0.35,
+     0.44
+    ],
+    "solid": null,
+    "triangles_most": 130
+   },
+   "model": "6923cd16398ee555"
+  },
+  "skull_horned": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "skull",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.69,
+     0.46,
+     0.47
+    ],
+    "solid": null,
+    "triangles_most": 130
+   },
+   "model": "420727bb8b9c7b0d"
+  },
+  "skull_whole": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "skull",
+    "looks": [
+     "bone"
+    ],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.34,
+     0.38,
+     0.46
+    ],
+    "solid": null,
+    "triangles_most": 130
+   },
+   "model": "e2953371b01608aa"
+  },
+  "stool_camp": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "stool",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.42,
+     0.47,
+     0.39
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "a3cfaf5f02e46272"
+  },
+  "stool_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "stool",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.46,
+     0.44,
+     0.38
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "0c10c2bd3b1fd261"
+  },
+  "stool_square": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "stool",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.38,
+     0.45,
+     0.32
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "e8e4d9449e671928"
+  },
+  "stool_three": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "stool",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.37,
+     0.47,
+     0.38
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "6b8a88567780049e"
+  },
+  "table_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "table",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.9,
+     0.7,
+     1.29
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "fa7968916698c690"
+  },
+  "table_heavy": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "table",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.5,
+     0.77,
+     0.93
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "8a32c23f13318057"
+  },
+  "table_round": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "table",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.0,
+     0.75,
+     0.95
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "236afb0007360c6c"
+  },
+  "table_square": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "table",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.8,
+     0.75,
+     0.8
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "7036887ec5908ae9"
+  },
+  "table_trestle": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "table",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     2.0,
+     0.75,
+     0.8
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "ab9fcaf40a22235a"
+  },
+  "tableware_bowls": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "tableware",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.32,
+     0.11,
+     0.28
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "6658677017b7f3f3"
+  },
+  "tableware_bread": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "tableware",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.42,
+     0.11,
+     0.27
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "dfdfb9283d3921e2"
+  },
+  "tableware_jug": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "tableware",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.24,
+     0.23,
+     0.25
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "a42f214de9829bfc"
+  },
+  "tableware_mug": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "tableware",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.35,
+     0.14,
+     0.26
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "3945f59b17da0095"
+  },
+  "tableware_spilt": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "tableware",
+    "looks": [],
+    "mount": "raised",
+    "set": "neutral",
+    "size_m": [
+     0.34,
+     0.16,
+     0.3
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "466c5d440c1b8f36"
+  },
+  "throne_bones": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "throne",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.56,
+     2.35,
+     1.34
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "f9adec4f45689cdd"
+  },
+  "throne_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": true,
+    "kind": "throne",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     2.39,
+     2.35,
+     1.76
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "e2a5944080f92224"
+  },
+  "throne_carved": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "throne",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.52,
+     2.57,
+     1.28
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "c2323d9eb7b42a40"
+  },
+  "throne_plain": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "throne",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.84,
+     2.46,
+     1.46
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "0150b1f69b33b228"
+  },
+  "throne_wood": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": true,
+    "kind": "throne",
+    "looks": null,
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     1.39,
+     2.2,
+     0.93
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "ceffa6512289e6fc"
+  },
+  "torch_bone": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.28,
+     1.52,
+     0.45
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "eb5efec217133593"
+  },
+  "torch_corbel": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.43,
+     1.32,
+     0.45
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "2afbe00b03cd8397"
+  },
+  "torch_cup": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.3,
+     1.52,
+     0.45
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "2e1f85efc1afec39"
+  },
+  "torch_dish": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.4,
+     1.15,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "df7810be4a92f344"
+  },
+  "torch_ring": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "neutral",
+    "size_m": [
+     0.29,
+     1.5,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "2abc08e9350cd560"
+  },
+  "urn_box": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "urn",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.64,
+     0.74,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "d5bbddd1308ad1ba"
+  },
+  "urn_burial": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "urn",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.53,
+     0.77,
+     0.53
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "23e3765cc78e3ac6"
+  },
+  "urn_cracked": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "urn",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.65,
+     0.64,
+     0.79
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "c12a2d609adc1b04"
+  },
+  "urn_squat": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "urn",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.71,
+     0.53,
+     0.71
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "c65c8dc7205f1e47"
+  },
+  "urn_tall": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "pristine",
+    "indoors": null,
+    "kind": "urn",
+    "looks": [],
+    "mount": "floor",
+    "set": "neutral",
+    "size_m": [
+     0.52,
+     0.9,
+     0.41
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "d3e52e05bed41db2"
+  },
+  "warren_banner_bones": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "banner",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.89,
+     2.57,
+     0.13
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "be3791ba32b4975c"
+  },
+  "warren_banner_cloth": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "banner",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.33,
+     2.18,
+     0.16
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "a697af0828dc5496"
+  },
+  "warren_banner_hand": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "banner",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.49,
+     1.6,
+     0.15
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "c26d28b3173299fb"
+  },
+  "warren_banner_jaw": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "banner",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     1.9,
+     0.16
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "c05d2c8cbed4e6d4"
+  },
+  "warren_banner_pelts": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "banner",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.59,
+     1.28,
+     0.12
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "51d2a140127fb6a1"
+  },
+  "warren_barrel_clay": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.77,
+     0.74,
+     0.68
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "193b03072b500ceb"
+  },
+  "warren_barrel_lashed": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.72,
+     0.93,
+     0.7
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "81348b9c45b1afd4"
+  },
+  "warren_barrel_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.81,
+     0.89,
+     0.64
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "28a379503793496b"
+  },
+  "warren_barrel_patched": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.81,
+     1.16,
+     0.82
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "22feb5a365a576ce"
+  },
+  "warren_barrel_tubs": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "barrel",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.55,
+     0.67,
+     0.97
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "6689beda41e6596b"
+  },
+  "warren_basket_lidded": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "basket",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.63,
+     0.52,
+     0.53
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "388269a1d8bd80d2"
+  },
+  "warren_basket_mushrooms": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "basket",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.61,
+     0.39,
+     0.53
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "5a1c1a72470bfd8f"
+  },
+  "warren_basket_tall": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "basket",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.58,
+     0.76,
+     0.54
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "189c3b4a905c5d59"
+  },
+  "warren_basket_tipped": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "basket",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.72,
+     0.51,
+     0.76
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "226bb3733051d27b"
+  },
+  "warren_basket_tray": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "basket",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.79,
+     0.35,
+     0.68
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "096373aded5689ea"
+  },
+  "warren_bed_frame": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.14,
+     0.53,
+     1.87
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "8cd14358aea9e01f"
+  },
+  "warren_bed_hammock": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.8,
+     1.09,
+     2.17
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "eac7f333acba537d"
+  },
+  "warren_bed_nest": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.7,
+     0.39,
+     1.85
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "e981e90dfc6a8547"
+  },
+  "warren_bed_scoop": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.42,
+     0.54,
+     2.04
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "025c6da2d95d43b5"
+  },
+  "warren_bed_stolen": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bed",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.13,
+     0.99,
+     2.01
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "4f87a1d581b085f3"
+  },
+  "warren_bench_clay": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.58,
+     0.64,
+     0.58
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "13308bc45516688a"
+  },
+  "warren_bench_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.5,
+     0.44,
+     0.52
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "8d721cc647e9d8ee"
+  },
+  "warren_bench_plank": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.57,
+     0.44,
+     0.45
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "424f108c2129afe1"
+  },
+  "warren_bench_stolen": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "bench",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.59,
+     1.1,
+     0.54
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "dabdfa180335b2a8"
+  },
+  "warren_brazier_bowl": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.7,
+     1.25,
+     0.7
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "e970a452c71c7a06"
+  },
+  "warren_brazier_hung": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.06,
+     1.45,
+     0.98
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "37da718ce8c151bc"
+  },
+  "warren_brazier_pot": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.6,
+     1.26,
+     0.6
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "7284f479f7251902"
+  },
+  "warren_brazier_stones": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.0,
+     0.64,
+     1.0
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "cfa9b12964c3300a"
+  },
+  "warren_brazier_stump": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "brazier",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.95,
+     1.15,
+     0.85
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "3f00edc5695c95eb"
+  },
+  "warren_cage_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "cage",
+    "looks": [
+     "prison"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.14,
+     0.84,
+     1.33
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "5860514e509190f3"
+  },
+  "warren_cage_dome": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "cage",
+    "looks": [
+     "prison"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.0,
+     1.19,
+     1.0
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "9794e99380099f93"
+  },
+  "warren_cage_hung": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "cage",
+    "looks": [
+     "prison"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.59,
+     1.94,
+     1.38
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "585e3cee905b8bb1"
+  },
+  "warren_cage_tall": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "cage",
+    "looks": [
+     "prison"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.8,
+     1.78,
+     0.77
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "863308c0861a15a7"
+  },
+  "warren_cage_trap": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "cage",
+    "looks": [
+     "prison"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.06,
+     1.06,
+     0.91
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "8de4c4afd2da1509"
+  },
+  "warren_chain_antler": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chain",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.5,
+     1.76,
+     0.35
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "186e54ea0b47305f"
+  },
+  "warren_chain_bones": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chain",
+    "looks": [],
+    "mount": "ceiling",
+    "set": "warren",
+    "size_m": [
+     0.49,
+     2.29,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "a269c7031c042dce"
+  },
+  "warren_chain_knotted": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chain",
+    "looks": [],
+    "mount": "ceiling",
+    "set": "warren",
+    "size_m": [
+     0.3,
+     2.38,
+     0.23
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "eb1559043d158460"
+  },
+  "warren_chain_mended": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chain",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.53,
+     1.04,
+     0.21
+    ],
+    "solid": null,
+    "triangles_most": 120
+   },
+   "model": "0c9d2177fc26991a"
+  },
+  "warren_chair_branch": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chair",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.66,
+     1.03,
+     0.61
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "892ae7b3acb97f0b"
+  },
+  "warren_chair_mended": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chair",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.59,
+     1.06,
+     0.57
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "6f89b19e228d787b"
+  },
+  "warren_chair_sling": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chair",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.84,
+     0.99,
+     0.71
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "cb8e3fec0198d23e"
+  },
+  "warren_chair_stump": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chair",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.84,
+     1.08,
+     0.85
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "baaf2e49ab88faf0"
+  },
+  "warren_chair_tusk": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "chair",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.73,
+     1.03,
+     0.59
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "fcbbd02ebbb6eb18"
+  },
+  "warren_chest_branch": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.2,
+     0.66,
+     0.68
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "df976802da0c9050"
+  },
+  "warren_chest_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.15,
+     0.74,
+     0.84
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "fb0f08fadef3228c"
+  },
+  "warren_chest_mended": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.26,
+     0.78,
+     0.86
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "37a8ff584dd2b1d0"
+  },
+  "warren_chest_open": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.18,
+     1.27,
+     0.97
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "bc1445272ac89ec4"
+  },
+  "warren_chest_teeth": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "chest",
+    "looks": [
+     "treasury"
+    ],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.15,
+     0.78,
+     0.73
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "a51d98ba4b512edc"
+  },
+  "warren_crate_broken": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": "ruined",
+    "indoors": null,
+    "kind": "crate",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.98,
+     0.66,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "7a27565453291f0f"
+  },
+  "warren_crate_carry": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "crate",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.15,
+     0.45,
+     0.58
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "1369ba05818ba0c1"
+  },
+  "warren_crate_lashed": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "crate",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.83,
+     0.83,
+     0.83
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "fe618bc5d02103ca"
+  },
+  "warren_crate_patched": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "crate",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.85,
+     0.74,
+     0.86
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "ed8171e2e1f75fa0"
+  },
+  "warren_crate_tall": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "crate",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.72,
+     1.11,
+     0.72
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "64c342c0e1e1a836"
+  },
+  "warren_furs_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "fur_stack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.48,
+     0.53,
+     0.82
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "02c88428e283d96a"
+  },
+  "warren_furs_nest": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "fur_stack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.39,
+     0.38,
+     1.37
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "6c143a19270000ab"
+  },
+  "warren_furs_rolls": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "fur_stack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.19,
+     0.59,
+     0.76
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "346d55f17b6baa9d"
+  },
+  "warren_furs_stack": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "fur_stack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.26,
+     0.38,
+     1.06
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "c530e44b027c63f4"
+  },
+  "warren_furs_wolf": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "fur_stack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.46,
+     0.43,
+     1.64
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "84a47f6cc3dad278"
+  },
+  "warren_hide_frame": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "trophy",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.2,
+     1.31,
+     0.7
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "06c3d8dc7615ca58"
+  },
+  "warren_hide_hoop": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "trophy",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.93,
+     1.44,
+     0.1
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "4c045bd500b93af3"
+  },
+  "warren_hide_pegged": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "trophy",
+    "looks": [],
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     1.2,
+     1.6,
+     0.34
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "d798ac32ab12f1bc"
+  },
+  "warren_hide_pelts": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "trophy",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.4,
+     1.1,
+     0.63
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "1b0645b841f46c17"
+  },
+  "warren_hide_pole": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "trophy",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.32,
+     1.06,
+     0.86
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "9d5732908dc77ab8"
+  },
+  "warren_rug_hide": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.6,
+     0.16,
+     2.0
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "cdeb1505f5f2d4c9"
+  },
+  "warren_rug_patched": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.45,
+     0.04,
+     2.08
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "34fb4810146e838c"
+  },
+  "warren_rug_rush": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.47,
+     0.09,
+     2.21
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "2d5a2d52f0afcb8b"
+  },
+  "warren_rug_sewn": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     2.02,
+     0.02,
+     1.95
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "5d09cb8e99933c36"
+  },
+  "warren_rug_wolf": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.72,
+     0.35,
+     2.19
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "91b2be62e83877ac"
+  },
+  "warren_sack_hide": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.67,
+     0.87,
+     0.5
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "66fde7f7d765233b"
+  },
+  "warren_sack_hung": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.91,
+     1.37,
+     0.78
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "3d92ef998ffa89b6"
+  },
+  "warren_sack_mushrooms": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.67,
+     0.7,
+     0.66
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "9251e82b8d93f880"
+  },
+  "warren_sack_pair": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.92,
+     0.85,
+     0.49
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "84826155cf5073fe"
+  },
+  "warren_sack_slumped": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "sack",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.82,
+     0.72,
+     0.57
+    ],
+    "solid": null,
+    "triangles_most": 75
+   },
+   "model": "ef16b91cc6f4ff6e"
+  },
+  "warren_stool_drum": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "stool",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.45,
+     0.46,
+     0.44
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "3fbe52a2eabf72c8"
+  },
+  "warren_stool_fur": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "stool",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.44,
+     0.41,
+     0.43
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "95fb2cb1ae40cf52"
+  },
+  "warren_stool_mended": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "stool",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.37,
+     0.47,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "16ba86a85678cca9"
+  },
+  "warren_stool_sticks": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "stool",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.44,
+     0.52,
+     0.48
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "0ecf67eec76b9347"
+  },
+  "warren_stool_stump": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "stool",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.58,
+     0.41,
+     0.55
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "ae32ea1c36c87df0"
+  },
+  "warren_table_door": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "table",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.69,
+     0.77,
+     0.86
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "5f8506b69883e7ff"
+  },
+  "warren_table_hide": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "table",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.38,
+     0.57,
+     0.86
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "950118106ac7eb52"
+  },
+  "warren_table_log": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "table",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.6,
+     0.7,
+     0.65
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "2ac4623159d48b51"
+  },
+  "warren_table_planks": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "table",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.6,
+     0.83,
+     0.69
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "866f358f6ac436e5"
+  },
+  "warren_table_stump": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "table",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.09,
+     0.83,
+     0.93
+    ],
+    "solid": null,
+    "triangles_most": 150
+   },
+   "model": "f0dce3cd196709ed"
+  },
+  "warren_throne_bone": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "throne",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.23,
+     2.03,
+     0.97
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "6f7c9001d6c2e6a2"
+  },
+  "warren_throne_branches": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "throne",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.96,
+     2.02,
+     0.85
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "c86d3ccdb13bb216"
+  },
+  "warren_throne_clay": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "throne",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.57,
+     1.94,
+     1.13
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "91e8e11a625f4e60"
+  },
+  "warren_throne_loot": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "throne",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.67,
+     1.76,
+     1.16
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "a9d73241a0201ae0"
+  },
+  "warren_throne_stolen": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "throne",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.03,
+     1.88,
+     0.87
+    ],
+    "solid": null,
+    "triangles_most": 200
+   },
+   "model": "49bffce7081443fe"
+  },
+  "warren_torch_clay": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.27,
+     0.84,
+     0.42
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "d24c7a39109bd361"
+  },
+  "warren_torch_horn": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.2,
+     0.79,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "537349b60a43cc8e"
+  },
+  "warren_torch_rag": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.3,
+     0.96,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "215a81225a751290"
+  },
+  "warren_torch_ring": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.24,
+     1.03,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "2e137981c298040e"
+  },
+  "warren_torch_stake": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "torch",
+    "looks": null,
+    "mount": "wall",
+    "set": "warren",
+    "size_m": [
+     0.32,
+     0.96,
+     0.4
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "b5c4c416a81f4765"
+  },
+  "warren_totem_flag": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "tiki",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.89,
+     1.61,
+     0.58
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "a9c178630804622b"
+  },
+  "warren_totem_fork": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "tiki",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.89,
+     1.64,
+     0.25
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "ea54a1773ffc4e71"
+  },
+  "warren_totem_horned": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "tiki",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.24,
+     1.93,
+     0.54
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "05d37e2681a979d1"
+  },
+  "warren_totem_skulls": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "tiki",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     0.71,
+     1.84,
+     0.33
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "ed013a19b10766a9"
+  },
+  "warren_totem_stump": {
+   "accepted": "2026-12-30",
+   "asked": {
+    "condition": null,
+    "indoors": null,
+    "kind": "tiki",
+    "looks": null,
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.12,
+     1.48,
+     0.71
+    ],
+    "solid": null,
+    "triangles_most": 110
+   },
+   "model": "e8b740e867f63a85"
+  }
+ },
+ "sets": [
+  "neutral",
+  "warren"
+ ]
+}
