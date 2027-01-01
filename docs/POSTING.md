@@ -25,8 +25,9 @@ through in the browser.
 ## True
 
 - Check every claim and number against `master`. The title claims no more than the text.
-- Say early whether people can try it or download it. If the owner hasn't tried a feature, or it isn't known, say
-  that it may still change, and not why.
+- Never say that something can't be downloaded, isn't out or isn't available yet. Mention a download or a link only
+  when people can use it now, and don't write as if they can when they can't.
+- If the owner hasn't tried a feature, or it isn't known, say that it may still change, and not why.
 - Name at most one next thing, and only if work on it has begun. No dates, prices, platforms or "release is close".
 - No test results, in any words: no scores, "passes", "holds up" or "finished". Say what a visitor can see.
 
