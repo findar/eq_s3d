@@ -35,7 +35,7 @@ eight have landed:
 - 5, stock-sized dungeons (the room cap is now 60): [step 458](slices/S-458-stock-size/tasks.md).
 - 7, halls that vary: [step 459](slices/S-459-hall-variety/tasks.md).
 
-Step 455's look passed on 2026-12-23; step 459 still waits on its look.
+Step 455's look passed on 2026-12-23; step 459's on 2026-12-31.
 
 ## Scale
 

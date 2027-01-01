@@ -1,6 +1,6 @@
 # Requirements — S-459 Halls that vary (roadmap step 459)
 
-> **STATUS: roadmap step 459, ready.** Drafted 2026-12-18 at master `6b33db2c` by the lead.
+> **STATUS: roadmap step 459, closed 2026-12-31.** Drafted 2026-12-18 at master `6b33db2c` by the lead.
 > Serves: Priority 1; G-1
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 

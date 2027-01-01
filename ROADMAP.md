@@ -497,7 +497,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 456 | [district shapes](docs/pillars/P-7-engaging/slices/S-456-district-shapes/tasks.md) | P-7 | done 2026-12-22 |
 | 457 | [drops](docs/pillars/P-7-engaging/slices/S-457-drops/tasks.md) | P-7 | done 2026-12-22 |
 | 458 | [stock size](docs/pillars/P-7-engaging/slices/S-458-stock-size/tasks.md) | P-7 | done 2026-12-22 |
-| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | waiting on the user's look |
+| 459 | [hall variety](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md) | P-7 | done 2026-12-25 |
 | 460 | [rearch decisions](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/tasks.md) | P-9 | done 2026-12-21 |
 | 461 | [safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/tasks.md) | P-9 | done 2026-12-21 |
 | 462 | [client proof](docs/pillars/P-9-engineering/slices/S-462-client-proof/tasks.md) | P-9 | done 2026-12-21 |
@@ -674,6 +674,7 @@ slice that closes from now on adds one row here.
 | [S-470 build context](docs/pillars/P-9-engineering/slices/S-470-build-context/archive.md) | Re-architecture phase 5 step 3: the 20 values `MeshBuilder` carried besides its mesh go to a `BuildContext` on `mb.ctx` and a per-corridor `PassageContext` passed down the funnel as `passage`; every build byte for byte | `dc9b6d4c` (1 merge) |
 | [S-464 no prompt](docs/pillars/P-9-engineering/slices/S-464-no-prompt/archive.md) | Re-architecture phase 4: zones come from controls only and edits are ops; the planners, typed edits and AI textures are gone, and zones saved from a description still build | `41a9fe7e` (2 merges) |
 | [S-461 safety nets](docs/pillars/P-9-engineering/slices/S-461-safety-nets/archive.md) | Re-architecture phase 1: 57 pinned builds compared byte for byte, the part map and import checker, the commit check, the quick tier on every push | `aa814a6b` (4 merges) |
+| [S-459 halls that vary](docs/pillars/P-7-engaging/slices/S-459-hall-variety/archive.md) | A hall length for each theme, rooms that open into each other in five of them, and a mine's long halls that bend and read dug; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `45f9b75f` |
 | [S-460 re-architecture phase 0](docs/pillars/P-9-engineering/slices/S-460-rearch-decisions/archive.md) | The owner's seven decisions and Priority 0 recorded; branches, worktrees and a stash cleared; 36 replaced looks dropped | `130db146` (3 commits) |
 | [S-454 graph tags](docs/pillars/P-7-engaging/slices/S-454-graph-tags/archive.md) | Water columns, hidden walls and the entryway's shape come from topology rules at today's rates, checked at rewrite; cities and classic layouts keep their draws | `5f1c2d9b` batch (9 commits) |
 | [S-439 wing budget boss types](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md) | Wings claim grown branches; a boss type stands only on the deep room | `d44b9a59` batch (20 commits) |

@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1, 8 | A hall length for each theme; the pinned cases it moved | `e0e9d3b8`, `959d7022` |
+| 2 | Rooms that open straight into each other in five themes | `fcf6c1a4` |
+| 3, 7 | Short halls keep their links, their way in and the cap on a room's doors | `01f9d8fa`, `2c3ae499` |
+| 6 | A climax moved after the build takes its type's ceiling | `498376ea` |
+| 10, 11 | A mine's long halls bend, with a bare rock floor and rough walls | `deff8024`, `45f9b75f` |
 
 ## Decisions
 
@@ -20,8 +25,8 @@
 11. **The gallery walls' fix is not a task of this slice.** Look 459.3 failed a third time (the look of 24 December) on the walls alone, and what would fix them is in the mesh phase 5 holds. It is [P-7-202](../../OPEN.md#p-7-202) and joins the rough-walls work that opens when phase 4d ends; task 4 waits on it and 459.3 is written again with it.
 
 ## Follow-ups
-- **A 60-room graph map stacks its middle Levels.** At 60 rooms (moderate), most seeds put the rooms in the middle of the map over or under rooms on other Levels: over seeds 0-39 a median of 80% of the middle's rooms (centre in the central half of the extent) share 100 square units or more of footprint with a room on another Level, and 6-35% of the middle's floor is two Levels deep, so the map is hard to read. Seed 7 (48%, 6%) is the first from seed 1 that is under half, and 458.1 points there now. Approach: spread a big plan's Levels apart in plan view (offset each Level's rooms or weigh cross-Level footprint overlap in the spring placement) so a Level reads on the map on its own, then measure it with the same check.
-- **A mine's gallery walls still read bored, not dug** ([P-7-202](../../OPEN.md#p-7-202)). After task 11 the floors are bare rock, but the walls are large smooth upright faces with crisp corners at the bends (the look of 24 December, seed 4: steps of at most 2.4 u, flat stretches of 24 u, one clean corner at each of corr_2's bends). Approach: in the rough-walls work that opens when phase 4d ends, build a gallery's walls of shorter sections that step out as well as in, split a bend's corner into two or three sections, and lean the walls in; then write 459.3 again. Blocked until then: the wall mesh is held by phase 5.
+- **A 60-room graph map stacks its middle Levels** ([P-7-200](../../OPEN.md#p-7-200)). At 60 rooms (moderate), most seeds put the rooms in the middle of the map over or under rooms on other Levels: over seeds 0-39 a median of 80% of the middle's rooms (centre in the central half of the extent) share 100 square units or more of footprint with a room on another Level, and 6-35% of the middle's floor is two Levels deep, so the map is hard to read. Seed 7 (48%, 6%) is the first from seed 1 that is under half, and 458.1 points there now. Approach: spread a big plan's Levels apart in plan view (offset each Level's rooms or weigh cross-Level footprint overlap in the spring placement) so a Level reads on the map on its own, then measure it with the same check.
+- **A mine's gallery walls still read bored, not dug** ([P-7-202](../../OPEN.md#p-7-202), fixed by [step 488](../../../P-5-look-and-feel/slices/S-488-rough-walls/tasks.md)). After task 11 the floors are bare rock, but the walls are large smooth upright faces with crisp corners at the bends (the look of 24 December, seed 4: steps of at most 2.4 u, flat stretches of 24 u, one clean corner at each of corr_2's bends). Approach: in the rough-walls work that opens when phase 4d ends, build a gallery's walls of shorter sections that step out as well as in, split a bend's corner into two or three sections, and lean the walls in; then write 459.3 again. Blocked until then: the wall mesh is held by phase 5.
 
 ## Notes
 

@@ -6,9 +6,11 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
 [S-459-Req-1](../requirements.md#s-459-req-1), [S-459-Req-2](../requirements.md#s-459-req-2). Tests prove the lengths and shares; only an eye can say whether a tomb's short halls, a mine's long galleries and a warren's rooms that open into each other read hand-made. The lead adds a "Step 459" section to [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md): a warren, a tomb and a mine delve at 30 rooms.
 
 ## Done when
-- [ ] The user answers each test; a failed one becomes a fix task or an open item that states the problem.
+- [x] The user answers each test; a failed one becomes a fix task or an open item that states the problem.
 
 ## Result
+
+✔ passed 2026-12-31 ([results](../../../../../acceptance/RESULTS-2026-12-31.md)): 459.1 and 459.2 on 2026-12-23; 459.3 as look 488.1, the same two kinds of hall in the same mine, once [step 488](../../../../P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) had broken the walls
 
 ✘ failed 2026-12-24: a mine's galleries have bare rock floors now, but their walls are still large smooth upright faces with crisp corners at the bends, so they read as bored tunnels, not dug galleries; fix: [P-7-202](../../../OPEN.md#p-7-202)
 
