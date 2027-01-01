@@ -227,6 +227,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 506 | [`S-506-third-look`](slices/S-506-third-look/tasks.md) | done 2026-12-30 | 2 merges | The faults the third blind look proved are mended: no large room stands bare, tunnel mouths have level heads, and no straw lies on an upright face |
 | 507 | [`S-507-fourth-look`](slices/S-507-fourth-look/tasks.md) | done 2026-12-30 | 2 merges | The faults the fourth blind look proved are mended: no block stands in raw rock, no large rock room is left bare, and a tunnel's mouth is in line with it and no taller than it needs |
 | 508 | [`S-508-fifth-look`](slices/S-508-fifth-look/tasks.md) | done 2026-12-31 | 4 merges | The faults the fifth blind look proved are mended: rock pictures large enough for a big wall, whole round a pillar, no gravel on a step front; the look has planted faults however few themes it judges |
+| 509 | [`S-509-furnished-warren`](slices/S-509-furnished-warren/tasks.md) | in flight | — | One theme with its own decorations, seen with their pictures on the page: the warren |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

@@ -9,16 +9,15 @@ Every part of [the first release](GOALS.md#first-release) has its proof ([table]
 the walk of a level in the RoF2 client, which the owner set aside on 2026-12-31: what passes in the browser is trusted there.
 
 ## In flight
-Nothing. No worker runs; `F:\Dev Projects\eq_s3d-worktrees\agent-leadbatch` is a spare, detached checkout.
-
 | Step | State | Left to do |
 |---|---|---|
+| [509](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md), a furnished warren | tasks 1 and 2 with one worker (`agent/props`); task 3 with the art session | 4 and 5 after 3, then the look |
 | Phase 5 of [the re-architecture](docs/REARCHITECTURE.md) | paused before its step 5; it holds the five paths in `AGENTS.md` | opens once the owner says the gap's work is over |
 | [424](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md), liquids as rules and a liquid test zone | ready | task 1 |
 | [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | its look waits on [P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201) | the fix |
 
 ## Next
-What comes first is the owner's pick: see "Waiting on the owner". Settled before: phase 5 step 5 follows the release's work.
+The owner picked decorations on 2027-01-01; phase 5 step 5 follows.
 
 1. **Decorations.** The art pipeline has 672 in seven sets (common kinds, warren, wizard's lair, mine, ice keep, sunken ruin,
    lava forge), none delivered here. Each theme needs its set in `SETS` (`generators/decor/catalogue.py`) and in
@@ -30,11 +29,12 @@ How work is run: an agent that writes code runs on Sonnet or Haiku. A change of 
 Claude line. Updates go to Discord by [`docs/POSTING.md`](docs/POSTING.md), without asking.
 
 ## Waiting on the owner
-- What comes after the release's work, and whether to tag a first version (`pyproject.toml` says 0.1.0). Asked in a dialog on 2027-01-01.
-
 No look waits. Three levels are ready for the client in `output/client3`, steps in `LOAD.txt`.
 
 ## For the owner
+[`GOALS.md`](GOALS.md) still calls decorations Priority 4, "Low"; step 509 serves the pick of 2027-01-01.
+Version 0.1.0 is out (tag `v0.1.0`; a pushed `v*` tag makes the release from `docs/releases/<tag>.md`).
+
 Nobody has opened a dungeon in the real client since its light was mended (step 504): that it is no longer dark there is read
 from the client's own program, not seen.
 
