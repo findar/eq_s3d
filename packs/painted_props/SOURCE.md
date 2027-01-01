@@ -8,10 +8,10 @@ piece is changed in the pipeline, accepted there by the owner, and the pack is d
 | What | 217 models of the sets `neutral`, `warren`, and the 93 pictures they share |
 | Author | Andrew Hodge |
 | Licence | PolyForm Noncommercial 1.0.0 |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `61cf457`: shapes written as text and built by its own code; pictures drawn by code, or painted plain by Stable Diffusion XL base 1.0 on the owner's machine and finished by code |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `e05de0a`: shapes written as text and built by its own code; pictures drawn by code, or painted plain by Stable Diffusion XL base 1.0 on the owner's machine and finished by code |
 | Accepted | 2026-12-29 to 2026-12-31, by the owner, from the pipeline's contact sheets |
 
-No art of EverQuest or of anyone else is in it. [`ledger.json`](ledger.json) says which accepted model each one is.
+No art of EverQuest or of anyone else is in it. [`props.json`](props.json) says which accepted model each one is.
 The words, seeds and settings of every painted picture are in the pipeline, in the `made.json` beside each piece.
 
 ## Models

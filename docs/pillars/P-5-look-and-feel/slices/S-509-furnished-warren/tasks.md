@@ -17,7 +17,7 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Type: agent · Size: M · Depends: 1
   - Owns: `packs/gltf.py`, `packs/__init__.py`, `scene/` (a material that adds), `exporters/eq/`, `exporters/gltf/`, `web/src/` (the same), their tests; the corpus and pins, re-recorded
 
-- [ ] 3. The accepted pieces as a pack
+- [x] 3. The accepted pieces as a pack
   - Card: [cards/03-pack.md](cards/03-pack.md)
   - Type: agent · Size: M · Depends: —
   - Waits: the art session, which writes the pipeline's `deliver`
