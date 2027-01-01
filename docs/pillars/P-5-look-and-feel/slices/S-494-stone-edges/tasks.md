@@ -32,7 +32,7 @@ Expected merges into master: 4.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/textures/matched.py`, `generators/textures/factory.py`, `generators/textures/brief.py` (`carving` only), `generators/mesh/rooms.py` (`_set_walls` only), `tests/test_matched_walls.py`, `tests/test_theme_brief.py`; the corpus and pins, re-recorded
 
-- [ ] 5. The look's section
+- [x] 5. The look's section
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 8, 10, 12, S-497/14
   - Owns: docs/acceptance/LOOKS.md

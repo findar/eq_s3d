@@ -12,17 +12,67 @@ to run one, is in the [README](README.md#how-to-write-a-look).
 Highest value first: graph layout, then rooms, then surfaces, then decor. Each test keeps its
 number (427.4 is step 427's fourth test). Answer each check with yes or no.
 
+The whole list is one sitting of about 25 minutes: 14 tests. Some share a link, so do them while
+that dungeon is open: 493.1 with 504.3, 493.2 with 504.1, and 493.3 with 504.2.
+
+**Before you start.** A link to one room hides everything else, and it can cut away a wall of that
+room too: you see a flat black hole where a wall or a passage should be. To get it all back,
+untick **Focus** under **Overlays**. Untick **Room IDs** there too, or the room names get very
+large.
+
 ## Contents
 
 - [Rooms](#rooms)
+  - [Step 502: Doorways in rock and halls with pillars](#step-502-doorways-in-rock-and-halls-with-pillars): 502.1, 502.2
   - [Step 488: Rough mine galleries](#step-488-rough-mine-galleries): 488.1
   - [Step 427: Sunken aisle and bare dais rooms](#step-427-sunken-aisle-and-bare-dais-rooms): 427.1, 427.3
   - [Step 426: Dais rooms read important](#step-426-dais-rooms-read-important): 426.2
 - [Surfaces and light](#surfaces-and-light)
+  - [Step 504: The light of a dungeon](#step-504-the-light-of-a-dungeon): 504.1, 504.2, 504.3
+  - [Step 494: Stone that meets its edges](#step-494-stone-that-meets-its-edges): 494.1, 494.2
+  - [Step 493: Rock rooms under rock roofs](#step-493-rock-rooms-under-rock-roofs): 493.1, 493.2, 493.3
 
 ## Rooms
 
 Each room's shape, roof, floor and doorways.
+
+### Step 502: Doorways in rock and halls with pillars
+
+[Step 502](../pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) is part of [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-502-Req-1](../pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/requirements.md#s-502-req-1),
+[S-502-Req-2](../pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/requirements.md#s-502-req-2) and
+[S-502-Req-3](../pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/requirements.md#s-502-req-3). Waiting on your look
+([task 7](../pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/cards/07-look.md)).
+
+#### What changed
+
+A way into rock was a square black box. Now it has the shape you picked, with the top corners
+cut, and the passage behind it is darker than the room. Big halls that stood empty now have
+pillars of rough rock.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test).
+
+#### 502.1 A mine's tunnel mouths, seen from across a room (seed 4)
+
+This is for how a doorway in raw rock reads. This zone has 30 rooms, so it takes a minute or two
+to build. Untick **Focus** and **Room IDs** first, so the passages behind the mouths show. Stand
+by one wall of **room_17** and look across at the ways out. One has a wooden frame.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1&focus=room_4)
+
+- [ ] **[MUST]** Do the mouths read as openings somebody dug in the rock?
+- [ ] **[MUST]** Does the dark behind a mouth look like a passage going on, and not like black paint on the wall?
+
+#### 502.2 A forge's tall vault with pillars (seed 3)
+
+This is for whether the pillars of a big hall look like part of it. Go to **room_11**, the tall
+vault, one of the forge's two biggest halls. Walk round its pillars.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=lava_forge&seed=3&generate=1&focus=room_11)
+
+- [ ] **[MUST]** Do the pillars look as if they belong in this hall, and not as if they were dropped in?
 
 ### Step 488: Rough mine galleries
 
@@ -30,10 +80,8 @@ Each room's shape, roof, floor and doorways.
 [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
 [S-488-Req-9](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/requirements.md#s-488-req-9).
 It answers look 459.3, which failed on the walls a third time
-([P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202)). It waits on your look
-([task 6](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/cards/06-look.md)), but not yet:
-the doorways where these galleries meet the halls are about to change, and you would have to
-look twice.
+([P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202)). Waiting on your look
+([task 6](../pillars/P-5-look-and-feel/slices/S-488-rough-walls/cards/06-look.md)).
 
 #### What changed
 
@@ -45,20 +93,24 @@ look twice.
 - **The mine has its own stone now.** Since then it wears black coal and a floor of coal dust
   ([step 496](../pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)), and its
   zones are laid out anew. The second hall to walk is a different one for that reason.
+- **Since then the rock has changed too.** Its picture is drawn twice as large, and both top
+  corners of the tunnels are cut
+  ([step 508](../pillars/P-5-look-and-feel/slices/S-508-fifth-look/tasks.md)).
 
 #### How to test
 
 Follow [How to run a test](README.md#how-to-run-a-test). The zone has 30 rooms. Open the
 **Map** to find the two halls named below.
 
-#### 488.1 A mine's galleries read dug, with the painted pack (seed 4)
+#### 488.1 A mine's galleries read dug (seed 4)
 
 This is for whether the mine's long halls now read as galleries dug along the ore. The
 floors already passed, so they are not asked about again here.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&pack=painted_all&generate=1)
 
-Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
+Untick **Focus** first. Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
+The Map shows where they are. It is the same zone as 502.1.
 
 - [ ] **[MUST]** Do the walls of both halls look broken and rough, with no long flat face?
 - [ ] **[MUST]** Where each hall bends, does the outside of the bend turn without one sharp edge?
@@ -68,7 +120,7 @@ Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
 
 - The inside of each bend is still one straight upright edge. Cutting it would push the wall
   past its own line.
-- The ceilings and the floors are shaped as they were.
+- The floors are shaped as they were.
 
 <details>
 <summary>Reference</summary>
@@ -87,6 +139,8 @@ Walk corr_2 (from room_4 to room_9) and corr_10 (from room_17 to room_23).
   two bends of 45 degrees, 107 u along its line. A lip across corr_17's ceiling was asked about
   here; it was not looked for by measure in corr_10.
 - Not seen in the RoF2 client.
+- Checked again on master `fe063597` (2026-12-31), built as the link builds it: corr_2 and
+  corr_10 still join the same rooms.
 
 </details>
 
@@ -145,7 +199,7 @@ fixed by [step 426 task 6](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/
 Go to **room_11**, the ogres' throne room. Its walkway runs east to west, from its one door in
 the east wall. This room is raw rock, so its raised sides are two low swells of rock, one north
 and one south, not built steps. The throne stands on the walkway's middle line at its west end,
-and no pillar stands in the way. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no Decor
+and no pillar stands in the way, though three stand beside it. The throne is our own model now, so the site shows it. The link asks for Decor normal: with no Decor
 (the page's default) no throne is placed.
 
 - [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&decor=normal&seed=12&generate=1&focus=room_11)
@@ -206,6 +260,9 @@ and no pillar stands in the way. The throne is our own model now, so the site sh
   throne room with an aisle, 150 x 234 u, one door (corr_9, east), the north side 9.0 u high and
   the narrow south side 13.3 u, the throne on the walkway's floor at its west end, one pillar on
   the walkway.
+- 427.1, 427.3 and 426.2 checked again on master `fe063597` (2026-12-31), built as their links
+  build them: each still names the right room. Ogre 12 room_11 now has three pillars between the
+  walkway's middle and the north side.
 - 427.1 and 427.2 re-read at S-455 task 10 (the fortress walked round: a hall between the wings'
   roots, the throne up a stair hall), with `plan_to_spec` at each link's settings; an aisle is
   two daises with their steps facing each other. Sarnak 13 room_11: still the throne room with
@@ -315,3 +372,124 @@ Decor (the page's default) no throne is placed.
 ## Surfaces and light
 
 Textures, materials, liquids and light.
+
+### Step 504: The light of a dungeon
+
+[Step 504](../pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) is part of [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-504-Req-3](../pillars/P-5-look-and-feel/slices/S-504-dungeon-light/requirements.md#s-504-req-3). Waiting on your look
+([task 5](../pillars/P-5-look-and-feel/slices/S-504-dungeon-light/cards/05-look.md)).
+
+#### What changed
+
+Each room's lamp has half the colour it had, so more of the stone's own colour shows. The hue
+still tells the kind of room, and rooms are as bright as before.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Each link is the same as one in
+[step 493](#step-493-rock-rooms-under-rock-roofs), so answer both while you are there.
+
+#### 504.1 An ice keep's light (seed 3)
+
+This is for the light in a cold place. Look round **room_11**, then fly into a few other rooms.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=ice_keep&seed=3&generate=1&focus=room_11)
+
+- [ ] **[MUST]** Does each room's light suit it?
+- [ ] **[MUST]** Can you still tell what colour the ice and stone are?
+
+#### 504.2 A temple's light (seed 3)
+
+This is for the light on laid stone and rock. Look round **room_10**, then fly to **room_3**, the
+shrine with the pool.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=temple&seed=3&generate=1&focus=room_10)
+
+- [ ] **[MUST]** Does each room's light suit it?
+- [ ] **[MUST]** Can you still see the stone's own colour, and is it not too dark?
+
+#### 504.3 A tomb's light (seed 3)
+
+This is for the light in a dark theme. Each room has one lamp, so the side of a column turned
+away from it is very dark. Look at the columns of **room_7** from both sides.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=tomb&seed=3&generate=1&focus=room_7)
+
+- [ ] **[MUST]** Is the room's dark the good kind, with enough to see the stone by?
+- [ ] **[MUST]** Does the dark side of a column still look like rock, and not like a black shape?
+
+### Step 494: Stone that meets its edges
+
+[Step 494](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) is part of [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-494-Req-2](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/requirements.md#s-494-req-2) and
+[S-494-Req-3](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/requirements.md#s-494-req-3). Waiting on your look
+([task 6](../pillars/P-5-look-and-feel/slices/S-494-stone-edges/cards/06-human.md)).
+
+#### What changed
+
+A doorway in a built wall has a row of the frame's stones across its floor, where it had a strip
+of wall. The sides of pits and pools are cut from the room's own stone.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test).
+
+#### 494.1 A tomb's doorstep (seed 3)
+
+This is for how the floor reads where you pass through a door. Untick **Focus** first. In
+**room_8**, turn round: a door is just behind where you start. Walk through it.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=tomb&seed=3&generate=1&focus=room_8)
+
+- [ ] **[MUST]** Does the row of tan stone on the floor read as a doorstep?
+
+#### 494.2 The sides of a lava pool (seed 3)
+
+This is for whether a hole in the floor belongs to its room. Go to the pool in **room_1** and
+look down its sides.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=lava_forge&seed=3&generate=1&focus=room_1)
+
+- [ ] **[MUST]** Do the pool's sides look like the same rock as the room, cut down into it?
+
+### Step 493: Rock rooms under rock roofs
+
+[Step 493](../pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) is part of [P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-493-Req-1](../pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/requirements.md#s-493-req-1). Waiting on your look
+([task 3](../pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/cards/03-human.md)).
+
+#### What changed
+
+A room with walls of rock or ice could have a brick vault over it. Now its roof is the same
+stone as its walls, and a rock roof's picture keeps its size where the roof slopes.
+
+#### How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test).
+
+#### 493.1 A tomb's hewn room (seed 3)
+
+This is for whether a room cut from rock looks like one rock all round. Go to **room_7** and look
+up, across and down.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=tomb&seed=3&generate=1&focus=room_7)
+
+- [ ] **[MUST]** Do the walls, roof and floor look like one rock all round?
+- [ ] **[MUST]** Do the columns and the swells in the floor look like part of that rock?
+
+#### 493.2 An ice keep's hall (seed 3)
+
+The same for ice. Go to **room_11**.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=ice_keep&seed=3&generate=1&focus=room_11)
+
+- [ ] **[MUST]** Do the walls, roof, floor and columns look like one cave of ice?
+
+#### 493.3 A temple's cave room (seed 3)
+
+The same for a cave under a temple. Go to **room_10**, which has a big swell of rock in its floor.
+
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&dungeon_theme=temple&seed=3&generate=1&focus=room_10)
+
+- [ ] **[MUST]** Do the walls, roof and floor look like one rock all round?
+- [ ] **[SHOULD]** Does it read as a cave, and not as a square room painted with rock?

@@ -14,3 +14,4 @@ One section in [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md) 
 - The site shows a change only after its deploy has finished.
 
 ## Result
+✔ tests 493.1 to 493.3 added, each link checked · check_links 0 broken
