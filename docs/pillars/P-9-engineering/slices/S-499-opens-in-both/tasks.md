@@ -14,7 +14,7 @@ Expected merges into master: 2.
   - Type: agent · Size: M · Depends: S-498/1
   - Owns: `scripts/godot_walk.py` (new), `godot/check.gd` (new), `godot/README.md`, `tests/test_godot_walk.py` (new), `scripts/parts.toml`, `godot/player.gd` (allowed by the lead on 2026-12-25)
 
-- [ ] 2. Three levels for the client
+- [x] 2. Three levels for the client
   - Card: [cards/02-client.md](cards/02-client.md)
   - Type: agent · Size: S · Depends: S-498/4
   - Owns: docs/acceptance/LOOKS.md

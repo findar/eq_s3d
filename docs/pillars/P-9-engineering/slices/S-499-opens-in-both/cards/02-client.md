@@ -15,3 +15,5 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - The exports go in `output/`, never into an EverQuest install. The owner copies them and starts the server.
 
 ## Result
+
+✔ fa5fabcc0 · three levels pass the walk and format checks; check_links clean. The export has no unlocked door: one SQL line in LOAD.txt makes one.
