@@ -16,7 +16,7 @@ would leave less than ``CLEAR_OVER`` of headroom over the middle ``MIDDLE`` of t
 come down to less than ``LEAST_OVER_FLOOR`` over the floor under it. A frame across the
 passage is square and stands in a square slot of the section: the cut stops at each of its
 faces, closed by a triangle of rock, so a timber beam rests on its posts and a stone head on
-its jambs. A cave's mouth keeps its own shape: the cut runs out at its back.
+its jambs. A cave's mouth keeps the shape ``mouth`` gives it: the cut runs out at its back.
 
 Its functions: ``cut_corners``, which ``route.add_corridor`` calls, and what it is made of. The
 module imports at load only the standard library and ``typing``; it reads numpy and the

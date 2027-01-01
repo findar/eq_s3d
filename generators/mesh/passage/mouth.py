@@ -18,7 +18,8 @@ height ``depth`` behind the wall; where that slope is upright it wears the wall'
 jamb runs out further along the wall than the other, and the room's own rock and light go a few
 units in before the passage's dark rock starts. No mouth stands more than ``MOST_OVER`` over its
 passage: a tall room gets a level head there, under its roof, in place of the open roof
-(S-506-Req-2, S-507-Req-3).
+(S-506-Req-2, S-507-Req-3). A mouth that can't run a jamb out is never a square hole: where
+the room's wall stands over it, both its top corners are cut off, as a doorway's are.
 
 Its parts, in the order a build uses them:
 
@@ -280,13 +281,15 @@ class RockMouth(tuple):
 @dataclass
 class Site:
     """One doorway of a passage being built that asks for a new mouth. ``back`` is where the
-    passage stopped: the floor's two corners, low ``s`` first, or None while it hasn't."""
+    passage stopped: the floor's two corners, low ``s`` first, or None while it hasn't.
+    ``cut`` says its head's top corners were cut off (``_cut_square``)."""
     plan: Plan
     room: object
     today: object
     floor: float
     top: float
     back: Optional[tuple] = None
+    cut: bool = False
 
 
 class Entry(tuple):
@@ -724,7 +727,9 @@ def lay_rock_mouth(mb, cor: "CorridorSpec", spec: "ZoneSpec", site: Site, splaye
     if site.back is None:
         head = _doorway_head(site, floor, splayed)
     else:
-        head = _new_head(plan, floor, roof, _highest_head(site))
+        level = _new_head(plan, floor, roof, _highest_head(site))
+        head = _cut_square(cor, plan, level, floor, roof)
+        site.cut = head != level
     _lay_wall(mb, spec, site, frame, head, floor, roof)
     if site.back is not None:
         _lay_loft(mb, cor, spec, site, frame, head, floor)
@@ -843,6 +848,31 @@ def _new_head(plan: Plan, floor: _Line, roof: _Line, highest: float) -> list:
     else:
         over = [(plan.a_top, min(plan.gap, highest)), (plan.b_top, min(plan.gap, highest))]
     return [(plan.a, floor.at(plan.a)), *over, (plan.b, floor.at(plan.b))]
+
+
+def _cut_square(cor, plan: Plan, head: list, floor: _Line, roof: _Line) -> list:
+    """The outline ``head`` of a mouth that couldn't flare, with its top corners cut off where
+    the room's wall stands over them, each its own size, as a doorway cut in rock has them. A
+    flared mouth keeps its shape."""
+    if max(plan.c0 - plan.a, plan.b - plan.c1) > 0.01:
+        return head
+    from .corners import LEAST_OVER_FLOOR, NOMINAL_HEIGHT, _draw_cut
+    rng = random.Random(f"mouthcorner:{cor.id}:{plan.side}:{plan.c0:.2f}")
+    scale = plan.height / NOMINAL_HEIGHT
+    over = head[1:-1]
+    line = _Line(over, 0.0)
+    cut = list(over)
+    for end, way in ((over[0], 1.0), (over[-1], -1.0)):
+        width, drop = _draw_cut(rng, scale)
+        s, z = end
+        if roof.at(s) - z < 0.05:
+            continue                        # the jamb runs up into the roof: no corner
+        turn = s + way * min(width, (plan.b - plan.a) / 3)
+        kept = [p for p in cut if way * (p[0] - turn) > 0.05]
+        corner = [(s, max(z - drop, floor.at(s) + LEAST_OVER_FLOOR * scale)),
+                  (turn, line.at(turn))]
+        cut = corner + kept if way > 0 else kept + corner[::-1]
+    return [head[0], *cut, head[-1]]
 
 
 def _clear_of_the_roof(line: list, highest: float, least: float) -> float:
@@ -1046,6 +1076,13 @@ def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line
     shelf = min(SOFFIT, min(low[0], high[0]) / 2)
     floor_ledge = _between(ground, back_floor, shelf / depth)
     roof_ledge = _ledge(front[1:-1], back_roof, shelf / depth, shelf)
+    # A cut head keeps its points to the back, so each cut runs out along its own edge of the
+    # roof; drawn to the two back corners alone, its faces fan across the whole roof.
+    roof_back = back_roof
+    if site.cut:
+        first, last = front[1][1], front[-2][1]
+        roof_back = [tuple(p + (q - p) * (s - first) / (last - first) for p, q in zip(*back_roof))
+                     for _depth, s, _z in front[1:-1]]
     rise = max(abs(low[2] - floor.at(plan.a)), abs(high[2] - floor.at(plan.b)))
     pieces = max(1, math.ceil(rise / MOST_RISE - 1e-6))
     cuts = {depth * k / pieces for k in range(1, pieces)} | {min(plan.light, depth)}
@@ -1066,11 +1103,12 @@ def _lay_loft(mb, cor, spec, site: Site, frame: _Frame, head: list, floor: _Line
     parts = (("floor", ground, floor_ledge, back_floor, UP),
              ("low", front[:2], [floor_ledge[0], roof_ledge[0]], [low, back_roof[0]],
               tuple(across)),
-             ("roof", front[1:-1], roof_ledge, back_roof, (0.0, 0.0, -1.0)),
+             ("roof", front[1:-1], roof_ledge, roof_back, (0.0, 0.0, -1.0)),
              ("high", front[-2:], [roof_ledge[-1], floor_ledge[-1]], [back_roof[1], high], other))
     first = len(mb.polygons)
     for name, near, ledge, far, facing in parts:
-        lines = [near, ledge, *(_between(ledge, far, (c - shelf) / (depth - shelf)) for c in cuts),
+        between = _across if len(ledge) == len(far) else _between
+        lines = [near, ledge, *(between(ledge, far, (c - shelf) / (depth - shelf)) for c in cuts),
                  far]
         for band, (one, two) in enumerate(zip(lines, lines[1:])):
             lit = (reached[band] + reached[band + 1]) / 2 < plan.light
@@ -1140,6 +1178,11 @@ def _zip(near: list, far: list):
         else:
             yield [near[i], far[j + 1], far[j]]
             j += 1
+
+
+def _across(near: list, far: list, share: float) -> list:
+    """The line ``share`` of the way from ``near`` to ``far``, point for point."""
+    return [tuple(p + (q - p) * share for p, q in zip(a, b)) for a, b in zip(near, far)]
 
 
 def _between(near: list, far: list, share: float) -> list:
