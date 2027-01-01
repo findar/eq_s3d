@@ -39,7 +39,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | Requirement | Served by |
 |---|---|
 | [P-3-Req-1](#p-3-req-1) | [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (Build_Name), [step 17](slices/S-17-export/tasks.md) |
-| [P-3-Req-2](#p-3-req-2) | [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6, [step 17](slices/S-17-export/tasks.md) |
+| [P-3-Req-2](#p-3-req-2) | [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6, [step 17](slices/S-17-export/tasks.md), [step 499](../P-9-engineering/slices/S-499-opens-in-both/tasks.md) (three levels built for the client, not walked) |
 | [P-3-Req-3](#p-3-req-3) | [step 17](slices/S-17-export/tasks.md) |
 | [P-3-Req-4](#p-3-req-4) | pre-spec Phase 1, [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) |
 

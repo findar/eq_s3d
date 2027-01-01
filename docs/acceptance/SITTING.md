@@ -36,7 +36,7 @@ changes, this page is out of date; check the date above.
 - **The looks of 24 December are answered** ([results](RESULTS-2026-12-24.md)): they were walked in a cloud
   copy and count as the owner's looks. The fortress floor (FF.1) passed and left the list. 459.3
   failed again, on its walls alone, and left it as
-  [P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202); it comes back with that fix. One look joined:
+  [P-7-202](../pillars/P-7-engaging/OPEN.md#p-7-202); it comes back with that fix (done in step 488). One look joined:
   the tomb ceiling (TC.1), on the page. So
   [LOOKS.md](LOOKS.md) holds **15 sections** now, and 6 have to clear.
 - **Part C is answered** (23 December): every look in the game passed on the owner's word that the

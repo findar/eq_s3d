@@ -58,7 +58,7 @@ Expected merges into master: 3.
   - Held: allowed by the lead, in the gap before phase 5's step 5: `_add_corridor_flood` in `generators/mesh/liquids.py`, `corridor_water_line` in `generators/geometry.py`, `generators/mesh/passage/` and `_surround_doors` in `generators/mesh/rooms.py`
   - Owns: those, `generators/transitions.py`, `generators/materials.py` (`apply_door_surrounds` and what is new), `generators/wall_styles.py` (`_apply_look` and what is new), `scripts/check_passage.py` (its list), `tests/test_passage_corners.py`, `tests/test_passage_mouths.py` (new), `tests/test_door_slips.py`; the corpus, the room recordings and pins, re-recorded
 
-- [ ] 8. Close
+- [x] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

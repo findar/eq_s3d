@@ -2,6 +2,13 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `3a594c65` | A stage that puts a candidate set of pictures on a theme's own built zone |
+| 5, 2 | — | Five painted sets a theme, 20 in all, and one picked for each |
+| 6 | `b062a2f0` | The pack takes the four picked sets |
+| 3 | `9645ad5f`, `fd574869`, `2c658004`, `82b8a046` | The mine (coal seam), the warren (scooped clay), the war city (riveted iron, grey setts) and the corrupted sanctum (ash-grey shrine stone) draw their own stone |
+
 ## Decisions
 
 1. Opening (2026-12-25): the candidates are theme files, not pictures alone, so the owner picks what a build draws and nothing has to be copied by eye afterwards.

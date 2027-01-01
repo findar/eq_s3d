@@ -14,9 +14,9 @@ The integration step, from the MAIN checkout:
 If the look fails, P-7-202 stays open and the failure becomes a fix task here.
 
 ## Done when
-- [ ] The lead's batch (gate and full) over the merges passes.
-- [ ] `python scripts/heavy.py run -- python scripts/equiv.py check` (the whole corpus) is all the same, and `python scripts/check_commits.py <range>` is clean over the step's merges.
-- [ ] `python scripts/task_status.py --check`, `python scripts/roadmap_slices.py --check`, `python scripts/open_summary.py --check` and `python scripts/check_links.py` are clean.
+- [x] The lead's batch (gate and full) over the merges passes.
+- [x] `python scripts/heavy.py run -- python scripts/equiv.py check` (the whole corpus) is all the same, and `python scripts/check_commits.py <range>` is clean over the step's merges.
+- [x] `python scripts/task_status.py --check`, `python scripts/roadmap_slices.py --check`, `python scripts/open_summary.py --check` and `python scripts/check_links.py` are clean.
 
 ## Pitfalls
 - All three merges land before phase 5's step 5 opens. If the look is still waiting then, the slice stays open and phase 5 goes on: nothing here holds a file after task 4.
@@ -24,3 +24,4 @@ If the look fails, P-7-202 stays open and the failure becomes a fix task here.
 
 ## Result
 
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed · corpus check 48 of 48 the same · check_commits over the step's commits: 98 checked, 0 bad

@@ -10,9 +10,11 @@ The integration step, from the MAIN checkout:
 - `F:\Dev Projects\eq_s3d-scratch\evaldraw\` is deleted.
 
 ## Done when
-- [ ] The four doc checks report no new problem.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed. `eq_s3d-scratch\evaldraw` is not deleted yet

@@ -6,6 +6,9 @@
 |---|---|---|
 | 1 | The dais is drawn before the room's size; a dais room takes the large footprint and the huge height of its race's bands, under the great hall; a stage form across one end, wall to wall, steps along its whole front; odds scale with Features | 307f61e7, 171811f7, 6c311d30, 7f52333c (merge 38bb4f4d) |
 | 2 | Acceptance file: goblin 3 room_6, sarnak 1 room_5 stage | e0631141 |
+| 5 | A drawn stage is found past a jog in a wall | `33401c8c`, merged in `6d2136e5` |
+| 6 | A throne stands where its room leads, at its sitter's size; each piece of a sunken aisle's side has steps across its whole front | `095172dd`, `4ebeeedb`, merged in `615501ea` and `6d2136e5` |
+| 7 | Two fires, two banners and a runner lead to a throne | `7ee6730c`, merged in `90344f8b` and `2c6d2831` |
 
 ## Decisions
 

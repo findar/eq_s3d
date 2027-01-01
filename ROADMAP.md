@@ -19,19 +19,17 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 | Part | Proof | Work, in order | State |
 |---|---|---|---|
 | No gap a player can see out of | the walk gate refuses a build with one, over every theme and 40 seeds | [step 489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | done 2026-12-26: every kind of gap we know of is closed, and a dungeon that still had one would be refused and drawn again (none of 130 first builds were) |
-| Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), then colours that belong together ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)) and the four themes' own stone ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | merged 2026-12-25: step 493's roofs and floors, solid rock painted for four themes, no lone peak in rock, the quieter stone and the soft ice (step 500 tasks 1 to 3, 10 and 14); merged 2026-12-26: the picked floors and pools (task 6), the four themes' own stone and the picked door frames (task 11); a smoother picture on rock roofs (step 493 task 7) is on its way |
+| Roofs and floors that match their walls | a test over every theme and many seeds | [step 493](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md), then colours that belong together ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)) and the four themes' own stone ([step 496](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md)) | done 2026-12-31: rock rooms have rock roofs, laid floors and roofs lie flat, the four themes have their own stone, and rock roofs keep their picture's size |
 | Passes a blind look, theme by theme | twelve verdicts of "pass" in [step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md)'s look; [the first one](docs/acceptance/RESULTS-2026-12-25-blind.md) had none | the look as a tool, with real dungeons judged beside ours ([step 498](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md), after [a trial](docs/acceptance/RESULTS-2026-12-25-control.md)); a normal build draws the pictures that are judged ([step 501](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md)); stone that meets its edges ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)); boulders, blocks, platforms and rails from a pick ([step 497](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)); covers, frames, peaks and colours that don't fit, and quieter walls ([step 500](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md)); doorways in rock and halls with nothing in them ([step 502](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md)); the picked lava, dark water and slime ([step 503](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md)); rooms lit so that the stone keeps its colour ([step 504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md)); then the look again | a dungeon draws the painted pictures with no setting since 2026-12-25 (step 501); no large hall stands bare since 2026-12-25 (step 502 task 1); every carving is whole and pits have sides of stone since 2026-12-25 (step 494); **done 2026-12-31: all twelve pass**, ten since [the fourth look](docs/acceptance/RESULTS-2026-12-30-blind.md), the mine and the cave in [the sixth](docs/acceptance/RESULTS-2026-12-31-blind.md); [step 508](docs/pillars/P-5-look-and-feel/slices/S-508-fifth-look/tasks.md) mended what [the fifth](docs/acceptance/RESULTS-2026-12-30-blind-5.md) proved |
 | Installs as a package | `scripts/check_install.py` on a clean machine, on every push | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md); one licence and its notices ([step 495](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md)) | done 2026-12-26, green on GitHub; one licence and its notices |
-| Opens in the RoF2 client and in Godot | a script walks one level of each theme in Godot; the client walk is left out for now, on the owner's decision of 2026-12-31: what passes in the browser is trusted there | [step 499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md); the file's lamps put where the client reads them ([step 504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) task 1) | Godot done 2026-12-25: 36 of 36 fresh dungeons, three a theme, walked end to end. A dungeon's file holds its light and has its lamps where the client reads them since 2026-12-26; the client's three levels once the looks above land |
+| Opens in the RoF2 client and in Godot | a script walks one level of each theme in Godot; the client walk is left out for now, on the owner's decision of 2026-12-31: what passes in the browser is trusted there | [step 499](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md); the file's lamps put where the client reads them ([step 504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) task 1) | Godot done 2026-12-25: 36 of 36 fresh dungeons, three a theme, walked end to end. A dungeon's file holds its light and has its lamps where the client reads them since 2026-12-26; the client's three levels are ready in `output/client3`, not walked; done 2026-12-31 without that walk |
 | Cities and wilderness marked as early | the page, the help and [`README.md`](README.md) say so | [step 491](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) task 3 | done 2026-12-25 |
 
 ## In flight
 
 Only the steps with open work. What a worker can start now: `python scripts/task_status.py --ready`.
 
-- **The first release**, steps [489](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) to [504](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md): the [table above](#first-release) says what each part waits for, and the [Slices](#slices) table each step's state.
-- **Mine walls**, [step 488](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md): its look and its close are left.
-- **Throne rooms**, steps [426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) and [427](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md): one fix each, once phase 5 lets go of `generators/room_layouts.py`.
+- **The first release**, steps 489 to 508, of which [step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) still has open work: the [table above](#first-release) says what each part waits for, and the [Slices](#slices) table each step's state.
 - **Failed looks**, steps [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) and [459](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md): each comes back with its item's fix ([P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201), [P-7-202](docs/pillars/P-7-engaging/OPEN.md#p-7-202)).
 
 The [re-architecture](docs/REARCHITECTURE.md) is paused at phase 5's step 5, which opens next once the
@@ -480,8 +478,8 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 423 | [own door model](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) | P-3 | done 2026-12-12 |
 | 424 | [liquid test zone and liquid rules](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md) | P-5 | queued |
 | 425 | [locks leave geometry alone](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/tasks.md) | P-7 | done 2026-12-12 |
-| 426 | [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | P-5 | in flight |
-| 427 | [sunken aisle and bare dais rooms](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | P-5 | in flight |
+| 426 | [dais rooms read important](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | P-5 | done 2026-12-31 |
+| 427 | [sunken aisle and bare dais rooms](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | P-5 | done 2026-12-31 |
 | 428 | [doorway frames](docs/pillars/P-5-look-and-feel/slices/S-428-doorway-frames/tasks.md) | P-5 | done 2026-12-16 |
 | 429 | [roof variety](docs/pillars/P-5-look-and-feel/slices/S-429-roof-variety/tasks.md) | P-5 | done 2026-12-16 |
 | 430 | [corridor junctions](docs/pillars/P-5-look-and-feel/slices/S-430-junctions/tasks.md) | P-5 | done 2026-12-16 |
@@ -528,23 +526,23 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 485 | [theme checks](docs/pillars/P-9-engineering/slices/S-485-theme-checks/tasks.md) | P-9 | done 2026-12-23 |
 | 486 | [brief theme files](docs/pillars/P-9-engineering/slices/S-486-brief-theme-files/tasks.md) | P-9 | done 2026-12-24 |
 | 487 | [ossuary walls](docs/pillars/P-5-look-and-feel/slices/S-487-ossuary-walls/tasks.md) | P-5 | done 2026-12-24 |
-| 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | in flight |
+| 488 | [rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | P-5 | done 2026-12-31 |
 | 489 | [closed rooms](docs/pillars/P-2-traversable/slices/S-489-closed-rooms/tasks.md) | P-2 | done 2026-12-25 |
 | 490 | [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md) | P-9 | done 2026-12-25 |
 | 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | done 2026-12-25 |
 | 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | done 2026-12-29 |
-| 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | in flight |
+| 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | done 2026-12-31 |
 | 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | in flight |
 | 495 | [licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | P-9 | done 2026-12-25 |
-| 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | in flight |
-| 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | in flight |
-| 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | in flight |
-| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | in flight |
-| 500 | [misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) | P-5 | in flight |
+| 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | done 2026-12-26 |
+| 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | done 2026-12-29 |
+| 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | done 2026-12-27 |
+| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | done 2026-12-31 |
+| 500 | [misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) | P-5 | done 2026-12-26 |
 | 501 | [painted default](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) | P-5 | done 2026-12-25 |
-| 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | in flight |
+| 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | done 2026-12-31 |
 | 503 | [picked liquids](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md) | P-5 | done 2026-12-25 |
-| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | in flight |
+| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | done 2026-12-31 |
 | 505 | [rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) | P-5 | done 2026-12-29 |
 | 506 | [third look](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/tasks.md) | P-5 | done 2026-12-30 |
 | 507 | [fourth look](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/tasks.md) | P-5 | done 2026-12-30 |
@@ -1005,3 +1003,14 @@ slice that closes from now on adds one row here.
 | [S-506 the third look's faults](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/archive.md) | Level heads at tunnel mouths, heaps and pillars in collapsed galleries, no straw on step fronts; the tomb, warren and lava forge pass the fourth blind look | `f57117b3` (2 merges) |
 | [S-507 the fourth look's faults](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/archive.md) | Large rock rooms stand on their own rock and keep no block; tunnel mouths are no taller than they need; the fifth blind look does not count, for want of planted faults | `00e1c3e5` (2 merges) |
 | [S-508 the fifth look's faults](docs/pillars/P-5-look-and-feel/slices/S-508-fifth-look/archive.md) | Rock pictures twice as large in the mine and the cave, whole round a pillar; no large empty room there; both roof corners cut along a raw rock tunnel; the mine and the cave pass the sixth blind look, so all twelve themes have | `de6888bc` (4 merges) |
+| [S-426 dais rooms](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/archive.md) | A dais room is drawn large and tall; a stage runs wall to wall; a throne stands where its room leads, with fires, banners and a runner; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `2c6d2831` |
+| [S-427 sunken aisle](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md) | A sunken walkway between raised sides that reach their walls; a drawn dais room gets its dais; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `6d2136e5` |
+| [S-488 rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/archive.md) | A mine's gallery walls bend every 8 u and cut their corners; leaning walls were dropped; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `f5fcc1f9` |
+| [S-493 roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/archive.md) | Rock rooms have rock roofs, laid floors and roofs lie flat, and a rock roof's picture keeps its size; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `90130e22` |
+| [S-496 theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/archive.md) | The mine, the warren, the war city and the corrupted sanctum have walls, floors and roofs of their own; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `82b8a046` |
+| [S-497 picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/archive.md) | Boulders, blocks, platforms, pillars and rails in picked shapes; cut stone round drops and on step fronts; frames along long passages; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `0ab3ad7d` |
+| [S-498 blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/archive.md) | One command, one page for the judges and a score, with real dungeons judged beside ours; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `5ba914a5` |
+| [S-499 opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/archive.md) | A script walks one dungeon of every theme in Godot; three levels are ready for the client, and that walk is left out for now; tag `batch-0b2708f4`, whose one failure was a stale ROADMAP table, mended in `f1c5e6f2` | `a835c10f` |
+| [S-500 misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/archive.md) | No lone peak, painted earth or misplaced frame; floors, rock and liquids that fit; stone frames cut from their wall; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `f184023c` |
+| [S-502 doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/archive.md) | Rock doorways lose their square corners and lead into darker passages; no large hall stands bare and nothing stands before a door; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `8ea87ec4` |
+| [S-504 dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/archive.md) | A dungeon's file holds the light the page shows; lamps have half the colour; a level opens without markers; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `b07763cd` |

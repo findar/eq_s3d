@@ -37,7 +37,7 @@ Expected merges into master: 2.
   - Type: agent · Size: S · Depends: —
   - Owns: `web/index.html`, `web/src/main.ts`, `tests/test_web_panel.py`, docs/acceptance/README.md
 
-- [ ] 6. Close
+- [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 1, 3, 5, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

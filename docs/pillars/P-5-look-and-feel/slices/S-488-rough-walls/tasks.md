@@ -39,7 +39,7 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
   - Type: human · Size: S · Depends: 5
   - Owns: —
 
-- [ ] 7. Close
+- [x] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 4, 5, 6
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/SITTING.md, docs/ARCHITECTURE.md, this slice

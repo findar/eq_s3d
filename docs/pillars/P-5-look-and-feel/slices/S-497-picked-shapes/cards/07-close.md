@@ -9,11 +9,13 @@ The integration step, from the MAIN checkout:
 - P-5's [`DESIGN.md`](../../../DESIGN.md): how a boulder is shaped, and what covers a band's corner.
 
 ## Done when
-- [ ] The lead's batch over the merges passes.
-- [ ] The picked pillar and passage have a task of their own, here or in another slice, or a line in [`archive.md`](../archive.md#decisions) says why not.
-- [ ] The four doc checks report no new problem.
+- [x] The lead's batch over the merges passes.
+- [x] The picked pillar and passage have a task of their own, here or in another slice, or a line in [`archive.md`](../archive.md#decisions) says why not.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed

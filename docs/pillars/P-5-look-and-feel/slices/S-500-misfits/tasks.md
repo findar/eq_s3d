@@ -98,7 +98,7 @@ Expected merges into master: 8: tasks 1 to 3; the sheets; the picked floors; the
   - Card: [cards/18-last-picks.md](cards/18-last-picks.md)
   - Type: human · Size: S · Depends: —
 
-- [ ] 8. Close
+- [x] 8. Close
   - Card: [cards/08-close.md](cards/08-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
