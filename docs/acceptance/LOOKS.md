@@ -12,8 +12,9 @@ to run one, is in the [README](README.md#how-to-write-a-look).
 Highest value first: graph layout, then rooms, then surfaces, then decor. Each test keeps its
 number (427.4 is step 427's fourth test). Answer each check with yes or no.
 
-The whole list is one sitting of about 25 minutes: 14 tests. Some share a link, so do them while
-that dungeon is open: 493.1 with 504.3, 493.2 with 504.1, and 493.3 with 504.2.
+The list is two sittings. The first, in the browser, is about 25 minutes: 14 tests. Some share a
+link, so do them while that dungeon is open: 493.1 with 504.3, 493.2 with 504.1, and 493.3 with
+504.2. The second, [In the game client](#in-the-game-client), is about 15 minutes: 3 tests.
 
 **Before you start.** A link to one room hides everything else, the passages out of it too. To
 get it all back, untick **Focus** under **Overlays**. Untick **Room IDs** there too, or the room
@@ -30,6 +31,8 @@ names get very large.
   - [Step 504: The light of a dungeon](#step-504-the-light-of-a-dungeon): 504.1, 504.2, 504.3
   - [Step 494: Stone that meets its edges](#step-494-stone-that-meets-its-edges): 494.1, 494.2
   - [Step 493: Rock rooms under rock roofs](#step-493-rock-rooms-under-rock-roofs): 493.1, 493.2, 493.3
+- [In the game client](#in-the-game-client)
+  - [Step 499: Opens in the game client](#step-499-opens-in-the-game-client): 499.1, 499.2, 499.3
 
 ## Rooms
 
@@ -492,3 +495,120 @@ The same for a cave under a temple. Go to **room_10**, which has a big swell of 
 
 - [ ] **[MUST]** Do the walls, roof and floor look like one rock all round?
 - [ ] **[SHOULD]** Does it read as a cave, and not as a square room painted with rock?
+
+## In the game client
+
+What only the real game can show.
+
+### Step 499: Opens in the game client
+
+[Step 499](../pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) is part of
+[P-9, engineering](../pillars/P-9-engineering/PLAN.md), for
+[S-499-Req-2](../pillars/P-9-engineering/slices/S-499-opens-in-both/requirements.md#s-499-req-2).
+Waiting on your look
+([task 3](../pillars/P-9-engineering/slices/S-499-opens-in-both/cards/03-look.md)).
+
+#### What changed
+
+No dungeon with today's pictures has been walked in the game yet. Here are three. Between them
+they hold nearly every kind of thing a dungeon can have.
+
+#### How to test
+
+The server and client must be set up as in [the guide, part 4](../GUIDE.md#4-load-a-generated-zone).
+The three levels are already built, in the `output\client3` folder of your main checkout. Open
+`output\client3\LOAD.txt` there and run its lines in PowerShell: set-up, back up, then load. Then
+start the server and log in with your GM character. Use a character no bigger than a human.
+
+- Type `#zone` and the level's name to get in. Type `#goto` lines just as they are written.
+- After a `#goto`, turn round until you see the thing named.
+- Type `#invul on` first, so lava and falls can't hurt you.
+- Keep GM speed off where you walk.
+
+#### 499.1 The kobolds' tomb (arena)
+
+This is for whether a small level of rock and bone works in the game.
+
+- Open in the game: `#zone arena`
+- Bone walls: `#goto 60 70 5`
+- Green slime pool: `#goto 255 140 99`
+- Fallen rock by the walls: `#goto 215 161 2`
+- Locked door: `#goto 258 506 -76`. Type `#gm off` before you click it, then `#gm on`.
+- Hidden wall: `#goto 240 560 -76`. It looks like plain rock. Walk into it.
+
+- [ ] **[MUST]** Do you get in with no crash, and arrive standing on a floor?
+- [ ] **[MUST]** Are the pictures sharp, with the rooms lit by their lamps and not all near-black?
+- [ ] **[MUST]** Do the skulls and bones stand the right way up, and is every wall whole?
+- [ ] **[MUST]** Does the slime move, and can you step down into it and back out?
+- [ ] **[MUST]** Does the door stay shut when you click it?
+- [ ] **[MUST]** Can you walk through the hidden wall into the room behind?
+- [ ] **[SHOULD]** Do the things in the rooms (chests, candles, bones) show up and stand on the floor?
+- [ ] **[MUST]** Did you never fall through a floor?
+
+#### 499.2 The giants' forge (arena2)
+
+This is for the biggest rooms we build, lava, and a drop.
+
+- Open in the game: `#zone arena2`
+- Lava: `#goto -40 440 4`. Find the glow and walk up to the edge.
+- Hidden wall: `#goto 1521 360 14`. It looks like plain rock. Walk into it.
+- Locked door: `#goto 2290 515 -243`. Type `#gm off` before you click it, then `#gm on`.
+- Past the door, a drop: `#goto 2425 515 -243`. Walk on, away from the door, off the ledge.
+
+- [ ] **[MUST]** Do you get in with no crash?
+- [ ] **[MUST]** Can you still see the walls and roof of the huge rooms, with sharp pictures?
+- [ ] **[MUST]** Does the lava move and look like lava?
+- [ ] **[MUST]** Do the tunnels of raw rock, with their cut top corners, have no gaps you can see through?
+- [ ] **[MUST]** Can you walk through the hidden wall?
+- [ ] **[MUST]** Does the door stay shut when you click it?
+- [ ] **[MUST]** Do you drop off the ledge and land on the floor below, not through it?
+- [ ] **[MUST]** Did you never fall through a floor?
+
+#### 499.3 The temple (brellsarena)
+
+This is for water, a ladder, an open door and carved stone.
+
+- Open in the game: `#zone brellsarena`
+- Carved wreath and trim: `#goto 185 75 5`. Look at the walls.
+- Water pool: `#goto -72 68 5`. Jump in.
+- Ladder: `#goto -300 -54 -6`. Climb it.
+- Door that opens: `#goto -296 185 -91`. Click it and walk through.
+
+- [ ] **[MUST]** Do you get in with no crash?
+- [ ] **[MUST]** Open the game's map: does it match the rooms round you, and does your arrow move the way you walk?
+- [ ] **[MUST]** Are the carved wreath and trim sharp and the right way up?
+- [ ] **[MUST]** Can you swim in the water, and get out again?
+- [ ] **[MUST]** Can you climb the ladder to the top and step off?
+- [ ] **[MUST]** Does the door open when you click it, and let you through?
+- [ ] **[MUST]** Did you never fall through a floor?
+
+#### Known, not this step
+
+- The things in the rooms are our plain stand-in models.
+- Without extra server maps, monsters would not find their way here
+  ([P-3-6](../pillars/P-3-rof2-eqemu/OPEN.md#p-3-6)). Do not judge monsters.
+- The export makes only locked doors. The one door that opens in the temple was made so by one
+  extra line in `LOAD.txt`.
+
+<details>
+<summary>Reference</summary>
+
+| Level | Theme and race | Seed, rooms | Holds |
+|---|---|---|---|
+| arena | tomb, kobold (the smallest race) | 7, 14 | bone walls (room_1 to room_3, room_12), slime (room_8), fallen rock (room_6), raw rock tunnels, hidden wall (room_11 to room_12), locked door (room_11 to room_13), a small one-way drop (room_7 to room_5), props, a moving picture (slime) |
+| arena2 | lava forge, giant (the largest race) | 9, 14 | lava (room_1 and others), raw rock tunnels, hidden walls (room_8 to room_10; room_2 to room_5; room_1 to room_3), locked door and a 28 u drop (room_12 to room_13), props, a moving picture (lava) |
+| brellsarena | temple, no race (human) | 5, 16 | carved wreath panel and key trim, water (room_5), ladder (room_7 to room_11), door (room_13 to room_15), props, a moving picture (water) |
+
+- Made on 2026-12-31 on branch `agent/client3` (master `85d3bf250` and the tunnel mouth change
+  `34ec49287`) with the accepted painted pictures, layout graph, verticality moderate, one lock,
+  hidden walls many, decor normal:
+  `python main.py generate <name> --dungeon-theme <theme> --dungeon-race <race> --rooms <n> --seed <seed> --locks 1 --hidden-walls many --decor normal`,
+  then `python main.py export <build> --shortname <short>`.
+- Each level passed the walk check (every room reached) and the format check (11 of 11) on the
+  first try. The archives hold `.ter`, `.zon`, `.mod`, `.dds`, `.lit` and one animation list
+  `.txt`, all kinds a stock zone has. No file is byte for byte one of the three stock zones'.
+- Each `#goto` is the server's frame (x is the build's y, y the build's x), 5 u over a floor with
+  headroom, checked on the built mesh.
+- The generator's compass has not been checked against the game's.
+
+</details>
