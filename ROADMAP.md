@@ -533,18 +533,18 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 490 | [true trackers](docs/pillars/P-9-engineering/slices/S-490-true-trackers/tasks.md) | P-9 | done 2026-12-25 |
 | 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | done 2026-12-25 |
 | 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | done 2026-12-29 |
-| 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | in flight |
-| 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | in flight |
+| 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | waiting on the user's look |
+| 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | waiting on the user's look |
 | 495 | [licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | P-9 | done 2026-12-25 |
 | 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | in flight |
 | 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | in flight |
 | 498 | [blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/tasks.md) | P-5 | in flight |
-| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | in flight |
+| 499 | [opens in both](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | P-9 | waiting on the user's look |
 | 500 | [misfits](docs/pillars/P-5-look-and-feel/slices/S-500-misfits/tasks.md) | P-5 | in flight |
 | 501 | [painted default](docs/pillars/P-5-look-and-feel/slices/S-501-painted-default/tasks.md) | P-5 | done 2026-12-25 |
-| 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | in flight |
+| 502 | [doorways and halls](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | P-5 | waiting on the user's look |
 | 503 | [picked liquids](docs/pillars/P-5-look-and-feel/slices/S-503-picked-liquids/tasks.md) | P-5 | done 2026-12-25 |
-| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | in flight |
+| 504 | [dungeon light](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | P-5 | waiting on the user's look |
 | 505 | [rock rooms](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md) | P-5 | done 2026-12-29 |
 | 506 | [third look](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/tasks.md) | P-5 | done 2026-12-30 |
 | 507 | [fourth look](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/tasks.md) | P-5 | done 2026-12-30 |

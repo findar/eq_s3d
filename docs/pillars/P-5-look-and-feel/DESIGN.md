@@ -123,7 +123,7 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   mouth's roof stays level 2.5 u in before it slopes down, a gap under a tall roof has one level head, and what
   stands upright over a mouth wears the wall's picture ([step 506](slices/S-506-third-look/tasks.md)). No mouth stands more than
   8 u over its passage ([step 507](slices/S-507-fourth-look/tasks.md)). Where that has
-  no room, the doorway keeps its cut corners. A platform there is a swell of the floor
+  no room, the doorway keeps its cut corners, and a mouth with no room to flare has both its top corners cut too. A platform there is a swell of the floor
   (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
   stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
   large slope (`wall_styles.HEWN_ROOF_LEVELS`).

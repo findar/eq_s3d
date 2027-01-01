@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 16 | 17 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 19 | 15 | 35 | 4 | 186 | 259 | 184 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 18 | 15 | 35 | 4 | 186 | 258 | 185 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 14 | 0 | 9 | 3 | 73 | 99 | 114 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 72 |
-| **All** | **41** | **15** | **54** | **8** | **392** | **510** | **575** |
+| **All** | **40** | **15** | **54** | **8** | **392** | **509** | **576** |
 
 ## Waiting on the user
 
@@ -49,9 +49,14 @@ layout, rooms, surfaces, decor, then the page.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). Not yet: the doorways where these galleries meet the halls are about to change (they are square holes that can't be made out) | P-5 |
+| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). | P-5 |
 | [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; both failed on 2026-12-29 and are mended. Ready, best looked at with 426.2 ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
 | [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms again: the throne failed on 2026-12-29; it now stands where the room leads, with two fires, two banners and a runner to it. Ready: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
+| [S-502 task 7](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | Look at a mine's tunnel mouths and a forge's tall vault with pillars ([502.1, 502.2](docs/acceptance/LOOKS.md#step-502-doorways-in-rock-and-halls-with-pillars)) | P-5 |
+| [S-504 task 5](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | Look at an ice keep, a temple and a tomb by their own light ([504.1 to 504.3](docs/acceptance/LOOKS.md#step-504-the-light-of-a-dungeon)) | P-5 |
+| [S-494 task 6](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | Look at a tomb's doorstep and the sides of a lava pool ([494.1, 494.2](docs/acceptance/LOOKS.md#step-494-stone-that-meets-its-edges)) | P-5 |
+| [S-493 task 3](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | Look at three rock rooms under rock roofs ([493.1 to 493.3](docs/acceptance/LOOKS.md#step-493-rock-rooms-under-rock-roofs)) | P-5 |
+| [S-499 task 3](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | Walk three levels in the RoF2 client on the local server; `output/client3/LOAD.txt` in the main checkout loads them ([499.1 to 499.3](docs/acceptance/LOOKS.md#step-499-opens-in-the-game-client)) | P-9 |
 
 ## The gaps found on 2026-11-27
 
@@ -175,7 +180,6 @@ layout, rooms, surfaces, decor, then the page.
 | [P-5-423](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-423) | Small faults at doors and their frames | parked (low value) | [the look for faults, 2026-12-26](docs/acceptance/RESULTS-2026-12-26-faults.md) |
 | [P-5-424](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-424) | Rare faults of drawn bones and clovers | parked (low value) | the full run of 2026-12-27 |
 | [P-5-427](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-427) | Lava falls and islands follow a room's type | open | [step 507 archive](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/archive.md#follow-ups) |
-| [P-5-428](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-428) | A tunnel's mouth is a plain rectangle where it can't flare | open | [step 508 archive](docs/pillars/P-5-look-and-feel/slices/S-508-fifth-look/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
