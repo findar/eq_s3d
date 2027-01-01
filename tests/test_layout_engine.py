@@ -36,6 +36,8 @@ def _spec_hash(spec) -> str:
 # S-502 task 10 recaptured three .eqg pins: a rock passage's roof picture relaxed (dungeon,
 # outdoor_dungeon), a framed doorway's stone lining across a sloping roof piece (temple_locks).
 # label -> (ZonePlan fields, seed, Zone_Spec sha256, .eqg[:-4] sha256).
+# Recaptured by S-494 task 14 (no strip of another stone across a doorway): temple_locks .eqg
+# alone, its sill gone (TER, light and picture set); the Zone_Spec is unchanged.
 # The Zone_Spec is hashed as the layout leaves it: the build adds to it.
 # The room-graph cases name ``layout="classic"`` since task 21 made graph the
 # default: these goldens pin the classic engine. Every room-graph golden
@@ -117,7 +119,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "43dfe5a2f687db0267007fc58faead75427e06f02c063d095fedb4be7073b10a",
-        "4b5166b8ea38829e8fa2754b9b1b6e7a00eca1198488c4bda224b514ea3c8f4d"),
+        "a922e437616ac654d78d8852dfd782710a7de6707642bcfccf8a90f967ff5b91"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",

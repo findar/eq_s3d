@@ -126,7 +126,7 @@ FUNNEL = PARTS["route"].moves
 PLANNERS = ("corridor_route", "_room_rects", "bridge_layout", "winding_legs", "tunnel_for",
             "built_line", "angled", "_door_planes", "_waypoint_zs", "_seam_leg", "_leg_ends",
             "_bend_square", "build_leg",                    # ladders.build_leg
-            "_lay_corridor_grid", "_lay_door_sills", "_cover_hall",     # the floors' passes
+            "_lay_corridor_grid", "_cover_hall",     # the floors' passes
             "_add_corridor_flood",                                      # the liquids' pass
             "_rail_look", "_bridge_rails",                              # the rails' passes
             "passage_frames",     # shapes.passage_frames: where the frames stand

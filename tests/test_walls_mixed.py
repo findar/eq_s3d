@@ -161,7 +161,9 @@ from generators.layout import room_links
 # Rough and hewn recaptured again by S-508 task 5: where a mitre reaches past its piece the cut
 # has no extra station and lays both sides. Built keeps its hash.
 # Built recaptured on 2026-12-31: the temple's carved panel is the one accepted anew (its .dds alone).
-NAMED = {"rough": "a7f156be86c1facec81e508cf972f0557775cc853a8a0eb6be45bba9d701bc7b", "hewn": "d69254f5c3acbdeca8bb2bfe1acceecd20ce22bc62f7bcd1ceb9d7219542177c", "built": "fa0954fd59e73624885687cb20367cddb01bb505a7b1841b94df872f66b89aee"}
+# Recaptured by S-494 task 14 (no strip of another stone across a doorway): built, its sills gone
+# (TER and light). Rough and hewn had none and keep theirs.
+NAMED = {"rough": "a7f156be86c1facec81e508cf972f0557775cc853a8a0eb6be45bba9d701bc7b", "hewn": "d69254f5c3acbdeca8bb2bfe1acceecd20ce22bc62f7bcd1ceb9d7219542177c", "built": "024858ff347d43c3a88b2bcf476b1223ebced756e752c65f9a58f0b2725f373b"}
 
 
 def _plan(**fields):

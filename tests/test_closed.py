@@ -511,12 +511,12 @@ def test_every_part_of_a_rail_is_a_closed_solid(timber):
 
 
 @pytest.mark.parametrize("drop", [0.003, 7.0], ids=["falls 0.003 u", "drops 7 u"])
-def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
-    """A passage 26 u from its door's plane to its end, its walls with a course 0.2 u high at
-    the foot: the sill's line crosses the course's diagonal just over the foot."""
+def test_a_walls_sloping_foot_stays_on_its_floor_where_the_doors_plane_cuts_it(drop):
+    """A passage 26 u long that starts 2 u inside its room, its walls with a course 0.2 u high
+    at the foot: the door's plane crosses the course's diagonal just over the foot."""
     materials = _wall_materials()
     mb = MeshBuilder()
-    floor, wall, sill = (mb.material_id(materials[n]) for n in ("floor", "wall", "ceiling"))
+    floor, wall = (mb.material_id(materials[n]) for n in ("floor", "wall"))
     length, half, course = 26.0, 9.0, 0.2
     mb.add_quad((0.0, -half, 0.0), (length, -half, -drop), (length, half, -drop), (0.0, half, 0.0),
                 normal=(0.0, 0.0, 1.0), material=floor)
@@ -524,7 +524,7 @@ def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
         mb.add_quad((0.0, y, 0.0), (0.0, y, course), (length, y, course - drop), (length, y, -drop),
                     normal=(0.0, -np.sign(y), 0.0), material=wall)
 
-    mb._cut_sill(0, 0, 0.0, 1.0, -half, half, 0.0, floor, sill, sill_depth=8.0)
+    mb._trim_door_ends([(0, 2.0, -1.0, -half, half, 0.0, True)], 0)
 
     foot = [mb.vertices[i] for p in mb.polygons if p.material == wall
             for i in (p.v1, p.v2, p.v3)]
@@ -532,7 +532,7 @@ def test_a_walls_sloping_foot_stays_on_its_floor_where_a_sill_cuts_it(drop):
     for v in foot:
         key = (round(v.x, 3), round(v.y, 3))
         lowest[key] = min(v.z, lowest.get(key, v.z))
-    assert len({x for x, _y in lowest}) > 2, "the sill's line cuts the walls"
+    assert min(x for x, _y in lowest) == pytest.approx(2.0), "the door's plane cuts the walls"
     for (x, y), z in lowest.items():
         assert z == pytest.approx(-drop * x / length, abs=0.01), (x, y)
 

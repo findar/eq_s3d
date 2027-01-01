@@ -380,11 +380,11 @@ def test_a_built_corridor_runs_on_its_rooms_grid():
     assert met >= 4
 
 
-def _doorway_strips(mb, spec, depth):
+def _doorway_floors(mb, spec, deep=8.0):
     """Each corridor's end at a room's door: ``(corridor, end, room, faces)``, the level faces
-    of the mesh across the opening within ``depth(corridor, end)`` u out from the wall plane
-    and at the door's floor (a ramp's foot with it)."""
-    from generators.geometry import SILL_GRADE, _corridor_openings
+    of the mesh across the opening within ``deep`` u out from the wall plane and at the door's
+    floor (a ramp's foot with it)."""
+    from generators.geometry import _corridor_openings
     rooms = {r.id: r for r in spec.rooms}
     for cor in room_links(spec):
         for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
@@ -396,164 +396,36 @@ def _doorway_strips(mb, spec, depth):
                 axis = 0 if side in "EW" else 1
                 plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
                 out = 1.0 if side in "EN" else -1.0
-                deep = depth(cor, end)
                 faces = []
                 for p in mb.polygons:
                     vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
                     d = [out * ((v.x if axis == 0 else v.y) - plane) for v in vs]
                     across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
                     if (mb._faces_up(p) and min(d) > -1e-6 and max(d) < deep + 1e-6 and c0 <= across <= c1
-                            and all(abs(v.z - room.floor_z) <= deep * SILL_GRADE for v in vs)):
+                            and all(abs(v.z - room.floor_z) <= deep * 0.5 for v in vs)):
                         faces.append(p)
                 yield cor, end, room, faces
 
 
-def _threshold_depth(mb, cor, end):
-    """How deep the threshold at this door is: its frame's head strip, else (no frame) the 8 u
-    the strip is read over to see that nothing was laid."""
-    frame = mb.ctx.reveals.get((cor.id, end))
-    if frame is None:
-        return 8.0
-    y0, y1 = frame["strips"]["head"]
-    return (y1 - y0) / 256.0 / mb._uv_scale[frame["mat"]]
-
-
-def test_a_far_door_where_the_grid_jumps_has_a_sill():
-    """S-301, S-494-Req-2: where a built corridor's floor runs on another room's grid at a
-    framed door (``sill_ends``), the corridor's floor across the opening, one head strip of the
-    frame deep, is a threshold in the frame's own picture: its faces where the floor's were
-    (flat, or a ramp's foot), its stones along the opening as the head's are and one strip
-    across. No other door gets one."""
-    from generators.geometry import sill_ends
-
-    spec = _spec(PLAN, 2001)
-    mb = build_mesh(spec)
-    grids = floor_grids(spec)
-    names = {m.index: m.name for m in mb.materials}
-    sills = 0
-    for cor, end, room, faces in _doorway_strips(mb, spec, lambda c, e: _threshold_depth(mb, c, e)):
-        jumps = {(e, rid) for e, rid, _m in sill_ends(cor, spec, grids)}
-        frame = mb.ctx.reveals.get((cor.id, end))
-        strip = {names[p.material] for p in faces}
-        if (end, room.id) in jumps and frame is not None:
-            assert end == "to" and strip == {names[frame["mat"]]}, (cor.id, end, strip)
-            y0, y1 = frame["strips"]["head"]
-            for p in faces:
-                for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3)):
-                    along = v.y if frame["axis"] == 0 else v.x
-                    assert v.u == pytest.approx((along - frame["elo"]) / frame["run"])
-                    assert y0 / 256 - 1e-6 <= v.v <= y1 / 256 + 1e-6, (cor.id, end)
-            sills += 1
-        else:
-            assert not any("_doorframe_" in name for name in strip), (cor.id, end, strip)
-    assert sills >= 4
-
-
-def _picture_stretch(mb, face):
-    """How far a level face's picture is drawn out: the larger of its two scales, picture
-    against plan, over the smaller (1 is square); 1 for a face with no area in plan."""
-    a, b, c = (mb.vertices[i] for i in (face.v1, face.v2, face.v3))
-    x1, y1, x2, y2 = b.x - a.x, b.y - a.y, c.x - a.x, c.y - a.y
-    area = x1 * y2 - x2 * y1
-    if abs(area) < 1e-3:
-        return 1.0
-    ux, uy = ((b.u - a.u) * y2 - (c.u - a.u) * y1) / area, ((c.u - a.u) * x1 - (b.u - a.u) * x2) / area
-    vx, vy = ((b.v - a.v) * y2 - (c.v - a.v) * y1) / area, ((c.v - a.v) * x1 - (b.v - a.v) * x2) / area
-    total, det = ux * ux + uy * uy + vx * vx + vy * vy, ux * vy - uy * vx
-    root = math.sqrt(max(total * total - 4 * det * det, 0.0))
-    small, large = math.sqrt(max(total - root, 0.0) / 2), math.sqrt((total + root) / 2)
-    return large / small if small > 0 else math.inf
-
-
 @pytest.mark.parametrize("plan, seed", [(PLAN, 2001), (PLAN, 2003), (BANDED, 2001)])
-def test_no_doorway_floor_wears_a_walls_picture(plan, seed):
-    """S-494-Req-2: across no doorway, within 8 u of the wall, lies a level face in a wall's
-    picture; a threshold is the frame's (``..._doorframe_wall``). Nor is any of those floors'
-    pictures drawn out: a threshold that laid its picture on corners the floor beside it shared
-    once smeared that floor (step 494 task 2). That was seen in 1 of 24 fresh dungeons; these
-    three zones had no drawn-out face then either, so this holds the rule rather than replays
-    the fault."""
+def test_no_doorway_floor_wears_another_stone(plan, seed):
+    """S-494-Req-8: no doorway's floor wears a stone that neither its room's nor its passage's
+    floor wears: within 8 u of the wall, a level face across the opening is in one of their
+    floor materials, or a covered or faded picture of one. The passage's tiles run to the
+    door's line and change there on the bare line."""
     spec = _spec(plan, seed)
     mb = build_mesh(spec)
     names = {m.index: m.name for m in mb.materials}
-    for cor, end, _room, faces in _doorway_strips(mb, spec, lambda c, e: 8.0):
-        walls = {names[p.material] for p in faces
-                 if names[p.material].endswith("_wall") and not names[p.material].endswith("_doorframe_wall")}
-        assert not walls, (cor.id, end, walls)
-        stretched = [round(_picture_stretch(mb, p), 2) for p in faces if _picture_stretch(mb, p) > 1.5]
-        assert not stretched, (cor.id, end, stretched)
-
-
-def _one_faced_edges(mb):
-    """Every edge (its two ends rounded to 0.01 u) only one face uses."""
-    count = Counter()
-    for p in mb.polygons:
-        ks = [(round(v.x, 2) + 0.0, round(v.y, 2) + 0.0, round(v.z, 2) + 0.0)
-              for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3))]
-        for a, b in zip(ks, ks[1:] + ks[:1]):
-            count[tuple(sorted((a, b)))] += 1
-    return {k for k, n in count.items() if n == 1}
-
-
-@pytest.mark.parametrize("seed, corridor", [(242886304, "corr_6"), (242886349, "corr_5"),
-                                            (242886391, "corr_2"), (242886438, "corr_2")])
-def test_a_sill_opens_no_edge(seed, corridor, monkeypatch):
-    """S-301: a sill's cut splits the corridor's walls and ceiling with its floor, and ends on a
-    Seam's line when that lies within ``SILL_SNAP`` of its depth, so it leaves no edge with one
-    face that the build without sills didn't have (each new one is a piece of an old one: an
-    angled run-out's wall foot, apart from the floor before). Temple, 10 rooms, seed 242886303:
-    corr_1's Seam stood 0.04 u past the sill's line, and the gate read the floor's edge there
-    as an open seam (the batch's first-try regression). Seed 242886304 since step 439 (wings
-    claim grown branches): 242886303 lost a sill ending on a Seam's line (its seamed corr_3 and
-    corr_7 cut theirs at the full depth, their Seams 16-18 u off); 242886304 is the first seed
-    from 242886303 whose seamed corridor (corr_4) has its sill snapped onto the Seam's line.
-    Seed 242886307 since S-459 task 7 (short halls keep their links and the way in): 242886304's
-    corr_4 lays no sill any more; 242886307 is the first seed from 242886304 (four searched)
-    whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its sill's depth (7.995 u
-    from the door) and holds no new one-faced edge. Seed 242886320 since the temple's sacred wing
-    (themes.toml): 242886307 lays no sill on a seamed corridor any more; 242886320 is the first
-    seed from 242886307 whose seamed corridor (corr_1) has its Seam within ``SILL_SNAP`` of its
-    sill's depth (7.46 u from the door) and its sill snapped onto the Seam's line. Seed 242886438
-    since S-493 task 5 (242886320's corr_1 floor is rock now, so it lays no sill): the first seed
-    from 242886320 whose build adds no one-faced edge and has a sill on a seamed corridor (corr_2).
-    It no longer needs the snap (nor do 242886349 and 242886391): all three pass with
-    ``SILL_SNAP`` 0. Seed 242886304 is the case that does: unsnapped, its corr_5, corr_6 and
-    corr_8 cut at the full depth (8.1 u, 8.03 u on corr_6's Seam) and leave 4 new one-faced edges.
-
-    Seeds 242886349 and 242886391 (S-494 task 2): the sill's line crosses a ceiling's long
-    diagonal whose face reaches past the opening's side, so it wasn't cut and each opened 6
-    edges; it now takes the cut's corners (``_close_cuts``)."""
-    from ai.expand import plan_to_spec
-    from ai.schema import ZonePlan
-    from generators.covered import floor_grids as grids_of
-    from generators.geometry import sill_ends
-
-    plan = ZonePlan(name="sweep", zone_type="dungeon", room_count=10, dungeon_theme="temple", layout="graph",
-                    rule_set="classic_eq", verticality="moderate").validate()
-    spec = plan_to_spec(plan, seed=seed)
-    assign_texel_densities(spec)
-    cor = next(c for c in spec.corridors if c.id == corridor)
-    assert sill_ends(cor, spec, grids_of(spec))
-    mb = build_mesh(spec)
-    assert any((cor.id, end) in mb.ctx.reveals for end in ("from", "to")), "no frame, so no sill to test"
-    on = _one_faced_edges(mb)
-    monkeypatch.setattr(MeshBuilder, "_lay_door_sills", lambda self, c, s, start: None)
-    off = _one_faced_edges(build_mesh(spec))
-    old = [tuple(map(tuple, k)) for k in off - on]
-
-    def on_old(edge):
-        for p, q in old:
-            d = [q[k] - p[k] for k in range(3)]
-            length = sum(x * x for x in d)
-            for x in edge:
-                t = sum((x[k] - p[k]) * d[k] for k in range(3)) / length
-                if not -1e-3 <= t <= 1 + 1e-3 or sum((p[k] + t * d[k] - x[k]) ** 2 for k in range(3)) > 4e-4:
-                    break
-            else:
-                return True
-        return False
-
-    assert all(on_old(e) for e in on - off)
+    checked = 0
+    for cor, end, room, faces in _doorway_floors(mb, spec):
+        floors = {room.floor_material, cor.floor_material}
+        if cor.transition is not None:
+            floors |= {cor.transition.floor_material, cor.transition.material} - {"", None}
+        other = {names[p.material] for p in faces
+                 if not any(names[p.material] == f or names[p.material].startswith(f + "_") for f in floors)}
+        assert not other, (cor.id, end, other, floors)
+        checked += bool(faces)
+    assert checked >= 8
 
 
 def test_a_cut_keeps_the_face_whole():
