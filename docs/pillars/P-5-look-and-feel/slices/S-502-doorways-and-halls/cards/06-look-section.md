@@ -15,3 +15,4 @@ It also re-points [look 488.1](../../../../../acceptance/LOOKS.md), which was he
 - [ ] `python scripts/check_links.py` is clean.
 
 ## Result
+✔ tests 502.1 and 502.2 added, look 488.1 off hold · check_links 0 broken
