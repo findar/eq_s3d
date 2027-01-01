@@ -127,6 +127,11 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
   stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
   large slope (`wall_styles.HEWN_ROOF_LEVELS`).
+- A tunnel in raw rock is no square box: both its roof corners are cut along the whole passage ([step 508](slices/S-508-fifth-look/tasks.md),
+  `mesh/passage/corners.py`). The slopes stand in front of the square corners and wear the wall's picture, each corner's size drawn
+  for itself and grown with the passage's height. A corner stays smaller, or square, where the cut would take the headroom
+  or meets a short steep fold of the roof. A frame across the passage keeps a square slot, a cave mouth keeps its shape, and what
+  hangs on the wall hangs below the cut.
 - A collapsed gallery of raw rock shows its collapse ([step 506](slices/S-506-third-look/tasks.md)): one to three heaps
   of the floor lean on its walls (a mound with a rough crown, `steps_side` "heap") and a large one keeps a pillar or
   two of its rock (`room_layouts._fall_in`). The room stands as tall as a player on the highest heap needs.
