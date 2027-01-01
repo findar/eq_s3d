@@ -129,6 +129,9 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   (`shapes/mound.py`), or nothing where none can stand, and no boulder is set down. Pits, pools and cracks
   stay straight-sided, so that a player can get out. A hewn roof comes down over part of every room in one
   large slope (`wall_styles.HEWN_ROOF_LEVELS`).
+- The sides of pits, pools, sunken floors and islands wear the room's own stone, its picture run on round the rim
+  without a break; round a pillar or a platform in raw rock the picture runs on the same way
+  ([step 494](slices/S-494-stone-edges/archive.md)).
 - A picture of raw rock spans 48 u in the mine and the cave (`raw_rock` in the texture sheet), twice what other themes' rock does.
   A rock pillar wears it whole, with no cut down an edge, drawn smaller where the pillar is thin.
 - A tunnel in raw rock is no square box: both its roof corners are cut along the whole passage ([step 508](slices/S-508-fifth-look/tasks.md),
@@ -386,7 +389,8 @@ the wall's own pack stone). The frames are asked for twice: when the rooms get t
 which settles the order those are added in, and again on the final names, right before a room's
 look, so the plain dungeon brick has them too ([step 494](slices/S-494-stone-edges/tasks.md)). A
 city, and a dungeon with the old `classic` layout, never come that far and have none. Plaster, timber, metal, gem and carved walls take the `craft_door_*`
-frame their material calls for. Cave rock, ice and bone walls take none of their own.
+frame their material calls for. Cave rock, ice and bone walls take none of their own,
+and a hidden wall's doorway takes none, so that it stays hidden.
 
 Every room Outline is held to one **shape contract**
 ([`generators/outline_contract.py`](../../../generators/outline_contract.py),

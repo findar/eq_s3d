@@ -1,6 +1,6 @@
 # Requirements — S-494 Stone that meets its edges (roadmap step 494)
 
-> **STATUS: roadmap step 494, opened 2026-12-25.**
+> **STATUS: roadmap step 494, opened 2026-12-25, closed 2027-01-01.**
 > Serves: Priority 3; G-1
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 

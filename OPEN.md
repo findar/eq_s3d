@@ -34,12 +34,12 @@ The Summary table is generated: run `python scripts/open_summary.py --write` rat
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 0 | 0 | 3 | 1 | 49 | 53 | 81 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 0 | 0 | 1 | 0 | 16 | 17 | 24 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 1 | 0 | 0 | 0 | 9 | 10 | 16 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 18 | 5 | 34 | 4 | 186 | 247 | 196 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 17 | 0 | 34 | 4 | 186 | 241 | 202 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 2 | 0 | 0 | 0 | 20 | 22 | 35 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 13 | 0 | 9 | 3 | 73 | 98 | 115 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 1 | 0 | 0 | 0 | 7 | 8 | 3 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 3 | 0 | 2 | 0 | 21 | 26 | 72 |
-| **All** | **39** | **5** | **53** | **8** | **392** | **497** | **588** |
+| **All** | **38** | **0** | **53** | **8** | **392** | **491** | **594** |
 
 ## Waiting on the user
 
@@ -147,19 +147,13 @@ Nothing now: the last looks were answered on 2026-12-31 ([answers](docs/acceptan
 | [P-5-388](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-388) | Cave mouth roof uses the dungeon's ceiling | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-389](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-389) | Cliff edge reads flat | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-5-390](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-390) | Recorded corridors skip the prop strip check | parked (low value) | [step 439 archive](docs/pillars/P-7-engaging/slices/S-439-wing-budget-boss-types/archive.md#follow-ups) |
-| [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399) | A doorway's threshold takes the wall's texture | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | adversarial review, Dec 18 |
-| [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405) | A carved panel's right side meets a joint of the course over it | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | the panel bond look (PB.3), [2026-12-23](docs/acceptance/RESULTS-2026-12-23-pm.md) |
 | [P-5-406](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-406) | A raced zone's second hall barely leads the rooms after it | parked (low value) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-408](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-408) | A brick doorway frame smears beside the opening | parked (low value) | [step 483 archive](docs/pillars/P-5-look-and-feel/slices/S-483-accepted-packs/archive.md#follow-ups) |
 
-| [P-5-414](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-414) | Pit and pool sides in broken floor paving | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
-| [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416) | Carved panels lose a side in the wizard's lair | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
-| [P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417) | No door frames on the plain dungeon brick | in flight ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-419](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-419) | Rock picture jumps at a wall's bend | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-420](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-420) | Brick courses cut at floors, roofs and platforms | parked (low value) | [blind look, 2026-12-25](docs/acceptance/RESULTS-2026-12-25-blind.md#faults-that-are-real) |
 | [P-5-423](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-423) | Small faults at doors and their frames | parked (low value) | [the look for faults, 2026-12-26](docs/acceptance/RESULTS-2026-12-26-faults.md) |
 | [P-5-424](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-424) | Rare faults of drawn bones and clovers | parked (low value) | the full run of 2026-12-27 |
-| [P-5-427](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-427) | Lava falls and islands follow a room's type | open | [step 507 archive](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -221,6 +215,12 @@ pillar's `OPEN.md` lists its own under "Fixed". These are the ones fixed by a si
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-417](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-417): No door frames on the plain dungeon brick | `13109b38` ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | P-5 |
+| [P-5-399](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-399): A doorway's floor took the wall's texture | `d809f976` ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | P-5 |
+| [P-5-414](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-414): Pit and pool sides in broken floor paving | `a957770d` ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | P-5 |
+| [P-5-416](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-416): Carved panels lost a side in the wizard's lair | `03728b19` ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | P-5 |
+| [P-5-405](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-405): A carved panel's right side met a joint of the course over it | `a13729e1` ([step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md)) | P-5 |
+| [P-5-427](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-427): Lava falls and islands followed a room's type | `lava` (`tests/test_lava_set.py` holds it) | P-5 |
 | [P-5-426](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-426): About 1 pinned seed in 55 gave an error, not a dungeon | `95ebe2e5` to `78c91c2c` ([step 505 task 11](docs/pillars/P-5-look-and-feel/slices/S-505-rock-rooms/tasks.md)) | P-5 |
 | [P-5-425](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-425): The wall beside a stair is laid askew | `be400a3d` ([step 497 task 22](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md)) | P-5 |
 | [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46): A texture timing test failed in the batch full run and passed alone | `73ab571c` (its reading is scaled by a reference job; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)) | P-9 |

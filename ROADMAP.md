@@ -29,8 +29,9 @@ starts as workers come free, at most three at a time, in the order given; "to sl
 
 Only the steps with open work. What a worker can start now: `python scripts/task_status.py --ready`.
 
-- **The first release**, steps 489 to 508, of which [step 494](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) still has open work: the [table above](#first-release) says what each part waits for, and the [Slices](#slices) table each step's state.
-- **Failed looks**, steps [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) and [459](docs/pillars/P-7-engaging/slices/S-459-hall-variety/tasks.md): each comes back with its item's fix ([P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201), [P-7-202](docs/pillars/P-7-engaging/OPEN.md#p-7-202)).
+- **A failed look**, step [54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md): it comes back with its item's fix ([P-7-201](docs/pillars/P-7-engaging/OPEN.md#p-7-201)).
+
+The first release's steps, 489 to 508, are all closed: the [table above](#first-release) has each part's proof.
 
 The [re-architecture](docs/REARCHITECTURE.md) is paused at phase 5's step 5, which opens next once the
 gap's work is done. Phase 4d closed on 2026-12-24
@@ -532,7 +533,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 491 | [first install](docs/pillars/P-9-engineering/slices/S-491-first-install/tasks.md) | P-9 | done 2026-12-25 |
 | 492 | [honest runs](docs/pillars/P-9-engineering/slices/S-492-honest-runs/tasks.md) | P-9 | done 2026-12-29 |
 | 493 | [roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | P-5 | done 2026-12-31 |
-| 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | in flight |
+| 494 | [stone edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | P-5 | done 2026-12-31 |
 | 495 | [licence](docs/pillars/P-9-engineering/slices/S-495-licence/tasks.md) | P-9 | done 2026-12-25 |
 | 496 | [theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/tasks.md) | P-5 | done 2026-12-26 |
 | 497 | [picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/tasks.md) | P-5 | done 2026-12-29 |
@@ -1008,6 +1009,7 @@ slice that closes from now on adds one row here.
 | [S-427 sunken aisle](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md) | A sunken walkway between raised sides that reach their walls; a drawn dais room gets its dais; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `6d2136e5` |
 | [S-488 rough walls](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/archive.md) | A mine's gallery walls bend every 8 u and cut their corners; leaning walls were dropped; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `f5fcc1f9` |
 | [S-493 roofs match walls](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/archive.md) | Rock rooms have rock roofs, laid floors and roofs lie flat, and a rock roof's picture keeps its size; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `90130e22` |
+| [S-494 stone that meets its edges](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/archive.md) | Every doorway in a laid wall has its frame, pits and pools have sides in the room's stone, a carved panel shows its whole carving, rock runs on round a pillar, and no strip of another stone lies in a doorway; GitHub's whole run on `3a83dff5`, 9826 passed, 0 failed | `d809f976` |
 | [S-496 theme materials](docs/pillars/P-5-look-and-feel/slices/S-496-theme-materials/archive.md) | The mine, the warren, the war city and the corrupted sanctum have walls, floors and roofs of their own; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `82b8a046` |
 | [S-497 picked shapes](docs/pillars/P-5-look-and-feel/slices/S-497-picked-shapes/archive.md) | Boulders, blocks, platforms, pillars and rails in picked shapes; cut stone round drops and on step fronts; frames along long passages; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `0ab3ad7d` |
 | [S-498 blind look](docs/pillars/P-5-look-and-feel/slices/S-498-blind-look/archive.md) | One command, one page for the judges and a score, with real dungeons judged beside ours; GitHub's whole run on `94df46f3`, 9831 passed, 0 failed | `5ba914a5` |

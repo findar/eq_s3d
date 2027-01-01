@@ -41,7 +41,7 @@ Expected merges into master: 4.
   - Card: [cards/06-human.md](cards/06-human.md)
   - Type: human · Size: S · Depends: 5
 
-- [ ] 7. Close
+- [x] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
