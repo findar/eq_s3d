@@ -2,6 +2,14 @@
 
 ## What landed
 
+| Tasks | What landed | Merges |
+|---|---|---|
+| 1 | A look at one or two themes builds two more dungeons for its planted faults, and `draw` stops when it has none | `b450995d` |
+| 2, 3 | The mine's and the cave's rock pictures are 48 u, twice their old size; a rock pillar's runs round it whole; no gravel on a step front | `40455876` |
+| 4 | No room of the mine's or the cave's own rock over 4,000 u2 stands empty | `3aa3a186` |
+| 5 | Both roof corners are cut along every raw rock tunnel, closed at every body size | `de6888bc` |
+| 6 | [The sixth blind look](../../../../acceptance/RESULTS-2026-12-31-blind.md): the mine and the cave pass | — |
+
 ## Decisions
 
 1. Opening (2026-12-30): the rule for a pass stays as it is, so a look without planted faults passes nobody, the mine included.
@@ -21,4 +29,8 @@
 
 ## Follow-ups
 
+- [P-5-428](../../OPEN.md#p-5-428): a tunnel's mouth under a tall roof is a plain rectangle where it can't flare; the sixth look marked one.
+
 ## Notes
+
+- Task 5: a sweep of 180 zones from kobold to dragon leaves 10 hairline cracks where the cut is on, 7 of them in one giant mine; the gate counts them and passes.

@@ -38,7 +38,7 @@ Expected merges into master: 5.
   - Held: allowed by the lead: `generators/mesh/passage/`, `generators/geometry.py`
   - Owns: those, their tests; the corpus and pins, re-recorded
 
-- [ ] 6. The sixth blind look, and the close
+- [x] 6. The sixth blind look, and the close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: M · Depends: 1, 2, 3, 4, 5
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, HANDOFF.md, docs/pillars/
