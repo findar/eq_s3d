@@ -16,11 +16,12 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 import numpy as np
 
-from scene import (CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Instance, Light, Marker, Material, Mesh,
+from scene import (ADDS, CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Instance, Light, Marker, Material, Mesh,
                    Model, Scene, Texture, Volume)
 
 #: How the client draws each shader the generators use; any other is solid.
-SURFACE_OF = {"Chroma_MaxCB1.fx": CUTOUT, "Alpha_MaxCB1.fx": SEE_THROUGH, "Boundary.fx": HIDDEN}
+SURFACE_OF = {"Chroma_MaxCB1.fx": CUTOUT, "Alpha_MaxCB1.fx": SEE_THROUGH, "Boundary.fx": HIDDEN,
+              "AddAlpha_MPLBasicA.fx": ADDS}
 #: The shader properties that name a material's picture and a blend's second one.
 FIRST_PICTURE, SECOND_PICTURE = "e_TextureDiffuse0", "e_TextureDiffuse1"
 _FLOAT, _STRING = 0, 2                  # a property's type; any other is an integer
@@ -36,7 +37,8 @@ def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable[Light
     ``ter`` is the zone's mesh and ``textures`` its own pictures (DDS by file name), ``flips``
     the painted loops among them (``builder.painted_flips``) and ``lights`` every light in
     order. The rest are the build's layers, each None or an object with ``models`` and
-    ``textures`` by file name: its vegetation, Sites, Decor, ladders and door models."""
+    ``textures`` by file name: its vegetation, Sites, Decor, ladders and door models. Decor's
+    ``loops``, where it has any, are its animated pictures: {name: (the frames' names, ms)}."""
     name = spec.name.lower()
     pictures = dict(textures)
     for flip in (flips or {}).values():
@@ -50,6 +52,9 @@ def to_scene(spec, ter, *, textures: Mapping[str, bytes], lights: Iterable[Light
         first = _stem(spec.materials[material].texture)
         drawn[first].frames = (first, *(_stem(f) for f in flip["files"] if f.endswith(".dds")))
         drawn[first].frame_ms = int(flip["ms"])
+    # A Prop's own loops (a flame), as its pack has them: by the first picture's name.
+    for first, (frames, ms) in getattr(decor, "loops", {}).items():
+        drawn[first].frames, drawn[first].frame_ms = frames, ms
 
     world_file = f"ter_{name}.ter"
     out = Scene(name=name, world=_model("world", world_file, ter, drawn, world_file.upper()),

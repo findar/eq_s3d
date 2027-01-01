@@ -22,6 +22,9 @@ Where                       What
 ``extras.blend.texture``    the texture it is mixed with
 ``extras.frames``           an animated material's loop: ``textures``, the first its own, and
                             ``ms``, each one's time
+``extras.adds``             true: the material's light is added to what is behind it (a flame).
+                            glTF has no such blend, so it is also blended and glowing, which is
+                            what a viewer that reads no extras draws
 ==========================  ===================================================================
 
 How things look here is the preview's own choice, not the zone's: the keywords of :func:`export`
@@ -39,7 +42,7 @@ from typing import AbstractSet, Any, Dict, List, Mapping, NamedTuple, Optional, 
 import numpy as np
 from PIL import Image
 
-from scene import CUTOUT, HIDDEN, SEE_THROUGH, Instance, Material, Mesh, Model, Scene
+from scene import ADDS, CUTOUT, HIDDEN, SEE_THROUGH, Instance, Material, Mesh, Model, Scene
 from scene.types import stock_name
 
 from . import _turn
@@ -324,25 +327,40 @@ def _dress(doc: dict, buffer: bytearray, scene: Scene, dressed: List[_Worn]) -> 
     out = Glb({})
     out.doc, out.data = doc, buffer
     sampler = out.add("samplers", dict(SMOOTH_SAMPLER))
-    see = {w.material.texture for w in dressed if w.material.surface in (CUTOUT, SEE_THROUGH)}
+    see = {frame for w in dressed if w.material.surface in (CUTOUT, SEE_THROUGH, ADDS)
+           for frame in (w.material.texture, *scene.textures[w.material.texture or ""].frames)}
     textures: Dict[str, int] = {}
-    parts = []
-    for worn in dressed:
-        material, name = worn.material, worn.material.texture or ""
+
+    def texture(name: str) -> int:
         if name not in textures:
             pixels = scene.textures[name].pixels[..., :4 if name in see else 3]
             textures[name] = out.add("textures",
                                      {"sampler": sampler, "source": out.image(name, pixels)})
+        return textures[name]
+
+    parts = []
+    for worn in dressed:
+        material, name = worn.material, worn.material.texture or ""
+        first = texture(name)
         look: Dict[str, Any] = {
             "name": material.name, "pbrMetallicRoughness": {
-                "baseColorTexture": {"index": textures[name]},
+                "baseColorTexture": {"index": first},
                 "metallicFactor": 0.0, "roughnessFactor": 1.0}}
         if material.surface == CUTOUT:
             look["alphaMode"] = "MASK"
-        elif material.surface == SEE_THROUGH:
+        elif material.surface in (SEE_THROUGH, ADDS):
             look["alphaMode"] = "BLEND"
-        if material.glows:
-            look.update(emissiveTexture={"index": textures[name]}, emissiveFactor=list(GLOW))
+        if material.glows or material.surface == ADDS:
+            look.update(emissiveTexture={"index": first}, emissiveFactor=list(GLOW))
+        extras: Dict[str, Any] = {}
+        if material.surface == ADDS:
+            extras["adds"] = True
+        picture = scene.textures[name]
+        if picture.frames:
+            extras["frames"] = {"textures": [texture(f) for f in picture.frames],
+                                "ms": picture.frame_ms}
+        if extras:
+            look["extras"] = extras
         normals = worn.normals.astype(np.float32)
         parts.append({"attributes": {
             "POSITION": out.vertices(worn.positions.astype(np.float32), bounds=True),

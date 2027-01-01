@@ -18,7 +18,7 @@ from typing import Dict, Iterable, List, NamedTuple, Tuple
 
 import numpy as np
 
-from scene import Instance, Model, Scene, Volume
+from scene import ADDS, Instance, Model, Scene, Volume
 
 #: The indoor sky: the ambient light, and two lights from far off, as (colour as the page
 #: writes it, strength, and for those two the way to them).
@@ -123,9 +123,11 @@ def light_at(positions: np.ndarray, normals: np.ndarray, lamps: Iterable[Lamp]) 
 
 
 def glowing_corners(model: Model) -> np.ndarray:
-    """Which of the model's vertices (N,) are corners of glowing triangles only, such as
-    lava's. The page draws those at full strength."""
-    glows = np.array([m.glows for m in model.materials] + [False])     # -1, no material: last
+    """Which of the model's vertices (N,) are corners of triangles only that shine by
+    themselves: glowing ones, such as lava's, and a flame's, which adds its light. The page draws
+    those at full strength."""
+    glows = np.array([m.glows or m.surface == ADDS for m in model.materials]
+                     + [False])                                         # -1, no material: last
     of_glowing = glows[model.mesh.material]
     out = np.zeros(len(model.mesh.positions), dtype=bool)
     out[model.mesh.triangles[of_glowing]] = True
