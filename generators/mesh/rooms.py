@@ -1009,7 +1009,7 @@ def _surround_doors(mb, room: RoomSpec, spec: ZoneSpec, start: int) -> None:
                 and breach_rim_end(_cor, spec) == _end):
             continue
         # A hidden wall fills this doorway (S-325): from the room the wall reads unbroken, so no
-        # frame outlines it, and with no frame here no threshold is laid either.
+        # frame outlines it.
         if _end in hidden_ends(_cor):
             continue
         sur = stones[(_cor.id, _end)]

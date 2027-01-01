@@ -96,7 +96,8 @@ GOLDEN = {
     # `_surround_doors` it is 163ed249 again.
     # Recaptured by S-489 task 3: a door's cut never folds a wall's sloping foot.
     # Recaptured by S-502 task 10: a framed doorway's stone lining crosses a sloping rock roof.
-    "dungeon_gnoll_temple": "519c088ed851d80564d0e0fa",
+    # Recaptured by S-494 task 14: no strip of frame stone on a doorway's floor.
+    "dungeon_gnoll_temple": "9f98ddaa0d8b1dee27159301",
     # 2026-12-17: its ossuary lines its walls with bones (S-452); the wall over that room's
     # doorway splits where the bone wall meets the passage's stone (8 new corner points,
     # same surface and area). S-453: that room's walls are cut into bands on the same flat
