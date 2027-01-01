@@ -15,10 +15,9 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 The whole list is one sitting of about 25 minutes: 14 tests. Some share a link, so do them while
 that dungeon is open: 493.1 with 504.3, 493.2 with 504.1, and 493.3 with 504.2.
 
-**Before you start.** A link to one room hides everything else, and it can cut away a wall of that
-room too: you see a flat black hole where a wall or a passage should be. To get it all back,
-untick **Focus** under **Overlays**. Untick **Room IDs** there too, or the room names get very
-large.
+**Before you start.** A link to one room hides everything else, the passages out of it too. To
+get it all back, untick **Focus** under **Overlays**. Untick **Room IDs** there too, or the room
+names get very large.
 
 ## Contents
 
