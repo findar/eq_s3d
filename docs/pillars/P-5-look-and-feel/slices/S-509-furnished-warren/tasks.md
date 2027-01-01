@@ -28,7 +28,7 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Type: agent · Size: S · Depends: 3
   - Owns: `generators/builder.py` (which packs a build reads), `generators/decor/catalogue.py`, `generators/decor/placement.py` (a model's choice), their tests; the corpus and pins, re-recorded
 
-- [ ] 5. What a warren holds
+- [x] 5. What a warren holds
   - Card: [cards/05-warren.md](cards/05-warren.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `rules/decor/`, `generators/decor/catalogue.py` (the sets), their tests; the corpus and pins, re-recorded

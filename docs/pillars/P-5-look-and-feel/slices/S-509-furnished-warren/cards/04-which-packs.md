@@ -19,3 +19,4 @@ A build reads the fixture pack alone (`builder.pack_folders`), and every model o
 - Walk fails and blocked doors stay 0: the accepted pieces have other sizes than the stand-ins.
 
 ## Result
+✔ c23ec98b6 · 1117 passed
