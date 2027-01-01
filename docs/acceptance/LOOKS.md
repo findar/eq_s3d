@@ -62,7 +62,7 @@ This is for how a doorway in raw rock reads. This zone has 30 rooms, so it takes
 to build. Untick **Focus** and **Room IDs** first, so the passages behind the mouths show. Stand
 by one wall of **room_17** and look across at the ways out. One has a wooden frame.
 
-- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1&focus=room_4)
+- [Link to test](https://findar.github.io/eq_s3d/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=30&dungeon_theme=mine_delve&seed=4&generate=1&focus=room_17)
 
 - [ ] **[MUST]** Do the mouths read as openings somebody dug in the rock?
 - [ ] **[MUST]** Does the dark behind a mouth look like a passage going on, and not like black paint on the wall?

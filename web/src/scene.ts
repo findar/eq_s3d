@@ -155,14 +155,16 @@ export const FOCUS_STOREY = 20;
  *  the sidecar rounds an outline to 0.1, which left whole walls just outside it. */
 export const FOCUS_MARGIN = 1;
 /** The least half-width the clip takes round a room with no outline (a rectangle, a classic
- *  room): the sidecar holds no size for it, and roomPlan's disc can be 40 short. Such rooms
- *  measure up to 78 from their centre. */
-export const FOCUS_BARE_HALF = 80;
+ *  room): the sidecar holds no size for it. The widest room any race may draw is a giant's, 286
+ *  from its centre (semantics.room_bands); tests/test_look_focus.py holds the two together. */
+export const FOCUS_BARE_HALF = 290;
 /** What a corridor's box and a point's box take round their own extent. */
 export const FOCUS_PAD = 60;
 export const FOCUS_POINT_HALF = 150;
-/** The camera's height over the focused floor. */
+/** The camera's height over the focused floor, and the most of a room's height it may take:
+ *  over a low room's roof the view looks in from outside, with no roof to see. */
 export const FOCUS_EYE = 40;
+export const FOCUS_EYE_SHARE = 0.6;
 /** A room name's width, and how far over its floor it floats: read from above a dungeon. */
 const NAME_WIDTH = 90;
 const NAME_LIFT = 30;
@@ -186,6 +188,7 @@ export interface FocusView {
 
 type FocusSidecar = Pick<ZoneSidecar, "rooms" | "regions" | "layout"> & {
   corridors?: { id: string; from_room: string; to_room: string }[];
+  lights?: ZoneSidecar["lights"];
 };
 
 const union = (a: Box6, b: Box6): Box6 => [Math.min(a[0], b[0]), Math.min(a[1], b[1]),
@@ -226,6 +229,13 @@ export function nameLifts(center: [number, number, number],
   const lamps = lights.filter((l) => Math.abs(l.pos[0] - x) < 1 && Math.abs(l.pos[1] - y) < 1
     && l.pos[2] > floor).map((l) => l.pos[2] - floor);
   return { far: NAME_LIFT, near: lamps.length ? Math.min(...lamps) * (0.8 / 0.75) : NAME_LIFT };
+}
+
+/** A room's height as its own lamp tells it (see nameLifts), or Infinity with no lamp. */
+function roomHeight(center: [number, number, number], lights: ZoneSidecar["lights"]): number {
+  const over = lights.filter((l) => Math.abs(l.pos[0] - center[0]) < 1
+    && Math.abs(l.pos[1] - center[1]) < 1 && l.pos[2] > center[2]).map((l) => l.pos[2] - center[2]);
+  return Math.min(...over) / 0.75;
 }
 
 /** A room's box: its plan, from FOCUS_BELOW under its floor (or half way to a room under
@@ -295,12 +305,13 @@ export function focusRegions(sc: FocusSidecar, id: string) {
 }
 
 /** Where the camera stands to frame `target` in `box`: south of it (-Y, as a build's start
- *  faces north) inside the box, FOCUS_EYE over `floor`, facing it and tilted down to it. */
-function frame(box: Box6, target: [number, number, number], floor: number, back?: number) {
+ *  faces north) inside the box, FOCUS_EYE over `floor` (lower in a room of low `height`),
+ *  facing it and tilted down to it. */
+function frame(box: Box6, target: [number, number, number], floor: number, back?: number, height = Infinity) {
   const depth = box[4] - box[1];
   const y = Math.max(box[1] + Math.min(20, depth * 0.1), target[1] - (back ?? Math.max(60, depth * 0.42)));
   const eye: [number, number, number] = [target[0], Math.min(y, target[1] - 1),
-    Math.min(floor + FOCUS_EYE, box[5] - 4)];
+    Math.min(floor + FOCUS_EYE, floor + height * FOCUS_EYE_SHARE, box[5] - 4)];
   const dx = target[0] - eye[0], dy = target[1] - eye[1];
   const yaw = Math.atan2(dy, dx);
   const pitch = Math.max(-0.7, Math.min(0.2, Math.atan2(target[2] - eye[2], Math.hypot(dx, dy))));
@@ -336,7 +347,8 @@ export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
     const target: [number, number, number] = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, own.center[2]];
     const neighbours = roomNeighbours(sc, focus);
     return { kind: "room", id: focus, room: focus, target, neighbours,
-      ...boxes(box, focus, neighbours), ...frame(box, target, own.center[2]) };
+      ...boxes(box, focus, neighbours),
+      ...frame(box, target, own.center[2], undefined, roomHeight(own.center, sc.lights ?? [])) };
   }
   const corr = (sc.corridors ?? []).find((c) => c.id === focus);
   if (corr) {

@@ -16,6 +16,9 @@ from pathlib import Path
 
 import pytest
 
+from ai.schema import VALID_DUNGEON_RACES
+from generators import semantics
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 ESBUILD = WEB / "node_modules" / ".bin" / ("esbuild.cmd" if shutil.which("cmd") else "esbuild")
@@ -93,6 +96,10 @@ def test_focus_frames_a_room_corridor_region_and_point(tmp_path):
     assert _inside(room["box"], room["eye"]) and room["eye"][2] == 20 + 40
     assert room["eye"][1] < room["target"][1] and room["pitch"] < 0     # south of it, looking down to it
 
+    # A room whose lamp says it is 28 high is looked at from inside it, not from over its roof.
+    low = {**SIDECAR, "lights": [{"name": "l", "pos": [800.0, 0.0, 41.0], "radius": 60.0}]}
+    assert 20 < _views(tmp_path, low, ["room_2"])["room_2"]["eye"][2] < 20 + 28 * 0.75
+
     # room_1 has room_3 under it: its box stops half way down, room_3's under room_1's floor.
     assert v["room_1"]["box"][2] == -50
     assert v["room_1"]["neighbours"] == ["room_0", "room_2", "room_3"]
@@ -116,8 +123,9 @@ def test_focus_frames_a_room_corridor_region_and_point(tmp_path):
 
 def test_the_clip_keeps_the_focused_rooms_own_walls(tmp_path):
     # room_0's outline was rounded to 0.1, so its west wall stands 0.04 outside it. room_1 has
-    # no outline (a rectangle), and its walls are 70 out, well past the disc guessed for it.
+    # no outline (a rectangle), and its walls are as far out as the widest room any race may draw.
     # room_2 stands 10 over room_1: beside it, not a storey above.
+    far = max(semantics.room_bands(race)[0][1] for race in VALID_DUNGEON_RACES) / 2
     sc = {"rooms": [{"id": "room_0", "center": [0.0, 0.0, 0.0]},
                     {"id": "room_1", "center": [60.0, 0.0, -10.0]},
                     {"id": "room_2", "center": [90.0, 0.0, 0.0]}],
@@ -142,16 +150,17 @@ function kept(id, points) {
 }
 console.log(JSON.stringify({
   outline: kept("room_0", [[-20.04, 0, 5], [20.04, 0, 5], [-23, 0, 5]]),
-  bare: kept("room_1", [[-10, 0, 5], [130, 0, 5], [60, -70, 5], [60, 70, 5], [150, 0, 5]]),
+  bare: kept("room_1", WALLS),
   view: m.focusView(sc, "room_1"),
 }));
-""")
+""".replace("WALLS", json.dumps([[60 - far, 0, 5], [60 + far, 0, 5], [60, -far, 5], [60, far, 5],
+                                [60 + 2 * far, 0, 5]])))
     assert got["outline"] == [True, True, False]              # its walls, not what lies past them
     assert got["bare"] == [True, True, True, True, False]
     # Framed as before: only the clip is wider than the box. And no roof cut for room_2.
     view = got["view"]
     assert view["box"][:2] == [30, -30] and view["box"][3:5] == [90, 30]
-    assert view["clip"][:2] == [-21, -81] and view["clip"][3:5] == [141, 81]
+    assert view["clip"][:2] == [-231, -291] and view["clip"][3:5] == [351, 291]
     assert view["box"][5] == -10 + 260
 
 
