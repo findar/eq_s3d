@@ -12,7 +12,7 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Type: agent · Size: M · Depends: —
   - Owns: `exporters/gltf/preview.py`, `exporters/gltf/__init__.py`, `web/src/` (how a decoration is drawn), their tests; the corpus and pins, re-recorded
 
-- [ ] 2. Flames that add light and flicker
+- [x] 2. Flames that add light and flicker
   - Card: [cards/02-flames.md](cards/02-flames.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `packs/gltf.py`, `packs/__init__.py`, `scene/` (a material that adds), `exporters/eq/`, `exporters/gltf/`, `web/src/` (the same), their tests; the corpus and pins, re-recorded
