@@ -154,8 +154,14 @@ from generators.layout import room_links
 # the floor and roof of the rooms where the turned-in jamb had a corner. Built keeps its hash.
 # Built recaptured by S-506 task 3 (one passage 8 u long: its two linings meet, no strip of wall): terrain and light.
 # Rough and hewn recaptured by S-507 task 2 (no mouth over 8 u above its passage): walls and roof at the mouths.
+# Rough and hewn recaptured by S-508 task 5 (both roof corners cut along every passage in raw rock):
+# those cuts, in place of the old ones behind the doorways. Built keeps its hash.
+# Rough and hewn recaptured again by S-508 task 5: a short steep fold of a roof edge stays square,
+# and two flat pieces of a cut share one picture on their side. Built keeps its hash.
+# Rough and hewn recaptured again by S-508 task 5: where a mitre reaches past its piece the cut
+# has no extra station and lays both sides. Built keeps its hash.
 # Built recaptured on 2026-12-31: the temple's carved panel is the one accepted anew (its .dds alone).
-NAMED = {"rough": "a0997924e14b3be0b6d76486df97069cd927d3b0a0d5003e2e6426b8b24b9511", "hewn": "9e7534b6e408524e3aee98be0f2383949fbc89e932fbe1c13553ad078136dbf7", "built": "fa0954fd59e73624885687cb20367cddb01bb505a7b1841b94df872f66b89aee"}
+NAMED = {"rough": "4345db787c0a7f3b4a7e4203eaf2bf30ff73afd3cb014ffaecf9e29060917d74", "hewn": "d69254f5c3acbdeca8bb2bfe1acceecd20ce22bc62f7bcd1ceb9d7219542177c", "built": "fa0954fd59e73624885687cb20367cddb01bb505a7b1841b94df872f66b89aee"}
 
 
 def _plan(**fields):

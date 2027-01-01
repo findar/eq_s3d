@@ -12,3 +12,4 @@ Index entry: [`tasks.md`](../tasks.md) task 5.
 - [ ] The corpus and the pins, each case that moves explained; `python scripts/tier.py quick` and the slow files that read passages.
 
 ## Result
+✔ cf0de4979 · gate 889 passed; quick 7357 passed and slow passage files 811 passed (b315434bf, before the last mend)

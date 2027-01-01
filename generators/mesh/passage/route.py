@@ -115,9 +115,10 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     lower = drop_end(cor, rooms)
     ledge = None if lower is None else (cor.to_z if lower == "to" else cor.from_z)
     mb._trim_door_ends(doors, start, flared, ledge)
-    # A passage dug in rock has no square corner under its roof (S-502).
-    _part_corners.cut_corners(mb, cor, spec, start, passage)
     mb._wrap_reveals(cor, start, wall_mat, ceiling_mat)
+    # A passage dug in rock has no square corner under its roof (S-502, S-508). After the
+    # reveals: their lining is stone, so the cut ends at it.
+    _part_corners.cut_corners(mb, cor, spec, start, passage)
     mb._lay_corridor_grid(cor, spec, start)
     mb._lay_door_sills(cor, spec, start)
     # A bridge's rails only now: they stand past the deck's edges, and a floor-facing corner

@@ -162,6 +162,9 @@ class RoomContext:
     #: reads only cell middles, so a Prop's plan can reach most of half a cell past the strip
     #: where the mesh's wall stands off it (a run-out's mouth). Not recorded, as ``wall_lines``.
     floor_plans: List[list] = field(default_factory=list)
+    #: How far under its walls' tops sloping rock stands in front of them: a tunnel's cut
+    #: (``corners.cut_depth``), 0 elsewhere. Written to JSON only when not 0.
+    cut_under: float = 0.0
     #: The room's tags (``generators.tags``, rule design change 2): its zone's, District's,
     #: wing's and graph node's, which filter the models that fill its needs.
     tags: Tuple[str, ...] = ()
@@ -186,6 +189,7 @@ class RoomContext:
             "pois": [_clean(p) for p in self.pois],
             "clear": [_clean(c) for c in self.clear],
             **({"tags": list(self.tags)} if self.tags else {}),
+            **({"cut_under": _r(self.cut_under)} if self.cut_under else {}),
         }
 
     @classmethod
@@ -206,7 +210,8 @@ class RoomContext:
             walls=[WallFace(*w) for w in d["walls"]],
             doors=[Door.from_dict(x) for x in d["doors"]],
             features=[dict(f) for f in d["features"]], pois=[dict(p) for p in d["pois"]],
-            clear=[dict(c) for c in d["clear"]], tags=tuple(d.get("tags", ())))
+            clear=[dict(c) for c in d["clear"]], tags=tuple(d.get("tags", ())),
+            cut_under=d.get("cut_under", 0.0))
 
     def to_json(self) -> str:
         return dumps(self.to_dict())
@@ -1023,6 +1028,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
     Features. Its whole floor is the Spine: decor lights a corridor on its walls and keeps
     every Prop off its way through."""
     from generators.geometry import MeshBuilder
+    from generators.mesh.passage.corners import cut_depth
     from generators.room_layouts import CELL
     from generators.routing import built_line, corridor_route, junctions, tunnel_for, winding_legs
     from generators.semantics import body_height, corridor_race
@@ -1215,7 +1221,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
             body_height=_r(h), scales={}, box=tuple(_rr((x0, y0, z0, x1, y1, z1))), cell=CELL,
             origin=(_r(xs[0]), _r(ys[0])), floor=floor, reached=reached, ceiling=ceiling,
             spine=~np.isnan(floor), walls=walls, doors=doors, features=features,
-            floor_plans=floor_plans))
+            floor_plans=floor_plans, cut_under=cut_depth(cor)))
     return out
 
 

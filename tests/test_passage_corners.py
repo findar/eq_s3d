@@ -1,8 +1,9 @@
-"""A passage dug in natural rock has no square corner under its roof (S-502-Req-3): both top
-corners of a doorway cut bare in rock are cut off, and a long level passage is cut along both
-edges of its roof."""
+"""A passage dug in natural rock has no square corner under its roof (S-502-Req-3,
+S-508-Req-5): both top corners of a doorway cut bare in rock are cut off, and the tunnel keeps
+that section, five faces round, along both edges of its roof."""
 
 from collections import Counter
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -18,7 +19,8 @@ from generators.mesh.passage import corners
 from generators.mesh.passage import mouth as cave_mouth
 from generators.pipeline import judge_walk
 from generators.textures.recipes import INSIDE_PREFIX, NATURAL, resolve
-from generators.zone_spec import CorridorSpec, Transition, ZoneSpec
+from generators.shapes.passage_frames import PassageFrame
+from generators.zone_spec import CorridorSpec, ZoneSpec
 
 
 def _plan(theme, seed, **fields):
@@ -244,36 +246,67 @@ def test_a_long_level_passage_is_cut_along_both_roof_edges(monkeypatch):
     assert looked > 10 and not square, (looked, square)
 
 
-# How a long cut ends: a straight tunnel 100 long along x, 15 wide and 15 high
+# The section, and how it ends: a straight tunnel 100 long along x, 18 wide and 15 high
+@pytest.mark.parametrize("rise, on, twists", [(2.5, False, True), (0.0, False, False),
+                                              (2.5, True, False)])
+def test_a_cut_stops_before_a_short_steep_fold_that_would_twist_it(rise, on, twists):
+    """A piece 3 long that climbs 2.5 and turns away, where the cut runs out: laid, it would
+    show its back. A level one is cut, and so is one the edge goes on past."""
+    way = np.array((np.cos(np.pi / 6), -np.sin(np.pi / 6), 0.0))
+    start = np.array((0.0, 0.0, 10.0))
+    end = start + way * 3.0 + (0.0, 0.0, rise)
+    normal = np.array((-way[1], way[0], 0.0))
+    edges = [corners.Edge(start - (10.0, 0.0, 0.0), start, np.array((0.0, 1.0, 0.0)), None, 4.0),
+             corners.Edge(start, end, normal, None, 4.0)]
+    if on:
+        edges.append(corners.Edge(end, end + way * 10.0, normal, None, 4.0))
+    nodes = corners._join(edges)
+    assert corners._twists(nodes, *nodes.edges[1], 1.0) is twists
+
+
 # ---------------------------------------------------------------------------
 
-def _tunnel(transition=None, reveal_at=None, doorway_at_start=False):
-    """The faces a long cut adds to a straight level tunnel of dark rock, as their x extents:
-    ``(least, most)`` of the cut along each of the two roof edges."""
+def _tunnel(laid_from=100.0, doorway_at_start=False, frames=(), width=18.0, height=15.0):
+    """A straight level tunnel of dark rock with its section cut: ``(mesh, the index of the
+    first face of the cut)``."""
     spec = ZoneSpec(name="tunnel", zone_type="dungeon")
     for name in ("cave_wall", INSIDE_PREFIX + "cave_wall", "cave_floor"):
         spec.add_material(name, f"{name}.dds")
-    cor = CorridorSpec("c", 0.0, 0.0, 100.0, 0.0, from_z=0.0, to_z=0.0, width=15.0, height=15.0)
+    cor = CorridorSpec("c", 0.0, 0.0, 100.0, 0.0, from_z=0.0, to_z=0.0, width=width,
+                       height=height)
     cor.wall_material = INSIDE_PREFIX + "cave_wall"
-    cor.transition = transition
     mesh = MeshBuilder()
     wall = mesh.material_id(spec.materials[cor.wall_material])
-    quad = mesh._facing_quad
-    for y, inward in ((-7.5, (0.0, 1.0, 0.0)), (7.5, (0.0, -1.0, 0.0))):
-        quad([(0, y, 0), (100, y, 0), (100, y, 15), (0, y, 15)], inward, wall)
-    quad([(0, -7.5, 15), (100, -7.5, 15), (100, 7.5, 15), (0, 7.5, 15)], (0.0, 0.0, -1.0), wall)
-    if reveal_at is not None:
-        mesh.ctx.reveals[("c", "to")] = dict(axis=0, at=reveal_at, c0=-7.5, c1=7.5)
+    floor = mesh.material_id(spec.materials["cave_floor"])
+    quad, half = mesh._facing_quad, width / 2
+    stretches = [(0.0, laid_from, wall)]
+    if laid_from < 100.0:
+        spec.add_material("temple_wall", "temple_wall.dds")
+        stretches.append((laid_from, 100.0, mesh.material_id(spec.materials["temple_wall"])))
+    for x0, x1, material in stretches:
+        for y, inward in ((-half, (0.0, 1.0, 0.0)), (half, (0.0, -1.0, 0.0))):
+            quad([(x0, y, 0), (x1, y, 0), (x1, y, height), (x0, y, height)], inward, material)
+        for z, facing, of in ((height, -1.0, material), (0.0, 1.0, floor)):
+            quad([(x0, -half, z), (x1, -half, z), (x1, half, z), (x0, half, z)],
+                 (0.0, 0.0, facing), of)
     doors = []
     if doorway_at_start:
-        for y, towards in ((-7.5, 1), (7.5, -1)):
-            corner = np.array([0.0, y, 15.0])
+        for y, towards in ((-half, 1), (half, -1)):
+            corner = np.array([0.0, y, height])
             doors.append(corners.DoorCorner(
-                corner, corner - np.array([0, 0, 4.0]), corner + np.array([0, towards * 4.0, 0]),
-                np.array([-1.0, 0, 0]), 3.0, (0, 0.0, -1.0, -7.5, 7.5, 0.0, 15.0)))
+                corner, corner - np.array([0, 0, 3.0]), corner + np.array([0, towards * 3.0, 0]),
+                np.array([-1.0, 0, 0]), 3.0, (0, 0.0, -1.0, -half, half, 0.0, height)))
     before = len(mesh.polygons)
     faces = corners._faces_since(mesh, 0)
-    corners._cut_long_edges(mesh, cor, spec, faces, doors, wall)
+    passage = NO_PASSAGE if not frames else replace(NO_PASSAGE, frames=frames)
+    corners.cut_roof_corners(mesh, cor, spec, faces, doors, passage)
+    assert all(door.taken for door in doors)
+    return mesh, before
+
+
+def _spans(built):
+    """The x extents of the cut along each of the two roof edges: ``(least, most)``."""
+    mesh, before = built
     edges = {}
     for polygon in mesh.polygons[before:]:
         points = [mesh.vertices[i] for i in (polygon.v1, polygon.v2, polygon.v3)]
@@ -281,32 +314,100 @@ def _tunnel(transition=None, reveal_at=None, doorway_at_start=False):
         for p in points:
             low, high = edges.get(side, (p.x, p.x))
             edges[side] = (min(low, p.x), max(high, p.x))
-    assert all(door.taken for door in doors)
     return sorted(edges.values())
 
 
-def _across(form, x):
-    """A frame or breach standing across the tunnel at ``x``."""
-    return Transition(form, x, 0.0, 0.0, along_x=True, material="cave_wall")
+def _cut_at(built, x, side=1.0, half=9.0, height=15.0):
+    """How far the cut takes from the roof corner on ``side`` at ``x``, along the corner's
+    diagonal: 0.0 where the corner is square."""
+    triangles = _triangles(built[0])
+    start = np.array([x, side * (half - 6.0), height - 6.0])
+    way = np.array([0.0, side, 1.0]) / np.sqrt(2)
+    return 6.0 * np.sqrt(2) - _ray(triangles, start, way)
 
 
-def test_a_long_cut_runs_out_short_of_a_bare_end():
-    assert _tunnel() == [(1.0, 99.0)] * 2
+def test_the_tunnel_is_five_faces_round():
+    """Wall, cut, roof, cut, wall: each cut 4 wide and 4 deep, run out at a bare end."""
+    built = _tunnel()
+    for side in (-1.0, 1.0):
+        assert _cut_at(built, 50.0, side) == pytest.approx(4.0 / np.sqrt(2))
+        assert 0.0 < _cut_at(built, 2.0, side) < _cut_at(built, 4.5, side)
+    assert _spans(built) == [(0.0, 100.0)] * 2
 
 
-def test_a_long_cut_runs_into_the_doorways_own_cut():
-    assert _tunnel(doorway_at_start=True) == [(0.0, 99.0)] * 2
+@pytest.mark.parametrize("width, height, deep", [(12.0, 15.0, 3.9), (18.0, 13.0, 4.0 * 13 / 15),
+                                                 (5.0, 15.0, 0.0)])
+def test_the_middle_keeps_its_headroom(width, height, deep):
+    """A narrow tunnel takes a smaller cut, one too narrow none: 12 u of headroom stays over
+    the middle 10 u (of a passage 15 high; a lower one's sizes are smaller with it)."""
+    mesh, before = _tunnel(width=width, height=height)
+    points = [mesh.vertices[i] for p in mesh.polygons[before:] for i in (p.v1, p.v2, p.v3)]
+    if not deep:
+        assert not points
+        return
+    assert height - min(p.z for p in points) == pytest.approx(deep)
+    scale = height / 15
+    triangles = _triangles(mesh)
+    for y in np.linspace(-5 * scale, 5 * scale, 9):
+        start = np.array([50.0, float(y), 1.0])
+        assert 1.0 + _ray(triangles, start, np.array([0.0, 0.0, 1.0])) >= 12.0 * scale
 
 
-@pytest.mark.parametrize("form", ["frame", "breach"])
-def test_a_long_cut_stops_short_of_what_stands_across(form):
-    # Its last section stands 4 u clear, and it runs out 1 u short of that.
-    assert _tunnel(_across(form, 80.0)) == [(1.0, 75.0)] * 2
-    assert _tunnel(_across(form, 20.0)) == [(25.0, 99.0)] * 2
+def test_a_cut_takes_the_doorways_own_cut():
+    built = _tunnel(doorway_at_start=True)
+    assert _spans(built) == [(0.0, 100.0)] * 2
+    assert _cut_at(built, 0.01) == pytest.approx(3.0 / np.sqrt(2), abs=0.01)
 
 
-def test_a_long_cut_stops_short_of_a_painted_stone_doorway():
-    assert _tunnel(reveal_at=100.0) == [(1.0, 95.0)] * 2
+def test_a_timber_frame_stands_in_a_square_slot():
+    """The cut stops just short of each of a frame's faces, a triangle of rock closing it, so
+    the beam rests on its posts."""
+    frame = PassageFrame(x=50.0, y=0.0, z=0.0, along_x=True, half=9.0, height=15.0, timber=True)
+    built = _tunnel(frames=(frame,))
+    face = frame.reach + corners.CLEAR_OF_FRAME
+    for side in (-1.0, 1.0):
+        assert _cut_at(built, 50.0, side) == pytest.approx(0.0, abs=1e-6)
+        for x in (50.0 - face - 0.01, 50.0 + face + 0.01):
+            assert _cut_at(built, x, side) == pytest.approx(4.0 / np.sqrt(2))
+    mesh, before = built
+    caps = [p for p in mesh.polygons[before:]
+            if len({round(mesh.vertices[i].x, 6) for i in (p.v1, p.v2, p.v3)}) == 1]
+    assert len(caps) == 8                              # four, each with its back
+
+
+def test_a_piece_that_twists_to_look_up_is_laid_on_both_sides():
+    """Its back would show from the tunnel otherwise."""
+    facing = np.array((0.0, 1.0, -1.0))
+    down = [np.array(p, dtype=float) for p in ((0, 0, 0), (4, 0, 0), (4, 4, 4))]
+    up = [np.array(p, dtype=float) for p in ((0, 0, 0), (4, 0, 0), (4, -1, 4))]
+    assert not corners._folded_over(down, facing)
+    assert corners._folded_over(up, facing)
+
+
+def test_a_cut_ends_where_the_rock_does():
+    """Past x = 80 the walls are laid stone, as in a painted doorway's lining: the cut runs out
+    to the edge there."""
+    assert _spans(_tunnel(laid_from=80.0)) == [(0.0, 80.0)] * 2
+
+
+def test_a_step_between_two_roofs_is_not_cut():
+    """Two flights side by side share only the strip of wall between their roofs' heights: a
+    cut there would hang in the open air under it."""
+    wall = np.array([[(0, 0, 8), (10, 0, 8), (10, 0, 10)], [(0, 0, 8), (10, 0, 10), (0, 0, 10)]],
+                    dtype=float)
+    edge = corners.Edge(np.array((0.0, 0, 10)), np.array((10.0, 0, 10)), np.array((0.0, 1, 0)),
+                        None)
+    assert corners._wall_reaches(wall, edge, 1.5)
+    assert not corners._wall_reaches(wall, edge, 4.0)
+
+
+def test_two_walls_back_to_back_each_keep_their_own_cut():
+    """A wall between two flights has a face on each side: their edges share places, and are
+    not one another's way on."""
+    near, far = np.array((0.0, 0, 10)), np.array((10.0, 0, 10))
+    nodes = corners._join([corners.Edge(near, far, np.array((0.0, side, 0)), None)
+                           for side in (1.0, -1.0)])
+    assert [len(at) for at in nodes.at] == [1, 1, 1, 1]
 
 
 # What stays square
