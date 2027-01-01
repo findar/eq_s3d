@@ -19,7 +19,7 @@
   },
   "seed": 2070
  },
- "seconds": 109.1,
+ "seconds": 16.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6b817c9df1b412db",
  "walk": {
@@ -234,7 +234,7 @@
    "decor_0072.lit": "37deb0cd2ef4d811",
    "(the archive)": "ae76142ac27096ae"
   },
-  "districts_factional.glb": "a3001772484f9216",
+  "districts_factional.glb": "f1f688a25ac922b9",
   "districts_factional.rooms.json": {
    "recipe": "d513fd5dc9c596ee",
    "rooms": "e38e50284a5b7333",

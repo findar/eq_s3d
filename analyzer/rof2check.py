@@ -86,6 +86,7 @@ from core.ter import (
     PROP_DIFFUSE1,
     PROP_FALLBACK,
     PROP_TYPE_STRING,
+    SHADER_ADD,
     SHADER_ALPHA,
     SHADER_BLEND,
     SHADER_BOUNDARY,
@@ -128,7 +129,7 @@ SAFE_POINT_DZ: float = 10.0
 #: Shaders ``material_indices`` accepts: step 268 added the wilderness ground's
 #: per-vertex blend (``SHADER_BLEND``, a stock shader).
 KNOWN_SHADERS: Tuple[str, ...] = (
-    SHADER_OPAQUE, SHADER_ALPHA, SHADER_CHROMA, SHADER_BOUNDARY, SHADER_BLEND,
+    SHADER_OPAQUE, SHADER_ALPHA, SHADER_CHROMA, SHADER_BOUNDARY, SHADER_BLEND, SHADER_ADD,
 )
 
 #: Texture properties besides ``e_TextureDiffuse0`` that must name a packed DDS when a

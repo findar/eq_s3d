@@ -42,17 +42,12 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from core.ter import TerFile  # noqa: E402
 from exporters import eq  # noqa: E402
 from packs import NEUTRAL, Fault, Pack, PackError, PackModel, load  # noqa: E402
-from scene import METRES_PER_UNIT, Mesh, Model, Scene  # noqa: E402
+from scene import METRES_PER_UNIT  # noqa: E402
 
 
 def ter_of(pack: Pack, model: PackModel) -> TerFile:
     """The model as the EverQuest export writes it."""
-    none = np.zeros((0, 3))
-    world = Model("world", "world", Mesh(none, none, none[:, :2], none, none[:, 0], none[:, 0]))
-    files = eq.entries(Scene("pack", world, [model.model], textures={
-        m.texture: pack.textures[m.texture] for m in model.model.materials if m.texture}))
-    name = f"{model.model.name}.mod"
-    return TerFile.from_bytes(files[name], name=name)
+    return eq.model_ter(model.model, pack.textures)[0]
 
 
 #: The fine raster a model is judged on alone (u), and how far it reaches past the model.

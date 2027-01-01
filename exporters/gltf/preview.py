@@ -7,7 +7,11 @@ EverQuest units with Z up, no lights and no collision, which the page reads from
 
 **The tree.** ``terrain`` holds the zone, a mesh for each material, textured. Every other family
 (:data:`NODE_OF`) is one mesh of all its placements in flat colours: a big zone's trees as separate
-nodes, or with their pictures, would load too slowly.
+nodes, or with their pictures, would load too slowly. Decorations (the ``decor`` node) wear their
+own pictures: one part of that mesh for each picture and way of drawing it, of every placement
+that wears it, so each picture is in the file once. A decoration with no picture, and one copied
+from EverQuest (``scene.types.stock_name``), whose art no file of ours hands on, is a flat colour
+in a part of its own.
 
 **What the viewer reads beyond glTF's own fields** (``web/src/scene.ts``), textures by index:
 
@@ -18,6 +22,9 @@ Where                       What
 ``extras.blend.texture``    the texture it is mixed with
 ``extras.frames``           an animated material's loop: ``textures``, the first its own, and
                             ``ms``, each one's time
+``extras.adds``             true: the material's light is added to what is behind it (a flame).
+                            glTF has no such blend, so it is also blended and glowing, which is
+                            what a viewer that reads no extras draws
 ==========================  ===================================================================
 
 How things look here is the preview's own choice, not the zone's: the keywords of :func:`export`
@@ -30,14 +37,16 @@ import io
 import json
 import struct
 from pathlib import Path
-from typing import AbstractSet, Any, Dict, List, Mapping, Optional, Tuple
+from typing import AbstractSet, Any, Dict, List, Mapping, NamedTuple, Optional, Tuple
 
 import numpy as np
 from PIL import Image
 
-from scene import HIDDEN, Material, Mesh, Model, Scene
+from scene import ADDS, CUTOUT, HIDDEN, SEE_THROUGH, Instance, Material, Mesh, Model, Scene
+from scene.types import stock_name
 
 from . import _turn
+from .glb import Glb
 
 Colour = Tuple[int, int, int]
 
@@ -65,6 +74,12 @@ GLOW = [1.0, 1.0, 1.0]
 
 #: The vertex weight of a blend. glTF wants a custom attribute's name to start with ``_``.
 BLEND_ATTRIBUTE = "_blend"
+
+#: A decoration's picture is drawn smoothed and repeating.
+SMOOTH_SAMPLER = {"magFilter": 9729, "minFilter": 9987,   # LINEAR, LINEAR_MIPMAP_LINEAR
+                  "wrapS": 10497, "wrapT": 10497}
+#: The family whose models wear their pictures.
+DRESSED = "prop"
 
 #: A surface with neither a picture nor a base colour, and a vertex no drawn triangle uses.
 GREY: Colour = (200, 200, 200)
@@ -111,7 +126,7 @@ def glb(scene: Scene, base_colours: Mapping[str, Colour], pixel_art: AbstractSet
         merged = _merged(scene, kind, base_colours, hidden)
         if merged is not None:
             tree.add_geometry(merged, node_name=node, geom_name=node)
-    return _finished(tree.export(file_type="glb"), scene, pixel_art)
+    return _finished(tree.export(file_type="glb"), scene, pixel_art, _dressed(scene, hidden))
 
 
 # ---------------------------------------------------------------------------
@@ -185,34 +200,38 @@ def _image(pixels: np.ndarray, alpha: bool) -> Image.Image:
 
 def _merged(scene: Scene, kind: str, base_colours: Mapping[str, Colour],
             hidden: AbstractSet[str]):
-    """Every placement of one family's models as a single trimesh, in the scene's order, or None
-    with none."""
+    """Every placement of one family's models as a single trimesh in flat colours, in the scene's
+    order, or None with none. Of decorations, only the triangles with no picture to wear
+    (:func:`_dressed` draws the rest) and the vertices they use."""
     import trimesh
 
     models = {m.name: m for m in scene.models if m.kind == kind}
-    placed = [i for i in scene.instances if i.model in models]
+    parts = {}
+    for name, m in models.items():
+        faces = m.mesh.triangles[_seen(m, hidden) & ~_pictured(m)]
+        used: Any = slice(None)
+        if kind == DRESSED:
+            if not len(faces):
+                continue
+            used, faces = np.unique(faces, return_inverse=True)
+            faces = faces.reshape(-1, 3)
+        parts[name] = (m.mesh.positions[used], m.mesh.normals[used], faces,
+                       _flat_colours(scene, m, base_colours, hidden)[used])
+    placed = [i for i in scene.instances if i.model in parts]
     if not placed:
         return None
-    parts = {name: (m.mesh, m.mesh.triangles[_seen(m, hidden)],
-                    _flat_colours(scene, m, base_colours, hidden)) for name, m in models.items()}
-    counts = np.array([[len(parts[i.model][0].positions), len(parts[i.model][1])] for i in placed])
+    counts = np.array([[len(parts[i.model][0]), len(parts[i.model][2])] for i in placed])
     starts = np.cumsum(counts, axis=0) - counts
     total = counts.sum(axis=0)
     points, normals = np.empty((total[0], 3)), np.empty((total[0], 3))
     colours = np.empty((total[0], 4), dtype=np.uint8)
     triangles = np.empty((total[1], 3), dtype=np.int64)
-    of: Dict[str, List[int]] = {}
-    for n, i in enumerate(placed):
-        of.setdefault(i.model, []).append(n)
     # A model's placements together: one at a time, a dense forest's take 0.15 s longer (step 96).
-    for name, mine in of.items():
-        mesh, faces, colour = parts[name]
-        turns = np.array([_turn(placed[n]) for n in mine]).transpose(0, 2, 1)
-        sizes = np.array([placed[n].scale for n in mine])[:, None, None]
-        moves = np.array([placed[n].position for n in mine])[:, None, :]
-        at = (starts[mine, 0][:, None] + np.arange(len(mesh.positions))).ravel()
-        points[at] = (np.matmul(mesh.positions[None], turns) * sizes + moves).reshape(-1, 3)
-        normals[at] = np.matmul(mesh.normals[None], turns).reshape(-1, 3)
+    for name, mine in _by_model(placed).items():
+        position, normal, faces, colour = parts[name]
+        here = [placed[n] for n in mine]
+        at = (starts[mine, 0][:, None] + np.arange(len(position))).ravel()
+        points[at], normals[at] = _placed(here, position, normal)
         colours[at] = np.tile(colour, (len(mine), 1))
         rows = (starts[mine, 1][:, None] + np.arange(len(faces))).ravel()
         triangles[rows] = (faces[None] + starts[mine, 0][:, None, None]).reshape(-1, 3)
@@ -226,6 +245,141 @@ def _merged(scene: Scene, kind: str, base_colours: Mapping[str, Colour],
     out.vertex_normals = normals.astype(np.float32)
     out.visual.vertex_colors = colours
     return out
+
+
+def _by_model(placed: List[Instance]) -> Dict[str, List[int]]:
+    """Which of ``placed`` are each model's, by number."""
+    out: Dict[str, List[int]] = {}
+    for n, i in enumerate(placed):
+        out.setdefault(i.model, []).append(n)
+    return out
+
+
+def _placed(placements: List[Instance], positions: np.ndarray,
+            normals: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """One model's points and normals where each of ``placements`` stands, one after another."""
+    turns = np.array([_turn(i) for i in placements]).transpose(0, 2, 1)
+    sizes = np.array([i.scale for i in placements])[:, None, None]
+    moves = np.array([i.position for i in placements])[:, None, :]
+    return ((np.matmul(positions[None], turns) * sizes + moves).reshape(-1, 3),
+            np.matmul(normals[None], turns).reshape(-1, 3))
+
+
+# ---------------------------------------------------------------------------
+# Decorations, in their pictures
+# ---------------------------------------------------------------------------
+
+class _Worn(NamedTuple):
+    """Every triangle of every placed decoration that wears one picture one way."""
+
+    material: Material                  # the first of them, whose name the part takes
+    positions: np.ndarray
+    normals: np.ndarray
+    uv: np.ndarray
+    triangles: np.ndarray
+
+
+def _pictured(model: Model) -> np.ndarray:
+    """Which of a model's triangles are drawn with their picture: a decoration's whose material
+    has one. None of a model copied from EverQuest."""
+    if model.kind != DRESSED or stock_name(model.name):
+        return np.zeros(len(model.mesh.triangles), dtype=bool)
+    worn = [k for k, m in enumerate(model.materials) if m.texture is not None]
+    return np.isin(model.mesh.material, worn)
+
+
+def _dressed(scene: Scene, hidden: AbstractSet[str]) -> List[_Worn]:
+    """The decorations' pictured triangles, placed, together where they are drawn alike: by
+    picture, surface and glow, in the order the scene's models first need each."""
+    placed = scene.instances
+    mine = _by_model(placed)
+    groups: Dict[tuple, Tuple[Material, list]] = {}
+    for model in scene.models:
+        if model.name not in mine:
+            continue
+        shown = _seen(model, hidden) & _pictured(model)
+        here = [placed[n] for n in mine[model.name]]
+        for k in np.unique(model.mesh.material[shown]).tolist():
+            material = model.materials[k]
+            used, faces = np.unique(model.mesh.triangles[shown & (model.mesh.material == k)],
+                                    return_inverse=True)
+            points, normals = _placed(here, model.mesh.positions[used], model.mesh.normals[used])
+            faces = faces.reshape(-1, 3)[None] + len(used) * np.arange(len(here))[:, None, None]
+            key = (material.texture, material.surface, material.glows)
+            groups.setdefault(key, (material, []))[1].append(
+                (points, normals, np.tile(model.mesh.uv[used], (len(here), 1)),
+                 faces.reshape(-1, 3)))
+    out = []
+    for material, parts in groups.values():
+        first = np.cumsum([0, *(len(p[0]) for p in parts)])
+        out.append(_Worn(
+            material, np.concatenate([p[0] for p in parts]),
+            np.concatenate([p[1] for p in parts]), np.concatenate([p[2] for p in parts]),
+            np.concatenate([p[3] + at for p, at in zip(parts, first)])))
+    return out
+
+
+def _dress(doc: dict, buffer: bytearray, scene: Scene, dressed: List[_Worn]) -> None:
+    """Add the decorations' pictured parts to the ``decor`` node's mesh, making either where
+    there is none."""
+    if not dressed:
+        return
+    out = Glb({})
+    out.doc, out.data = doc, buffer
+    sampler = out.add("samplers", dict(SMOOTH_SAMPLER))
+    see = {frame for w in dressed if w.material.surface in (CUTOUT, SEE_THROUGH, ADDS)
+           for frame in (w.material.texture, *scene.textures[w.material.texture or ""].frames)}
+    textures: Dict[str, int] = {}
+
+    def texture(name: str) -> int:
+        if name not in textures:
+            pixels = scene.textures[name].pixels[..., :4 if name in see else 3]
+            textures[name] = out.add("textures",
+                                     {"sampler": sampler, "source": out.image(name, pixels)})
+        return textures[name]
+
+    parts = []
+    for worn in dressed:
+        material, name = worn.material, worn.material.texture or ""
+        first = texture(name)
+        look: Dict[str, Any] = {
+            "name": material.name, "pbrMetallicRoughness": {
+                "baseColorTexture": {"index": first},
+                "metallicFactor": 0.0, "roughnessFactor": 1.0}}
+        if material.surface == CUTOUT:
+            look["alphaMode"] = "MASK"
+        elif material.surface in (SEE_THROUGH, ADDS):
+            look["alphaMode"] = "BLEND"
+        if material.glows or material.surface == ADDS:
+            look.update(emissiveTexture={"index": first}, emissiveFactor=list(GLOW))
+        extras: Dict[str, Any] = {}
+        if material.surface == ADDS:
+            extras["adds"] = True
+        picture = scene.textures[name]
+        if picture.frames:
+            extras["frames"] = {"textures": [texture(f) for f in picture.frames],
+                                "ms": picture.frame_ms}
+        if extras:
+            look["extras"] = extras
+        normals = worn.normals.astype(np.float32)
+        parts.append({"attributes": {
+            "POSITION": out.vertices(worn.positions.astype(np.float32), bounds=True),
+            "NORMAL": out.vertices(_unit(normals)), "TEXCOORD_0": out.vertices(worn.uv)},
+            "indices": out.indices(worn.triangles), "material": out.add("materials", look)})
+    node = next((n for n in doc["nodes"] if n.get("name") == NODE_OF[DRESSED]), None)
+    if node is None:
+        node = {"name": NODE_OF[DRESSED]}
+        doc["scenes"][0]["nodes"].append(out.add("nodes", node))
+    if "mesh" in node:
+        doc["meshes"][node["mesh"]]["primitives"] += parts
+    else:
+        node["mesh"] = out.add("meshes", {"name": NODE_OF[DRESSED], "primitives": parts})
+
+
+def _unit(vectors: np.ndarray) -> np.ndarray:
+    """glTF wants a normal of length 1; one of none points up."""
+    length = np.linalg.norm(vectors, axis=1, keepdims=True)
+    return np.where(length > 0, vectors / np.where(length > 0, length, 1), (0, 0, 1))
 
 
 def _seen(model: Model, hidden: AbstractSet[str]) -> np.ndarray:
@@ -266,9 +420,10 @@ def _mean(pixels: np.ndarray) -> Colour:
 # What trimesh doesn't write
 # ---------------------------------------------------------------------------
 
-def _finished(data: bytes, scene: Scene, pixel_art: AbstractSet[str]) -> bytes:
-    """trimesh's file with its samplers, blends, loops and glow. Its materials are known by the
-    zone's names, which it keeps."""
+def _finished(data: bytes, scene: Scene, pixel_art: AbstractSet[str],
+              dressed: List[_Worn]) -> bytes:
+    """trimesh's file with its samplers, blends, loops and glow, and the decorations that wear
+    pictures. Its materials are known by the zone's names, which it keeps."""
     magic, version, _, json_len, json_type = struct.unpack_from("<5I", data, 0)
     doc = json.loads(data[20:20 + json_len])
     bin_len, bin_type = struct.unpack_from("<II", data, 20 + json_len)
@@ -291,6 +446,7 @@ def _finished(data: bytes, scene: Scene, pixel_art: AbstractSet[str]) -> bytes:
     for m, of in textured:
         if of.glows:
             m.update(emissiveTexture=dict(_base(m)), emissiveFactor=list(GLOW))
+    _dress(doc, buffer, scene, dressed)
 
     buffer += b"\0" * (-len(buffer) % 4)
     doc["buffers"][0]["byteLength"] = len(buffer)

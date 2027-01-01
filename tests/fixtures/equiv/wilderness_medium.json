@@ -18,7 +18,7 @@
    "trees": "dense"
   }
  },
- "seconds": 6.1,
+ "seconds": 6.5,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "6ebfb3a0796ee83c",
  "walk": {
@@ -119,7 +119,7 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "(the archive)": "aac989663f198442"
   },
-  "wilderness_medium.glb": "f9fdce0a51151eee",
+  "wilderness_medium.glb": "2e1eced9a5b699d0",
   "wilderness_medium.rooms.json": {
    "recipe": "5ca2937ad6113ec7",
    "rooms": "763fc7a54c1b5bae",

@@ -333,3 +333,39 @@ def test_a_material_without_a_picture_falls_back_to_its_base_colour(tmp_path):
 def test_dds_to_rgb_rejects_what_it_cannot_read(bad):
     with pytest.raises(ValueError):
         dds_to_rgb(bad)
+
+
+def test_a_decoration_with_no_picture_or_from_everquest_stays_a_flat_colour():
+    """S-509-Req-1: only a Prop with a picture of its own wears one. One without, and one copied
+    from EverQuest, whose art no file of ours hands on, are the flat colours they were."""
+    from scene import CUTOUT, OPAQUE, Instance, Material as Surface, Mesh, Model, Scene, Texture
+
+    def model(name, texture, surface=OPAQUE):
+        mesh = Mesh(positions=[[0, 0, 0], [1, 0, 0], [0, 1, 0]], normals=[[0, 0, 1]] * 3,
+                    uv=[[0, 0], [1, 0], [0, 1]], triangles=[[0, 1, 2]], material=[0],
+                    solid=[True])
+        return Model(name, "prop", mesh, [Surface(f"{name}_m", texture, surface=surface)])
+
+    world = Model("ter", "world", model("w", "wall").mesh, [Surface("wall", "wall")])
+    red = np.tile(np.array([200, 0, 0, 255], np.uint8), (4, 4, 1))
+    red[0, 0, 3] = 0
+    models = [model("prop_own", "own", CUTOUT), model("prop_bare", None),
+              model("stock_chest", "theirs")]
+    made = Scene("z", world, models,
+                 [Instance(f"decor_{n}", m.name, (n * 5.0, 0, 0)) for n, m in enumerate(models)],
+                 textures={name: Texture(name, red) for name in ("wall", "own", "theirs")})
+    doc, blob = read_glb(preview.glb(made, {}, set(), WATER, CLEAR))
+    node = next(n for n in doc["nodes"] if n.get("name") == "decor")
+    flat, dressed = doc["meshes"][node["mesh"]]["primitives"]
+    assert "COLOR_0" in flat["attributes"] and "material" not in flat
+    assert doc["accessors"][flat["attributes"]["POSITION"]]["count"] == 6      # the two others
+    assert doc["accessors"][dressed["attributes"]["POSITION"]]["count"] == 3
+    assert [i.get("name") for i in doc["images"] if i.get("name")] == ["own"]
+    # Its own picture, cut out where it is clear.
+    material = doc["materials"][dressed["material"]]
+    assert material["alphaMode"] == "MASK"
+    picture = doc["images"][doc["textures"][
+        material["pbrMetallicRoughness"]["baseColorTexture"]["index"]]["source"]]
+    view = doc["bufferViews"][picture["bufferView"]]
+    png = blob[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+    assert np.array_equal(np.array(Image.open(io.BytesIO(png))), red)

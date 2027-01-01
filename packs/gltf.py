@@ -10,6 +10,12 @@ becomes (x, -z, y), Z up, so that front is -Y. The caller gives the scale.
 A material keeps its base colour, picture and tint alike, whether its picture is cut out or seen
 through, and whether it glows. One with no picture gets a small plain one.
 
+Of a material's ``extras``, two things are read, and no others. ``eq.shader`` of
+``AddAlpha_MPLBasicA.fx`` on a blended material says its light is added to what is behind it: a
+flame. ``frames``, the names of textures in the file, the material's own first, with ``frame_ms``,
+each one's time, is an animated picture's loop. A reader that knows neither shows the first picture
+still, laid over what is behind it.
+
 The file may be anyone's. Every index, count and path in it is checked before use, and whatever is
 wrong with it is a :class:`Refused`. Numpy and Pillow only: the browser page runs it.
 """
@@ -31,7 +37,7 @@ from urllib.parse import unquote
 import numpy as np
 from PIL import Image
 
-from scene import CUTOUT, OPAQUE, SEE_THROUGH, Material, Mesh, Texture
+from scene import ADDS, CUTOUT, OPAQUE, SEE_THROUGH, Material, Mesh, Texture
 
 from .rules import Limits
 
@@ -46,6 +52,12 @@ _KNOWN = {"KHR_mesh_quantization", "KHR_materials_unlit", "KHR_lights_punctual",
           "KHR_materials_emissive_strength"}
 #: A plain colour's picture, in pixels a side.
 PLAIN = 4
+#: How a pack's material says its light is added: the EverQuest shader's name, as the art
+#: pipeline writes it in ``extras.eq.shader``. The scene says it in its own word (``ADDS``).
+ADDING = "AddAlpha_MPLBasicA.fx"
+#: The most pictures a loop has, and the longest each may be shown.
+FRAMES_MOST = 64
+FRAME_MS_MOST = 10_000
 
 
 class Refused(ValueError):
@@ -187,7 +199,7 @@ class _File:
         if not parts:
             raise Refused("it has no triangles")
         first = np.cumsum([0, *(len(p.points) for p in parts)])
-        see_through = np.array([m.surface == SEE_THROUGH for m in self.materials])
+        see_through = np.array([m.surface in (SEE_THROUGH, ADDS) for m in self.materials])
         material = np.concatenate([np.full(len(p.triangles), p.material) for p in parts])
         return Read(
             Mesh(positions=_axes(np.concatenate([p.points for p in parts])) * scale,
@@ -312,19 +324,72 @@ class _File:
             raise Refused("the file is broken: a base colour is not four numbers")
         tint = tint.clip(0.0, 1.0)
         cut = float(source.get("alphaCutoff", 0.5)) if surface == CUTOUT else 0.0
+        said_of = str(source.get("name", "")) or str(which)
+        extras = source.get("extras")
+        extras = extras if isinstance(extras, dict) else {}
+        if _adds(extras, said_of):
+            if surface != SEE_THROUGH:
+                raise Refused(f"its material {said_of!r} adds its light ({ADDING}) and is not "
+                              "blended: set its alphaMode to BLEND")
+            surface = ADDS
         data = self.picture(look["baseColorTexture"]) if "baseColorTexture" in look else b""
         # Named by what it is made of, not its pixels: a JPEG's differ from machine to machine.
         said = json.dumps([surface, tint.round(6).tolist(), cut]).encode()
-        name = f"{self.prefix}_{hashlib.sha1(data + said).hexdigest()[:10]}"
-        if name not in self.textures:
-            got = pixels(data, self.limits) if data else np.full((PLAIN, PLAIN, 4), 255, np.uint8)
-            self.textures[name] = Texture(name, _tinted(got, tint, surface, cut))
+        more, frame_ms = self.loop(extras, look, said_of)
+        frames = tuple(self.texture(d, said, tint, surface, cut) for d in more)
+        name = self.texture(data, said, tint, surface, cut,
+                            json.dumps([frames, frame_ms]).encode() if frames else b"")
+        if frames:
+            own = self.textures[name]
+            if any(self.textures[f].pixels.shape != own.pixels.shape for f in frames):
+                raise Refused(f"its material {said_of!r} has pictures of different sizes in its "
+                              "frames: make them all one size")
+            own.frames, own.frame_ms = (name, *frames), frame_ms
         slot = self.slots[which] = len(self.materials)
         label = re.sub(r"[^a-z0-9]+", "_", str(source.get("name", "")).lower()).strip("_")[:24]
         self.materials.append(Material(
             "_".join(filter(None, (self.prefix, str(slot), label))), name, surface=surface,
             glows=any(float(v) > 0 for v in source.get("emissiveFactor", ()))))
         return slot
+
+    def texture(self, data: bytes, said: bytes, tint: np.ndarray, surface: str, cut: float,
+                more: bytes = b"") -> str:
+        """The name of the picture in ``data`` as a material draws it (``said``), made once.
+        ``more``: what else tells it from the same picture standing still."""
+        name = f"{self.prefix}_{hashlib.sha1(data + said + more).hexdigest()[:10]}"
+        if name not in self.textures:
+            got = pixels(data, self.limits) if data else np.full((PLAIN, PLAIN, 4), 255, np.uint8)
+            self.textures[name] = Texture(name, _tinted(got, tint, surface, cut))
+        return name
+
+    def loop(self, extras: Dict[str, Any], look: Dict[str, Any],
+             material: str) -> Tuple[List[bytes], int]:
+        """The pictures that follow a material's own in its loop, as their files' bytes, and each
+        frame's ms; none and 0 for a still one."""
+        if "frames" not in extras and "frame_ms" not in extras:
+            return [], 0
+        where = f"its material {material!r}"
+        if "frames" not in extras or "frame_ms" not in extras:
+            raise Refused(f"{where} has one of frames and frame_ms: a loop has both")
+        names, ms = extras["frames"], extras["frame_ms"]
+        if (not isinstance(names, list) or not 2 <= len(names) <= FRAMES_MOST
+                or not all(isinstance(n, str) and n for n in names)):
+            raise Refused(f"{where}: its frames are from 2 to {FRAMES_MOST} names of textures")
+        if isinstance(ms, bool) or not isinstance(ms, int) or not 1 <= ms <= FRAME_MS_MOST:
+            raise Refused(f"{where}: its frame_ms is a whole number from 1 to {FRAME_MS_MOST}")
+        if "baseColorTexture" not in look:
+            raise Refused(f"{where} has frames and no picture")
+        textures = self.doc.get("textures", [])
+        found: List[int] = []
+        for name in names:
+            same = [k for k, t in enumerate(textures) if t.get("name") == name]
+            if len(same) != 1:
+                raise Refused(f"{where} names the frame {name!r}, and {len(same)} of the file's "
+                              "textures have that name: one must")
+            found.append(same[0])
+        if found[0] != look["baseColorTexture"]["index"]:
+            raise Refused(f"{where}: its first frame is its own picture, the base colour's")
+        return [self.picture({"index": k}) for k in found[1:]], ms
 
     def picture(self, info: Dict[str, Any]) -> bytes:
         if "KHR_texture_transform" in info.get("extensions", {}):
@@ -362,6 +427,20 @@ class _Part:
     uv: np.ndarray
     triangles: np.ndarray
     material: int
+
+
+def _adds(extras: Dict[str, Any], material: str) -> bool:
+    """Whether a material's extras say its light is added; Refused for any other shader."""
+    if "eq" not in extras:
+        return False
+    said = extras["eq"]
+    if not isinstance(said, dict):
+        raise Refused(f"its material {material!r} has extras.eq that is no table")
+    shader = said.get("shader")
+    if shader is not None and shader != ADDING:
+        raise Refused(f"its material {material!r} names the shader {shader!r}: {ADDING}, a "
+                      "flame's, is the only one a pack's material may name")
+    return shader == ADDING
 
 
 def _whole(value: Any, least: int = 0) -> int:

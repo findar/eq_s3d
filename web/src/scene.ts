@@ -485,6 +485,34 @@ export async function applyGroundBlend(model: THREE.Object3D,
   return changed;
 }
 
+/** A flame (S-509): a material whose `extras.adds` is true adds its light to what is behind
+ *  it, as the client's AddAlpha shader does. It is drawn unlit, its colour times its alpha added
+ *  to the picture, writing no depth and in no fog, after the water. The GLB's own material
+ *  (blended and glowing) is what a viewer that reads no extras shows. Before `applyFrameFlips`,
+ *  which flips this material's picture. Returns how many materials it changed. */
+export function applyAddedLight(model: THREE.Object3D): number {
+  const made = new Map<THREE.Material, THREE.MeshBasicMaterial>();
+  model.traverse((o: THREE.Object3D) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const old = materialsOf(mesh)[0] as THREE.MeshStandardMaterial | undefined;
+    if (!old || !old.userData?.adds) return;
+    let flame = made.get(old);
+    if (!flame) {
+      flame = new THREE.MeshBasicMaterial({
+        name: old.name, map: old.map, side: old.side, transparent: true, depthWrite: false,
+        blending: THREE.AdditiveBlending, fog: false,
+      });
+      flame.userData = old.userData;
+      made.set(old, flame);
+      old.dispose();
+    }
+    mesh.material = flame;
+    mesh.renderOrder = 2;
+  });
+  return made.size;
+}
+
 /** Frame-flip liquids (S-419): a material whose `extras.frames` lists its loop (texture
  *  indices, the first its own map, and each frame's ms; exporters/gltf/preview.py `_loop`)
  *  shows each frame in turn, as stock EverQuest flips its lava. Each frame takes the
@@ -699,6 +727,8 @@ export class ZoneScene {
     dielectricDefaults(model, (m) => gltf.parser.associations.get(m)?.materials !== undefined);
     // Ground blend (step 268): each blend primitive fades between its two textures.
     await applyGroundBlend(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
+    // Flames (S-509): their light added to what is behind them.
+    applyAddedLight(model);
     // Frame-flip lava (S-419): each loop shows its frames in turn.
     await applyFrameFlips(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
     // Water surfaces: see-through, rippled and moving (step 51).

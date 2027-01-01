@@ -20,18 +20,18 @@ import numpy as np
 from core.pfs import PfsArchive
 from core.ter import (FLAG_PASSABLE, MAGIC_MODEL, MAGIC_TERRAIN, POLYGON, PROP_DIFFUSE,
                       PROP_DIFFUSE1, PROP_FALLBACK, PROP_TYPE_FLOAT, PROP_TYPE_STRING,
-                      SHADER_ALPHA, SHADER_BLEND, SHADER_BOUNDARY, SHADER_CHROMA, SHADER_OPAQUE,
+                      SHADER_ADD, SHADER_ALPHA, SHADER_BLEND, SHADER_BOUNDARY, SHADER_CHROMA, SHADER_OPAQUE,
                       VERTEX_V2, VERTEX_V3, MaterialProperty, TerFile)
 from core.ter import Material as TerMaterial
 from core.zon import (REGION_GENERIC, REGION_ICE, REGION_LAVA, REGION_PVP, REGION_WATER,
                       REGION_ZONELINE, ZonFile, ZonLight, ZonObject, ZonRegion)
 from exporters.eq.light import lit_files, srgb
 from generators.textures.dds import rgba_to_dds
-from scene import (CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Light, Material, Mesh, Model, Scene,
+from scene import (ADDS, CUTOUT, HIDDEN, OPAQUE, SEE_THROUGH, Light, Material, Mesh, Model, Scene,
                    Texture)
 
 _SHADER_OF = {OPAQUE: SHADER_OPAQUE, CUTOUT: SHADER_CHROMA, SEE_THROUGH: SHADER_ALPHA,
-              HIDDEN: SHADER_BOUNDARY}
+              HIDDEN: SHADER_BOUNDARY, ADDS: SHADER_ADD}
 #: The client knows a region's kind by its name's first letters.
 _PREFIX_OF = {"water": REGION_WATER, "lava": REGION_LAVA, "pvp": REGION_PVP,
               "zoneline": REGION_ZONELINE, "ice": REGION_ICE}
@@ -66,9 +66,11 @@ def entries(scene: Scene) -> Dict[str, bytes]:
 
 def model_ter(model: Model, textures: Mapping[str, Texture]) -> Tuple[TerFile, Dict[str, bytes]]:
     """``model`` as the ``.mod`` the archive holds, read back as a ``TerFile`` named by its file,
-    and the files of the textures it wears (``textures``: by name, at least those), by name."""
+    and the files of the textures it wears, a loop's later pictures among them (``textures``: by
+    name, at least those), by name."""
     worn = {m.texture: textures[m.texture] for m in model.materials if m.texture}
     worn.update({m.second: textures[m.second] for m in model.materials if m.second})
+    worn.update({name: textures[name] for t in list(worn.values()) for name in t.frames})
     none = np.zeros((0, 3))
     world = Model("world", "world", Mesh(none, none, none[:, :2], np.zeros((0, 3), np.int32),
                                          np.zeros(0, np.int32), np.zeros(0, bool)))

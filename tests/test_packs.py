@@ -24,7 +24,7 @@ import check_pack  # noqa: E402
 import make_fixture_pack  # noqa: E402
 from exporters.gltf.glb import Glb  # noqa: E402
 from packs import PackError, PackModel, default_rules, load, measure  # noqa: E402
-from scene import CUTOUT, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Mesh  # noqa: E402
+from scene import ADDS, CUTOUT, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Mesh  # noqa: E402
 
 M = METRES_PER_UNIT
 HEAD = '[pack]\nname = "kit"\nsource = "a test"\nauthor = "a test"\nlicence = "CC0-1.0"\n'
@@ -160,6 +160,160 @@ def test_what_a_player_passes_through(make):
 
 
 # -- what is measured ---------------------------------------------------------------------------
+
+
+# -- a flame ------------------------------------------------------------------------------------
+
+ADD = "AddAlpha_MPLBasicA.fx"
+FLAME = {"eq": {"shader": ADD}, "frames": ["fire", "fire_1", "fire_2"], "frame_ms": 130}
+
+
+def torch(extras=FLAME, mode="BLEND", sizes=((8, 8),) * 3) -> Glb:
+    """A stick with a flame of two crossed cards over it, as the art pipeline writes one: the
+    material's extras name the adding shader and the loop's textures, its own first."""
+    out = Glb({})
+
+    def part(points, uv, triangles, material):
+        fields = {"POSITION": out.vertices(np.array(points, dtype=float), bounds=True),
+                  "TEXCOORD_0": out.vertices(np.array(uv, dtype=float))}
+        return {"attributes": fields, "indices": out.indices(np.array(triangles)),
+                "material": material}
+
+    def textured(name, size, colour):
+        return out.add("textures", {"name": name, "source": out.image(
+            name, picture(size, colour))})
+
+    wood = textured("wood", (8, 8), (90, 60, 30, 255))
+    fire = [textured(name, size, (255, 150 - 40 * k, 20, 200))
+            for k, (name, size) in enumerate(zip(("fire", "fire_1", "fire_2"), sizes))]
+    out.add("materials", {"name": "wood", "pbrMetallicRoughness": {
+        "baseColorTexture": {"index": wood}}})
+    out.add("materials", {
+        "name": "flame", "alphaMode": mode, "doubleSided": True, "emissiveFactor": [1, 1, 1],
+        "pbrMetallicRoughness": {"baseColorTexture": {"index": fire[0]}},
+        **({} if extras is None else {"extras": extras})})
+    stick = (np.array([-0.05, 0, 0]) + CORNERS * (0.1, 0.6, 0.1)).tolist()
+    parts = [part(stick, CORNERS[:, :2], BOX, 0)]
+    uv = [[0, 1], [1, 1], [1, 0], [0, 0]]
+    for across in (np.array([1.0, 0, 0]), np.array([0, 0, 1.0])):
+        card = [across * x + (0, y, 0) for x, y in
+                ((-0.15, 0.5), (0.15, 0.5), (0.15, 1.1), (-0.15, 1.1))]
+        parts.append(part(card, uv, [[0, 1, 2], [0, 2, 3]], 1))
+    out.add("meshes", {"primitives": parts})
+    out.doc["scenes"] = [{"nodes": [out.add("nodes", {"mesh": 0})]}]
+    return out
+
+
+TORCH = 'thing = { kind = "torch" }'
+
+
+def test_a_flame_adds_its_light_and_loops(make):
+    pack = load(make(TORCH, thing=torch()))
+    model, = pack.models.values()
+    flame = next(m for m in model.model.materials if m.surface == ADDS)
+    loop = pack.textures[flame.texture]
+    assert loop.frames[0] == flame.texture and len(set(loop.frames)) == 3 and loop.frame_ms == 130
+    assert [pack.textures[f].pixels[0, 0].tolist() for f in loop.frames] == [
+        [255, 150, 20, 200], [255, 110, 20, 200], [255, 70, 20, 200]]
+    assert not [f for f in check_pack.faults(pack) if f.field == "file"]
+    mesh = model.model.mesh
+    adds = mesh.material == model.model.materials.index(flame)
+    assert adds.sum() == 8 and not mesh.solid[adds].any() and mesh.solid[~adds].all()
+
+
+def test_a_flame_of_no_extras_stands_still(make):
+    """The same file to a reader that knows neither key: a blended card of its first picture."""
+    pack = load(make(TORCH, thing=torch(extras=None)))
+    model, = pack.models.values()
+    assert [m.surface for m in model.model.materials] == [OPAQUE, SEE_THROUGH]
+    assert not any(t.frames for t in pack.textures.values())
+
+
+def test_a_still_and_a_looping_flame_of_one_picture_are_two_textures(make):
+    folder = make('a = { kind = "torch" }\nb = { kind = "torch" }', a=torch(),
+                  b=torch(extras={"eq": {"shader": ADD}}))
+    pack = load(folder)
+    first = [next(m.texture for m in pack.models[f"kit.{k}"].model.materials if m.surface == ADDS)
+             for k in "ab"]
+    assert first[0] != first[1]
+    assert [len(pack.textures[t].frames) for t in first] == [3, 0]
+
+
+@pytest.mark.parametrize("file, says", [
+    (dict(mode="OPAQUE"), "set its alphaMode to BLEND"),
+    (dict(extras={"eq": {"shader": "Opaque_MaxCB1.fx"}}), "is the only one"),
+    (dict(extras={"eq": "AddAlpha"}), "no table"),
+    (dict(extras={"frames": ["fire", "fire_1"]}), "a loop has both"),
+    (dict(extras={"frame_ms": 100}), "a loop has both"),
+    (dict(extras={"frames": ["fire"], "frame_ms": 100}), "from 2 to 64"),
+    (dict(extras={"frames": ["fire"] * 65, "frame_ms": 100}), "from 2 to 64"),
+    (dict(extras={"frames": "fire", "frame_ms": 100}), "from 2 to 64"),
+    (dict(extras={"frames": ["fire", 1], "frame_ms": 100}), "from 2 to 64"),
+    (dict(extras={"frames": ["fire", "smoke"], "frame_ms": 100}), "0 of the file's textures"),
+    (dict(extras={"frames": ["fire_1", "fire"], "frame_ms": 100}), "first frame is its own"),
+    (dict(extras={"frames": ["fire", "fire_1"], "frame_ms": 0}), "from 1 to 10000"),
+    (dict(extras={"frames": ["fire", "fire_1"], "frame_ms": 1.5}), "from 1 to 10000"),
+    (dict(sizes=((8, 8), (16, 16), (8, 8))), "different sizes"),
+    (dict(sizes=((8, 8), (8, 8), (9, 8))), "power of two"),
+])
+def test_a_wrong_flame_is_refused(make, file, says):
+    assert says in refused(make(TORCH, thing=torch(**file)))
+
+
+def test_a_built_torch_burns_in_every_file(tmp_path, monkeypatch):
+    """S-509-Req-2: a build whose one pack is the torch: the ``.eqg`` adds its light and holds its
+    loop, the page's and the engines' files say both, and each lit torch has one lamp, inside its
+    flame."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from core.pfs import PfsArchive
+    from core.ter import TerFile
+    from exporters import gltf
+    from exporters.gltf import preview
+    from generators.builder import ZoneBuilder
+
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "pack.toml").write_text(f"{HEAD}\n[models]\n{TORCH}\n", encoding="utf-8")
+    (kit / "thing.glb").write_bytes(torch().to_bytes())
+    monkeypatch.setenv("EQ_S3D_PACKS", str(kit))
+    spec = plan_to_spec(ZonePlan(zone_type="dungeon", room_count=5, decor="dense"), 4)
+    result = ZoneBuilder(spec).build(output_dir=tmp_path / "out")
+    scene = result.scene
+    (model,) = [m for m in scene.models if m.kind == "prop"]
+    flame = next(k for k, m in enumerate(model.materials) if m.surface == ADDS)
+    loop = scene.textures[model.materials[flame].texture]
+    assert len(loop.frames) == 3 and loop.frame_ms == 130
+
+    # One lamp a torch, in the middle of its flame, and no second one there.
+    torches = [i for i in scene.instances if i.model == model.name]
+    lamps = [lt for lt in scene.lights if lt.name.startswith("decor_light_")]
+    assert torches and len(lamps) == len(torches)
+    middle = model.mesh.positions[np.unique(model.mesh.triangles[model.mesh.material == flame])]
+    wanted = [i.scale * preview._turn(i) @ middle.mean(0) + i.position for i in torches]
+    assert np.allclose([lt.position for lt in lamps], wanted, atol=0.01)
+    assert len({tuple(np.round(lt.position, 2)) for lt in lamps}) == len(lamps)
+
+    arc = PfsArchive.from_file(result.eqg_path)
+    ter = TerFile.from_bytes(arc.get(f"{model.name}.mod"), name="torch")
+    assert [m.shader for m in ter.materials] == ["Opaque_MaxCB1.fx", ADD]
+    assert arc.get(f"{loop.name}.txt").decode().split() == [
+        "3", "130", *(f"{f}.dds" for f in loop.frames)]
+    assert all(arc.get(f"{f}.dds") for f in loop.frames)
+    # The client adds no baked shade to a flame: its corners are white.
+    lit = next(arc.get(n) for n in arc.list_files() if n.startswith("decor_") and n.endswith(".lit"))
+    colours = np.frombuffer(lit[8:], np.uint8).reshape(-1, 4)
+    own = np.unique(model.mesh.triangles[model.mesh.material == flame])
+    assert (colours[own, :3] == 255).all()
+
+    for data, frames in ((result.glb_path.read_bytes(),
+                          lambda doc, e: [doc["images"][doc["textures"][k]["source"]]["name"]
+                                          for k in e["frames"]["textures"]]),
+                         (gltf.glb(scene), lambda doc, e: e["frames"])):
+        doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+        fire, = [m for m in doc["materials"] if m.get("extras", {}).get("adds")]
+        assert fire["alphaMode"] == "BLEND" and fire["emissiveFactor"] == [1.0, 1.0, 1.0]
+        assert frames(doc, fire["extras"]) == list(loop.frames)
 
 
 def mesh_of(*boxes) -> Mesh:

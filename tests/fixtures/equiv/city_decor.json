@@ -10,7 +10,7 @@
   },
   "seed": 6
  },
- "seconds": 2.3,
+ "seconds": 2.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "5eb6151d05b3c8af",
  "walk": {
@@ -66,7 +66,7 @@
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
    "(the archive)": "e593e1e031c493f8"
   },
-  "city_decor.glb": "9ffaa9e138d687fe",
+  "city_decor.glb": "c84200be6e89a5a5",
   "city_decor.rooms.json": {
    "recipe": "8d57f79eac18b202",
    "rooms": "254a8685c2a9d8f7",
