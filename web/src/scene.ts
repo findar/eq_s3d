@@ -148,6 +148,16 @@ export type Box6 = [number, number, number, number, number, number];
 export const FOCUS_BELOW = 80;
 /** How far over a room's floor its box reaches when no room stands over it. */
 export const FOCUS_ABOVE = 260;
+/** A room whose floor is this near another's (or nearer) is beside it, not over or under it:
+ *  their plans only seem to overlap, and capping there cut the room's own roof or pit. */
+export const FOCUS_STOREY = 20;
+/** What the clip takes past a room's plan on each side: a wall stands on the plan's edge, and
+ *  the sidecar rounds an outline to 0.1, which left whole walls just outside it. */
+export const FOCUS_MARGIN = 1;
+/** The least half-width the clip takes round a room with no outline (a rectangle, a classic
+ *  room): the sidecar holds no size for it, and roomPlan's disc can be 40 short. Such rooms
+ *  measure up to 78 from their centre. */
+export const FOCUS_BARE_HALF = 80;
 /** What a corridor's box and a point's box take round their own extent. */
 export const FOCUS_PAD = 60;
 export const FOCUS_POINT_HALF = 150;
@@ -164,9 +174,11 @@ export interface FocusView {
   id: string;                          // as asked
   room: string | null;                 // the room it is in (a region's, a point's), or its own
   target: [number, number, number];    // what the camera looks at
-  box: Box6;                           // what stays drawn
+  box: Box6;                           // what is framed
   neighbours: string[];                // the rooms joined to it, sorted
   wideBox: Box6;                       // `box` grown over the neighbours' rooms
+  clip: Box6;                          // what stays drawn: `box` out to its room's walls
+  wideClip: Box6;                      // the same for `wideBox`
   eye: [number, number, number];
   yaw: number;                         // radians about Z, 0 facing +X
   pitch: number;                       // radians, below the horizon negative
@@ -180,13 +192,19 @@ const union = (a: Box6, b: Box6): Box6 => [Math.min(a[0], b[0]), Math.min(a[1], 
   Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
 const overlapsXY = (a: Box6, b: Box6) => a[0] < b[3] && b[0] < a[3] && a[1] < b[4] && b[1] < a[4];
 
+/** The points of a room's outline rings, or none when it has no usable outline. */
+function outlinePoints(sc: FocusSidecar, id: string): number[][] {
+  const pts = (sc.layout?.rooms?.[id]?.outline ?? []).flat().filter((p) => p.length >= 2);
+  return pts.length >= 3 ? pts : [];
+}
+
 /** A room's plan rectangle: its outline rings' bounds, else (a classic layout, a city) a
  *  disc about its centre half the way to the nearest other room (drawOldTint's rule). */
 function roomPlan(sc: FocusSidecar, id: string): [number, number, number, number] | null {
   const room = (sc.rooms ?? []).find((r) => r.id === id);
   if (!room) return null;
-  const pts = (sc.layout?.rooms?.[id]?.outline ?? []).flat().filter((p) => p.length >= 2);
-  if (pts.length >= 3) {
+  const pts = outlinePoints(sc, id);
+  if (pts.length) {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
@@ -224,10 +242,23 @@ export function roomBox(sc: FocusSidecar, id: string): Box6 | null {
     const p = roomPlan(sc, r.id);
     if (!p || !overlapsXY(flat, [p[0], p[1], 0, p[2], p[3], 0])) continue;
     const z = r.center[2];
-    if (z > floor + 1) hi = Math.min(hi, z - 2);
-    else if (z < floor - 1) lo = Math.max(lo, (z + floor) / 2);
+    if (z > floor + FOCUS_STOREY) hi = Math.min(hi, z - 2);
+    else if (z < floor - FOCUS_STOREY) lo = Math.max(lo, (z + floor) / 2);
   }
   return [plan[0], plan[1], lo, plan[2], plan[3], hi];
+}
+
+/** What must stay drawn for all of a room's own walls to show: its box, FOCUS_MARGIN wider on
+ *  each side, and at least FOCUS_BARE_HALF about the centre when it has no outline. */
+export function roomClip(sc: FocusSidecar, id: string): Box6 | null {
+  const b = roomBox(sc, id);
+  const room = (sc.rooms ?? []).find((r) => r.id === id);
+  if (!b || !room) return null;
+  const [x, y] = room.center;
+  const h = outlinePoints(sc, id).length ? 0 : FOCUS_BARE_HALF;
+  const m = FOCUS_MARGIN;
+  return [Math.min(b[0], x - h) - m, Math.min(b[1], y - h) - m, b[2],
+    Math.max(b[3], x + h) + m, Math.max(b[4], y + h) + m, b[5]];
 }
 
 /** The rooms joined to `id` by a corridor (the sidecar's corridors, else the layout's edges). */
@@ -281,6 +312,13 @@ function frame(box: Box6, target: [number, number, number], floor: number, back?
 export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
   const grow = (box: Box6, rooms: string[]) =>
     rooms.reduce((b, r) => { const rb = roomBox(sc, r); return rb ? union(b, rb) : b; }, box);
+  const out = (box: Box6, rooms: (string | null)[]) =>
+    rooms.reduce((b, r) => { const rc = r ? roomClip(sc, r) : null; return rc ? union(b, rc) : b; }, box);
+  // `own`: the room framed whole; with the neighbours, theirs too.
+  const boxes = (box: Box6, own: string | null, neighbours: string[]) => {
+    const wideBox = grow(box, neighbours);
+    return { box, wideBox, clip: out(box, [own]), wideClip: out(wideBox, [own, ...neighbours]) };
+  };
   const point = focus.split(",").map(Number);
   if (point.length === 3 && point.every(Number.isFinite)) {
     const [x, y, z] = point;
@@ -289,16 +327,16 @@ export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
     const own: Box6 = [x - h, y - h, z - FOCUS_BELOW, x + h, y + h, z + FOCUS_ABOVE];
     const box = room ? union(own, roomBox(sc, room)!) : own;
     const neighbours = room ? roomNeighbours(sc, room) : [];
-    return { kind: "point", id: focus, room, target: [x, y, z], box, neighbours,
-      wideBox: grow(box, neighbours), ...frame(box, [x, y, z], z) };
+    return { kind: "point", id: focus, room, target: [x, y, z], neighbours,
+      ...boxes(box, room, neighbours), ...frame(box, [x, y, z], z) };
   }
   const own = (sc.rooms ?? []).find((r) => r.id === focus);
   if (own) {
     const box = roomBox(sc, focus)!;
     const target: [number, number, number] = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, own.center[2]];
     const neighbours = roomNeighbours(sc, focus);
-    return { kind: "room", id: focus, room: focus, target, box, neighbours,
-      wideBox: grow(box, neighbours), ...frame(box, target, own.center[2]) };
+    return { kind: "room", id: focus, room: focus, target, neighbours,
+      ...boxes(box, focus, neighbours), ...frame(box, target, own.center[2]) };
   }
   const corr = (sc.corridors ?? []).find((c) => c.id === focus);
   if (corr) {
@@ -312,8 +350,8 @@ export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
     const target: [number, number, number] = [(a.center[0] + b.center[0]) / 2,
       (a.center[1] + b.center[1]) / 2, (a.center[2] + b.center[2]) / 2];
     const neighbours = [a.id, b.id].sort();
-    return { kind: "corridor", id: focus, room: null, target, box, neighbours,
-      wideBox: grow(box, neighbours), ...frame(box, target, Math.min(a.center[2], b.center[2])) };
+    return { kind: "corridor", id: focus, room: null, target, neighbours,
+      ...boxes(box, null, neighbours), ...frame(box, target, Math.min(a.center[2], b.center[2])) };
   }
   const regions = focusRegions(sc, focus);
   if (regions.length) {
@@ -332,9 +370,9 @@ export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
       : union(r, [target[0] - h, target[1] - h, r[2] - 20, target[0] + h, target[1] + h, r[5] + FOCUS_ABOVE]);
     const floor = room ? (sc.rooms ?? []).find((x) => x.id === room)!.center[2] : r[5];
     const neighbours = room ? roomNeighbours(sc, room) : [];
-    return { kind: "region", id: focus, room, target, box, neighbours,
+    return { kind: "region", id: focus, room, target, neighbours,
+      ...boxes(box, room, neighbours),
       // Back far enough to take the whole pool in: past its own south end, then its span again.
-      wideBox: grow(box, neighbours),
       ...frame(box, target, Math.max(floor, r[5]),
         (r[4] - r[1]) / 2 + Math.max(100, Math.max(r[3] - r[0], r[4] - r[1]))) };
   }
@@ -783,7 +821,7 @@ export class ZoneScene {
   }
 
   /** Frame one thing (focusView) and hide the rest: every drawn material is clipped to
-   *  the view's box (`wideBox` with `neighbours`), only its rooms' labels show and the
+   *  the view's clip (`wideClip` with `neighbours`), only its rooms' labels show and the
    *  light and region markers (the wireframe domes among them) hide. Null clears it. Returns the camera's start in the
    *  centred frame, or null. */
   setFocus(view: FocusView | null, neighbours = false):
@@ -801,7 +839,7 @@ export class ZoneScene {
     const o: THREE.Vector3 = this.zoneGroup.userData.offset ?? new THREE.Vector3();
     let planes: THREE.Plane[] = [];
     if (f) {
-      const b = f.neighbours ? f.view.wideBox : f.view.box;
+      const b = f.neighbours ? f.view.wideClip : f.view.clip;
       // A plane keeps the side its normal faces: x >= x0, x <= x1, and so on.
       planes = [
         new THREE.Plane(new THREE.Vector3(1, 0, 0), -(b[0] + o.x)),

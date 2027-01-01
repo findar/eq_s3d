@@ -114,6 +114,47 @@ def test_focus_frames_a_room_corridor_region_and_point(tmp_path):
     assert v["room_9"] is None and v["corr_9"] is None                  # not in this build
 
 
+def test_the_clip_keeps_the_focused_rooms_own_walls(tmp_path):
+    # room_0's outline was rounded to 0.1, so its west wall stands 0.04 outside it. room_1 has
+    # no outline (a rectangle), and its walls are 70 out, well past the disc guessed for it.
+    # room_2 stands 10 over room_1: beside it, not a storey above.
+    sc = {"rooms": [{"id": "room_0", "center": [0.0, 0.0, 0.0]},
+                    {"id": "room_1", "center": [60.0, 0.0, -10.0]},
+                    {"id": "room_2", "center": [90.0, 0.0, 0.0]}],
+          "layout": {"rooms": {"room_0": {"outline": _square(-20, -20, 20, 20)},
+                               "room_1": {"outline": None},
+                               "room_2": {"outline": _square(80, -10, 100, 10)}}},
+          "corridors": [], "regions": []}
+    scene = _bundle(tmp_path, "scene")
+    got = _node(tmp_path, f"const m = await import({json.dumps(scene.as_uri())});\n"
+                          f"const sc = {json.dumps(sc)};\n" + """
+// The planes setFocus puts on a material, with no renderer: which of the points they keep.
+function kept(id, points) {
+  const material = {};
+  const empty = { children: [], traverse() {}, userData: {} };
+  const self = Object.create(m.ZoneScene.prototype);
+  Object.assign(self, { renderer: {}, lightGroup: empty, regionGroup: empty, gateGroup: empty,
+    highlightGroup: empty, labelGroup: empty,
+    zoneGroup: { userData: {}, traverse: (f) => f({ material }) } });
+  self.setFocus(m.focusView(sc, id));
+  return points.map(([x, y, z]) => material.clippingPlanes.every(
+    (p) => p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant >= 0));
+}
+console.log(JSON.stringify({
+  outline: kept("room_0", [[-20.04, 0, 5], [20.04, 0, 5], [-23, 0, 5]]),
+  bare: kept("room_1", [[-10, 0, 5], [130, 0, 5], [60, -70, 5], [60, 70, 5], [150, 0, 5]]),
+  view: m.focusView(sc, "room_1"),
+}));
+""")
+    assert got["outline"] == [True, True, False]              # its walls, not what lies past them
+    assert got["bare"] == [True, True, True, True, False]
+    # Framed as before: only the clip is wider than the box. And no roof cut for room_2.
+    view = got["view"]
+    assert view["box"][:2] == [30, -30] and view["box"][3:5] == [90, 30]
+    assert view["clip"][:2] == [-21, -81] and view["clip"][3:5] == [141, 81]
+    assert view["box"][5] == -10 + 260
+
+
 def test_the_focus_key_reads_and_rides_the_rebuilt_link(tmp_path):
     address = _bundle(tmp_path, "address")
     got = _node(tmp_path, """

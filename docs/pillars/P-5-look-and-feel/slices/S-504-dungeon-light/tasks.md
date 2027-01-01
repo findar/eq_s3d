@@ -23,7 +23,7 @@ Expected merges into master: 2.
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: `generators/semantics.py` (`_apply_regions_and_lights` and the new function), `generators/layout.py` (`_room_light_rgb`), `tests/test_room_light.py` (new), the tests that pin a room's light; the corpus, re-recorded
 
-- [ ] 4. Look section
+- [x] 4. Look section
   - Card: [cards/04-look-section.md](cards/04-look-section.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/LOOKS.md

@@ -14,7 +14,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/wall_styles.py`, `generators/textures/recipes.py`, `generators/textures/packed.py`, `assets/textures/kenney-retro-fantasy/pack.toml`, `tests/test_wall_textures.py`, `tests/test_pack_textures.py`, `tests/test_texture_recipes.py`, `tests/test_theme_files.py`, `tests/test_texel_density.py`, `tests/test_texture_gallery.py`, `assets/textures/generated/`, `tests/test_covered_floors.py` (allowed by the lead on 2026-12-25); the corpus and pins, re-recorded
 
-- [ ] 2. The look's section
+- [x] 2. The look's section
   - Card: [cards/02-look.md](cards/02-look.md)
   - Type: agent · Size: S · Depends: 1, 5, 6, 7, S-500/15
   - Owns: docs/acceptance/LOOKS.md

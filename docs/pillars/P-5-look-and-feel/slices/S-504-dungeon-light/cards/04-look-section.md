@@ -9,3 +9,4 @@ A section in [`docs/acceptance/LOOKS.md`](../../../../../acceptance/LOOKS.md) fo
 - [ ] Each link was opened on the site, and shows what its test asks about.
 
 ## Result
+✔ tests 504.1 to 504.3 added, each link checked · check_links 0 broken
