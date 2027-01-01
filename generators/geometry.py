@@ -1399,9 +1399,11 @@ def lavafall_path(room: RoomSpec, spec: ZoneSpec, pool, h: float):
     """A forge pool's lavafall (``MeshBuilder._add_lavafall``): (its run along the wall, each
     (plan point, foot z, top z); the rim point each falls to), or None for a pool with none:
     not drawn at ``LAVAFALL_CHANCE``, or no doorless wall within ``LAVAFALL_REACH_H`` of
-    its rim. Drawn from the pool's stem, so every reader agrees."""
+    its rim. Only a forge's own pool is a ``lava`` one, so the pool says which rooms have
+    falls: the room's type is a suggestion and is not read. Drawn from the pool's stem, so
+    every reader agrees."""
     from .semantics import LAVAFALL_CHANCE, LAVAFALL_REACH_H, LAVAFALL_WIDTH_H
-    if room.semantic_type != "forge":
+    if pool.form != "lava":
         return None
     rng = random.Random(f"lavafall:{pool.stem}:{room.id}")
     if rng.random() >= LAVAFALL_CHANCE:
