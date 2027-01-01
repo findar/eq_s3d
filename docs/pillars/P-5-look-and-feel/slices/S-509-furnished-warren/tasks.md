@@ -7,7 +7,7 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
 
 ## Tasks
 
-- [ ] 1. Decorations show their pictures
+- [x] 1. Decorations show their pictures
   - Card: [cards/01-pictures.md](cards/01-pictures.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `exporters/gltf/preview.py`, `exporters/gltf/__init__.py`, `web/src/` (how a decoration is drawn), their tests; the corpus and pins, re-recorded
