@@ -412,7 +412,7 @@
     103
    ],
    "pack",
-   "2c44953b28526139"
+   "fc700a36c7a0ce8e"
   ],
   "corrupted_sanctum_rock_ceiling": [
    "corrupted_sanctum_rock_ceiling.dds",
@@ -842,7 +842,7 @@
     89
    ],
    "pack",
-   "2c44953b28526139"
+   "fc700a36c7a0ce8e"
   ],
   "corrupted_sanctum_abandoned_wall": [
    "corrupted_sanctum_abandoned_wall.dds",
@@ -1024,7 +1024,7 @@
     103
    ],
    "pack",
-   "2c44953b28526139"
+   "fc700a36c7a0ce8e"
   ],
   "giant_corrupted_sanctum_rock_ceiling": [
    "giant_corrupted_sanctum_rock_ceiling.dds",
@@ -3666,7 +3666,7 @@
     100
    ],
    "pack",
-   "cbfaa87669ea3e30"
+   "e2e555c480e3f8e6"
   ],
   "temple_rock_ceiling": [
    "temple_rock_ceiling.dds",
@@ -4056,7 +4056,7 @@
     93
    ],
    "pack",
-   "cbfaa87669ea3e30"
+   "e2e555c480e3f8e6"
   ],
   "temple_abandoned_rock_ceiling": [
    "temple_abandoned_rock_ceiling.dds",
@@ -4136,7 +4136,7 @@
     100
    ],
    "pack",
-   "cbfaa87669ea3e30"
+   "e2e555c480e3f8e6"
   ],
   "temple_ruined_rock_ceiling": [
    "temple_ruined_rock_ceiling.dds",
@@ -4228,7 +4228,7 @@
     100
    ],
    "pack",
-   "cbfaa87669ea3e30"
+   "e2e555c480e3f8e6"
   ],
   "giant_temple_wall": [
    "giant_temple_wall.dds",
@@ -4320,7 +4320,7 @@
     92
    ],
    "pack",
-   "f7a46c5399326d73"
+   "66d4667f03c4b60b"
   ],
   "tomb_rock_ceiling": [
    "tomb_rock_ceiling.dds",
@@ -5000,7 +5000,7 @@
     66
    ],
    "pack",
-   "f7a46c5399326d73"
+   "66d4667f03c4b60b"
   ],
   "tomb_ruined_wall": [
    "tomb_ruined_wall.dds",
@@ -5122,7 +5122,7 @@
     92
    ],
    "pack",
-   "f7a46c5399326d73"
+   "66d4667f03c4b60b"
   ],
   "giant_tomb_rock_ceiling": [
    "giant_tomb_rock_ceiling.dds",
@@ -6172,7 +6172,7 @@
     100
    ],
    "pack",
-   "f9fd6553dd1a8d0c"
+   "f97640aa82e1db1c"
   ],
   "wizard_lair_rock_ceiling": [
    "wizard_lair_rock_ceiling.dds",
@@ -6622,7 +6622,7 @@
     100
    ],
    "pack",
-   "f9fd6553dd1a8d0c"
+   "f97640aa82e1db1c"
   ],
   "wizard_lair_rock_ceiling": [
    "wizard_lair_rock_ceiling.dds",
@@ -6692,7 +6692,7 @@
     66
    ],
    "pack",
-   "f9fd6553dd1a8d0c"
+   "f97640aa82e1db1c"
   ],
   "wizard_lair_ruined_wall": [
    "wizard_lair_ruined_wall.dds",
@@ -6774,7 +6774,7 @@
     100
    ],
    "pack",
-   "f9fd6553dd1a8d0c"
+   "f97640aa82e1db1c"
   ],
   "giant_wizard_lair_wall": [
    "giant_wizard_lair_wall.dds",
