@@ -198,8 +198,9 @@ DECORATED = {
 # S-506 task 3: one passage 8 u long, its two linings meet (terrain and light).
 # Re-pinned on 2026-12-31: the tomb's carved panel is the one accepted anew (its .dds alone).
 # Recaptured by S-494 task 14 (no strip of another stone across a doorway): its sills gone (TER and light).
+# Recaptured by S-509 task 4: a build's Props are the accepted pieces' and the made ones' first.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "fe7eec5c8e19c20e559eb64f9269b0bfd77b177019ffdb3fe56c8d996b262cbf")
+        "b2e9f60eaa81b32482fc42624d9c0b1a1e7e04083400717e24077c812011289a")
 
 
 def _spec(fields, seed, decor, name="dec"):

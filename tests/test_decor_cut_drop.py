@@ -28,7 +28,7 @@ import numpy as np
 import pytest
 
 from analyzer.traverse import validate
-from generators.builder import CUT_FLOOR, CUT_WARNING, ZoneBuilder
+from generators.builder import CUT_FLOOR, CUT_WARNING, FIXTURE_PACK, PACKS_SETTING, ZoneBuilder
 from generators.decor import placement
 from generators.pipeline import _with_decor, generate_validated
 from generators.zone_spec import ZoneSpec
@@ -47,6 +47,13 @@ THRONE_FILE = "prop_fixture_throne.mod"
 ROOM_SEED = json.loads(FIXTURE.read_text(encoding="utf-8"))["room_decor_seeds"][ROOM]
 
 pytestmark = [pytest.mark.slow]
+
+
+@pytest.fixture(autouse=True)
+def fixture_pack(monkeypatch):
+    """These builds are about the cut check, not about which packs a build reads: they take the
+    fixture pack's models, which the spec's seeds were picked with."""
+    monkeypatch.setenv(PACKS_SETTING, str(FIXTURE_PACK))
 
 
 def said_cut(mp) -> dict:

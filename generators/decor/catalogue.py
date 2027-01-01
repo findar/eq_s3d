@@ -12,7 +12,7 @@ task 5; a pack's manifest is where a model's Tags are written now.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional, Tuple
@@ -140,6 +140,10 @@ class Model:
     #: where those don't settle it, from where a seat's back stands (``by``: ``wall`` or
     #: ``mesh``). None: unmeasured, its front is +x (step 10's decision 10).
     front: Optional[Mapping[str, Any]] = None
+    #: Where its pack stands among the packs the catalogue was made of, 0 first: placement
+    #: takes a later pack's model only where no earlier pack's will do
+    #: (``placement._Chooser``).
+    rank: int = 0
 
     @property
     def placed_total(self) -> int:
@@ -189,11 +193,15 @@ def from_pack(m) -> Model:
         column={"n": 1, "share": 1.0, "points": list(m.points)} if m.column else None)
 
 
-def of_packs(models) -> Catalogue:
+def of_packs(models, order: Tuple[str, ...] = ()) -> Catalogue:
     """The catalogue of packs' models (``packs.PackModel`` by key): each :func:`from_pack`, the
-    kinds :data:`KINDS` and the packs' own, the Sets ``neutral`` and the ones the models name."""
+    kinds :data:`KINDS` and the packs' own, the Sets ``neutral`` and the ones the models name.
+    ``order``: the packs' names, best first, which gives each model its ``rank`` (a model of a
+    pack it leaves out ranks first, as all do with none)."""
     sets = sorted({m.set for m in models.values()} - {"neutral"})
-    return Catalogue(models={k: from_pack(m) for k, m in models.items()},
+    rank = {name: i for i, name in enumerate(order)}
+    return Catalogue(models={k: replace(from_pack(m), rank=rank.get(k.split(".", 1)[0], 0))
+                             for k, m in models.items()},
                      kinds={**KINDS, **{m.kind: m.category for m in models.values()}},
                      sets=("neutral", *sets))
 

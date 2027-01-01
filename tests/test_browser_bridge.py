@@ -111,7 +111,8 @@ def test_a_decorated_zone_and_room_draw_without_an_install():
     out = json.loads(proc.stdout.strip().splitlines()[-1])
     assert out["generate"] == 200 and out["room"] == 200, out.get("error")
     assert out["zone_decor"] > 0
-    assert out["room_props"] and all(k.startswith("fixture.") for k in out["room_props"])
+    carried = ("painted_props.", "made_props.", "fixture.")        # builder.PROP_PACKS
+    assert out["room_props"] and all(k.startswith(carried) for k in out["room_props"])
     assert out["boxes"] == []
 
 

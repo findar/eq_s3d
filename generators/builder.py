@@ -697,9 +697,13 @@ def district_themes(spec: ZoneSpec) -> List[Tuple[int, str]]:
 # Where Props come from: asset packs (S-465)
 # ---------------------------------------------------------------------------
 
-#: The pack every build reads unless :data:`PACKS_SETTING` names others: plain models for every
-#: recipe line (``scripts/make_fixture_pack.py``).
+#: Plain stand-in models for every recipe line (``scripts/make_fixture_pack.py``).
 FIXTURE_PACK = Path(__file__).resolve().parents[1] / "packs" / "fixture"
+#: The packs of Props a build reads unless :data:`PACKS_SETTING` names others, best first
+#: (S-509-Req-4): the accepted pieces, the ones made by code (webs, rocks, crystals,
+#: stalactites), and the stand-ins for the kinds neither has.
+PROP_PACKS = (FIXTURE_PACK.parent / "painted_props", FIXTURE_PACK.parent / "made_props",
+              FIXTURE_PACK)
 
 
 class NotInPacks(KeyError):
@@ -710,11 +714,12 @@ class NotInPacks(KeyError):
 def pack_folders() -> Tuple[Path, ...]:
     """The pack folders a build reads, first wins: the asked pack's inside :func:`asked_pack`;
     then the folders :data:`PACKS_SETTING` names (``textures.factory.setting_folders``), or
-    where it is unset the fixture pack; then the accepted painted pictures, :data:`DEFAULT_PACK`
-    (S-501). Props come from the packs before it, as it holds no model. A pack that may not be
-    committed lives in a folder outside the repository that the setting names; a build made with
-    it can't be made again without it."""
-    named = setting_folders() or (FIXTURE_PACK,)
+    where it is unset :data:`PROP_PACKS`; then the accepted painted pictures,
+    :data:`DEFAULT_PACK` (S-501). Props come from the packs before it, as it holds no model,
+    and the order is their rank: a later pack's model fills only what no earlier pack can
+    (``placement._Chooser``). A pack that may not be committed lives in a folder outside the
+    repository that the setting names; a build made with it can't be made again without it."""
+    named = setting_folders() or PROP_PACKS
     return tuple(dict.fromkeys((*_asked_folders(), *named, DEFAULT_PACK)))
 
 
@@ -818,7 +823,7 @@ class Shelf:
             named[pack.name] = folder
             self.models.update(pack.models)
             self.textures.update(pack.textures)
-        self.catalogue = of_packs(self.models)
+        self.catalogue = of_packs(self.models, tuple(named))
         self._packed: Dict[str, Packed] = {}
         self._lock = threading.Lock()
 

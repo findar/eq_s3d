@@ -2006,7 +2006,17 @@ class _Chooser:
     **Condition** (archive decision 25): a room's Props never mix ``ruined`` and ``pristine``.
     The first Prop placed with either binds the room to it, so the choice falls on the room's
     own stream with no draw of its own; ``unknown`` goes with either. With every model
-    ``unknown`` nothing is filtered and the draws are the same as without the rule."""
+    ``unknown`` nothing is filtered and the draws are the same as without the rule.
+
+    **Packs** (S-509-Req-4): a model of a later pack (``Model.rank``) is taken only where no
+    earlier pack's will do for the kind asked, at its Mount, in any of the room's Sets. "Will
+    do" is after the room's own filters: its condition, the looks it requires or excludes, the
+    looks it prefers (a later pack's preferred look beats an earlier pack's plain one) and the
+    line's ``fit``. So the pack's rank stands over the Sets' order: a neutral accepted piece is
+    taken before a stand-in of the room's culture. Where the earlier pack's models find no
+    spot, its smaller ones are tried and then a later pack's (:meth:`smaller`,
+    :meth:`lower`), so a room does not lose a line to the preference. With one pack every rank
+    is the same and the rule does nothing."""
 
     def __init__(self, catalogue: Catalogue, rules: DecorRules, ctx: RoomContext, rng: random.Random):
         self.rules = rules
@@ -2049,12 +2059,17 @@ class _Chooser:
     def runner(self, raw_rock: bool) -> Optional[Model]:
         """The runner of the room's own culture, else a neutral one; None where no pack has one.
         In raw rock a runner of hides is taken first (``HIDE``)."""
-        for s in self.sets:
+        pools = []
+        for i, s in enumerate(self.sets):
             pool = [m for m in self.runners if m.tags.set == s and self.fits(s) and self.suits(m)]
             if pool:
-                hides = [m for m in pool if (HIDE in m.key) == raw_rock]
-                return self.rng.choice(hides or pool)
-        return None
+                rank = min(m.rank for m in pool)
+                pools.append((rank, i, [m for m in pool if m.rank == rank]))
+        if not pools:
+            return None
+        pool = min(pools, key=lambda p: p[:2])[2]
+        hides = [m for m in pool if (HIDE in m.key) == raw_rock]
+        return self.rng.choice(hides or pool)
 
     def fits(self, s: str) -> bool:
         return all(self.rules.sets.may_share(s, u) for u in self.used)
@@ -2071,40 +2086,66 @@ class _Chooser:
         for kind in kinds:
             if kind in self.taken:              # held once, and the room has one
                 continue
-            for s in self.sets:
-                if not self.fits(s):
-                    continue
-                pool = [m for mt in MOUNTS_FILLING[mount] for m in self.by.get((kind, mt, s), ())
-                        if self.suits(m)]
-                if mount == "wall":
-                    pool = [m for m in pool if not _sunk(m)] or pool
-                if fit is not None:
-                    pool = [m for m in pool if fit(m)] or pool
-                pool = self.looks.preferred_of(pool, _model_looks)
-                if pool:
-                    wts = [1.0 + math.log1p(m.placed_total) for m in pool]
-                    return self.rng.choices(pool, weights=wts)[0]
+            pool = self._pool(kind, mount, fit)
+            if pool:
+                wts = [1.0 + math.log1p(m.placed_total) for m in pool]
+                return self.rng.choices(pool, weights=wts)[0]
         return None
+
+    def _pool(self, kind: str, mount: str, fit=None) -> List[Model]:
+        """The models of ``kind`` a draw is made from: one Set's, of one pack's rank. With one
+        rank among them, the first Set that has any; else the best by (passes ``fit``, has a
+        preferred look, pack rank, Set)."""
+        found = []                          # (misses fit, misses the preferred look, rank, set, pool)
+        for i, s in enumerate(self.sets):
+            if not self.fits(s):
+                continue
+            pool = [m for mt in MOUNTS_FILLING[mount] for m in self.by.get((kind, mt, s), ())
+                    if self.suits(m)]
+            if mount == "wall":
+                pool = [m for m in pool if not _sunk(m)] or pool
+            if not pool:
+                continue
+            fitting = pool if fit is None else [m for m in pool if fit(m)]
+            pool = fitting or pool
+            liked = [m for m in pool if self.looks.preferred & _model_looks(m)] if self.looks.preferred else []
+            pool = liked or pool
+            ranks = {m.rank for m in pool}
+            found.append((not fitting, bool(self.looks.preferred) and not liked, min(ranks), i,
+                          [m for m in pool if m.rank == min(ranks)], ranks))
+        if not found:
+            return []
+        if len(set().union(*(f[5] for f in found))) == 1:
+            return found[0][4]
+        return min(found, key=lambda f: f[:4])[4]
 
     def smaller(self, kinds: Sequence[str], mount: str, than: Model) -> List[Model]:
         """When ``than`` finds no spot: the smallest model of each kind asked for, best kind
-        first, each smaller in plan than ``than`` (a stool where a throne won't go)."""
+        first, each smaller in plan than ``than`` (a stool where a throne won't go), of the
+        first pack that has one; then, where a later pack has a model smaller than all of
+        those, the smallest."""
         limit = _plan_area(than)
-        out = []
+        out, every = [], []
         for kind in kinds:
             if kind in self.taken:
                 continue
             pool = [m for s in self.sets if self.fits(s) for mt in MOUNTS_FILLING[mount]
                     for m in self.by.get((kind, mt, s), ()) if _plan_area(m) < limit - 1e-9 and self.suits(m)]
             if pool:
-                out.append(min(pool, key=lambda m: (_plan_area(m), m.key)))
-        return out[:FALLBACKS]
+                out.append(min(pool, key=lambda m: (m.rank, _plan_area(m), m.key)))
+                every += pool
+        out = out[:FALLBACKS]
+        if out:
+            least = min(every, key=lambda m: (_plan_area(m), m.rank, m.key))
+            if _plan_area(least) < min(map(_plan_area, out)) - 1e-9:
+                out.append(least)
+        return out
 
     def lower(self, mount: str, than: Model) -> List[Model]:
         """When ``than`` is too tall for the room where it was tried, even at stock's smallest
         scale: the models of its own kind that stand lower at theirs, tallest first (a boss's
         smaller stalagmite where SLCSTALAG404 is over ``HANG_SHARE`` of a low room,
-        S-382-Req-2). A blunt column is not among them under a ceiling (``__init__``)."""
+        S-382-Req-2), an earlier pack's before a later one's. A blunt column is not among them under a ceiling (``__init__``)."""
         kind = than.tags.kind
         if kind in self.taken:
             return []
@@ -2113,7 +2154,7 @@ class _Chooser:
                 for m in self.by.get((kind, mt, s), ()) if m is not than and self.suits(m)]
         rise = {m.key: _least_rise(m) for m in pool}
         pool = [m for m in pool if rise[m.key] < top - 1e-6]
-        return sorted(pool, key=lambda m: (-rise[m.key], m.key))
+        return sorted(pool, key=lambda m: (m.rank, -rise[m.key], m.key))
 
     def bind(self, model: Model) -> None:
         s = model.tags.set

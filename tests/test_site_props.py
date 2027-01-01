@@ -5,8 +5,8 @@ haybales and a cart at a farmstead, crates at a camp, offerings at a shrine. Pro
 the Site_Clear (the approach, each opening's apron, the margin round the Site's ground) and
 every Structure, and decor's own check holds on every recorded Site (these run on the corpus,
 no build). P11 (``slow``): on 40 seeds at Normal and Dense, the Sites with their Props pass the
-wilderness Footprint gate, trees and Structures included. The models are the shipped catalogue's,
-the fixture pack's (``catalogue.shipped``).
+wilderness Footprint gate, trees and Structures included. The models are those a build takes
+with no setting (``builder.shelf``).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from generators.decor.catalogue import shipped
+from generators.builder import shelf
 from generators.decor.placement import SITE_MARGIN, check, place
 from generators.decor.rules import load_decor
 from generators.room_context import load
@@ -38,7 +38,7 @@ def rules():
 
 @pytest.fixture(scope="module")
 def catalogue():
-    return shipped()
+    return shelf().catalogue
 
 
 @pytest.fixture(scope="module")
