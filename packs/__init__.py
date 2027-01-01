@@ -81,6 +81,9 @@ every PNG at the top of the pack's folder, by its file name without ``.png`` (``
 ``ground``, ``liquids``, ``large`` (a picture to its big-builder form), ``recolours`` (a name to
 ``[hue turn, saturation, value]``), ``cover`` and ``themes`` (a theme to its surfaces).
 
+A model's flame is a blended material whose ``extras`` name the adding shader, and an animated one
+names its loop (``packs/gltf.py``).
+
 A picture's sides are each a power of two, at most the size cap of ``rules/packs.toml``.
 ``scripts/check_pack.py`` also checks it against the texture sheet: a named picture's slot is
 the one its material takes, and it is the sheet's tile size square; a picked one's sides divide

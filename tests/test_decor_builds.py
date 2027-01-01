@@ -21,6 +21,7 @@ import hashlib
 import json
 import math
 
+import numpy as np
 import pytest
 
 from ai.expand import plan_to_spec
@@ -199,8 +200,9 @@ DECORATED = {
 # Re-pinned on 2026-12-31: the tomb's carved panel is the one accepted anew (its .dds alone).
 # Recaptured by S-494 task 14 (no strip of another stone across a doorway): its sills gone (TER and light).
 # Recaptured by S-509 task 4: a build's Props are the accepted pieces' and the made ones' first.
+# And recorded with S-509 tasks 1 and 2 (pictures and flames), merged from master.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "b2e9f60eaa81b32482fc42624d9c0b1a1e7e04083400717e24077c812011289a")
+        "f7e4c4543700c28c90b1b99b6b98f8dee62a6a02e9aa44edf849f33747c3825d")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -737,8 +739,6 @@ def test_banners_show_in_the_glb_in_front_of_their_wall(decorated):
     wall face (MISTBANNER's cloth is 0.9 u behind its origin, which stood 0.14 u off the
     wall). The build's banners are in the GLB ``decor`` mesh with drawn colour and their
     cloth on the room's side of the wall."""
-    import numpy as np
-    import trimesh
     from scipy.spatial import cKDTree
 
     _spec_, result = decorated["outdoor_dungeon", "normal"]
@@ -750,18 +750,104 @@ def test_banners_show_in_the_glb_in_front_of_their_wall(decorated):
         _d, j = cKDTree(pts).query(w)
         ahead = np.einsum("ij,ij->i", (w - pts[j])[:, :2], nrm[j][:, :2])
         assert ahead.min() > -0.05, (p["key"], float(ahead.min()))     # none of it in the wall
-    scene = trimesh.load(result.glb_path, force="scene")
-    decor = scene.geometry["decor"]
-    verts = np.asarray(decor.vertices)
-    cols = np.asarray(decor.visual.vertex_colors)
+    doc, parts = _decor_parts(result.glb_path)
+    verts = np.concatenate([p["position"] for p in parts])
+    faces = np.concatenate([p["triangles"] + at for p, at in zip(parts, np.cumsum(
+        [0, *(len(p["position"]) for p in parts)]))])
+    pictured = np.concatenate([np.full(len(p["position"]), p["image"] is not None) for p in parts])
     for p, w in banners:
-        # each of the banner's vertices is a GLB decor vertex (same place), drawn
-        d = np.min(np.linalg.norm(verts[None, :, :] - w[:, None, :].astype(np.float32), axis=2), axis=1)
-        assert d.max() < 1e-3, p["key"]
-        hit = np.argmin(np.linalg.norm(verts[None, :, :] - w[:, None, :].astype(np.float32), axis=2), axis=1)
-        assert (cols[hit, 3] > 0).all() and (cols[hit, :3].sum(axis=1) > 0).all(), p["key"]
-        faces = np.asarray(decor.faces)
+        # each of the banner's vertices is a GLB decor vertex (same place), in its picture
+        d = np.linalg.norm(verts[None, :, :] - w[:, None, :].astype(np.float32), axis=2)
+        assert d.min(axis=1).max() < 1e-3, p["key"]
+        hit = np.nonzero(d.min(axis=0) < 1e-3)[0]
+        assert pictured[hit].any(), p["key"]
         assert np.isin(faces, hit).all(axis=1).any(), p["key"]
+
+
+def _decor_parts(glb_path):
+    """The parts of the GLB's ``decor`` mesh: each one's points, triangles, UVs, material and
+    picture (its name), and the file's document."""
+    from tests.test_glb_textures import accessor, read_glb
+
+    doc, blob = read_glb(glb_path.read_bytes())
+    node = next(n for n in doc["nodes"] if n.get("name") == "decor")
+    parts = []
+    for prim in doc["meshes"][node["mesh"]]["primitives"]:
+        have = prim["attributes"]
+        material = doc["materials"][prim["material"]] if "material" in prim else {}
+        ref = material.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        parts.append({
+            "position": accessor(doc, blob, have["POSITION"]),
+            "uv": accessor(doc, blob, have["TEXCOORD_0"]) if "TEXCOORD_0" in have else None,
+            "triangles": accessor(doc, blob, prim["indices"]).reshape(-1, 3).astype(np.int64),
+            "material": material,
+            "image": None if ref is None else doc["images"][
+                doc["textures"][ref["index"]]["source"]]["name"]})
+    return doc, parts
+
+
+def _signatures(points, uv):
+    """A row a triangle, whatever corner it starts at: its middle, its middle on the picture, and
+    which of its places goes with which on the picture."""
+    return np.concatenate([points.mean(1), uv.mean(1), (points * uv[..., :1]).mean(1),
+                           (points * uv[..., 1:]).mean(1)], axis=1)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("label", sorted(DECORATED))
+def test_decorations_wear_their_pictures_in_the_glb(decorated, label):
+    """S-509-Req-1: every triangle of every placed Prop is in the GLB ``decor`` mesh with its own
+    UVs, on a part whose picture is its material's, cut out where the picture is."""
+    from scipy.spatial import cKDTree
+    from exporters.gltf import preview
+    from scene import CUTOUT, HIDDEN
+
+    _spec_, result = decorated[label, "normal"]
+    scene = result.scene
+    models = {m.name: m for m in scene.models if m.kind == "prop"}
+    want: dict = {}
+    for inst in scene.instances:
+        if inst.model not in models:
+            continue
+        mesh, materials = models[inst.model].mesh, models[inst.model].materials
+        for k, material in enumerate(materials):
+            faces = mesh.triangles[mesh.material == k]
+            if not len(faces) or material.surface == HIDDEN:
+                continue
+            points = inst.scale * mesh.positions[faces] @ preview._turn(inst).T + inst.position
+            key = (material.texture, material.surface == CUTOUT)
+            want.setdefault(key, []).append((points, mesh.uv[faces]))
+    _doc, parts = _decor_parts(result.glb_path)
+    got = {}
+    for part in parts:
+        key = (part["image"], part["material"].get("alphaMode") == "MASK")
+        got[key] = (part["position"][part["triangles"]].astype(np.float64),
+                    part["uv"][part["triangles"]].astype(np.float64))
+    assert set(got) == set(want)
+    for key, mine in want.items():
+        points, uv = (np.concatenate(x) for x in zip(*mine))
+        mine, theirs = _signatures(points, uv), _signatures(*got[key])
+        assert len(mine) == len(theirs), key
+        assert cKDTree(theirs).query(mine)[0].max() < 0.02, key
+        assert cKDTree(mine).query(theirs)[0].max() < 0.02, key
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("label", sorted(DECORATED))
+def test_decorations_share_their_pictures_and_parts(decorated, label):
+    """S-509-Req-1: a picture is in the GLB once, and the Props that wear it are one part: as
+    many draw calls as there are pictures, however many Props."""
+    _spec_, result = decorated[label, "normal"]
+    doc, parts = _decor_parts(result.glb_path)
+    scene = result.scene
+    models = {m.name: m for m in scene.models if m.kind == "prop"}
+    worn = {m.texture for model in models.values()
+            for k, m in enumerate(model.materials) if (model.mesh.material == k).any()}
+    placements = sum(i.model in models for i in scene.instances)
+    names = [i.get("name") for i in doc["images"] if i.get("name") in worn]
+    assert sorted(names) == sorted(worn)
+    assert sorted(p["image"] for p in parts) == sorted(worn)
+    assert len(parts) < placements
 
 
 def test_a_wall_prop_is_set_on_the_wall_mesh_at_its_own_height():

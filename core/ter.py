@@ -79,6 +79,7 @@ MAGIC_MODEL   = b"EQGM"
 
 SHADER_OPAQUE   = "Opaque_MaxCB1.fx"
 SHADER_ALPHA    = "Alpha_MaxCB1.fx"
+SHADER_ADD      = "AddAlpha_MPLBasicA.fx"    # adds its light: stock's torch and brazier flames
 SHADER_CHROMA   = "Chroma_MaxCB1.fx"
 SHADER_BOUNDARY = "Boundary.fx"
 #: Stock's per-vertex blend of two textures with no normal maps (``beaststone2dirt``

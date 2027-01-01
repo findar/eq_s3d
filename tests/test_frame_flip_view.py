@@ -79,3 +79,45 @@ def test_a_frame_loop_flips_its_textures_in_turn(tmp_path):
     assert got["seq"] == [True, True, True, True]
     for key in ("glow", "copied", "owned", "plainUntouched"):
         assert got[key], key
+
+
+_FLAME = """
+import * as THREE from "three";
+import { applyAddedLight, applyFrameFlips } from "./src/scene.ts";
+
+let now = 1000;
+Object.defineProperty(globalThis, "performance", { value: { now: () => now }, configurable: true });
+
+const g = new THREE.BufferGeometry();
+g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+const mat = new THREE.MeshStandardMaterial({ map: new THREE.Texture(), transparent: true });
+mat.emissiveMap = mat.map;
+mat.userData = { adds: true, frames: { textures: [0, 5], ms: 100 } };
+const stone = new THREE.MeshStandardMaterial();
+const flame = new THREE.Mesh(g, mat), wall = new THREE.Mesh(g, stone);
+const model = new THREE.Group();
+model.add(flame, wall);
+const first = mat.map;
+const changed = applyAddedLight(model);
+const m = flame.material;
+const flat = { adds: m.blending === THREE.AdditiveBlending, unlit: m.isMeshBasicMaterial,
+  depth: !m.depthWrite, clear: m.transparent, fog: !m.fog, late: flame.renderOrder > 1,
+  kept: m.map === first, wall: wall.material === stone };
+const second = new THREE.Texture();
+await applyFrameFlips(model, async () => second, 4);
+now = 1150; flame.onBeforeRender();
+console.log(JSON.stringify({ changed, ...flat, flips: m.map === second }));
+"""
+
+
+def test_a_flame_adds_its_light_and_flickers(tmp_path):
+    """S-509-Req-2: ``applyAddedLight`` draws a material whose ``extras.adds`` is true unlit and
+    added to the picture, and ``applyFrameFlips`` flips its loop."""
+    bundle = tmp_path / "flame.mjs"
+    subprocess.run([str(ESBUILD), "--bundle", "--format=esm", "--platform=node", "--loader=ts",
+                    "--sourcefile=flame_test.ts", "--log-level=error", f"--outfile={bundle}"],
+                   input=_FLAME, cwd=WEB, check=True, encoding="utf-8")
+    got = json.loads(subprocess.run(["node", str(bundle)], capture_output=True,
+                                    encoding="utf-8", check=True).stdout)
+    assert got.pop("changed") == 1
+    assert all(got.values()), got

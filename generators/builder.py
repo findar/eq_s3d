@@ -790,12 +790,15 @@ def asked_pack(name: Optional[str]) -> Iterator[None]:
 
 
 class Packed:
-    """A pack's model as a build packs it: its ``.mod`` (``ter``, named by its file) and its
-    textures' DDS files, by name."""
+    """A pack's model as a build packs it: its ``.mod`` (``ter``, named by its file), its
+    textures' DDS files, by name, and the loops among them (a flame's): by the first picture's
+    name, (every frame's name, each one's ms)."""
 
-    def __init__(self, ter: TerFile, textures: Dict[str, bytes]):
+    def __init__(self, ter: TerFile, textures: Dict[str, bytes],
+                 loops: Optional[Dict[str, tuple]] = None):
         self.ter = ter
         self.textures = textures
+        self.loops = loops or {}
 
     @property
     def model_file(self) -> str:
@@ -836,7 +839,11 @@ class Shelf:
                 if key not in self.models:
                     raise NotInPacks(f"{key}: no pack holds it")
                 from exporters.eq import model_ter
-                self._packed[key] = Packed(*model_ter(self.models[key].model, self.textures))
+                model = self.models[key].model
+                worn = [self.textures[m.texture] for m in model.materials if m.texture]
+                self._packed[key] = Packed(
+                    *model_ter(model, self.textures),
+                    {t.name: (t.frames, t.frame_ms) for t in worn if t.frames})
             return self._packed[key]
 
 
@@ -965,13 +972,15 @@ def _on_wall(prop, model: TerFile, side: Tuple[float, float], mesh):
 
 def _flame(model: TerFile) -> Tuple[float, float, float]:
     """Where a light-bearing model's flame is, model space: the middle of its
-    blended (``Alpha``-shaded: flame, glow) triangles, else the top of its
-    bounding box over its middle."""
+    triangles that add their light (a flame's), else of its blended
+    (``Alpha``-shaded: flame, glow) ones, else the top of its bounding box over
+    its middle."""
     import numpy as np
-    from core.ter import SHADER_ALPHA
+    from core.ter import SHADER_ADD, SHADER_ALPHA
 
     v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64)
-    glow = {m.index for m in model.materials if m.shader == SHADER_ALPHA}
+    glow = ({m.index for m in model.materials if m.shader == SHADER_ADD}
+            or {m.index for m in model.materials if m.shader == SHADER_ALPHA})
     idx = sorted({i for q in model.polygons if q.material in glow for i in (q.v1, q.v2, q.v3)})
     if idx:
         return tuple(float(c) for c in v[idx].mean(axis=0))
@@ -991,6 +1000,7 @@ class DecorBuild:
         self.rooms: list = []           # (RoomContext, Decorated, check problems)
         self.models: Dict[str, TerFile] = {}
         self.textures: Dict[str, bytes] = {}
+        self.loops: Dict[str, tuple] = {}   # the animated ones among them (``Packed.loops``)
         self.placed: list = []
         self.cut = 0                    # Props left out for cutting floor (task 7)
         self.moved = 0                  # Props moved off a spot that cut floor (S-109-Req-2)
@@ -1249,6 +1259,7 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         if fname not in out.models:
             out.models[fname] = imported[fname].ter
             out.textures.update(imported[fname].textures)
+            out.loops.update(imported[fname].loops)
     return out
 
 

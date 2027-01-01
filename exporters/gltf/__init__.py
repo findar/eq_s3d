@@ -19,7 +19,9 @@ On         Keys
 =========  ====================================================================================
 asset      ``metres_per_unit``; ``left_out``, the ``models`` and ``placements`` of stock art
 material   ``second``, the texture its ``texture`` is mixed with, by name: ``COLOR_0``'s alpha is
-           how much of the first shows. ``frames``, its loop's textures by name, and ``frame_ms``
+           how much of the first shows. ``frames``, its loop's textures by name, and ``frame_ms``.
+           ``adds``, true: its light is added to what is behind it (a flame), which glTF has no
+           blend for, so it is also blended and glowing
 volume     ``kind`` (``scene.Volume``) and ``size``, the box's full lengths
 marker     ``kind`` (``scene.Marker``) and its data
 =========  ====================================================================================
@@ -37,7 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from scene import (CUTOUT, HIDDEN, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Instance, Material, Mesh,
+from scene import (ADDS, CUTOUT, HIDDEN, METRES_PER_UNIT, OPAQUE, SEE_THROUGH, Instance, Material, Mesh,
                    Model, Scene)
 from scene.types import stock_name
 
@@ -187,11 +189,14 @@ class _Writer:
         look: Dict[str, Any] = {"metallicFactor": 0.0, "roughnessFactor": 1.0}
         out: Dict[str, Any] = {"name": m.name, "pbrMetallicRoughness": look}
         extras: Dict[str, Any] = {}
-        alpha = m.surface in (CUTOUT, SEE_THROUGH)
+        alpha = m.surface in (CUTOUT, SEE_THROUGH, ADDS)
         if m.surface == CUTOUT:
             out["alphaMode"] = "MASK"
         elif m.surface == SEE_THROUGH:      # water is one sheet: seen from under it too
             out.update(alphaMode="BLEND", doubleSided=True)
+        elif m.surface == ADDS:             # both faces of a flame are triangles of their own
+            out["alphaMode"] = "BLEND"
+            extras["adds"] = True
         elif m.surface != OPAQUE:
             raise ValueError(f"{m.name}: no such surface as {m.surface!r}")
         if m.texture:
@@ -199,7 +204,7 @@ class _Writer:
             look["baseColorTexture"] = {"index": self.texture(m.texture, alpha)}
             if m.surface == SEE_THROUGH and picture.pixels[..., 3].min() == 255:
                 look["baseColorFactor"] = [1.0, 1.0, 1.0, SHEET_ALPHA]
-            if m.glows:
+            if m.glows or m.surface == ADDS:
                 out["emissiveTexture"] = dict(look["baseColorTexture"])
                 out["emissiveFactor"] = [1.0, 1.0, 1.0]
             if picture.frames:

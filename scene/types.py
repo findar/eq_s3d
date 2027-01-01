@@ -21,9 +21,10 @@ METRES_PER_UNIT = 0.3048
 OPAQUE = "opaque"
 CUTOUT = "cutout"               # each texel is drawn or not, by its alpha: leaves, a banner
 SEE_THROUGH = "see_through"     # blended over what is behind it, by its alpha: water
+ADDS = "adds"                   # its light, by its alpha, added to what is behind it: a flame
 HIDDEN = "hidden"               # never drawn, only collided with
 
-SURFACES = (OPAQUE, CUTOUT, SEE_THROUGH, HIDDEN)
+SURFACES = (OPAQUE, CUTOUT, SEE_THROUGH, ADDS, HIDDEN)
 
 #: How a model copied from an EverQuest install, and its pictures, were named (the stock
 #: importer, deleted in S-465). Only a build saved before asset packs holds any.
