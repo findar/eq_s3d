@@ -1,6 +1,6 @@
 # Requirements — S-488 Rough walls that lean in (roadmap step 488)
 
-> **STATUS: roadmap step 488, opened 2026-12-24.** Leaning walls (requirements 1, 2, 3, 5 and 6) were dropped for now the same day: in the viewer the shapes don't show under the rock textures, and the painted pack makes flat walls read as rock ([task 3](cards/03-relief-pass.md#result)). What is left is the mine's galleries: requirements 4, 7, 8 and 9.
+> **STATUS: roadmap step 488, closed 2026-12-31.** Opened 2026-12-24. Leaning walls (requirements 1, 2, 3, 5 and 6) were dropped for now the same day: in the viewer the shapes don't show under the rock textures, and the painted pack makes flat walls read as rock ([task 3](cards/03-relief-pass.md#result)). What is left is the mine's galleries: requirements 4, 7, 8 and 9.
 > Serves: Priority 1; G-1, G-2
 > Task index: [`tasks.md`](tasks.md) (card format). Design: [`design.md`](design.md). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 

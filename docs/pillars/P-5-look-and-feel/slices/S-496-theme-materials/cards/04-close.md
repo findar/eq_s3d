@@ -9,10 +9,12 @@ The integration step, from the MAIN checkout:
 - P-5's [`DESIGN.md`](../../../DESIGN.md): every theme has its own set; the plain one is for a build with no theme.
 
 ## Done when
-- [ ] The lead's batch over the merges passes.
-- [ ] The four doc checks report no new problem.
+- [x] The lead's batch over the merges passes.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed

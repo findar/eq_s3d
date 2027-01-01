@@ -107,6 +107,9 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md). A seam
   corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).
+- A room walled in rock, earth or ice has a roof of that stone. Laid floors and roofs lie flat; rock and earth keep
+  their humps. A roof less than 1 u (`semantics.ROOF_STEP_LEAST`) over its passage is brought down to it
+  ([step 493](slices/S-493-roofs-match-walls/archive.md#decisions)).
 - A room's laid roof is set out from its walls (`covered.roof_grids`,
   [step 493](slices/S-493-roofs-match-walls/design.md#a-laid-roof-is-set-out-from-its-walls)):
   whole panels start at the walls where they fit, to a tenth of a panel; where they don't, both
@@ -115,8 +118,8 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
 - A rock room's roof keeps its picture's size where it slopes ([step 493](slices/S-493-roofs-match-walls/tasks.md)).
   Each joined piece of rock, earth or ice roof has its picture laid from above and then eased, corner by
   corner, until every triangle shows it as near its true size as the piece allows (`shapes/relax.py`). The
-  underside of a spiral stair is laid the same way, in the wall's stone. A passage's roof isn't: its picture
-  would jump where it meets a room's.
+  underside of a spiral stair is laid the same way, in the wall's stone, and so is a rock passage's roof
+  ([step 502](slices/S-502-doorways-and-halls/tasks.md), `mesh/passage/corners.py`).
 - A room of raw rock, earth or ice reads as a cave ([step 505](slices/S-505-rock-rooms/tasks.md)): it takes the
   hewn shape, floor and roof whatever finish it drew (`wall_styles.geometry_style`). Its tunnels open to the
   room's roof with one side flared and the room's rock and light 6 to 8 u in (`mesh/passage/mouth.py`). The
@@ -323,6 +326,10 @@ and ceilings move, but stay flat at each Throat. Corridors and textures follow t
 style. The style comes from the room's Finish Scale (see P-7's design, "What a room holds"),
 which in a districted zone follows its District. Classic-layout rooms stay rectangles.
 
+A rough corridor's walls and ceiling bend every 8 u (`geometry.ROUGH_SPACING`) and its outer wall cuts across each
+bend; built halls keep 16 u pieces ([step 488](slices/S-488-rough-walls/archive.md#decisions)). The `[relief]` tables
+in `hewn.toml` and `rough.toml` name the natural walls, but no pass leans them ([P-5-409](OPEN.md#p-5-409)).
+
 A shaped room keeps its notches by its doors. Take a grid room's corner Cell whose outer
 triangle the Core, a Throat or a door's collar reaches into: its slant moves toward the Box's
 corner until it stands `FACET_CLEAR` (1 u) off them all (`_corner_reach`, shared with the facet
@@ -442,12 +449,25 @@ Cells are cut along them ([step 433](slices/S-433-shapes-that-read/tasks.md)). O
 176 such rooms drew and all of them read; they are rarer than before
 ([P-5-382](OPEN.md#p-5-382)).
 
+A dais room is drawn before the room's size, and is large and tall (`layout_engine.GraphEngine._dais_rooms`,
+`embed.dais_size`), with odds that follow the plan's Features. Its dais may be a stage, wall to wall across the end
+furthest from the doors, or a sunken aisle, a walkway between two raised sides that reach the end walls
+(`room_layouts._stage`, `_aisle`). A drawn dais room is typed to a kind that has a dais (`semantics._dais_typed`)
+([step 426](slices/S-426-dais-halls/archive.md), [step 427](slices/S-427-sunken-aisle/archive.md)).
+
 A dais reads its head room over its own box grown by a player's reach (`BODY_RADIUS`). It takes
 the most floor lift and ceiling drop the mesh draws there (`room_layouts._over`), instead of a
 16 u square that takes in the wall's own ceiling fall. So a low room keeps a wall dais wherever
 1.5 H stands over it (seeds 1-20: low rough rooms keep one in .35 to .65 of cases, hewn .77 to
 .88) ([step 410](slices/S-410-low-room-daises/tasks.md)). Low rough rooms still lose more
 ([P-5-317](OPEN.md#p-5-317)).
+
+The mine, the warren, the war city and the corrupted sanctum have surfaces of their own in their theme files; the
+plain `dungeon_*` set is for a build with no theme ([step 496](slices/S-496-theme-materials/tasks.md)).
+
+A course of cut stone runs round every sunken floor, pit and pool of a laid floor (`shapes/courses.rim_course`).
+A step's front is one course of whole stones over a laid floor, and the floor's picture in rock and ice
+(`mesh/stairs.lay_step_front`) ([step 497](slices/S-497-picked-shapes/archive.md#decisions)).
 
 **A block, a platform and a pillar** are cut from their room ([step 497](slices/S-497-picked-shapes/tasks.md), `stone_of` in `generators/stonework.py`). Over a laid floor a block and a platform have leaning sides of whole stones and a moulded cap, in the stone of the room's door frame; between iron walls they wear the floor's stone; on rock, earth or ice they are hewn from it. A pillar is its wall's brick between a stone foot and cap, plates between riveted casings in the iron city, and in rock or ice a natural column, wider at both ends.
 
@@ -564,6 +584,7 @@ Most Graph rooms have rough walls. Footprints come from
 
 ## Water
 
+A bridge carries no water: the room's water ends at its doorway ([step 502](slices/S-502-doorways-and-halls/tasks.md)).
 A flooded room gets a flat, non-collidable `liquid_water` surface over its whole floor at 0.6 H,
 and its `AWT` region fills the room up to that line. The gate and decor skip non-solid faces. A
 lava room's lava is a pool or channel sunk 1.5 to 3 H under its floor, with a low cup of rock in the
@@ -605,6 +626,16 @@ blue, a shrine's violet. A dungeon room's lamp has half the colour its kind name
 shows. The rooms under an outdoor dungeon's hill are dungeon rooms too. Districts, cities and wilderness keep the
 full colour, and a burning Prop keeps a flame's. The page adds the lamps up as it draws; a dungeon's file holds the
 same sum, worked out once for each corner ([P-3's design](../P-3-rof2-eqemu/DESIGN.md)).
+The page opens a level with no lamp markers and no room names; a link to one room shows that room's name
+([step 504](slices/S-504-dungeon-light/archive.md#decisions)).
+
+## The blind look
+
+How the look of a theme is judged ([`docs/acceptance/BLIND.md`](../../acceptance/BLIND.md),
+[step 498](slices/S-498-blind-look/archive.md#decisions)). `scripts/blind_look.py` builds dungeons, draws stills of
+them and of real ones, and deals them unmarked to judges who know nothing of the project, with planted faults that
+test the judges. The bar is the real dungeons' score in the same look less half a point, and at most five pictures of
+a theme's twenty may show a fault seen at once. A theme that has passed is not judged again for the first release.
 
 ## Decor ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor))
 

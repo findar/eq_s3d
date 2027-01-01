@@ -1,6 +1,6 @@
 # Requirements — S-499 Opens in both (roadmap step 499)
 
-> **STATUS: roadmap step 499, opened 2026-12-25.**
+> **STATUS: roadmap step 499, closed 2026-12-31.** Opened 2026-12-25.
 > Serves: Priority 0; G-4, G-5
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-9 Engineering](../../PLAN.md).
 

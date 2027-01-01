@@ -2,6 +2,17 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `aeb9a107`, merged in `5ba914a5` | A still of a built zone, and one command for the look's set of pictures |
+| 7 | `1ba9ca5d` | Stills of a real dungeon, views chosen by the ground alone |
+| 2 | `90d2be9a` | The sets dealt to judges, one page of instructions ([`docs/acceptance/BLIND.md`](../../../../acceptance/BLIND.md)) and a score command |
+| 3 | `be55bba8` | The known faults counted by one command |
+| 6 | — | How much a judge's score moves by itself: 0.42 on average (decision 6) |
+| 4 | `17b584ef` | [The second blind look](../../../../acceptance/RESULTS-2026-12-27-blind.md): six of twelve themes pass |
+
+A run also draws the next seed when a build refuses one (`b44272dc`).
+
 ## Decisions
 
 1. Opening (2026-12-25): planted faults take the place of the gap views of the first look. Step 489 closes those gaps, and a look with nothing to find can't show that its judges are awake.

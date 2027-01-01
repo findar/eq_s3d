@@ -1,6 +1,6 @@
 # Requirements — S-426 Dais rooms read important (roadmap step 426)
 
-> **STATUS: roadmap step 426, ready.** Drafted 2026-12-12 at master `7d7c87ee` by the lead.
+> **STATUS: roadmap step 426, closed 2026-12-31.** Drafted 2026-12-12 at master `7d7c87ee` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

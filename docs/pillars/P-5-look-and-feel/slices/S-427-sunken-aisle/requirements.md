@@ -1,6 +1,6 @@
 # Requirements — S-427 Sunken aisle and bare dais rooms (roadmap step 427)
 
-> **STATUS: roadmap step 427, ready.** Drafted 2026-12-12 at master `9c113b03` by the lead.
+> **STATUS: roadmap step 427, closed 2026-12-31.** Drafted 2026-12-12 at master `9c113b03` by the lead.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

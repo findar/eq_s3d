@@ -1,6 +1,6 @@
 # Requirements — S-500 Covers, frames, peaks and colours that don't fit (roadmap step 500)
 
-> **STATUS: roadmap step 500, opened 2026-12-25.**
+> **STATUS: roadmap step 500, closed 2026-12-31.** Opened 2026-12-25.
 > Serves: Priority 3; G-1
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillar: [P-5 Look and feel](../../PLAN.md).
 

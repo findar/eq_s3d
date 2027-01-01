@@ -10,10 +10,12 @@ The integration step, from the MAIN checkout:
 - P-9's [`DESIGN.md`](../../../DESIGN.md): what proves that an export opens.
 
 ## Done when
-- [ ] The run's table is in the archive.
-- [ ] The four doc checks report no new problem.
+- [x] The run's table is in the archive.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ Godot walk `release1`: 12 of 12 themes passed · task 2's build: tag `batch-0b2708f4`, whose one failure was a stale ROADMAP table, mended in `f1c5e6f2`

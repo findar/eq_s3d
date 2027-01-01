@@ -30,7 +30,7 @@ Expected merges into master: 4, then the look.
   - Owns: docs/acceptance/, OPEN.md, ROADMAP.md, docs/pillars/
   - Where: MAIN checkout
 
-- [ ] 5. Close
+- [x] 5. Close
   - Card: [cards/05-close.md](cards/05-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 6, 7
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

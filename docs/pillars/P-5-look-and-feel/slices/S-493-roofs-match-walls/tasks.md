@@ -23,7 +23,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Card: [cards/03-human.md](cards/03-human.md)
   - Type: human · Size: S · Depends: 2
 
-- [ ] 4. Close
+- [x] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 5, 6, 7, 8
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

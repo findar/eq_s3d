@@ -10,10 +10,12 @@ The integration step, from the MAIN checkout:
 - The art session is asked for roofs and floors of the rocks that have none (temple, tomb, water, wizard_lair; roofs for all).
 
 ## Done when
-- [ ] The lead's batch over the merges passes.
-- [ ] The four doc checks report no new problem.
+- [x] The lead's batch over the merges passes.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed

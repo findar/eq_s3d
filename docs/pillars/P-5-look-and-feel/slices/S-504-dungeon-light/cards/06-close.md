@@ -10,7 +10,9 @@ The integration step, from the MAIN checkout:
 - [Step 499](../../../../P-9-engineering/slices/S-499-opens-in-both/cards/03-look.md)'s look still asks its three questions on the light.
 
 ## Done when
-- [ ] The lead's batch over the merges passes.
-- [ ] The four doc checks report no new problem.
+- [x] The lead's batch over the merges passes.
+- [x] The four doc checks report no new problem.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed

@@ -39,7 +39,7 @@ Expected merges into master: 10: the candidates three times, the boulder twice (
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/rooms.py`, `styles/texture_sheet.json`, `tests/test_wall_bands.py`; the corpus and pins, re-recorded
 
-- [ ] 7. Close
+- [x] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice

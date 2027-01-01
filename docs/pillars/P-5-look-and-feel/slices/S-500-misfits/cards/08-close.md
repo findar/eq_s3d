@@ -10,10 +10,12 @@ The integration step, from the MAIN checkout:
 - [P-5-380](../../../OPEN.md#p-5-380) keeps what it says of the other covers.
 
 ## Done when
-- [ ] The lead's batch over the merges passes.
-- [ ] The four doc checks report no new problem.
+- [x] The lead's batch over the merges passes.
+- [x] The four doc checks report no new problem.
 
 ## Pitfalls
 - None.
 
 ## Result
+
+✔ GitHub's whole run `94df46f3` · 9831 passed, 0 failed

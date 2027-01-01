@@ -2,6 +2,15 @@
 
 ## What landed
 
+| Task | Commit | What |
+|---|---|---|
+| 1 | `da013f6e` | The wall styles say which walls are natural and how far they may lean |
+| 2 | `50716852` | Decor reads a leaning wall from its line at the foot |
+| 4 | `4b84fff1`, `31bbc2ec`, merged in `f5fcc1f9` | A rough corridor's walls bend every 8 u, not 16, and its outer wall cuts across each bend |
+| 5, 6 | `73145f3e` | Look 488.1, a mine's galleries, passed 2026-12-31 |
+
+Task 3, walls that lean in, was dropped and never merged.
+
 ## Decisions
 
 Settled by the lead when the slice opened (2026-12-24):

@@ -6,6 +6,7 @@
 |---|---|---|
 | 1, 2 | The sunken aisle form (throne, barracks, ritual chamber; side-door cross passages), and drawn dais rooms typed to a dais recipe that holds its line, with smaller fallback daises: bare drawn dais rooms 38.1% to 4.3% | `7abc2df2`, `2d51c3f0` |
 | 3 | Acceptance file [S-427-sunken-aisle](../../../../acceptance/RESULTS-2026-12-31.md), tests 427.1 to 427.4 | `5fb22300` |
+| 6 | A raised side reaches its wall, in one height | `ae93df06`, merged in `6d2136e5` |
 
 ## Decisions
 
@@ -22,6 +23,6 @@
 
 1. A throne room's or barracks' rows of pillars drop out when it takes an aisle (they'd stand on the raised sides): a colonnade along the walkway's edges, on the sides' fronts, would read as a nave. ([P-5-357](../../OPEN.md#p-5-357))
 2. The warren races' thrones rarely take an aisle (4-15 in 160 zones each): their end doors often sit near a corner, leaving one side no floor. A one-sided aisle (raised floor along the far side only), or the walkway allowed off the room's middle, would give more. ([P-5-358](../../OPEN.md#p-5-358))
-3. A side cut by a side door, or halved where its top won't fan, can stand in pieces of different heights where the floor lifts under one (sarnak 1 room_5's north side: 7.66 and 11.37 u), and a halved piece's steps run only its middle (`geometry.spans_walls` reads floor past its cut end). Worth a look whether pieces of a side should share one height and full-width steps. ([P-5-359](../../OPEN.md#p-5-359))
+3. A side cut by a side door, or halved where its top won't fan, can stand in pieces of different heights where the floor lifts under one (sarnak 1 room_5's north side: 7.66 and 11.37 u), and a halved piece's steps run only its middle (`geometry.spans_walls` reads floor past its cut end). Worth a look whether pieces of a side should share one height and full-width steps. ([P-5-359](../../OPEN.md#p-5-359), fixed by task 6)
 4. With every drawn dais room now holding its dais, a temple or a tomb has five or six daises in 12 rooms (froglok 985, lizardman 941 over 160 zones): [P-5-351](../../OPEN.md#p-5-351)'s ruling (rarer shrine and ritual chamber daises) matters more now.
 
