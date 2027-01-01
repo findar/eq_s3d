@@ -356,40 +356,6 @@ def test_no_rail_stands_between_two_floors_of_one_height(theme, seed, corridor):
     assert level and railed
 
 
-def test_a_bridges_rails_leave_the_door_its_threshold():
-    """The strip of dressed stone on the floor at a framed door (S-301) is still laid where a
-    bridge starts behind it: a rail stands past the opening, and its floor-facing corners
-    there must not end the threshold's run."""
-    from generators.shapes.bridges import bridge_layout
-
-    plan = ZonePlan(name="c", zone_type="dungeon", room_count=16,
-                    dungeon_theme="corrupted_sanctum", layout="graph", verticality="moderate")
-    spec = plan_to_spec(plan.validate(), seed=5)
-    rooms = {room.id: room for room in spec.rooms}
-    corridor = next(c for c in spec.corridors if c.id == "corr_2")
-    deck = bridge_layout(corridor, rooms)
-    ter = geometry.build_mesh(spec).to_ter("c")
-
-    def threshold_area(end: float) -> float:
-        """The floor-facing door-frame stone within 9 u of the deck's end at ``end``."""
-        total = 0.0
-        for polygon in ter.polygons:
-            if not ter.materials[polygon.material].name.endswith("doorframe_wall"):
-                continue
-            corners = np.array([(ter.vertices[i].x, ter.vertices[i].y, ter.vertices[i].z)
-                                for i in (polygon.v1, polygon.v2, polygon.v3)])
-            along, across = (0, 1) if deck.along_x else (1, 0)
-            if (np.abs(corners[:, 2] - deck.z_at(end)).max() < 0.05
-                    and np.abs(corners[:, along] - end).max() <= 9.0
-                    and np.abs(corners[:, across] - deck.cross).max() <= deck.hw + 0.05):
-                a, b = corners[1] - corners[0], corners[2] - corners[0]
-                total += abs(np.cross(a, b)[2]) / 2
-        return total
-
-    for end in (deck.s0, deck.s1):
-        assert threshold_area(end) > 0.5 * (2 * deck.hw) * 4.0, end
-
-
 def test_the_floor_seam_check_knows_the_rails_timber():
     """The check names the timber for itself (it may not import the generator's rule): the two
     names are one."""

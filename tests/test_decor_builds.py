@@ -197,8 +197,9 @@ DECORATED = {
 # S-426 task 5: a drawn stage is found past a wall's jog (room_2's runs wall to wall).
 # S-506 task 3: one passage 8 u long, its two linings meet (terrain and light).
 # Re-pinned on 2026-12-31: the tomb's carved panel is the one accepted anew (its .dds alone).
+# Recaptured by S-494 task 14 (no strip of another stone across a doorway): its sills gone (TER and light).
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "44995937dbd783bb33c579e90e8f39a5294da6344189a93054226cfce36cb609")
+        "fe7eec5c8e19c20e559eb64f9269b0bfd77b177019ffdb3fe56c8d996b262cbf")
 
 
 def _spec(fields, seed, decor, name="dec"):

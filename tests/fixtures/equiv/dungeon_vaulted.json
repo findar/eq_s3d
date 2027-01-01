@@ -10,14 +10,14 @@
   },
   "seed": 2134
  },
- "seconds": 4.2,
+ "seconds": 7.9,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "742cf18ce754257c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "14/14",
-  "faces": "4451/4490/19029",
+  "faces": "4378/4397/18718",
   "failed": [],
   "detail": "785aa054aaedd41b"
  },
@@ -34,7 +34,7 @@
   "dungeon_vaulted.eqg": {
    "lizardman_temple_wall.dds": "8af4de02f98d2a74",
    "lizardman_temple_ceiling.dds": "7e8fbb7a6572e4a2",
-   "ter_dungeon_vaulted.lit": "5260ea72b641a518",
+   "ter_dungeon_vaulted.lit": "aecfc565ad747c6c",
    "liquid_sea_water_f01.dds": "9896432610c51fe9",
    "liquid_sea_water_f03.dds": "afcf76c6a2f8fb08",
    "dungeon_vaulted.zon": "c372449c13c9bb54",
@@ -43,13 +43,13 @@
    "rail_clear.dds": "87a1bae81b4e74e0",
    "liquid_sea_water_f02.dds": "78dec1d6b6678d0f",
    "liquid_sea_water.dds": "022ee95245f37993",
-   "ter_dungeon_vaulted.ter": "9ebeeef3c4a51857",
+   "ter_dungeon_vaulted.ter": "e4110ea01e6e232e",
    "lizardman_temple_frieze_wall.dds": "b025f156d78c7bdc",
    "lizardman_temple_doorframe_wall.dds": "eed1c557b4673e3e",
    "lizardman_temple_floor.dds": "5d5059be6967d736",
-   "(the archive)": "b8324c848ddd2dd5"
+   "(the archive)": "f84842cf87e66529"
   },
-  "dungeon_vaulted.glb": "234551c1138fb74f",
+  "dungeon_vaulted.glb": "25cf326623fdb198",
   "dungeon_vaulted.rooms.json": {
    "recipe": "a28d1280ac1cd2b7",
    "rooms": "4f53cda18c2baa0c",
@@ -89,14 +89,14 @@
   "dungeon_vaulted.zone.json": {
    "name": "225d1ae07cf65b50",
    "bounds": "34dfd756d0e31821",
-   "metrics": "3292f52f67d24c87",
+   "metrics": "18d120d558b313e1",
    "lights": "0bdcbfff69b51c71",
    "regions": "3acf1c42bf976dc4",
    "rooms": "b51ce1d12cc9dc25",
    "gates": "4f53cda18c2baa0c",
    "content": "8a71208e28559c2a",
    "zone_type": "fa91629af8d2220d",
-   "textures": "57ed8915ff381799",
+   "textures": "2fcbe68d4c986acf",
    "sockets": "70725cac22ca7562",
    "seeds": "eeeffa10ee5854b3",
    "layout": "5f128fadd7b80975",

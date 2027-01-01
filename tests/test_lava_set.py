@@ -21,6 +21,7 @@ from generators.geometry import bridge_layout, build_mesh, lavafall_path
 from generators.pipeline import generate_validated
 from generators.room_features import FOOTBRIDGE, ISLAND, Feature
 from generators.semantics import LAVA_MATERIAL, body_height, lava_islands, lava_pools, room_race
+from tests.pbt_helpers import clear_advisory
 
 AGENT = AgentModel()
 #: (theme, seed, room) builds (graph 12 moderate): an island, a channel under a Bridge (seed
@@ -129,6 +130,21 @@ def test_a_lavafall_is_lava_and_changes_no_collision(monkeypatch):
     extra = len(lava(with_fall)) - len(lava(without))
     assert extra > 0
     assert all(p.flags & FLAG_PASSABLE for p in lava(with_fall))
+
+
+def test_falls_and_islands_do_not_hang_on_the_rooms_type():
+    """P-5-427: a room's type is a suggestion, so a build with every type cleared is the same
+    build: its lava falls and islands come from its pools."""
+    def faces(mb):
+        return [tuple((v.x, v.y, v.z) for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3))) for p in mb.polygons]
+
+    island, fall = _spec(*ISLAND_AT[:2]), _spec("lava_forge", 5)
+    assert lava_islands(island, _room(island, ISLAND_AT[2]))
+    rooms = {r.id: r for r in fall.rooms}
+    assert any(lavafall_path(rooms[p.room], fall, p, body_height(room_race(fall, rooms[p.room])))
+               for p in lava_pools(fall) if p.form == "lava")
+    for spec in (island, fall):
+        assert faces(build_mesh(clear_advisory(spec))) == faces(build_mesh(spec))
 
 
 def test_a_channel_lies_under_the_bridge():

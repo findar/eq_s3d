@@ -34,7 +34,7 @@ FAMILIES: dict[str, tuple[str, tuple[str, ...]]] = {
     "pits": ("pits", ("_add_pit_ramp", "_pit_poly", "_well_walls", "_well_face")),
     "bridges": ("bridges", ("_well_rail", "_bridge_rails", "_rail_look")),
     "floors": ("floors", ("_lay_floor_grid", "_floor_grids", "_grid_faces", "_grid_polys",
-                          "_lay_corridor_grid", "_lay_door_sills", "_cut_sill", "_clip_poly",
+                          "_lay_corridor_grid",
                           "_covers_of", "_cover_hall", "_blend_id", "_fade_faces", "_refine_fade",
                           "lip_doors", "_lay_lips", "_bare_lips", "_cover_floor")),
     "liquids": ("liquids", ("_add_flood", "_add_corridor_flood", "_add_lava", "_lava_quad",

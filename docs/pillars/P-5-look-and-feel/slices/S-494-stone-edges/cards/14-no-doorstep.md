@@ -20,3 +20,5 @@ Where a built passage's tiles can't run on from the room's, a strip of the door 
 - A change to passages is swept over every body size: run `tests/test_race_sizing.py` with `-m ""`.
 
 ## Result
+
+✔ `d809f976f` · 830 passed (touched, pin and door test files, `-m ""`); 20 of 48 corpus cases moved; gate and full: lead batch

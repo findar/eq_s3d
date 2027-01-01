@@ -18,7 +18,7 @@
   },
   "seed": 1411
  },
- "seconds": 2.7,
+ "seconds": 5.0,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "58735c500de25977",
  "walk": {
@@ -41,7 +41,7 @@
   },
   "districts_sequential.eqg": {
    "liquid_sea_water_fall_f15.dds": "95390a3884bac1b4",
-   "ter_districts_sequential.ter": "5d7847e7e080d167",
+   "ter_districts_sequential.ter": "4c484e1d6f006739",
    "liquid_sea_water_fall.txt": "51fb6d0bde394f56",
    "liquid_sea_water_fall_f02.dds": "482070e171be065b",
    "liquid_sea_water_fall_f03.dds": "a085a29c876bc1ab",
@@ -71,13 +71,13 @@
    "liquid_sea_water_fall.dds": "3d590d5280ca3dcb",
    "dungeon_ceiling.dds": "e7ceea56d6e12966",
    "liquid_sea_water_fall_f08.dds": "aa12d30f340f3091",
-   "ter_districts_sequential.lit": "b884965eb7fa4a51",
+   "ter_districts_sequential.lit": "3250e9ab200f2698",
    "craft_door_iron_wall.dds": "92ff9a405494041e",
    "districts_sequential.zon": "3fbdbcefc73c3924",
    "liquid_sea_water_fall_f09.dds": "3a16aa23422e7bc6",
-   "(the archive)": "b94c238b0f05e681"
+   "(the archive)": "e88017fa63827836"
   },
-  "districts_sequential.glb": "4f2542602ca165f1",
+  "districts_sequential.glb": "4bdde30025a1ca95",
   "districts_sequential.rooms.json": {
    "recipe": "1e83f7e367692408",
    "rooms": "4f53cda18c2baa0c",
@@ -118,14 +118,14 @@
   "districts_sequential.zone.json": {
    "name": "1dcce76570833e32",
    "bounds": "538389d79c35ee53",
-   "metrics": "096a85264e16f6a0",
+   "metrics": "7442d4231a8506bb",
    "lights": "1537d23c5579bdc3",
    "regions": "3b73c7e40bbccaf3",
    "rooms": "08e279868c5daa4c",
    "gates": "4f53cda18c2baa0c",
    "content": "16287b5d0ca74618",
    "zone_type": "fa91629af8d2220d",
-   "textures": "8128bd9abef74a09",
+   "textures": "b0904b2dcc0ade46",
    "districts": "53909bfb04caaac7",
    "corridors": "0cf5c31be860d118",
    "sockets": "d4ed677fb9d526cc",

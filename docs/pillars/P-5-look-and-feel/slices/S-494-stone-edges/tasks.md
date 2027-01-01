@@ -81,7 +81,7 @@ Expected merges into master: 4.
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/floors.py` (`_cut_sill` only), `generators/mesh/bridges.py` (`_well_rail` only), `generators/mesh/rooms.py` (`_surround_doors` only), `tests/test_door_slips.py`, `tests/test_stair_geometry.py` (the rail's width helper and its test, allowed by the lead on 2026-12-26); the corpus and pins, re-recorded
 
-- [-] 14. No doorstep of another stone
+- [x] 14. No doorstep of another stone
   - Card: [cards/14-no-doorstep.md](cards/14-no-doorstep.md)
   - Type: agent · Size: M · Depends: 6
   - Held: allowed by the lead, in the gap before phase 5's step 5

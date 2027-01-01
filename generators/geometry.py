@@ -516,7 +516,7 @@ def breach_no_ledge(pts: List[Tuple[float, float]], m: int, slope: float = BREAC
     """*pts* (:func:`breach_outline`, ``m`` points a side) with no side's point standing in
     past the one over it by more than ``slope`` times the height between them: each lower
     point moved out to that, so no face round the hole looks up as a ledge (a floor of the
-    break's material beside a door's floor, S-301's sill check). An overhang stays."""
+    break's material beside a door's floor). An overhang stays."""
     out = list(pts)
     n = len(out)
     for k in range(m - 2, -1, -1):                       # the high side, top down
@@ -637,14 +637,6 @@ def breach_drop(cor: CorridorSpec, spec: ZoneSpec, sloped: bool = True) -> float
 # ceiling face always (step 256).
 DOOR_TRIM_TOL = 0.01
 DOOR_TRIM_EPS = 1e-6
-# A door sill (S-301): a threshold on a corridor's floor at a framed door where its tile grid
-# jumps, so the change sits on a laid edge. It is one head strip of the doorway's frame deep
-# (S-494: 8 u for dressed stone, 4.8 u for the wizard's lair's brick); stock trim strips
-# across a built floor run 2-14 u.
-SILL_GRADE = 0.5        # a sill face's corners lie within this grade of the door's floor (a ramp's)
-SILL_SLACK = 0.5        # a sill face's middle lies this far past the opening's ends at most (u)
-SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near its depth (u)
-SILL_MIN = 4.0          # a straight run out of the door shorter than this takes no sill (u)
 ROUGH_SPACING = 8.0     # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 #: A wall's row band thinner than this (u) at a cut is no band (``MeshBuilder._edge_cut``):
@@ -767,12 +759,6 @@ class MeshBuilder:
     _grid_polys = _floors._grid_polys
 
     _lay_corridor_grid = _floors._lay_corridor_grid
-
-    _lay_door_sills = _floors._lay_door_sills
-
-    _cut_sill = _floors._cut_sill
-
-    _clip_poly = _floors._clip_poly
 
     def _edge_cut(self, cache, i: int, j: int, axis: int, plane: float,
                   outline: Optional[Set[Tuple[int, int]]] = None) -> int:
@@ -1413,9 +1399,11 @@ def lavafall_path(room: RoomSpec, spec: ZoneSpec, pool, h: float):
     """A forge pool's lavafall (``MeshBuilder._add_lavafall``): (its run along the wall, each
     (plan point, foot z, top z); the rim point each falls to), or None for a pool with none:
     not drawn at ``LAVAFALL_CHANCE``, or no doorless wall within ``LAVAFALL_REACH_H`` of
-    its rim. Drawn from the pool's stem, so every reader agrees."""
+    its rim. Only a forge's own pool is a ``lava`` one, so the pool says which rooms have
+    falls: the room's type is a suggestion and is not read. Drawn from the pool's stem, so
+    every reader agrees."""
     from .semantics import LAVAFALL_CHANCE, LAVAFALL_REACH_H, LAVAFALL_WIDTH_H
-    if room.semantic_type != "forge":
+    if pool.form != "lava":
         return None
     rng = random.Random(f"lavafall:{pool.stem}:{room.id}")
     if rng.random() >= LAVAFALL_CHANCE:
@@ -1875,30 +1863,6 @@ def corridor_grids(cor: CorridorSpec, spec: ZoneSpec, grids) -> Dict[str, Tuple[
         if room is not None and room.floor_material == mat and rid in grids:
             chosen.setdefault(mat, (rid, grids[rid]))
     return chosen
-
-
-def sill_ends(cor: CorridorSpec, spec: ZoneSpec, grids) -> List[Tuple[str, str, str]]:
-    """The doors of ``cor`` where its floor's tile grid jumps (S-301): ``(end, room id,
-    material)`` where the corridor's floor there is its built room's floor material, but runs
-    on another room's grid (``corridor_grids``) whose lines don't meet the room's own across
-    the door line (to a hundredth of a unit). Step 296 left these on a corridor whose two
-    rooms share its floor material: one grid a corridor meets its from-door only."""
-    from .covered import tile_of
-    chosen = corridor_grids(cor, spec, grids)
-    rooms = {r.id: r for r in spec.rooms}
-    out = []
-    for end, rid, mat in _corridor_ends(cor):
-        room = rooms.get(rid)
-        if room is None or room.floor_material != mat or rid not in grids or mat not in chosen:
-            continue
-        other, origin = chosen[mat]
-        if other == rid:
-            continue
-        tile = tile_of(spec, mat)
-        off = [abs(a - b) % tile for a, b in zip(origin, grids[rid])]
-        if any(min(o, tile - o) > 0.01 for o in off):
-            out.append((end, rid, mat))
-    return out
 
 
 #: A hidden wall's material is its room's wall material under this prefix (step 329): the

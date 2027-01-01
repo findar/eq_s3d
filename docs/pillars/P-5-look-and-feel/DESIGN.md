@@ -95,11 +95,10 @@ models placed in the zone, not by ZON lights. That is accurate, not a bug.
   ([step 289](slices/S-289-earth-recipe/tasks.md)).
 - A built room's floor, with any covered band on it, is laid on the room's own tile grid,
   counted from its wall corner ([step 292](slices/S-292-room-floor-grid/tasks.md)). A built corridor's grid runs on from its
-  room's at one door ([step 296](slices/S-296-corridor-floor-grid/tasks.md)). Where it can't, a
-  threshold lies on the door line ([step 301](slices/S-301-door-sill/tasks.md)): the doorway
-  frame's own head stones, one row of them, their joints straight under the head's. A doorway with
-  no frame gets none, and its tiles change on the bare line, as they mostly do in stock
-  ([step 494](slices/S-494-stone-edges/tasks.md)). The sweeps
+  room's at one door ([step 296](slices/S-296-corridor-floor-grid/tasks.md)). Where it can't,
+  the floor of the doorway is still the passage's own, and its tiles change on the bare door
+  line, as they mostly do in stock ([step 494](slices/S-494-stone-edges/tasks.md)): no strip of
+  another stone is laid across a doorway. The sweeps
   count every build's floor seams by class ([step 294](slices/S-294-sweep-floor-seams/tasks.md)),
   outdoor dungeons' too, with the Mouth as a doorway
   ([step 297](slices/S-297-outdoor-seams/tasks.md)), on the TER the build wrote

@@ -1700,12 +1700,11 @@ POOL_MIN_WIDTH_H = 1.0
 LAVAFALL_CHANCE = 0.5
 LAVAFALL_REACH_H = 2.0
 LAVAFALL_WIDTH_H = (2.0, 4.0)
-#: A pool's island: in these rooms of these themes, at this chance, in a pool this share of
+#: A pool's island: in a ``lava`` pool in a room of these themes, at this chance, in a pool this share of
 #: the room's floor or more as built (the design's 0.35 is the share drawn; a built pool
 #: shrinks to keep the ways, 0.05 to 0.27 of the floor, so this is about its upper half);
 #: this across (H), with lava this wide round it (H) bar its footbridge, which is this wide
 #: (H) and lands toward the doors.
-ISLAND_ROOMS = ("forge", "vault")
 ISLAND_THEMES = tuple(t.name for t in _theme_files() if t.islands)   # ``islands = true``
 ISLAND_CHANCE = 0.3
 ISLAND_SHARE = 0.15
@@ -2069,8 +2068,8 @@ def lava_islands(spec: ZoneSpec, room: RoomSpec) -> list:
     (the ``island`` Feature, its ``footbridge`` Feature). Both are read from the pool and the
     room, never stored, so an edit that moves or removes a pool moves or removes its island.
 
-    An island stands in a ``lava`` pool of a forge or vault in a lava forge (``ISLAND_ROOMS``,
-    ``ISLAND_THEMES``) whose pool is ``ISLAND_SHARE`` of its floor or more, at
+    An island stands in a ``lava`` pool (a forge's own) in a lava forge
+    (``ISLAND_THEMES``) that is ``ISLAND_SHARE`` of its floor or more, at
     ``ISLAND_CHANCE`` drawn from the pool's stem: ``ISLAND_ACROSS_H`` across, lava at least
     ``ISLAND_MOAT_H`` round it and clear of the vent, its top floor at the room's height where
     its footbridge lands. The footbridge is ``FOOTBRIDGE_H`` wide (at most the island's
@@ -2085,7 +2084,7 @@ def lava_islands(spec: ZoneSpec, room: RoomSpec) -> list:
 
     from .geometry import room_doors, vent_plan
     from .room_features import FOOTBRIDGE, ISLAND, Feature, solid_plan
-    if room.semantic_type not in ISLAND_ROOMS or _theme_of(spec, room) not in ISLAND_THEMES:
+    if _theme_of(spec, room) not in ISLAND_THEMES:
         return []
     if not has_pools(spec):
         return []

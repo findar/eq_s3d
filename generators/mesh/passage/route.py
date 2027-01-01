@@ -120,9 +120,7 @@ def add_corridor(mb, cor: CorridorSpec, spec: ZoneSpec) -> None:
     # reveals: their lining is stone, so the cut ends at it.
     _part_corners.cut_corners(mb, cor, spec, start, passage)
     mb._lay_corridor_grid(cor, spec, start)
-    mb._lay_door_sills(cor, spec, start)
-    # A bridge's rails only now: they stand past the deck's edges, and a floor-facing corner
-    # out there beside a door would cut its threshold short.
+    # A bridge's rails only now: they stand past the deck's edges.
     if bridge is not None:
         mb._bridge_rails(bridge, cor.height, wall_mat, passage=passage)
     mb._add_corridor_flood(cor, spec, start)

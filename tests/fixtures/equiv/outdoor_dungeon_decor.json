@@ -12,16 +12,16 @@
   },
   "seed": 3
  },
- "seconds": 7.7,
+ "seconds": 10.8,
  "made_with": "python 3.13.1, numpy 2.5.4, scipy 1.18.1",
  "planned": "90343eff0b8fae3c",
  "walk": {
   "passed": true,
   "corridors_passed": true,
   "rooms": "11/11",
-  "faces": "5697/6767/15138",
+  "faces": "5687/6757/15098",
   "failed": [],
-  "detail": "549dc22ca40aebfd"
+  "detail": "e2eec474b2a12a96"
  },
  "format": {
   "passed": true,
@@ -64,7 +64,7 @@
    "prop_fixture_1f39f08126.dds": "f0fca96f3508c788",
    "craft_trim_skulls_wall.dds": "d29ba2af5a2424df",
    "prop_fixture_crate.mod": "1cbdfca02b8f049e",
-   "ter_outdoor_dungeon_decor.ter": "a4b0f54aa956267c",
+   "ter_outdoor_dungeon_decor.ter": "e0bbc4ac960462ce",
    "prop_fixture_book_pile.mod": "4a1812cf36684396",
    "obj_eqsdoor_084.mod": "7dc2fc5baffb3987",
    "prop_fixture_bones.mod": "d5747ff8a7a8d75f",
@@ -109,12 +109,12 @@
    "wild_rock.dds": "98e894592bee2267",
    "prop_fixture_ffc76d8242.dds": "6d0b947dae45d147",
    "prop_fixture_5fa41c6b5a.dds": "ce86e7c77db21580",
-   "(the archive)": "b745d21f5d113978"
+   "(the archive)": "1e7e107a1a31b8cc"
   },
-  "outdoor_dungeon_decor.glb": "4d03c83c7dfd9aaf",
+  "outdoor_dungeon_decor.glb": "524cc2cd9441e610",
   "outdoor_dungeon_decor.rooms.json": {
    "recipe": "46edd89654b31647",
-   "rooms": "126e19736f28755f",
+   "rooms": "d05eedf4d862f842",
    "version": "d4735e3a265e16ee"
   },
   "outdoor_dungeon_decor.spec.json": {
@@ -152,7 +152,7 @@
   "outdoor_dungeon_decor.zone.json": {
    "name": "baa02d8ccba9946c",
    "bounds": "395cae87f6da1087",
-   "metrics": "15af498fc53c0416",
+   "metrics": "f9e5c13aa3de0cb1",
    "lights": "970e821ec69231f2",
    "regions": "4f53cda18c2baa0c",
    "rooms": "3b1303be9dd3a959",
@@ -168,7 +168,7 @@
    "outdoor_dungeon": "75047acb09c96d7d",
    "vegetation": "1563ee8919ce9a0f",
    "sites": "f834f00ceb6f5abd",
-   "textures": "62c2b5d5bd4974cb",
+   "textures": "c8a93f2bc35ecb08",
    "decor": "8fba87da58ab458d",
    "corridors": "a1f9c858550427eb",
    "sockets": "8061f30e01d7356b",
