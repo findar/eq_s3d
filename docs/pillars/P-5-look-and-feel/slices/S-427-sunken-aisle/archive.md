@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1, 2 | The sunken aisle form (throne, barracks, ritual chamber; side-door cross passages), and drawn dais rooms typed to a dais recipe that holds its line, with smaller fallback daises: bare drawn dais rooms 38.1% to 4.3% | `7abc2df2`, `2d51c3f0` |
-| 3 | Acceptance file [S-427-sunken-aisle](../../../../acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms), tests 427.1 to 427.4 | `5fb22300` |
+| 3 | Acceptance file [S-427-sunken-aisle](../../../../acceptance/RESULTS-2026-12-31.md), tests 427.1 to 427.4 | `5fb22300` |
 
 ## Decisions
 

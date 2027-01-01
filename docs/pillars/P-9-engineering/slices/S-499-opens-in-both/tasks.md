@@ -19,7 +19,7 @@ Expected merges into master: 2.
   - Type: agent · Size: S · Depends: S-498/4
   - Owns: docs/acceptance/LOOKS.md
 
-- [ ] 3. Look: three levels in the client
+- [~] 3. Look: three levels in the client
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Size: S · Depends: 2
 

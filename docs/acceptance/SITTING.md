@@ -76,5 +76,5 @@ in the client is in [GUIDE.md part 4](../GUIDE.md#4-load-a-generated-zone).
 
 | Step | Waits on |
 |---|---|
-| [427: Sunken aisle](LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms) (427.1, 427.3) | 427.1 on [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md). 427.3's walkway passed on the page; its throne is a local-server look, and the step clears only with 427.1. |
-| [426: Dais rooms](LOOKS.md#step-426-dais-rooms-read-important) (426.2) | [S-426 task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) brings seed 1's stage back; then it's a local-server look. |
+| [427: Sunken aisle](RESULTS-2026-12-31.md) (427.1, 427.3) | 427.1 on [S-427 task 6](../pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md). 427.3's walkway passed on the page; its throne is a local-server look, and the step clears only with 427.1. |
+| [426: Dais rooms](RESULTS-2026-12-31.md) (426.2) | [S-426 task 5](../pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) brings seed 1's stage back; then it's a local-server look. |

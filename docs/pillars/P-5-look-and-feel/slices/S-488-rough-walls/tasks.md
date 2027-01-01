@@ -34,7 +34,7 @@ Expected merges into master: 3. `agent/s488rules` (tasks 1 and 2), `agent/s488re
   - Type: agent · Size: S · Depends: 4
   - Owns: `docs/acceptance/LOOKS.md`
 
-- [ ] 6. Look: a mine's galleries
+- [x] 6. Look: a mine's galleries
   - Card: [cards/06-look.md](cards/06-look.md)
   - Type: human · Size: S · Depends: 5
   - Owns: —

@@ -47,16 +47,7 @@ These need a decision or a look; nothing else unblocks them. Every look is a sec
 running list, [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md), in the same order: graph
 layout, rooms, surfaces, decor, then the page.
 
-| ID | Item | Pillar |
-|---|---|---|
-| [S-488 task 6](docs/pillars/P-5-look-and-feel/slices/S-488-rough-walls/tasks.md) | Look at a mine's galleries: do bays, narrows and leaning walls read dug by hand ([488.1](docs/acceptance/LOOKS.md#step-488-rough-mine-galleries)). | P-5 |
-| [S-427 task 4](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/tasks.md) | Look at step 427's sunken aisles: a walkway below raised sides reads like a nave; both failed on 2026-12-29 and are mended. Ready, best looked at with 426.2 ([427.1, 427.3](docs/acceptance/LOOKS.md#step-427-sunken-aisle-and-bare-dais-rooms)) | P-5 |
-| [S-426 task 3](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md) | Look at step 426's dais rooms again: the throne failed on 2026-12-29; it now stands where the room leads, with two fires, two banners and a runner to it. Ready: a stage across one end, with the throne on it ([426.2](docs/acceptance/LOOKS.md#step-426-dais-rooms-read-important)) | P-5 |
-| [S-502 task 7](docs/pillars/P-5-look-and-feel/slices/S-502-doorways-and-halls/tasks.md) | Look at a mine's tunnel mouths and a forge's tall vault with pillars ([502.1, 502.2](docs/acceptance/LOOKS.md#step-502-doorways-in-rock-and-halls-with-pillars)) | P-5 |
-| [S-504 task 5](docs/pillars/P-5-look-and-feel/slices/S-504-dungeon-light/tasks.md) | Look at an ice keep, a temple and a tomb by their own light ([504.1 to 504.3](docs/acceptance/LOOKS.md#step-504-the-light-of-a-dungeon)) | P-5 |
-| [S-494 task 6](docs/pillars/P-5-look-and-feel/slices/S-494-stone-edges/tasks.md) | Look at a tomb's doorstep and the sides of a lava pool ([494.1, 494.2](docs/acceptance/LOOKS.md#step-494-stone-that-meets-its-edges)) | P-5 |
-| [S-493 task 3](docs/pillars/P-5-look-and-feel/slices/S-493-roofs-match-walls/tasks.md) | Look at three rock rooms under rock roofs ([493.1 to 493.3](docs/acceptance/LOOKS.md#step-493-rock-rooms-under-rock-roofs)) | P-5 |
-| [S-499 task 3](docs/pillars/P-9-engineering/slices/S-499-opens-in-both/tasks.md) | Walk three levels in the RoF2 client on the local server; `output/client3/LOAD.txt` in the main checkout loads them ([499.1 to 499.3](docs/acceptance/LOOKS.md#step-499-opens-in-the-game-client)) | P-9 |
+Nothing now: the last looks were answered on 2026-12-31 ([answers](docs/acceptance/RESULTS-2026-12-31.md)).
 
 ## The gaps found on 2026-11-27
 

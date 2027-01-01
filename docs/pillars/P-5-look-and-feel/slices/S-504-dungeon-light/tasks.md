@@ -28,7 +28,7 @@ Expected merges into master: 2.
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/LOOKS.md
 
-- [ ] 5. Look: rooms by their own light
+- [x] 5. Look: rooms by their own light
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Size: S · Depends: 4
 

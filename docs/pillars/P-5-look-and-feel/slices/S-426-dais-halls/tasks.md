@@ -33,7 +33,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 6
   - Owns: `generators/decor/placement.py`, `rules/decor/rooms.toml`, the fixture pack where a runner needs a model, their tests, the 426.2 text in `docs/acceptance/LOOKS.md`; the corpus and pins, re-recorded
 
-- [ ] 3. HUMAN: look
+- [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2, 5, 6, 7
 

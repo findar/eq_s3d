@@ -42,7 +42,7 @@ Expected merges into master: 3.
   - Owns: docs/acceptance/LOOKS.md
   - Where: MAIN checkout
 
-- [ ] 7. Look: a mine and a forge
+- [x] 7. Look: a mine and a forge
   - Card: [cards/07-look.md](cards/07-look.md)
   - Type: human · Size: S · Depends: 6
 

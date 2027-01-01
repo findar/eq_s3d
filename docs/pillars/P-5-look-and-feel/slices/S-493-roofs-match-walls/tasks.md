@@ -19,7 +19,7 @@ Expected merges into master: 3: tasks 1 and 5 on one branch, then task 6, then t
   - Type: agent · Size: S · Depends: 1, 5, 6, 7, S-500/15
   - Owns: docs/acceptance/LOOKS.md
 
-- [ ] 3. Look: rock rooms under rock roofs
+- [x] 3. Look: rock rooms under rock roofs
   - Card: [cards/03-human.md](cards/03-human.md)
   - Type: human · Size: S · Depends: 2
 

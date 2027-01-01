@@ -27,7 +27,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Held: allowed by the lead: `generators/room_layouts.py`
   - Owns: `generators/room_layouts.py`, their tests, the 427.1 text in `docs/acceptance/LOOKS.md`; goldens, room fixtures and the equiv corpus re-recorded in `Behaviour:` commits
 
-- [ ] 4. HUMAN: look
+- [x] 4. HUMAN: look
   - Card: [cards/04-look.md](cards/04-look.md)
   - Type: human · Depends: 3, 6, S-426/6
 

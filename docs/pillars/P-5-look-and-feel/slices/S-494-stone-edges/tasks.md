@@ -37,13 +37,13 @@ Expected merges into master: 4.
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 8, 10, 12, S-497/14
   - Owns: docs/acceptance/LOOKS.md
 
-- [ ] 6. Look: thresholds and pit sides
+- [x] 6. Look: thresholds and pit sides
   - Card: [cards/06-human.md](cards/06-human.md)
   - Type: human · Size: S · Depends: 5
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14
   - Owns: ROADMAP.md, OPEN.md, README.md, AGENTS.md, HANDOFF.md, docs/pillars/, docs/acceptance/, this slice
   - Where: MAIN checkout
 
@@ -80,3 +80,9 @@ Expected merges into master: 4.
   - Type: agent · Size: M · Depends: 12, S-497/20, S-502/5
   - Held: allowed by the lead, in the gap before phase 5's step 5
   - Owns: `generators/mesh/floors.py` (`_cut_sill` only), `generators/mesh/bridges.py` (`_well_rail` only), `generators/mesh/rooms.py` (`_surround_doors` only), `tests/test_door_slips.py`, `tests/test_stair_geometry.py` (the rail's width helper and its test, allowed by the lead on 2026-12-26); the corpus and pins, re-recorded
+
+- [-] 14. No doorstep of another stone
+  - Card: [cards/14-no-doorstep.md](cards/14-no-doorstep.md)
+  - Type: agent · Size: M · Depends: 6
+  - Held: allowed by the lead, in the gap before phase 5's step 5
+  - Owns: `generators/mesh/floors.py` and `generators/geometry.py` (the door sill's parts only), `generators/mesh/passage/route.py` (its one call), `scripts/check_mesh.py`, `scripts/check_passage.py`, `tests/test_covered_floors.py`, `tests/test_closed.py`, `tests/test_door_slips.py` (their sill tests only), the pins and the corpus, re-recorded; `docs/pillars/P-5-look-and-feel/DESIGN.md` (its door sill lines only)

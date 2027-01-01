@@ -15,3 +15,5 @@ Among its questions are three on the light, which nobody has seen in the client 
 - [ ] Each question answered.
 
 ## Result
+
+Dropped for now, on the owner's decision of 2026-12-31: what passes in the browser is trusted to work in the client. The three levels stay ready in `output/client3`, with `LOAD.txt`; section 499 of LOOKS.md is in git history (aa72e6c38).(`a8f3`).
