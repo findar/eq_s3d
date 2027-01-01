@@ -98,7 +98,13 @@ def test_a_rule_edit_misses_the_warmed_build(tmp_path, monkeypatch):
     assert _key(body, monkeypatch) != before
 
 
-def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
+def test_the_waiting_rows_name_their_acceptance_files(tmp_path, monkeypatch):
+    """Its own look list: the real one is empty whenever no look waits."""
+    monkeypatch.setattr(warm_looks, "ROOT", tmp_path)
+    (tmp_path / "docs" / "acceptance").mkdir(parents=True)
+    (tmp_path / "docs" / "acceptance" / "README.md").write_text("# How to look\n", encoding="utf-8")
+    (tmp_path / "docs" / "acceptance" / "LOOKS.md").write_text(
+        f"- [Link to test]({LINK})\n- [Link to test](http://x/?zone_type=dungeon)\n", encoding="utf-8")
     open_md = tmp_path / "OPEN.md"
     open_md.write_text("# Open\n\n## Waiting on the user\n\n| ID | Item |\n|---|---|\n"
                        "| x | a look ([acceptance](docs/acceptance/LOOKS.md#step-436)) |\n\n"
@@ -106,7 +112,7 @@ def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
                        encoding="utf-8")
     files = warm_looks.waiting_files(open_md)
     assert [f.name for f in files] == ["LOOKS.md"]
-    assert warm_looks.look_links(files[0]) and all("generate=1" in u for u in warm_looks.look_links(files[0]))
+    assert warm_looks.look_links(files[0]) == [LINK]
 
 
 #: The request the two warm-build tests below send.
