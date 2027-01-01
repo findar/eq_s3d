@@ -12,6 +12,7 @@ task 5; a pack's manifest is where a model's Tags are written now.
 
 from __future__ import annotations
 
+import tomllib
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
@@ -67,12 +68,19 @@ KINDS: Dict[str, str] = {
 }
 #: Where a Prop attaches (design finding 1's Mounts; ``raised`` stands on another object).
 MOUNTS: Tuple[str, ...] = ("floor", "wall", "ceiling", "raised")
-#: The cultures models belong to (Req 5), and ``warren``, what a warren holds whoever digs it
-#: (S-509); ``neutral`` fills any room.
-SETS: Tuple[str, ...] = ("neutral", "gnoll", "goblin", "kobold", "froglok", "iksar", "ogre", "troll",
-                         "dark_elf", "high_elf", "wood_elf", "dwarf", "gnome", "halfling",
-                         "barbarian", "erudite", "human", "undead", "coldain", "vah_shir", "giant",
-                         "dragon", "planar", "warren")
+def _theme_sets() -> Tuple[str, ...]:
+    """The Sets ``rules/decor/sets.toml`` gives a theme: what is held there whoever digs it."""
+    themes = tomllib.loads((DECOR_DIR / "sets.toml").read_text(encoding="utf-8")).get("themes", {})
+    return tuple(sorted({s for sets in themes.values() for s in sets}))
+
+
+#: The cultures models belong to (Req 5); ``neutral`` fills any room.
+CULTURES: Tuple[str, ...] = ("neutral", "gnoll", "goblin", "kobold", "froglok", "iksar", "ogre", "troll",
+                             "dark_elf", "high_elf", "wood_elf", "dwarf", "gnome", "halfling",
+                             "barbarian", "erudite", "human", "undead", "coldain", "vah_shir", "giant",
+                             "dragon", "planar")
+#: Every Set: the cultures, and a theme's own (S-509).
+SETS: Tuple[str, ...] = CULTURES + tuple(s for s in _theme_sets() if s not in CULTURES)
 #: A model's state (archive decision 25): a room's Props never mix ``ruined`` and ``pristine``;
 #: ``unknown`` (a model that says nothing of it) goes with either.
 UNKNOWN = "unknown"

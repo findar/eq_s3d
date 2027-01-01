@@ -2031,10 +2031,10 @@ class _Chooser:
         # look the room excludes, or that lacks a look the room requires, is left out; one with
         # a look the room prefers is drawn before the rest of its Set's.
         self.looks = _room_looks(getattr(ctx, "tags", ()))
-        # A warren (S-509-Req-5): the one theme furnished from a pack with several models of a
-        # kind that has been looked over in pictures. Its lines mix them (:meth:`another`), and
-        # its rock floor takes a runner of hides from any pack (:meth:`runner`).
-        self.warren = ctx.theme == "warren"
+        # A theme with a Set of its own (sets.toml ``[themes]``, S-509-Req-5) has a pack with
+        # several models of a kind, looked over in pictures. Its lines mix them
+        # (:meth:`another`), and its rock floor takes a runner of hides from any pack (:meth:`runner`).
+        self.own_set = bool(rules.sets.themes.get(ctx.theme))
         self.used: List[str] = []
         self.condition: Optional[str] = None
         #: Kinds a room holds at most once (rules ``once``, task 22) and those it holds.
@@ -2073,10 +2073,10 @@ class _Chooser:
         for i, s in enumerate(self.sets):
             pool = [m for m in self.runners if m.tags.set == s and self.fits(s) and self.suits(m)]
             if pool:
-                if self.warren and raw_rock:
+                if self.own_set and raw_rock:
                     pool = [m for m in pool if HIDE in m.key] or pool
                 rank = min(m.rank for m in pool)
-                miss = self.warren and raw_rock and not any(HIDE in m.key for m in pool)
+                miss = self.own_set and raw_rock and not any(HIDE in m.key for m in pool)
                 pools.append((miss, rank, i, [m for m in pool if m.rank == rank]))
         if not pools:
             return None
@@ -2109,7 +2109,7 @@ class _Chooser:
         """The model for a line's next item: in a warren, a fresh draw among the models of
         ``model``'s kind, so three crates in a row are not one crate three times. Elsewhere,
         and where there is only one, ``model``, with no draw."""
-        if not self.warren:
+        if not self.own_set:
             return model
         pool = self._pool(model.tags.kind, mount)
         return self.rng.choice(pool) if len(pool) > 1 else model
@@ -3294,10 +3294,10 @@ class _Placer:
             return math.atan2(door[1] - y, door[0] - x) - sz.front
 
         plinth = self._plinth(poi)
-        # A warren's throne wants a seat as wide as itself (S-509-Req-5): on a narrower
-        # boulder its legs hang over the edge, so it stands on the floor. The other themes'
-        # thrones stand as they did.
-        if plinth is not None and (self.ctx.theme != "warren" or self._seat_holds(poi, plinth, sz, facing)):
+        # Where a theme has a Set of its own (S-509-Req-5) the throne wants a seat as wide as
+        # itself: on a narrower boulder its legs hang over the edge, so it stands on the floor.
+        # The other themes' thrones stand as they did.
+        if plinth is not None and (not self.chooser.own_set or self._seat_holds(poi, plinth, sz, facing)):
             x, y, top = plinth
             return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
                               "dressing", line, line.at, poi=k)
