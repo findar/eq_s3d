@@ -527,8 +527,8 @@ def test_the_shipped_themes_lean_on_these_defaults():
     assert theme_rules.leaning(names=shipped) == {
         "purposes": (), "topology": (), "doorways": (), "scales": (), "lights": (),
         "decor weights": ("tomb", "cave"),
-        "decor layers": tuple(n for n in _SHIPPED if n not in ("tomb", "cave")),
-        "decor sets": _SHIPPED,
+        "decor layers": tuple(n for n in _SHIPPED if n not in ("tomb", "cave", "warren")),
+        "decor sets": tuple(n for n in _SHIPPED if n != "warren"),
     }
 
 

@@ -23,12 +23,12 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Waits: the art session, which writes the pipeline's `deliver`
   - Owns: `packs/painted_props/`, its rows in `CREDITS.md`
 
-- [ ] 4. Accepted pieces first, stand-ins last
+- [x] 4. Accepted pieces first, stand-ins last
   - Card: [cards/04-which-packs.md](cards/04-which-packs.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: `generators/builder.py` (which packs a build reads), `generators/decor/catalogue.py`, `generators/decor/placement.py` (a model's choice), their tests; the corpus and pins, re-recorded
 
-- [ ] 5. What a warren holds
+- [x] 5. What a warren holds
   - Card: [cards/05-warren.md](cards/05-warren.md)
   - Type: agent · Size: M · Depends: 4
   - Owns: `rules/decor/`, `generators/decor/catalogue.py` (the sets), their tests; the corpus and pins, re-recorded

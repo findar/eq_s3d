@@ -92,9 +92,12 @@ def _drops_only():
 
     S-465 task 4: no fixture-pack Prop cuts floor in the pinned spec, so the cut is said
     (``test_decor_cut_drop.said_cut``): room_4's throne, where the build drew it."""
+    from generators.builder import FIXTURE_PACK, PACKS_SETTING
     from generators.decor import placement
     from tests.test_decor_cut_drop import said_cut
     with pytest.MonkeyPatch.context() as mp:
+        # the pinned spec's seeds were picked with the fixture pack's models
+        mp.setenv(PACKS_SETTING, str(FIXTURE_PACK))
         mp.setattr(placement, "MOVE_TRIES", 0)
         said_cut(mp)
         yield

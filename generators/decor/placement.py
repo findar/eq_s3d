@@ -251,6 +251,11 @@ THRONE_OVER_SITTER = 6.0
 #: How far (u) behind its room's POI a throne is looked for, and in steps of what.
 THRONE_REACH = 60.0
 THRONE_STEP = 1.0
+#: How much wider than its plinth (u) a warren's throne may be and still stand on it.
+SEAT_SLACK = 0.5
+#: The Categories whose line mixes its kind's models in a warren (``_Chooser.another``): stores
+#: and what lies about. Seats, beds and lights of one line match.
+MIXED = ("container", "debris")
 #: What leads the eye to a throne (S-426 task 7), its court: two fires on stands, one each side of
 #: it, two banners on the wall behind it, and a runner from the door's end to its foot. A fire is
 #: the first of these kinds a pack has, this share of the throne's top over the floor tall.
@@ -2006,7 +2011,17 @@ class _Chooser:
     **Condition** (archive decision 25): a room's Props never mix ``ruined`` and ``pristine``.
     The first Prop placed with either binds the room to it, so the choice falls on the room's
     own stream with no draw of its own; ``unknown`` goes with either. With every model
-    ``unknown`` nothing is filtered and the draws are the same as without the rule."""
+    ``unknown`` nothing is filtered and the draws are the same as without the rule.
+
+    **Packs** (S-509-Req-4): a model of a later pack (``Model.rank``) is taken only where no
+    earlier pack's will do for the kind asked, at its Mount, in any of the room's Sets. "Will
+    do" is after the room's own filters: its condition, the looks it requires or excludes, the
+    looks it prefers (a later pack's preferred look beats an earlier pack's plain one) and the
+    line's ``fit``. So the pack's rank stands over the Sets' order: a neutral accepted piece is
+    taken before a stand-in of the room's culture. Where the earlier pack's models find no
+    spot, its smaller ones are tried and then a later pack's (:meth:`smaller`,
+    :meth:`lower`), so a room does not lose a line to the preference. With one pack every rank
+    is the same and the rule does nothing."""
 
     def __init__(self, catalogue: Catalogue, rules: DecorRules, ctx: RoomContext, rng: random.Random):
         self.rules = rules
@@ -2016,6 +2031,10 @@ class _Chooser:
         # look the room excludes, or that lacks a look the room requires, is left out; one with
         # a look the room prefers is drawn before the rest of its Set's.
         self.looks = _room_looks(getattr(ctx, "tags", ()))
+        # A theme with a Set of its own (sets.toml ``[themes]``, S-509-Req-5) has a pack with
+        # several models of a kind, looked over in pictures. Its lines mix them
+        # (:meth:`another`), and its rock floor takes a runner of hides from any pack (:meth:`runner`).
+        self.own_set = bool(rules.sets.themes.get(ctx.theme))
         self.used: List[str] = []
         self.condition: Optional[str] = None
         #: Kinds a room holds at most once (rules ``once``, task 22) and those it holds.
@@ -2048,13 +2067,22 @@ class _Chooser:
 
     def runner(self, raw_rock: bool) -> Optional[Model]:
         """The runner of the room's own culture, else a neutral one; None where no pack has one.
-        In raw rock a runner of hides is taken first (``HIDE``)."""
-        for s in self.sets:
+        In raw rock a runner of hides is taken first (``HIDE``); in a warren, before a cloth one
+        of an earlier pack, as a preferred look is."""
+        pools = []
+        for i, s in enumerate(self.sets):
             pool = [m for m in self.runners if m.tags.set == s and self.fits(s) and self.suits(m)]
             if pool:
-                hides = [m for m in pool if (HIDE in m.key) == raw_rock]
-                return self.rng.choice(hides or pool)
-        return None
+                if self.own_set and raw_rock:
+                    pool = [m for m in pool if HIDE in m.key] or pool
+                rank = min(m.rank for m in pool)
+                miss = self.own_set and raw_rock and not any(HIDE in m.key for m in pool)
+                pools.append((miss, rank, i, [m for m in pool if m.rank == rank]))
+        if not pools:
+            return None
+        pool = min(pools, key=lambda p: p[:3])[3]
+        hides = [m for m in pool if (HIDE in m.key) == raw_rock]
+        return self.rng.choice(hides or pool)
 
     def fits(self, s: str) -> bool:
         return all(self.rules.sets.may_share(s, u) for u in self.used)
@@ -2071,40 +2099,75 @@ class _Chooser:
         for kind in kinds:
             if kind in self.taken:              # held once, and the room has one
                 continue
-            for s in self.sets:
-                if not self.fits(s):
-                    continue
-                pool = [m for mt in MOUNTS_FILLING[mount] for m in self.by.get((kind, mt, s), ())
-                        if self.suits(m)]
-                if mount == "wall":
-                    pool = [m for m in pool if not _sunk(m)] or pool
-                if fit is not None:
-                    pool = [m for m in pool if fit(m)] or pool
-                pool = self.looks.preferred_of(pool, _model_looks)
-                if pool:
-                    wts = [1.0 + math.log1p(m.placed_total) for m in pool]
-                    return self.rng.choices(pool, weights=wts)[0]
+            pool = self._pool(kind, mount, fit)
+            if pool:
+                wts = [1.0 + math.log1p(m.placed_total) for m in pool]
+                return self.rng.choices(pool, weights=wts)[0]
         return None
+
+    def another(self, model: Model, mount: str) -> Model:
+        """The model for a line's next item: in a warren, a fresh draw among the models of
+        ``model``'s kind, so three crates in a row are not one crate three times. Elsewhere,
+        and where there is only one, ``model``, with no draw."""
+        if not self.own_set:
+            return model
+        pool = self._pool(model.tags.kind, mount)
+        return self.rng.choice(pool) if len(pool) > 1 else model
+
+    def _pool(self, kind: str, mount: str, fit=None) -> List[Model]:
+        """The models of ``kind`` a draw is made from: one Set's, of one pack's rank. With one
+        rank among them, the first Set that has any; else the best by (passes ``fit``, has a
+        preferred look, pack rank, Set)."""
+        found = []                          # (misses fit, misses the preferred look, rank, set, pool)
+        for i, s in enumerate(self.sets):
+            if not self.fits(s):
+                continue
+            pool = [m for mt in MOUNTS_FILLING[mount] for m in self.by.get((kind, mt, s), ())
+                    if self.suits(m)]
+            if mount == "wall":
+                pool = [m for m in pool if not _sunk(m)] or pool
+            if not pool:
+                continue
+            fitting = pool if fit is None else [m for m in pool if fit(m)]
+            pool = fitting or pool
+            liked = [m for m in pool if self.looks.preferred & _model_looks(m)] if self.looks.preferred else []
+            pool = liked or pool
+            ranks = {m.rank for m in pool}
+            found.append((not fitting, bool(self.looks.preferred) and not liked, min(ranks), i,
+                          [m for m in pool if m.rank == min(ranks)], ranks))
+        if not found:
+            return []
+        if len(set().union(*(f[5] for f in found))) == 1:
+            return found[0][4]
+        return min(found, key=lambda f: f[:4])[4]
 
     def smaller(self, kinds: Sequence[str], mount: str, than: Model) -> List[Model]:
         """When ``than`` finds no spot: the smallest model of each kind asked for, best kind
-        first, each smaller in plan than ``than`` (a stool where a throne won't go)."""
+        first, each smaller in plan than ``than`` (a stool where a throne won't go), of the
+        first pack that has one; then, where a later pack has a model smaller than all of
+        those, the smallest."""
         limit = _plan_area(than)
-        out = []
+        out, every = [], []
         for kind in kinds:
             if kind in self.taken:
                 continue
             pool = [m for s in self.sets if self.fits(s) for mt in MOUNTS_FILLING[mount]
                     for m in self.by.get((kind, mt, s), ()) if _plan_area(m) < limit - 1e-9 and self.suits(m)]
             if pool:
-                out.append(min(pool, key=lambda m: (_plan_area(m), m.key)))
-        return out[:FALLBACKS]
+                out.append(min(pool, key=lambda m: (m.rank, _plan_area(m), m.key)))
+                every += pool
+        out = out[:FALLBACKS]
+        if out:
+            least = min(every, key=lambda m: (_plan_area(m), m.rank, m.key))
+            if _plan_area(least) < min(map(_plan_area, out)) - 1e-9:
+                out.append(least)
+        return out
 
     def lower(self, mount: str, than: Model) -> List[Model]:
         """When ``than`` is too tall for the room where it was tried, even at stock's smallest
         scale: the models of its own kind that stand lower at theirs, tallest first (a boss's
         smaller stalagmite where SLCSTALAG404 is over ``HANG_SHARE`` of a low room,
-        S-382-Req-2). A blunt column is not among them under a ceiling (``__init__``)."""
+        S-382-Req-2), an earlier pack's before a later one's. A blunt column is not among them under a ceiling (``__init__``)."""
         kind = than.tags.kind
         if kind in self.taken:
             return []
@@ -2113,7 +2176,7 @@ class _Chooser:
                 for m in self.by.get((kind, mt, s), ()) if m is not than and self.suits(m)]
         rise = {m.key: _least_rise(m) for m in pool}
         pool = [m for m in pool if rise[m.key] < top - 1e-6]
-        return sorted(pool, key=lambda m: (-rise[m.key], m.key))
+        return sorted(pool, key=lambda m: (m.rank, -rise[m.key], m.key))
 
     def bind(self, model: Model) -> None:
         s = model.tags.set
@@ -2742,7 +2805,9 @@ class _Placer:
             self.light_set(model, line, step, n)
             return
         prev = None
-        for _ in range(n):
+        for k in range(n):
+            if k and model.tags.category in MIXED:
+                model = self.chooser.another(model, line.mount)
             got, why = self._item(model, line, step, prev)
             for other in (self.chooser.smaller(line.kinds, line.mount, model) if got is None and why == "no spot"
                           else ()):
@@ -3229,7 +3294,10 @@ class _Placer:
             return math.atan2(door[1] - y, door[0] - x) - sz.front
 
         plinth = self._plinth(poi)
-        if plinth is not None:
+        # Where a theme has a Set of its own (S-509-Req-5) the throne wants a seat as wide as
+        # itself: on a narrower boulder its legs hang over the edge, so it stands on the floor.
+        # The other themes' thrones stand as they did.
+        if plinth is not None and (not self.chooser.own_set or self._seat_holds(poi, plinth, sz, facing)):
             x, y, top = plinth
             return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
                               "dressing", line, line.at, poi=k)
@@ -3244,6 +3312,19 @@ class _Placer:
             allow = self.room.feature_masks[fi]
             spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
         return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
+
+    def _seat_holds(self, poi: dict, plinth: Tuple[float, float, float], sz: Size, facing) -> bool:
+        """Is the room's plinth nearest ``poi`` at least as wide and as deep as a throne of
+        size ``sz`` facing the way in from its middle?"""
+        x, y, _ = plinth
+        plans = [np.asarray(f["plan"], dtype=np.float64) for f in self.ctx.features if f.get("kind") == "plinth"]
+        plan = min(plans, key=lambda p: math.hypot(*((p.min(axis=0) + p.max(axis=0)) / 2 - (x, y))))
+        # Its corners, against the plan's reach along the throne's own two axes.
+        corners = _SiteBounds.corners(x, y, facing(x, y), sz.w, sz.d)
+        turn = facing(x, y)
+        axes = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
+        seat, legs = (plan - (x, y)) @ axes.T, (np.asarray(corners) - (x, y)) @ axes.T
+        return bool(np.all(np.ptp(seat, axis=0) >= np.ptp(legs, axis=0) - SEAT_SLACK))
 
     def _wholly_on(self, top: np.ndarray, spot: Tuple[float, float, float], sz: Size) -> bool:
         """Does a Prop of size ``sz`` at ``spot`` stand with its whole plan on the cells ``top``?"""

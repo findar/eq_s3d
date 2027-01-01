@@ -94,12 +94,12 @@ def test_the_offered_packs_are_read_from_the_folder(tmp_path, monkeypatch):
 # ---- The folders a build reads ----
 
 def test_the_painted_pack_is_read_after_every_other(plain, tmp_path):
-    unasked = (builder.FIXTURE_PACK, builder.DEFAULT_PACK)
+    unasked = (*builder.PROP_PACKS, builder.DEFAULT_PACK)
     assert builder.pack_folders() == unasked
     assert builder.asked_pack_name() == ""
     with builder.asked_pack(PACK):
         assert builder.asked_pack_name() == PACK
-        assert builder.pack_folders() == (builder.PACKS_HOME / PACK, builder.FIXTURE_PACK)
+        assert builder.pack_folders() == (builder.PACKS_HOME / PACK, *builder.PROP_PACKS)
     assert builder.pack_folders() == unasked
     with builder.asked_pack(""), builder.asked_pack(None):     # asking for none changes nothing
         assert builder.pack_folders() == unasked
@@ -120,7 +120,7 @@ def test_the_asked_pack_ends_with_the_with_even_on_an_error(plain):
         with builder.asked_pack(PACK):
             raise RuntimeError("a failed build")
     assert builder.asked_pack_name() == ""
-    assert builder.pack_folders() == (builder.FIXTURE_PACK, builder.DEFAULT_PACK)
+    assert builder.pack_folders() == (*builder.PROP_PACKS, builder.DEFAULT_PACK)
     assert factory._build_packs.get() is None
 
 
@@ -129,7 +129,7 @@ def test_a_name_that_is_not_offered_is_refused(plain):
         with builder.asked_pack("nope"):
             pass
     assert "nope" in str(exc.value) and PACK in str(exc.value)
-    assert builder.pack_folders() == (builder.FIXTURE_PACK, builder.DEFAULT_PACK)
+    assert builder.pack_folders() == (*builder.PROP_PACKS, builder.DEFAULT_PACK)
 
 
 def test_a_named_pack_wins_and_the_painted_one_fills_the_rest(plain, tmp_path):

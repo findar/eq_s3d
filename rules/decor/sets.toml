@@ -4,10 +4,12 @@
 # manifest (packs/<pack>/pack.toml), and the packs a build reads declare which Sets there are.
 # A room takes its Sets best first: its race's, then its theme's, then its zone type's, and
 # neutral last, which fills any room. A room keeps to one culture: Props of two Sets share a
-# room only when `allows` names the pair (either way round), or one of them is neutral.
+# room only when `allows` names the pair (either way round), or one of them is neutral. The
+# order counts among one pack's models: a later pack's model of any of these Sets is taken only
+# where no earlier pack's will do (placement._Chooser).
 #
 # Design finding 1: each race has its own set (shape is shared, material differs). This file
-# names only the Sets the shipped packs declare (packs/fixture: neutral and goblin); a race or
+# names only the Sets the shipped packs declare (neutral, goblin and warren); a race or
 # theme left out, or an empty list, takes neutral models only. A pack that brings a culture's
 # models adds its race, theme or zone type here. The stock catalogue's cultures (troll, iksar,
 # undead and the rest) are in tests/fixtures/sets_cultures.toml, the Set rules' test data.
@@ -16,8 +18,10 @@
 goblin = ["goblin"]
 
 [themes]
+warren = ["warren"]         # cages, hides, baskets, furs and totems (S-509)
 
 [zone_types]
 
 # Pairs that may share a room.
 [allows]
+goblin = ["warren"]         # a goblin's warren takes both

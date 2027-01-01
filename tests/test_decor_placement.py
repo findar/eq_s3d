@@ -21,7 +21,7 @@ import pytest
 
 from generators.decor.catalogue import KINDS, SETS, Catalogue, Model, Tags
 from generators.decor.placement import (CORRIDOR, FRAME, HEAD_HEIGHT, LAYERS, PLAYER_HALF_WIDTH, Decorated, Room, check,
-                                        place, size_of)
+                                        _Chooser, place, size_of)
 from generators.decor.rules import DECOR_DIR, MOUNTS_FILLING, NEUTRAL, ROOMS_FILE, SETS_FILE, asks, load_decor
 from generators.room_context import Door, RoomContext, WallFace, load
 
@@ -485,12 +485,12 @@ def test_a_throne_stands_behind_or_beside_its_boss_not_in_front(rules):
     assert n >= 12
 
 
-def _throne_in(room_features, poi_feature=None, poi=(30.0, 30.0, 0.0), race_height=6.0):
+def _throne_in(room_features, poi_feature=None, poi=(30.0, 30.0, 0.0), race_height=6.0, theme=""):
     """The throne of a box throne room holding ``room_features``, and its context."""
     from dataclasses import replace
     throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
     cat = Catalogue(models={throne.key: throne}, kinds=dict(KINDS), sets=(NEUTRAL,))
-    c = box_room(room_type="throne", kind="deep", h=40.0, features=room_features,
+    c = box_room(room_type="throne", kind="deep", h=40.0, features=room_features, theme=theme,
                  pois=[{"purpose": "boss", "name": "", "x": poi[0], "y": poi[1], "z": poi[2],
                         "feature": poi_feature}])
     c.body_height = race_height
@@ -1800,3 +1800,85 @@ def test_no_wall_prop_in_a_rock_tunnel_stands_in_its_cut(theme, seed, tmp_path, 
                     break
             looked += 1
     assert looked and not inside, (looked, inside)
+
+
+# --- packs in order (S-509-Req-4) ----------------------------------------------------------
+
+
+def _ranked(*rows) -> Catalogue:
+    """A catalogue of ``(key, kind, set, rank, changes)`` floor models."""
+    models = {}
+    for key, kind, set_, rank, changes in rows:
+        m = _model(key, kind, "floor", set_)
+        models[key] = replace(m, rank=rank, **changes)
+    return Catalogue(models=models, kinds=dict(KINDS), sets=(NEUTRAL, "goblin"))
+
+
+def _chooser(rules, catalogue, **room) -> _Chooser:
+    return _Chooser(catalogue, rules, box_room(**room), random.Random(1))
+
+
+def test_a_later_pack_fills_only_the_kinds_no_earlier_pack_has(rules):
+    """An earlier pack's neutral table is taken before a later pack's of the room's own
+    culture; a kind the earlier pack lacks comes from the later one."""
+    cat = _ranked(("first.table", "table", NEUTRAL, 0, {}), ("second.table", "table", "goblin", 1, {}),
+                  ("second.chest", "chest", NEUTRAL, 1, {}))
+    chooser = _chooser(rules, cat, race="goblin")
+    assert {chooser.choose(["table"], "floor").key for _ in range(20)} == {"first.table"}
+    assert chooser.choose(["chest"], "floor").key == "second.chest"
+
+
+def test_a_ruined_room_and_a_preferred_look_reach_a_later_pack(rules):
+    """A piece the room's condition leaves out, or one without the look it prefers, gives way
+    to a later pack's."""
+    def tagged(**kw):
+        m = _model("x", "barrel", "floor", NEUTRAL)
+        return {"tags": replace(m.tags, **kw)}
+    cat = _ranked(("first.barrel", "barrel", NEUTRAL, 0, tagged(condition="pristine")),
+                  ("second.barrel", "barrel", NEUTRAL, 1, tagged(condition="ruined")))
+    chooser = _chooser(rules, cat)
+    chooser.condition = "ruined"
+    assert chooser.choose(["barrel"], "floor").key == "second.barrel"
+    bony = {"observed": {"scale": [1.0, 1.0, 1.0], "looks": ["bone"]}}
+    cat = _ranked(("first.pile", "bone_pile", NEUTRAL, 0, {}), ("second.bony", "bone_pile", NEUTRAL, 1, bony))
+    chooser = _chooser(rules, cat)
+    chooser.looks = replace(chooser.looks, preferred=frozenset({"bone"}))
+    assert chooser.choose(["bone_pile"], "floor").key == "second.bony"
+
+
+def test_a_later_packs_smaller_model_stands_in_where_the_earlier_one_finds_no_spot(rules):
+    small = {"measured": {"w": 0.5, "d": 0.5, "h": 1.0, "below": 0.0}}
+    cat = _ranked(("first.table", "table", NEUTRAL, 0, {}), ("second.little", "table", NEUTRAL, 1, small))
+    chooser = _chooser(rules, cat)
+    first = chooser.choose(["table"], "floor")
+    assert first.key == "first.table"
+    assert [m.key for m in chooser.smaller(["table"], "floor", first)] == ["second.little"]
+
+
+# --- what a warren holds (S-509-Req-5) -----------------------------------------------------
+
+
+def test_a_warrens_rooms_take_its_own_set_and_a_goblins_takes_both():
+    sets = load_decor().sets
+    assert sets.sets_for("dungeon", "kobold", "warren") == ("warren", NEUTRAL)
+    assert sets.sets_for("dungeon", "goblin", "warren") == ("goblin", "warren", NEUTRAL)
+    assert sets.may_share("goblin", "warren")
+    assert sets.sets_for("dungeon", "goblin", "temple") == ("goblin", NEUTRAL)
+
+
+def test_the_warren_layer_asks_for_each_of_its_own_kinds():
+    rules = load_decor(layers=("warren",))
+    lines = list(rules.every.lines) + [ln for r in rules.types.values() for ln in r.lines]
+    asked = {ln.kinds[0] for ln in lines if ln.kinds and ln.where[0].endswith("warren.toml")}
+    assert {"basket", "cage", "tiki", "trophy"} <= asked
+
+
+@pytest.mark.parametrize("theme, half, perched", (("warren", 3.0, False), ("warren", 8.0, True),
+                                                   ("temple", 3.0, True)))
+def test_a_warrens_throne_wants_a_seat_as_wide_as_itself(theme, half, perched):
+    """A boulder narrower than the throne leaves it on the floor; another theme's stands as it did."""
+    plinth = {"kind": "plinth", "height": 8.0, "steps_side": "",
+              "plan": [[30.0 - half, 40.0 - half], [30.0 + half, 40.0 - half],
+                       [30.0 + half, 40.0 + half], [30.0 - half, 40.0 + half]]}
+    got, _c = _throne_in([plinth], poi=(30.0, 24.0, 0.0), race_height=9.0, theme=theme)
+    assert (got.z > 4.0) == perched

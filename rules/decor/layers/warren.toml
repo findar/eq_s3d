@@ -1,0 +1,80 @@
+# rules/decor/layers/warren.toml -- the warren Purpose's decor (step 509 task 5).
+#
+# themes.toml maps `warren = { layers = ["warren"] }`, so every Theme Warren build merges this
+# file onto rooms.toml. docs/DECOR_RULES.md is the guide.
+#
+# A warren's rooms take the room types entry_hall, throne, warren, storeroom and
+# collapsed_gallery (rules/rooms/purposes.toml). rooms.toml furnishes them and sets.toml gives
+# them the warren's own pieces. This layer adds the kinds no rooms.toml line a warren reads asks
+# for first: woven baskets, stick cages, totems (`tiki`), hides stretched on frames (`trophy`),
+# and the things of someone living there (a bed, a rug, a table with stools, sacks). The warren's
+# hides stand on the floor, so they go along the walls.
+#
+# Some of them are under `every` too, at a low chance, because a race's own warren recipe
+# ([[when]] in rooms.toml, kobold and goblin) stands instead of types.warren and of what a layer
+# adds to it.
+#
+# Counts: a warren's rooms held about 8 Props at Normal, over stock's band (rooms.toml head: 2.9
+# to 6.8), and rocks were the most of it. The layer's Weights take rubble and stores down, and its
+# `every` holds one rock line fewer than the base's.
+
+[layer]
+name        = "warren"
+description = "A warren lived in: baskets, cages, totems and hides"
+
+# Squared, as every Weights Layer is (rooms.toml "Weights by Layer").
+[weights.layer]
+debris = 0.15
+container = 0.25
+
+[groups.warren_table]           # a plank table, stools round it, something left on it
+members = [ { kind = "table", at = "anchor" },
+            { kind = ["chair", "stool"], at = "round", count = [1, 3] },
+            { kind = ["tableware", "candle"], at = "stack", count = [0, 2] } ]
+
+[every]
+mode  = "replace"               # the base's lines with one rock line fewer, then the warren's own
+props = [ { kind = ["torch", "lantern", "lamp"], at = "on_wall", count = [1, 2], chance = 0.9 },
+          { kind = ["brazier", "tiki"], at = "corners", count = [1, 2], chance = 0.1 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", count = [1, 2], chance = 0.4 },
+          { kind = ["web", "mushroom", "skull"], at = "corners", count = [1, 2], chance = 0.2, from = 5 },
+          { kind = ["chain", "hook"], at = "ceiling", count = [1, 2], chance = 0.08 },
+          { kind = ["bones", "bone_pile", "skull"], at = "scatter", count = [1, 2], chance = 0.25 },
+          { kind = "basket", at = "along_wall", chance = 0.1 },
+          { kind = "trophy", at = "along_wall", chance = 0.07 },
+          { kind = "cage", at = "along_wall", chance = 0.04 },
+          { kind = "tiki", at = "corners", count = 2, chance = 0.1 },
+          { kind = "bed", at = "along_wall", chance = 0.05 },
+          { kind = "rug", at = "scatter", chance = 0.05 },
+          { kind = "stool", at = "along_wall", chance = 0.07 } ]
+
+[corridors.dungeon]
+mode  = "add"
+props = [ { kind = "basket", at = "along_wall", chance = 0.04 },
+          { kind = "trophy", at = "along_wall", chance = 0.03 } ]
+
+[types.entry_hall]              # totems either side of the way in, a hide drying, the guards' table
+mode  = "add"
+props = [ { kind = "tiki", at = "by_door", count = 2, chance = 0.9 },
+          { kind = "trophy", at = "along_wall", chance = 0.4 },
+          { group = "warren_table", at = "centre", chance = 0.35 } ]
+
+[types.warren]                  # where they live: beds, rugs, a table, baskets, hides curing
+mode  = "add"
+props = [ { kind = "bed", at = "along_wall", count = [1, 2], chance = 0.5 },
+          { kind = "rug", at = "scatter", chance = 0.4 },
+          { group = "warren_table", at = "centre", chance = 0.35 },
+          { kind = "basket", at = "along_wall", count = [1, 2], chance = 0.5 },
+          { kind = "trophy", at = "along_wall", chance = 0.35 },
+          { kind = "cage", at = "along_wall", chance = 0.15 } ]
+
+[types.storeroom]               # what they took, in sacks, baskets and cages
+mode  = "add"
+props = [ { kind = "basket", at = "along_wall", count = [1, 2], chance = 0.6 },
+          { kind = "sack", at = "along_wall", chance = 0.4 },
+          { kind = "cage", at = "along_wall", chance = 0.3 } ]
+
+[types.throne]                  # the chief's court: totems and cages
+mode  = "add"
+props = [ { kind = "tiki", at = "corners", count = 2, chance = 0.8 },
+          { kind = "cage", at = "along_wall", chance = 0.6 } ]

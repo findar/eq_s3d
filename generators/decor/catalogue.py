@@ -12,7 +12,8 @@ task 5; a pack's manifest is where a model's Tags are written now.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import tomllib
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Mapping, Optional, Tuple
@@ -67,11 +68,19 @@ KINDS: Dict[str, str] = {
 }
 #: Where a Prop attaches (design finding 1's Mounts; ``raised`` stands on another object).
 MOUNTS: Tuple[str, ...] = ("floor", "wall", "ceiling", "raised")
+def _theme_sets() -> Tuple[str, ...]:
+    """The Sets ``rules/decor/sets.toml`` gives a theme: what is held there whoever digs it."""
+    themes = tomllib.loads((DECOR_DIR / "sets.toml").read_text(encoding="utf-8")).get("themes", {})
+    return tuple(sorted({s for sets in themes.values() for s in sets}))
+
+
 #: The cultures models belong to (Req 5); ``neutral`` fills any room.
-SETS: Tuple[str, ...] = ("neutral", "gnoll", "goblin", "kobold", "froglok", "iksar", "ogre", "troll",
-                         "dark_elf", "high_elf", "wood_elf", "dwarf", "gnome", "halfling",
-                         "barbarian", "erudite", "human", "undead", "coldain", "vah_shir", "giant",
-                         "dragon", "planar")
+CULTURES: Tuple[str, ...] = ("neutral", "gnoll", "goblin", "kobold", "froglok", "iksar", "ogre", "troll",
+                             "dark_elf", "high_elf", "wood_elf", "dwarf", "gnome", "halfling",
+                             "barbarian", "erudite", "human", "undead", "coldain", "vah_shir", "giant",
+                             "dragon", "planar")
+#: Every Set: the cultures, and a theme's own (S-509).
+SETS: Tuple[str, ...] = CULTURES + tuple(s for s in _theme_sets() if s not in CULTURES)
 #: A model's state (archive decision 25): a room's Props never mix ``ruined`` and ``pristine``;
 #: ``unknown`` (a model that says nothing of it) goes with either.
 UNKNOWN = "unknown"
@@ -140,6 +149,10 @@ class Model:
     #: where those don't settle it, from where a seat's back stands (``by``: ``wall`` or
     #: ``mesh``). None: unmeasured, its front is +x (step 10's decision 10).
     front: Optional[Mapping[str, Any]] = None
+    #: Where its pack stands among the packs the catalogue was made of, 0 first: placement
+    #: takes a later pack's model only where no earlier pack's will do
+    #: (``placement._Chooser``).
+    rank: int = 0
 
     @property
     def placed_total(self) -> int:
@@ -189,11 +202,15 @@ def from_pack(m) -> Model:
         column={"n": 1, "share": 1.0, "points": list(m.points)} if m.column else None)
 
 
-def of_packs(models) -> Catalogue:
+def of_packs(models, order: Tuple[str, ...] = ()) -> Catalogue:
     """The catalogue of packs' models (``packs.PackModel`` by key): each :func:`from_pack`, the
-    kinds :data:`KINDS` and the packs' own, the Sets ``neutral`` and the ones the models name."""
+    kinds :data:`KINDS` and the packs' own, the Sets ``neutral`` and the ones the models name.
+    ``order``: the packs' names, best first, which gives each model its ``rank`` (a model of a
+    pack it leaves out ranks first, as all do with none)."""
     sets = sorted({m.set for m in models.values()} - {"neutral"})
-    return Catalogue(models={k: from_pack(m) for k, m in models.items()},
+    rank = {name: i for i, name in enumerate(order)}
+    return Catalogue(models={k: replace(from_pack(m), rank=rank.get(k.split(".", 1)[0], 0))
+                             for k, m in models.items()},
                      kinds={**KINDS, **{m.kind: m.category for m in models.values()}},
                      sets=("neutral", *sets))
 
