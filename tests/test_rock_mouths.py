@@ -357,3 +357,31 @@ def test_the_walk_gate_holds_a_new_mouth_to_its_feet_where_a_race_cuts_the_door_
             assert any(s == side and abs(low - mouth.plan.a) < 1e-6 and abs(high - mouth.plan.b) < 1e-6
                        for s, low, high in strips), f"{room.id} {cor.id}"
     assert wider      # the zone has a mouth at a door its race cuts wider
+
+
+def _square_corners(spec) -> list:
+    """Over the zone's mouths that couldn't flare and have the room's wall over them, how many
+    top corners are square: the jamb runs up into a level head."""
+    found = []
+    real = rock_mouth._lay_wall
+
+    def measuring(mb, spec_, site, frame, head, floor, roof):
+        real(mb, spec_, site, frame, head, floor, roof)
+        plan, over = site.plan, head[1:-1]
+        if (site.back is None or max(plan.c0 - plan.a, plan.b - plan.c1) > 0.01
+                or not any(roof.at(s) > z + 0.5 for s, z in over)):
+            return
+        found.append(sum(
+            roof.at(end[0]) > end[1] + 0.5 and abs(end[0] - foot) < 0.01
+            and abs(turn[1] - end[1]) < 0.2 * abs(turn[0] - end[0])
+            for end, turn, foot in ((over[0], over[1], plan.a), (over[-1], over[-2], plan.b))))
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rock_mouth, "_lay_wall", measuring)
+        G.build_mesh(spec)
+    return found
+
+
+def test_a_mouth_with_wall_over_it_and_no_flare_is_not_a_square_hole():
+    found = _square_corners(_spec(*ZONES[1]))
+    assert found and set(found) == {0}
