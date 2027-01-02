@@ -38,6 +38,6 @@ Expected merges into master: 1.
 
 - [ ] 6. One recording and the whole check
   - Card: [cards/06-record.md](cards/06-record.md)
-  - Type: agent · Size: M · Depends: 4, 5, S-509-furnished-warren/8
+  - Type: agent · Size: M · Depends: 4, 5, S-509/8
   - Owns: `scripts/equiv.py` (the cases' seeds), `tests/fixtures/`, the byte pins in `tests/`
   - Where: branch `agent/stairs`
