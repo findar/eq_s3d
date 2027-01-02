@@ -166,7 +166,8 @@ BEFORE = {
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('warren', 16, 2, ()):
-        "d730e939a5972882d3d6688126279165161f05217d2807c8d3d6315e81b879a8",
+    # S-509 task 8: its throne room of raw rock seats the throne on a swell, with no block.
+        "12fd9ce894e8ba09c3a92588dd30cd56e4ba7bac16cf769763dfe62a0cce4bf6",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.
@@ -193,7 +194,8 @@ BEFORE = {
     # S-426 task 5: a drawn stage is found past a wall's jog (room_5's runs wall to wall).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('fortress', 16, 5, (('district_relationship', 'intrusion'),)):
-        "ea658c08d7d2c77342b634d79b3a52e12237d36b9f85ddeb8b0a1c0c54f94540",
+    # S-509 task 8: its throne room of raw rock seats the throne on a swell, with no block.
+        "4e283a91d892d7ff67d3e8e4083deee94569dc3f3322a222ca9d2853fc835ba7",
     # step 497 task 11: the spec also names the material its rails wear
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
@@ -203,7 +205,8 @@ BEFORE = {
     # S-505 task 10: its hewn-shaped rooms' roofs come down (their Outlines' drops alone).
     # S-506 task 1: its collapsed galleries of raw rock take heaps, and stand as tall as their highest point needs.
     ('delve', 16, 6, (('district_relationship', 'sequential'),)):
-        "d331dab5cab3e391ffa958eca33abd26251501aad6abd82601f3e0beed6e614f",
+    # S-509 task 8: its throne room of raw rock seats the throne on a swell, with no block.
+        "7e8c98cfe9fb81f038eb807e933f7bb91cdb888f68b6dc4b6a43230534ab1870",
     # Recorded with S-500/15, S-494/11 and S-502/9 (what stands in rooms) and S-504/3 (dungeon lamps at half colour).
     # step 497 task 20: long passages have frames, so the spec names what they are made of
     # S-502 tasks 4 and 5: a rock passage wears its rock's dark copy, so the spec names it.

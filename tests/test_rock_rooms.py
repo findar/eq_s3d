@@ -1,5 +1,6 @@
 """A room whose walls are raw rock, earth or ice is never shaped as a mason's room (S-505-Req-1),
-holds no cut block (S-507-Req-1; a throne's seat is a swell of its floor, S-509-Req-5) and, where large, no wide bare stretch
+holds no cut block (S-507-Req-1; a throne's seat is a swell of its floor, S-509-Req-5)
+and, where large, no wide bare stretch
 (S-507-Req-2). A room of the mine's or the cave's own rock is large from 4,000 square units,
 and none of those stands empty (S-508-Req-4).
 
@@ -10,6 +11,7 @@ left out), so a room the rule should not touch can be held to what it was.
 A level roof is not tested: a hewn room's roof can come out level (every point of a facet room
 stands on a wall or a Throat), with or without this rule."""
 
+import math
 from typing import Tuple
 
 import numpy as np
@@ -106,7 +108,7 @@ def test_a_rock_room_holds_no_block_and_no_wide_bare_stretch(theme):
 def test_a_rock_thrones_seat_is_a_swell_of_its_floor(race):
     """S-509-Req-5: the ruler's POI names a swell (a platform with no steps) whose top has room for
     the seat, and stands before the seat."""
-    for seed in (1, 2, 5, 6):
+    for seed in (1, 2, 5, 6, 9):
         spec = _spec("warren", seed, **({"dungeon_race": race} if race else {}))
         room = next(r for r in spec.rooms if r.semantic_type == "throne")
         where = f"{race or 'no race'} seed {seed} {room.id}"
@@ -116,6 +118,8 @@ def test_a_rock_thrones_seat_is_a_swell_of_its_floor(race):
         assert under.kind == DAIS and not under.steps_side, where
         across = body_height(room_race(spec, room)) + room_layouts.SEAT_ACROSS_OVER
         assert min(np.ptp(np.array(under.plan), axis=0)) >= across - 0.01, where
+        middle = room_layouts._middle(under.plan)
+        assert math.dist((boss.x, boss.y), middle) >= across / 2 - 0.01, where
 
 
 def _holds_nothing(spec, room) -> bool:

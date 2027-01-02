@@ -1736,41 +1736,40 @@ def _seat_swell(grid: RoomGrid, placed: Placed, at: Tuple[float, float], doors: 
 
 def _raise_seat(room, placed: Placed, stands: Sequence[Feature], doors: Sequence, slots: Sequence,
                 lava: Sequence, body_height: float) -> None:
-    """Where the ruler of a throne room of raw rock stands on no mound that holds the seat, swell
-    the floor for it: where its block was drawn (``stands``), else behind the ruler's spot. The
-    ruler's POI names the swell, and stands before the seat; a room whose recipe drew the block
-    and no ruler's spot (no dais) gets one."""
+    """The swell of floor a throne room of raw rock seats its ruler on: the mound under the
+    ruler's spot where it holds where the block was drawn (``stands``), else one swollen there,
+    or behind the ruler's spot where no block was drawn. The ruler's POI names the swell and
+    stands before its middle, where the seat goes; a room whose recipe drew the block and no
+    ruler's spot (no dais) gets one."""
     middles = [_middle(f.plan) for f in stands]
     boss = next((p for p in placed.pois if p.purpose == "boss"), None)
     if boss is None:
         if not middles:
             return
         boss = POI("boss", middles[0][0], middles[0][1], room.floor_z)
-    if boss.feature is not None:
-        under = placed.features[boss.feature]
-        if under.kind == DAIS and all(_inside_plan(under.plan, *m) for m in middles):
-            return
     grid = RoomGrid(room, doors, slots, body_height, lava)
     across = body_height + SEAT_ACROSS_OVER
-    spot = (boss.x, boss.y)
-    if middles:
-        at = min(middles, key=lambda m: math.dist(m, spot))
-    else:
-        way = _way_to_door(grid, spot)
-        at = (spot[0] - way[0] * across / 2, spot[1] - way[1] * across / 2)
-    swell = _seat_swell(grid, placed, at, doors, [list(rim) for rim in lava])
-    if swell is None:
-        placed.dropped.append(NO_SEAT_SWELL)
-        return
-    end = len(placed.features) - placed.bare_pillars
-    for poi in placed.pois:
-        if poi.feature is not None and poi.feature >= end:
-            poi.feature += 1
-    placed.features.insert(end, swell)
-    boss.feature = end
-    if boss not in placed.pois:
-        placed.pois.append(boss)
-    # The ruler stands before the seat, toward the way in.
+    swell = None if boss.feature is None else placed.features[boss.feature]
+    if swell is None or swell.kind != DAIS or not all(_inside_plan(swell.plan, *m) for m in middles):
+        spot = (boss.x, boss.y)
+        if middles:
+            at = min(middles, key=lambda m: math.dist(m, spot))
+        else:
+            way = _way_to_door(grid, spot)
+            at = (spot[0] - way[0] * across / 2, spot[1] - way[1] * across / 2)
+        swell = _seat_swell(grid, placed, at, doors, [list(rim) for rim in lava])
+        if swell is None:
+            placed.dropped.append(NO_SEAT_SWELL)
+            return
+        end = len(placed.features) - placed.bare_pillars
+        for poi in placed.pois:
+            if poi.feature is not None and poi.feature >= end:
+                poi.feature += 1
+        placed.features.insert(end, swell)
+        boss.feature = end
+        if boss not in placed.pois:
+            placed.pois.append(boss)
+    # The seat stands on the swell's middle, and the ruler before it, toward the way in.
     middle = _middle(swell.plan)
     way = _way_to_door(grid, middle)
     boss.x, boss.y = middle[0] + way[0] * across / 2, middle[1] + way[1] * across / 2
@@ -2196,6 +2195,12 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
     for f in placed.features:
         if f.kind != DAIS:
             grid.taken |= grid.footprint(f.plan)
+    # A throne stands on its swell: the floor under it is not bare.
+    for poi in placed.pois:
+        swell = placed.features[poi.feature] if room.semantic_type == "throne" \
+            and poi.purpose == "boss" and poi.feature is not None else None
+        if swell is not None and swell.kind == DAIS:
+            grid.taken |= grid.footprint(_seat_square(_middle(swell.plan), grid.h + SEAT_ACROSS_OVER))
     radius = _widest_allowed(grid.h) / 2
     if not (_reach(_standing_bare(grid, placed.features)) > radius).any():
         return

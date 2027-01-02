@@ -27,8 +27,8 @@ from generators.textures.recipes import INSIDE_PREFIX, resolve
 from tests.test_theme_colours import lab, mean_colour, plans
 
 AGENT = AgentModel()
-# Themes with laid rooms: a room of raw rock keeps no block but a throne's (S-507-Req-1).
-ZONES = (("wizard_lair", 1), ("temple", 1), ("tomb", 3), ("war_city", 1), ("warren", 1))
+# Themes with laid rooms: a room of raw rock keeps no block (S-507-Req-1, S-509-Req-5).
+ZONES = (("wizard_lair", 1), ("temple", 1), ("tomb", 3), ("war_city", 1))
 ON = 0.01
 
 
