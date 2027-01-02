@@ -1773,9 +1773,7 @@ def _raise_seat(room, placed: Placed, stands: Sequence[Feature], doors: Sequence
     # The ruler stands before the seat, toward the way in.
     middle = _middle(swell.plan)
     way = _way_to_door(grid, middle)
-    ahead = (boss.x - middle[0]) * way[0] + (boss.y - middle[1]) * way[1]
-    if ahead < across / 2:
-        boss.x, boss.y = middle[0] + way[0] * across / 2, middle[1] + way[1] * across / 2
+    boss.x, boss.y = middle[0] + way[0] * across / 2, middle[1] + way[1] * across / 2
     boss.z = room.floor_z + mound.height_at(room, swell.plan, swell.height, boss.x, boss.y)
     boss.z = max(boss.z, room.floor_z + _lift_at(room, boss.x, boss.y))
 
