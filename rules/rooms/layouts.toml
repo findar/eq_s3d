@@ -166,7 +166,7 @@ features = [ { kind = "dais", at = "far_end", share = 0.3, poi = "boss" },
 # size: a floor with a wide bare circle takes pillars, over 5 body heights in radius (4.5 in raw rock; step 502,
 # room_layouts._break_up). A prison cell may be an oubliette (step 328).
 #
-# A room of raw rock, earth or ice keeps no plinth but a throne's, and one over 6,000 u2 of any
+# A room of raw rock, earth or ice keeps no plinth (a throne stands on a swell), and one over 6,000 u2 of any
 # type, whatever its Scales, takes heaps (unless built or sacred) and columns of its rock until no
 # circle over 60 u across stands empty, or over ten body heights of a race taller than a human
 # (room_layouts._wear_to_rock and _hold_up, S-507).

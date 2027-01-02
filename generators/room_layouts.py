@@ -1615,18 +1615,19 @@ def _leaves_no_pocket(grid: RoomGrid, ground, solids: Sequence, more: Sequence =
             and _all_behind_doors(grid, grid._loose(others) & ~foot, MOUND_POCKET))
 
 
-def _mound_top(grid: RoomGrid, placed: Placed, dais: Feature, doors: Sequence, holes: Sequence
-               ) -> Optional[List[Tuple[float, float]]]:
+def _mound_top(grid: RoomGrid, placed: Placed, dais: Feature, doors: Sequence, holes: Sequence,
+               hold: Sequence[Tuple[float, float]] = ()) -> Optional[List[Tuple[float, float]]]:
     """The flat top of the mound that takes the platform ``dais``'s place, or None where none
     stands whole: its top on the floor, its foot clear of every doorway, of ``holes`` (the
     pools' rims), of every cut and of every block that isn't on it, and
     no floor shut off behind it. A pillar may rise out of its slope, as out of any floor, but
-    not out of its top."""
+    not out of its top. ``hold``: more points the top has round it, with the same room."""
     room = grid.room
     on = [f for f in placed.features if _stands_on_dais(f, dais)]
     standing = [p for p in placed.pois if _on_dais(p, dais, room.floor_z)]
     m = MOUND_MARGIN
-    points = [(q[0] + dx, q[1] + dy) for q in [c for f in on for c in f.plan] + [(p.x, p.y) for p in standing]
+    points = [(q[0] + dx, q[1] + dy)
+              for q in [c for f in on for c in f.plan] + [(p.x, p.y) for p in standing] + list(hold)
               for dx, dy in ((-m, -m), (m, -m), (m, m), (-m, m))]
     top = mound.top_of(dais.plan, MOUND_TOP, points)
     if top is None or not mound.top_in_room(room, top):
@@ -1648,19 +1649,143 @@ def _on_dais(poi: POI, dais: Feature, floor_z: float) -> bool:
     return abs(poi.z - floor_z - dais.height) < 0.01 and _inside_plan(dais.plan, poi.x, poi.y)
 
 
-def _is_cut_block(room, feat: Feature) -> bool:
+def _is_cut_block(feat: Feature) -> bool:
     """Whether ``feat`` is a boulder or a block, which raw rock does not hold: to a stranger a
-    flat-topped block is a sawn-off stump. A throne keeps the block it stands on."""
-    return feat.kind == BOULDER or (feat.kind == PLINTH and room.semantic_type != "throne")
+    flat-topped block is a sawn-off stump, and a seat on one on a swell of the floor is two
+    seats, one on the other."""
+    return feat.kind in (BOULDER, PLINTH)
+
+
+# ---------------------------------------------------------------------------
+# The seat of a throne room of raw rock (S-509-Req-5): no block, a swell of the floor
+# ---------------------------------------------------------------------------
+
+#: The swell under a ruler's seat has room for a square this much (u) wider than its race's body
+#: height, and ``MOUND_MARGIN`` more each side: a throne stands its sitter's height and 6 u
+#: (``decor.placement.THRONE_OVER_SITTER``) and none of the packs' is wider than that by more
+#: than the margin.
+SEAT_ACROSS_OVER = 6.0
+#: Where no swell stands whole where the block was, it is tried this far from there (u), in steps
+#: of ``SEAT_STEP``, the nearest first.
+SEAT_SEARCH = 24.0
+SEAT_STEP = 2.0
+#: What the record says of a throne room of raw rock that holds no swell for its seat.
+NO_SEAT_SWELL = "seat: no whole mound"
+
+
+def _seat_square(middle: Tuple[float, float], across: float) -> List[Tuple[float, float]]:
+    """The corners of a square ``across`` u about ``middle``, counter-clockwise from above."""
+    (x, y), h = middle, across / 2
+    return [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]
+
+
+def _way_to_door(grid: RoomGrid, at: Tuple[float, float]) -> Tuple[float, float]:
+    """The way from ``at`` to the nearest door, along the room's nearest axis."""
+    doors = [(float(grid.xs[i]), float(grid.ys[j])) for i, j in grid.door_cells] or [(at[0], grid.y0)]
+    door = min(doors, key=lambda d: math.dist(d, at))
+    dx, dy = door[0] - at[0], door[1] - at[1]
+    if abs(dx) >= abs(dy):
+        return (math.copysign(1.0, dx), 0.0)
+    return (0.0, math.copysign(1.0, dy))
+
+
+def _way_is_open(grid: RoomGrid, middle: Tuple[float, float], pillars: Sequence) -> bool:
+    """Whether no column of ``pillars`` (plans) stands on the straight way from a seat at
+    ``middle`` to the nearest door, where the runner lies."""
+    way = np.array(_way_to_door(grid, middle))
+    doors = [(grid.xs[i], grid.ys[j]) for i, j in grid.door_cells]
+    far = max((float(np.dot(np.subtract(d, middle), way)) for d in doors), default=0.0)
+    lane = _near_line(grid, np.array(middle), np.array(middle) + way * far, (grid.h + SEAT_ACROSS_OVER) / 2)
+    return not any((lane & _cells_in(grid, plan)).any() for plan in pillars)
+
+
+def _seat_swell(grid: RoomGrid, placed: Placed, at: Tuple[float, float], doors: Sequence,
+                holes: Sequence) -> Optional[Feature]:
+    """A swell of the floor for a seat, its top's middle at ``at`` or as near as one stands whole:
+    on the floor, every face walkable, its foot clear of every doorway, of every cut and of the
+    tops of the other mounds, and no floor shut off behind it. As high as a platform rises, else
+    as a low room's does. A spot whose way to the door no column stands on is taken before one
+    nearer."""
+    room = grid.room
+    across = grid.h + SEAT_ACROSS_OVER
+    steps = [k * SEAT_STEP for k in range(-int(SEAT_SEARCH // SEAT_STEP), int(SEAT_SEARCH // SEAT_STEP) + 1)]
+    shifts = sorted(((dx, dy) for dx in steps for dy in steps), key=lambda d: (math.hypot(*d), d))
+    others = [f for f in placed.features if f.kind == DAIS]
+    o = room.outline
+    pillars = [f.plan for f in placed.features if f.kind == PILLAR]
+    for open_way, rise in ((True, DAIS_RISE_H), (True, DAIS_LOW_H), (False, DAIS_RISE_H), (False, DAIS_LOW_H)):
+        for dx, dy in shifts:
+            square = _seat_square((at[0] + dx, at[1] + dy), across)
+            if not mound.top_in_room(room, square) or \
+                    (open_way and not _way_is_open(grid, (at[0] + dx, at[1] + dy), pillars)):
+                continue
+            box = (square[0][0], square[0][1], square[2][0], square[2][1])
+            lift = _over(room, o.lift if o is not None else (), box)
+            swell = Feature(DAIS, square, height=round(lift + rise * grid.h, 3))
+            top = _mound_top(grid, placed, swell, doors, holes, hold=square)
+            if top is None or not mound.walks_all_over(room, top, swell.height):
+                continue
+            ground = mound.foot(room, top, swell.height)
+            if not all(mound.clear_of(ground, f.plan, MOUND_OFF_SOLID) for f in others):
+                continue
+            swell.plan = top
+            if _keeps_the_walk(grid, placed.features, swell):
+                return swell
+    return None
+
+
+def _raise_seat(room, placed: Placed, stands: Sequence[Feature], doors: Sequence, slots: Sequence,
+                lava: Sequence, body_height: float) -> None:
+    """The swell of floor a throne room of raw rock seats its ruler on: the mound under the
+    ruler's spot where it holds where the block was drawn (``stands``), else one swollen there,
+    or behind the ruler's spot where no block was drawn. The ruler's POI names the swell and
+    stands before its middle, where the seat goes; a room whose recipe drew the block and no
+    ruler's spot (no dais) gets one."""
+    middles = [_middle(f.plan) for f in stands]
+    boss = next((p for p in placed.pois if p.purpose == "boss"), None)
+    if boss is None:
+        if not middles:
+            return
+        boss = POI("boss", middles[0][0], middles[0][1], room.floor_z)
+    grid = RoomGrid(room, doors, slots, body_height, lava)
+    across = body_height + SEAT_ACROSS_OVER
+    swell = None if boss.feature is None else placed.features[boss.feature]
+    if swell is None or swell.kind != DAIS or not all(_inside_plan(swell.plan, *m) for m in middles):
+        spot = (boss.x, boss.y)
+        if middles:
+            at = min(middles, key=lambda m: math.dist(m, spot))
+        else:
+            way = _way_to_door(grid, spot)
+            at = (spot[0] - way[0] * across / 2, spot[1] - way[1] * across / 2)
+        swell = _seat_swell(grid, placed, at, doors, [list(rim) for rim in lava])
+        if swell is None:
+            placed.dropped.append(NO_SEAT_SWELL)
+            return
+        end = len(placed.features) - placed.bare_pillars
+        for poi in placed.pois:
+            if poi.feature is not None and poi.feature >= end:
+                poi.feature += 1
+        placed.features.insert(end, swell)
+        boss.feature = end
+        if boss not in placed.pois:
+            placed.pois.append(boss)
+    # The seat stands on the swell's middle, and the ruler before it, toward the way in.
+    middle = _middle(swell.plan)
+    way = _way_to_door(grid, middle)
+    boss.x, boss.y = middle[0] + way[0] * across / 2, middle[1] + way[1] * across / 2
+    boss.z = room.floor_z + mound.height_at(room, swell.plan, swell.height, boss.x, boss.y)
+    boss.z = max(boss.z, room.floor_z + _lift_at(room, boss.x, boss.y))
 
 
 def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: Sequence,
                   body_height: float) -> None:
-    """In a room of raw rock, earth or ice: leave out every boulder and every block but a
-    throne's (S-507-Req-1), and make each platform a mound, or nothing where no mound stands
-    whole. A POI stays; what stood on a platform left out stands on the floor. Every other
-    feature stays where it was drawn."""
-    cut = [i for i, f in enumerate(placed.features) if _is_cut_block(room, f)]
+    """In a room of raw rock, earth or ice: leave out every boulder and every block
+    (S-507-Req-1), and make each platform a mound, or nothing where no mound stands whole. A
+    throne room's seat stands on a swell of the floor in its block's place (``_raise_seat``,
+    S-509-Req-5). A POI stays; what stood on a platform left out stands on the floor. Every
+    other feature stays where it was drawn."""
+    stands = [f for f in placed.features if f.kind == PLINTH] if room.semantic_type == "throne" else []
+    cut = [i for i, f in enumerate(placed.features) if _is_cut_block(f)]
     placed.bare_pillars -= sum(i >= len(placed.features) - placed.bare_pillars for i in cut)
     placed.left_solids = [placed.features[i] for i in cut]
     _drop_features(placed, cut)
@@ -1669,7 +1794,9 @@ def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: 
     for i, dais in enumerate(placed.features):
         if dais.kind != DAIS:
             continue
-        top = _mound_top(RoomGrid(room, doors, slots, body_height, lava), placed, dais, doors, holes)
+        held = [c for f in stands if _inside_plan(dais.plan, *_middle(f.plan))
+                for c in _seat_square(_middle(f.plan), body_height + SEAT_ACROSS_OVER)]
+        top = _mound_top(RoomGrid(room, doors, slots, body_height, lava), placed, dais, doors, holes, held)
         if top is not None:
             dais.plan, dais.steps_side = top, ""
             continue
@@ -1682,6 +1809,8 @@ def _wear_to_rock(room, placed: Placed, doors: Sequence, slots: Sequence, lava: 
         gone.append(i)
         placed.dropped.append(NO_MOUND)
     _drop_features(placed, gone)
+    if room.semantic_type == "throne":
+        _raise_seat(room, placed, stands, doors, slots, lava, body_height)
 
 
 # ---------------------------------------------------------------------------
@@ -2066,6 +2195,12 @@ def _hold_up(room, grid: RoomGrid, placed: Placed, slots: Sequence, lava: Sequen
     for f in placed.features:
         if f.kind != DAIS:
             grid.taken |= grid.footprint(f.plan)
+    # A throne stands on its swell: the floor under it is not bare.
+    for poi in placed.pois:
+        swell = placed.features[poi.feature] if room.semantic_type == "throne" \
+            and poi.purpose == "boss" and poi.feature is not None else None
+        if swell is not None and swell.kind == DAIS:
+            grid.taken |= grid.footprint(_seat_square(_middle(swell.plan), grid.h + SEAT_ACROSS_OVER))
     radius = _widest_allowed(grid.h) / 2
     if not (_reach(_standing_bare(grid, placed.features)) > radius).any():
         return
@@ -2273,12 +2408,12 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     every pillar an uneven column whatever ``form`` the room drew (S-502-Req-6); ``rocks``:
     whether a rough room's bare floor may take fallen rocks. No pillar, block or boulder stands
     ahead of a doorway (``RoomGrid.hides_a_door``), but for what stands on a dais. A
-    ``natural`` room ends with no boulder and its platforms worn to mounds
-    (``_wear_to_rock``) and keeps no block but a throne's, every line having drawn as it does
-    elsewhere; a ``natural`` collapsed gallery takes its heaps and pillars after that
-    (``_fall_in``), and a large ``natural`` room of any kind, whatever its Scales, is held up
-    until no wide stretch is bare (``_hold_up``, S-507-Req-2). Heaps are held to a room
-    that may stand ``tall`` (0: its own height)."""
+    ``natural`` room ends with no boulder, no block and its platforms worn to mounds, a
+    throne's seat on one (``_wear_to_rock``), every line having drawn as it does elsewhere; a
+    ``natural`` collapsed gallery takes its heaps and pillars after that (``_fall_in``), and a
+    large ``natural`` room of any kind, whatever its Scales, is held up until no wide stretch
+    is bare (``_hold_up``, S-507-Req-2). Heaps are held to a room that may stand ``tall``
+    (0: its own height)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None

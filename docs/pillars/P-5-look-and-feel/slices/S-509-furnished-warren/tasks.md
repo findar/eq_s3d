@@ -43,7 +43,7 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-5), this slice
 
-- [ ] 8. The chief's seat on its mound, and the hide runners
+- [x] 8. The chief's seat on its mound, and the hide runners
   - Card: [cards/08-seat.md](cards/08-seat.md)
   - Type: agent · Size: M · Depends: 5
   - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`, `generators/mesh/features.py` (a seat's stand)

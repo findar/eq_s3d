@@ -251,8 +251,6 @@ THRONE_OVER_SITTER = 6.0
 #: How far (u) behind its room's POI a throne is looked for, and in steps of what.
 THRONE_REACH = 60.0
 THRONE_STEP = 1.0
-#: How much wider than its plinth (u) a warren's throne may be and still stand on it.
-SEAT_SLACK = 0.5
 #: The Categories whose line mixes its kind's models in a warren (``_Chooser.another``): stores
 #: and what lies about. Seats, beds and lights of one line match.
 MIXED = ("container", "debris")
@@ -543,6 +541,14 @@ class Size:
 
 #: A model's front side as an angle in its own frame (radians CCW from +X).
 FRONT_ANGLES = {"+x": 0.0, "+y": math.pi / 2, "-x": math.pi, "-y": -math.pi / 2}
+
+
+def _middle_of(plan) -> Tuple[float, float]:
+    """The middle of the outline ``plan``'s area."""
+    x, y = np.asarray(plan, dtype=np.float64).T
+    xn, yn = np.roll(x, -1), np.roll(y, -1)
+    cross = x * yn - xn * y
+    return float(((x + xn) * cross).sum() / (3 * cross.sum())), float(((y + yn) * cross).sum() / (3 * cross.sum()))
 
 
 def size_of(model: Model) -> Size:
@@ -3281,10 +3287,11 @@ class _Placer:
         return self.ctx.room_type == "throne" and poi.get("purpose") == "boss" and model.tags.kind == "throne"
 
     def _enthrone(self, k: int, poi: dict, model: Model, line: Line) -> Optional[Prop]:
-        """The throne where the room leads, at its sitter's size, facing the way in: on the
-        room's plinth where it has one, else straight behind the POI, as far back as it fits.
-        With the POI on a dais or a stage it stays on that top; in a sunken aisle the POI
-        stands on the middle line, so this is the walkway's head. None where nothing holds it."""
+        """The throne where the room leads, at its sitter's size, facing the way in: in raw rock
+        on the swell of the floor its boss's POI names (S-509-Req-5), else on the room's plinth
+        where it has one, else straight behind the POI, as far back as it fits. With the POI on a
+        dais or a stage it stays on that top; in a sunken aisle the POI stands on the middle
+        line, so this is the walkway's head. None where nothing holds it."""
         sz = size_of(model)
         sz = rescaled(sz, sz.scale * (self.room.ctx.body_height + THRONE_OVER_SITTER) / (sz.h + sz.below))
         px, py = float(poi["x"]), float(poi["y"])
@@ -3293,12 +3300,9 @@ class _Placer:
         def facing(x: float, y: float) -> float:
             return math.atan2(door[1] - y, door[0] - x) - sz.front
 
-        plinth = self._plinth(poi)
-        # Where a theme has a Set of its own (S-509-Req-5) the throne wants a seat as wide as
-        # itself: on a narrower boulder its legs hang over the edge, so it stands on the floor.
-        # The other themes' thrones stand as they did.
-        if plinth is not None and (not self.chooser.own_set or self._seat_holds(poi, plinth, sz, facing)):
-            x, y, top = plinth
+        seat = self._on_swell(poi, sz, facing) or self._plinth(poi)
+        if seat is not None:
+            x, y, top = seat
             return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
                               "dressing", line, line.at, poi=k)
         ax, ay = self._way_in(poi)
@@ -3313,18 +3317,28 @@ class _Placer:
             spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
         return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
 
-    def _seat_holds(self, poi: dict, plinth: Tuple[float, float, float], sz: Size, facing) -> bool:
-        """Is the room's plinth nearest ``poi`` at least as wide and as deep as a throne of
-        size ``sz`` facing the way in from its middle?"""
-        x, y, _ = plinth
-        plans = [np.asarray(f["plan"], dtype=np.float64) for f in self.ctx.features if f.get("kind") == "plinth"]
-        plan = min(plans, key=lambda p: math.hypot(*((p.min(axis=0) + p.max(axis=0)) / 2 - (x, y))))
-        # Its corners, against the plan's reach along the throne's own two axes.
-        corners = _SiteBounds.corners(x, y, facing(x, y), sz.w, sz.d)
-        turn = facing(x, y)
-        axes = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
-        seat, legs = (plan - (x, y)) @ axes.T, (np.asarray(corners) - (x, y)) @ axes.T
-        return bool(np.all(np.ptp(seat, axis=0) >= np.ptp(legs, axis=0) - SEAT_SLACK))
+    def _swell(self, poi: dict) -> Optional[int]:
+        """The number of the swell of the floor ``poi`` names (raw rock's platform, which has no
+        steps), or None."""
+        fi = poi.get("feature")
+        if not (isinstance(fi, int) and 0 <= fi < len(self.ctx.features)):
+            return None
+        swell = self.ctx.features[fi]
+        return fi if swell.get("kind") == "dais" and not swell.get("steps_side") else None
+
+    def _on_swell(self, poi: dict, sz: Size, facing) -> Optional[Tuple[float, float, float]]:
+        """The middle and top of the swell ``poi`` names, where a throne of size ``sz`` stands
+        whole on it, else None. Its floor is taken: no other Prop stands in the seat."""
+        fi = self._swell(poi)
+        if fi is None:
+            return None
+        swell = self.ctx.features[fi]
+        x, y = _middle_of(swell["plan"])
+        cells = self.room.rect_cells(x, y, facing(x, y), sz.w, sz.d)
+        if cells is None or not self.room.feature_masks[fi][cells].all():
+            return None
+        self.room.occupied[cells] = True
+        return x, y, self.room.ctx.box[2] + float(swell["height"])
 
     def _wholly_on(self, top: np.ndarray, spot: Tuple[float, float, float], sz: Size) -> bool:
         """Does a Prop of size ``sz`` at ``spot`` stand with its whole plan on the cells ``top``?"""
@@ -3367,10 +3381,11 @@ class _Placer:
         shared, own = self.rng, random.Random(f"{self.salt}/court/{k}")
         self.rng = self.chooser.rng = own
         way = self._way_in(poi)
-        fires = self._court_fires(k, throne, way, line)
+        swell = self._swell(poi) is not None
+        fires = self._court_fires(k, throne, way, line, swell)
         if self._court_banners(k, throne, way, fires, line):
             self.chooser.taken.add("banner")
-        if self._court_runner(k, throne, way, line):
+        if self._court_runner(k, throne, way, line, swell):
             self.chooser.taken.add("rug")
         self.rng = self.chooser.rng = shared
 
@@ -3394,12 +3409,25 @@ class _Placer:
         foot = throne.z - throne.below
         return half, max(foot - float(np.median(r.floor[near])), 0.0) if near.any() else 0.0
 
-    def _court_fires(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+    def _court_fires(self, k: int, throne: Prop, way: Tuple[float, float], line: Line,
+                     on_swell: bool = False) -> List[Prop]:
         """Two fires alike, the same way to each side of the throne and at one height, facing the
-        way in: the pair, or nothing."""
+        way in: the pair, or nothing. Beside a swell of the floor (``on_swell``), where a fire too
+        wide finds no level spot, a smaller one stands."""
         model = self.chooser.choose(COURT_FIRE_KINDS, "floor")
         if model is None:
             return []
+        pair = self._fire_pair(k, model, throne, way, line)
+        if not pair and on_swell:
+            for other in self.chooser.smaller(COURT_FIRE_KINDS, "floor", model):
+                pair = self._fire_pair(k, other, throne, way, line)
+                if pair:
+                    break
+        return pair
+
+    def _fire_pair(self, k: int, model: Model, throne: Prop, way: Tuple[float, float],
+                   line: Line) -> List[Prop]:
+        """``_court_fires`` of one ``model``."""
         stock = size_of(model)
         half, rise = self._footing(throne)
         tall = COURT_FIRE_SHARE * (throne.h + throne.below + rise)
@@ -3491,10 +3519,12 @@ class _Placer:
             pair.append(got)
         return pair
 
-    def _court_runner(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+    def _court_runner(self, k: int, throne: Prop, way: Tuple[float, float], line: Line,
+                      at_foot: bool = False) -> List[Prop]:
         """A runner on the throne's middle line from the foot of what it stands on toward the
         door's end of the room, in lengths laid end to end on flat floor: the longest run of them,
-        the widest that lies (nearly) as long as any."""
+        or on a swell of the floor (``at_foot``) the run that begins at its foot, so it leads to
+        the seat; the widest that lies (nearly) as long as any."""
         model = self.chooser.runner(self.ctx.style in RAW_ROCK_STYLES)
         if model is None:
             return []
@@ -3503,7 +3533,7 @@ class _Placer:
         runs = []
         for share in COURT_RUNNER_WIDTHS:
             sz = rescaled(stock, stock.scale * wide * share / stock.wide)
-            run = self._runner_run(sz, throne, way)
+            run = self._runner_run(sz, throne, way, at_foot)
             runs.append((len(run) * sz.deep, sz, run))
         longest = max(length for length, _, _ in runs)
         if not longest:
@@ -3516,9 +3546,11 @@ class _Placer:
             laid.append(self._prop(model, sz, x, y, z, yaw, "floor", False, "dressing", line, "centre", poi=k))
         return laid
 
-    def _runner_run(self, sz: Size, throne: Prop, way: Tuple[float, float]) -> List[tuple]:
+    def _runner_run(self, sz: Size, throne: Prop, way: Tuple[float, float],
+                    first: bool = False) -> List[tuple]:
         """The longest run of lengths of a runner of size ``sz`` on the line from the throne toward
-        the way in: (x, y, z, cells) each, from the throne's end."""
+        the way in, or the ``first`` one from the throne: (x, y, z, cells) each, from the throne's
+        end."""
         ax, ay = way
         yaw = math.atan2(ay, ax) - sz.front
         far = float(np.hypot(self.room.gx - throne.x, self.room.gy - throne.y).max())
@@ -3531,6 +3563,8 @@ class _Placer:
             if laid is not None:
                 run.append((x, y) + laid)
                 t += sz.deep
+            elif run and first:
+                break
             else:
                 run = []
                 t += 1.0

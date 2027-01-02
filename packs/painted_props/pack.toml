@@ -190,6 +190,11 @@ warren_hide_hoop = { kind = "trophy", file = "models/warren_hide_hoop.gltf", set
 warren_hide_pegged = { kind = "trophy", file = "models/warren_hide_pegged.gltf", set = "warren", mount = "wall", indoors = true }
 warren_hide_pelts = { kind = "trophy", file = "models/warren_hide_pelts.gltf", set = "warren", mount = "floor", indoors = true }
 warren_hide_pole = { kind = "trophy", file = "models/warren_hide_pole.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_runner_backbone = { kind = "rug", file = "models/warren_hide_runner_backbone.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_runner_broad = { kind = "rug", file = "models/warren_hide_runner_broad.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_runner_painted = { kind = "rug", file = "models/warren_hide_runner_painted.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_runner_patches = { kind = "rug", file = "models/warren_hide_runner_patches.gltf", set = "warren", mount = "floor", indoors = true }
+warren_hide_runner_tufted = { kind = "rug", file = "models/warren_hide_runner_tufted.gltf", set = "warren", mount = "floor", indoors = true }
 warren_rug_hide = { kind = "rug", file = "models/warren_rug_hide.gltf", set = "warren", mount = "floor", indoors = true }
 warren_rug_patched = { kind = "rug", file = "models/warren_rug_patched.gltf", set = "warren", mount = "floor", indoors = true }
 warren_rug_rush = { kind = "rug", file = "models/warren_rug_rush.gltf", set = "warren", mount = "floor", indoors = true }
