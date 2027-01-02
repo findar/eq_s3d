@@ -9,8 +9,9 @@ tab hands its saves back: an edit saved there is what the viewer tab's next buil
 reset in one tab reaches the other. Then the rule editor's Save button, clicked: the button and
 the status line show the save, the button is greyed until the next change, and a save that
 gets no answer or is refused says why. Then the first-visit tutorials: each page shows its own
-once, not again after a reload, and again from its ? button. The Pages workflow runs it before
-it deploys.
+once, not again after a reload, and again from its ? button. The decorations page draws a
+card's picture and an opened piece with no error on the console. The Pages workflow runs it
+before it deploys.
 
     python scripts/pages_smoke.py http://localhost:8080/eq_s3d/ --shot pages-smoke.png
 
@@ -617,6 +618,34 @@ def baseline_page(browser, url: str, timeout: float, shot: str) -> list[str]:
 RULE_FILE = "topology/classic_eq.toml"
 
 
+def decorations_page(browser, url: str, timeout: float, shot: str) -> list[str]:
+    """The decorations page (web/decorations.html, S-511): a card's picture is drawn, and the
+    first piece opens and draws, with nothing on the console but a missing site icon."""
+    ctx = quiet_context(browser, viewport={"width": 1400, "height": 860})
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error"
+            and "favicon" not in f"{m.text} {m.location.get('url', '')}" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    bad: list[str] = []
+    try:
+        page.goto(url + "decorations.html")
+        page.locator(".card img").first.wait_for(timeout=timeout * 1000)
+        page.locator(".card").first.click()
+        page.wait_for_function(
+            "() => document.getElementById('large-size').textContent.includes('tall')",
+            timeout=timeout * 1000)
+        page.wait_for_timeout(1000)
+        page.screenshot(path=shot)
+    except Exception as e:  # a timeout: report it with the console
+        bad.append(f"the decorations page drew no piece ({e})")
+    ctx.close()
+    bad += [f"the decorations page's console: {e}" for e in errors]
+    if not bad:
+        print("decorations: passed (a card drawn, a piece opened, no console error)")
+    return bad
+
+
 def preview_shots(browser, url: str, timeout: float, prefix: str) -> list[str]:
     """The rules page's graph preview, on a wide screen and a phone: open the classic set, wait
     for the sample graphs, open the first rule that fired, then edit its text (unsaved) and
@@ -711,6 +740,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="where to save the screenshot of the dungeon built with an art pack")
     ap.add_argument("--baseline-shot", default="pages-baseline.png",
                     help="where to save the screenshot of the art pack baseline page")
+    ap.add_argument("--decorations-shot", default="pages-decorations.png",
+                    help="where to save the screenshot of an opened piece on the decorations page")
     ap.add_argument("--print-shots", action="store_true",
                     help="also print the phone screenshots into the log as base64")
     ap.add_argument("--timeout", type=float, default=900, help="seconds to wait for the build")
@@ -770,6 +801,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.pack_checks and BUILT.match(status):
             pack_failures += baseline_page(browser, args.url.rstrip("/") + "/",
                                            min(args.timeout, PACK_WAIT), args.baseline_shot)
+        piece_failures = decorations_page(browser, args.url.rstrip("/") + "/",
+                                          min(args.timeout, PACK_WAIT), args.decorations_shot)
         browser.close()
     if args.print_shots:
         for which in ("folded", "controls", "panel", "rules"):
@@ -796,9 +829,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"FAILED: {', '.join(bad)} didn't build", file=sys.stderr)
         return 1
     if (edit_failures or phone_failures or preview_failures or save_failures or tour_failures
-            or pack_failures):
+            or pack_failures or piece_failures):
         print("FAILED: " + "; ".join(edit_failures + phone_failures + preview_failures + save_failures
-                                     + tour_failures + pack_failures),
+                                     + tour_failures + pack_failures + piece_failures),
               file=sys.stderr)
         return 1
     print(f"OK: a dungeon was generated and drawn in the browser in {elapsed:.0f} s; "
