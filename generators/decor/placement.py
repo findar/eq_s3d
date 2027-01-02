@@ -3381,10 +3381,11 @@ class _Placer:
         shared, own = self.rng, random.Random(f"{self.salt}/court/{k}")
         self.rng = self.chooser.rng = own
         way = self._way_in(poi)
-        fires = self._court_fires(k, throne, way, line)
+        swell = self._swell(poi) is not None
+        fires = self._court_fires(k, throne, way, line, swell)
         if self._court_banners(k, throne, way, fires, line):
             self.chooser.taken.add("banner")
-        if self._court_runner(k, throne, way, line, self._swell(poi) is not None):
+        if self._court_runner(k, throne, way, line, swell):
             self.chooser.taken.add("rug")
         self.rng = self.chooser.rng = shared
 
@@ -3408,12 +3409,25 @@ class _Placer:
         foot = throne.z - throne.below
         return half, max(foot - float(np.median(r.floor[near])), 0.0) if near.any() else 0.0
 
-    def _court_fires(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+    def _court_fires(self, k: int, throne: Prop, way: Tuple[float, float], line: Line,
+                     on_swell: bool = False) -> List[Prop]:
         """Two fires alike, the same way to each side of the throne and at one height, facing the
-        way in: the pair, or nothing."""
+        way in: the pair, or nothing. Beside a swell of the floor (``on_swell``), where a fire too
+        wide finds no level spot, a smaller one stands."""
         model = self.chooser.choose(COURT_FIRE_KINDS, "floor")
         if model is None:
             return []
+        pair = self._fire_pair(k, model, throne, way, line)
+        if not pair and on_swell:
+            for other in self.chooser.smaller(COURT_FIRE_KINDS, "floor", model):
+                pair = self._fire_pair(k, other, throne, way, line)
+                if pair:
+                    break
+        return pair
+
+    def _fire_pair(self, k: int, model: Model, throne: Prop, way: Tuple[float, float],
+                   line: Line) -> List[Prop]:
+        """``_court_fires`` of one ``model``."""
         stock = size_of(model)
         half, rise = self._footing(throne)
         tall = COURT_FIRE_SHARE * (throne.h + throne.below + rise)
