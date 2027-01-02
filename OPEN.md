@@ -47,7 +47,10 @@ These need a decision or a look; nothing else unblocks them. Every look is a sec
 running list, [`docs/acceptance/LOOKS.md`](docs/acceptance/LOOKS.md), in the same order: graph
 layout, rooms, surfaces, decor, then the page.
 
-Nothing now: the last looks were answered on 2026-12-31 ([answers](docs/acceptance/RESULTS-2026-12-31.md)).
+| Waiting | Where |
+|---|---|
+| The chief's seat on its mound (509.4) | [look](docs/acceptance/LOOKS.md#step-509-the-chiefs-seat) |
+| The decorations page (511.1, 511.2) | [look](docs/acceptance/LOOKS.md#step-511-the-decorations-page) |
 
 ## The gaps found on 2026-11-27
 
