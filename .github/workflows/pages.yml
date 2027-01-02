@@ -24,6 +24,7 @@ on:
       - "CREDITS.md"
       - "README.md"
       - "scripts/build_pages.py"
+      - "scripts/list_pieces.py"
       - "scripts/pages_smoke.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -81,6 +82,7 @@ jobs:
             pages-tour*.png
             pages-pack.png
             pages-baseline.png
+            pages-decorations.png
           if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3
