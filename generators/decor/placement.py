@@ -251,8 +251,6 @@ THRONE_OVER_SITTER = 6.0
 #: How far (u) behind its room's POI a throne is looked for, and in steps of what.
 THRONE_REACH = 60.0
 THRONE_STEP = 1.0
-#: How much wider than its plinth (u) a warren's throne may be and still stand on it.
-SEAT_SLACK = 0.5
 #: The Categories whose line mixes its kind's models in a warren (``_Chooser.another``): stores
 #: and what lies about. Seats, beds and lights of one line match.
 MIXED = ("container", "debris")
@@ -543,6 +541,14 @@ class Size:
 
 #: A model's front side as an angle in its own frame (radians CCW from +X).
 FRONT_ANGLES = {"+x": 0.0, "+y": math.pi / 2, "-x": math.pi, "-y": -math.pi / 2}
+
+
+def _middle_of(plan) -> Tuple[float, float]:
+    """The middle of the outline ``plan``'s area."""
+    x, y = np.asarray(plan, dtype=np.float64).T
+    xn, yn = np.roll(x, -1), np.roll(y, -1)
+    cross = x * yn - xn * y
+    return float(((x + xn) * cross).sum() / (3 * cross.sum())), float(((y + yn) * cross).sum() / (3 * cross.sum()))
 
 
 def size_of(model: Model) -> Size:
@@ -3281,10 +3287,11 @@ class _Placer:
         return self.ctx.room_type == "throne" and poi.get("purpose") == "boss" and model.tags.kind == "throne"
 
     def _enthrone(self, k: int, poi: dict, model: Model, line: Line) -> Optional[Prop]:
-        """The throne where the room leads, at its sitter's size, facing the way in: on the
-        room's plinth where it has one, else straight behind the POI, as far back as it fits.
-        With the POI on a dais or a stage it stays on that top; in a sunken aisle the POI
-        stands on the middle line, so this is the walkway's head. None where nothing holds it."""
+        """The throne where the room leads, at its sitter's size, facing the way in: in raw rock
+        on the swell of the floor its boss's POI names (S-509-Req-5), else on the room's plinth
+        where it has one, else straight behind the POI, as far back as it fits. With the POI on a
+        dais or a stage it stays on that top; in a sunken aisle the POI stands on the middle
+        line, so this is the walkway's head. None where nothing holds it."""
         sz = size_of(model)
         sz = rescaled(sz, sz.scale * (self.room.ctx.body_height + THRONE_OVER_SITTER) / (sz.h + sz.below))
         px, py = float(poi["x"]), float(poi["y"])
@@ -3293,12 +3300,9 @@ class _Placer:
         def facing(x: float, y: float) -> float:
             return math.atan2(door[1] - y, door[0] - x) - sz.front
 
-        plinth = self._plinth(poi)
-        # Where a theme has a Set of its own (S-509-Req-5) the throne wants a seat as wide as
-        # itself: on a narrower boulder its legs hang over the edge, so it stands on the floor.
-        # The other themes' thrones stand as they did.
-        if plinth is not None and (not self.chooser.own_set or self._seat_holds(poi, plinth, sz, facing)):
-            x, y, top = plinth
+        seat = self._on_swell(poi, sz, facing) or self._plinth(poi)
+        if seat is not None:
+            x, y, top = seat
             return self._prop(model, sz, x, y, top + sz.below + LIFT, facing(x, y), "raised", False,
                               "dressing", line, line.at, poi=k)
         ax, ay = self._way_in(poi)
@@ -3313,18 +3317,22 @@ class _Placer:
             spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
         return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
 
-    def _seat_holds(self, poi: dict, plinth: Tuple[float, float, float], sz: Size, facing) -> bool:
-        """Is the room's plinth nearest ``poi`` at least as wide and as deep as a throne of
-        size ``sz`` facing the way in from its middle?"""
-        x, y, _ = plinth
-        plans = [np.asarray(f["plan"], dtype=np.float64) for f in self.ctx.features if f.get("kind") == "plinth"]
-        plan = min(plans, key=lambda p: math.hypot(*((p.min(axis=0) + p.max(axis=0)) / 2 - (x, y))))
-        # Its corners, against the plan's reach along the throne's own two axes.
-        corners = _SiteBounds.corners(x, y, facing(x, y), sz.w, sz.d)
-        turn = facing(x, y)
-        axes = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
-        seat, legs = (plan - (x, y)) @ axes.T, (np.asarray(corners) - (x, y)) @ axes.T
-        return bool(np.all(np.ptp(seat, axis=0) >= np.ptp(legs, axis=0) - SEAT_SLACK))
+    def _on_swell(self, poi: dict, sz: Size, facing) -> Optional[Tuple[float, float, float]]:
+        """The middle and top of the swell of the floor ``poi`` names (raw rock's platform, which
+        has no steps), where a throne of size ``sz`` stands whole on it, else None. Its floor is
+        taken: no other Prop stands in the seat."""
+        fi = poi.get("feature")
+        if not (isinstance(fi, int) and 0 <= fi < len(self.ctx.features)):
+            return None
+        swell = self.ctx.features[fi]
+        if swell.get("kind") != "dais" or swell.get("steps_side"):
+            return None
+        x, y = _middle_of(swell["plan"])
+        cells = self.room.rect_cells(x, y, facing(x, y), sz.w, sz.d)
+        if cells is None or not self.room.feature_masks[fi][cells].all():
+            return None
+        self.room.occupied[cells] = True
+        return x, y, self.room.ctx.box[2] + float(swell["height"])
 
     def _wholly_on(self, top: np.ndarray, spot: Tuple[float, float, float], sz: Size) -> bool:
         """Does a Prop of size ``sz`` at ``spot`` stand with its whole plan on the cells ``top``?"""
