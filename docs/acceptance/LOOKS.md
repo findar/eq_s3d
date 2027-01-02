@@ -14,4 +14,50 @@ number (427.4 is step 427's fourth test). Answer each check with yes or no.
 
 The last sitting was on 2026-12-31: [its answers](RESULTS-2026-12-31.md).
 
-Nothing waits now.
+- [Step 511: the decorations page](#step-511-the-decorations-page)
+
+## The page and the map
+
+### Step 511: the decorations page
+
+[Step 511](../pillars/P-1-web-app/slices/S-511-decoration-gallery/tasks.md) ·
+[P-1 Web app](../pillars/P-1-web-app/PLAN.md) ·
+[requirements](../pillars/P-1-web-app/slices/S-511-decoration-gallery/requirements.md) ·
+[look task](../pillars/P-1-web-app/slices/S-511-decoration-gallery/cards/02-look.md)
+
+#### What changed
+
+There is a new page that shows every decoration a dungeon can hold, in 3D. Before, you had to
+build a dungeon and hunt for a room with the piece in it. Now you can judge a whole style at once.
+
+#### How to test
+
+See [How to run a test](README.md#how-to-run-a-test). These links open the decorations page, so
+there is nothing to generate.
+
+#### 511.1 Finding and judging a style
+
+**What it's for:** seeing if you can find one style's pieces and tell if they look good together.
+Pictures fill in as you scroll. The style names at the top jump to each style.
+
+- [Link to test](https://findar.github.io/eq_s3d/decorations.html)
+
+- [ ] **[MUST]** Can you get to the Warren pieces without hunting?
+- [ ] **[MUST]** Can you see each piece well enough to say "keep it" or "redo it" from its card?
+- [ ] **[SHOULD]** Does typing `wall` or `chair` in the box leave just what you meant?
+
+#### 511.2 One piece, opened
+
+**What it's for:** seeing if an opened piece looks like it does in a dungeon, and turns well.
+Drag to turn it. Use the wheel, or pinch, to come closer. The grey figure is as tall as a person.
+
+- [Link to test](https://findar.github.io/eq_s3d/decorations.html?piece=warren_totem_horned)
+
+- [ ] **[MUST]** Does the fire move and glow like fire?
+- [ ] **[MUST]** Does it turn and come closer the way you expect?
+- [ ] **[SHOULD]** Does the grey figure help you judge the size?
+
+#### Known, not this step
+
+- Pieces marked "plain stand-in" are simple shapes a dungeon still uses for kinds that have no
+  painted piece yet.

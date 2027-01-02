@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eq_s3d — Decorations</title>
+  <link rel="stylesheet" href="/src/decorations.css" />
+</head>
+<body>
+  <!-- Every decoration a dungeon can be furnished with, in 3D (S-511): the models of the packs
+       a build reads, listed from packs/ by scripts/list_pieces.py and served here as pieces/. -->
+  <header>
+    <span class="brand">⚔ eq_s3d · Decorations</span>
+    <a href="./rules.html">Rule editor</a>
+    <a href="./textures.html">Texture gallery</a>
+    <a href="./">Viewer</a>
+    <input id="filter" type="search" placeholder="Filter: name, kind, style, floor, wall…" aria-label="Filter" />
+  </header>
+  <nav id="groups" aria-label="Styles"></nav>
+  <main id="gallery"><p class="muted">Loading the decorations…</p></main>
+
+  <dialog id="large" aria-labelledby="large-name">
+    <div class="bar">
+      <button type="button" id="prev" aria-label="The piece before" title="The piece before (left arrow)">◂</button>
+      <button type="button" id="next" aria-label="The next piece" title="The next piece (right arrow)">▸</button>
+      <label><input id="person" type="checkbox" checked /> Show a person (6 units tall)</label>
+      <button type="button" id="close" title="Close (Escape)">Close</button>
+    </div>
+    <div id="stage"></div>
+    <div class="about">
+      <code id="large-name"></code>
+      <span id="large-what"></span>
+      <span id="large-size" class="muted-text" role="status"></span>
+    </div>
+    <p class="hint">Drag to turn. Wheel or pinch to come nearer.</p>
+  </dialog>
+  <script type="module" src="/src/decorations.ts"></script>
+</body>
+</html>

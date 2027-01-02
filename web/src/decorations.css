@@ -1,0 +1,45 @@
+/* The decorations page (web/decorations.html): the texture gallery's look. */
+@import "./textures.css";
+
+/* Most kinds hold a few pieces: their blocks stand side by side. */
+section { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1.6rem; }
+section h2 { flex-basis: 100%; }
+.kind { max-width: 100%; }
+.grid { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+section h3 { margin: 0.9rem 0 0.4rem; font-size: 14px; }
+section h3::first-letter { text-transform: uppercase; }
+
+/* content-visibility: a thousand cards, laid out only near the view. */
+.card { display: flex; flex-direction: column; width: min(13rem, calc(50vw - 1rem)); text-align: left; font: inherit; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem;
+  cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 18rem; }
+.card:hover, .card:focus-visible { border-color: var(--accent); }
+.card .pic { display: flex; align-items: center; justify-content: center; aspect-ratio: 1;
+  border-radius: 4px; background: #2b303b; margin-bottom: 0.4rem; color: var(--muted); }
+.card .pic img { width: 100%; height: 100%; display: block; }
+.card code { display: block; color: #fff; font-size: 13px; word-break: break-all; }
+.card span.line { display: block; margin-top: 0.2rem; font-size: 12px; }
+.muted-text { color: var(--muted); }
+@media (max-width: 30rem) {
+  main { padding: 0 0.5rem 2rem; }
+  .grid { gap: 0.5rem; }
+  section { column-gap: 0.5rem; }
+  .card { padding: 0.35rem; }
+}
+
+dialog { margin: auto; width: min(60rem, 100vw); height: min(52rem, 100dvh); max-width: 100vw;
+  max-height: 100dvh; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 6px; padding: 0.6rem; }
+dialog[open] { display: flex; flex-direction: column; gap: 0.5rem; }
+dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+dialog .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+dialog button { font: inherit; color: var(--text); background: var(--bg); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.9rem; }
+dialog button:focus-visible { border-color: var(--accent); }
+#close { margin-left: auto; }
+#stage { flex: 1; min-height: 0; position: relative; border-radius: 4px; background: #2b303b; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none;
+  cursor: grab; }
+.about { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; }
+.about code { color: #fff; word-break: break-all; }
+.hint { color: var(--muted); font-size: 12px; }
