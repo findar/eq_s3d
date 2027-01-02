@@ -20,3 +20,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - `made_props` are whole `.glb` files, `painted_props` are `.gltf` with pictures beside them.
 
 ## Result
+
+Built 37c42b086 · quick ✔ 59 passed (the four gallery and web files). Not ticked: `scripts/pages_smoke.py` was not run (no Playwright on this machine); tick after its first run, in the Pages deploy.
