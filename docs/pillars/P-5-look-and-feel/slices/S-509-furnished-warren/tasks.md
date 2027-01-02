@@ -33,12 +33,22 @@ Tasks 1, 2, 4 and 5 are `Behaviour:` changes; whoever lands second records again
   - Type: agent · Size: M · Depends: 4
   - Owns: `rules/decor/`, `generators/decor/catalogue.py` (the sets), their tests; the corpus and pins, re-recorded
 
-- [ ] 6. Look: a warren lived in
+- [x] 6. Look: a warren lived in
   - Card: [cards/06-look.md](cards/06-look.md)
   - Type: human · Size: S · Depends: 1, 2, 5
 
 - [ ] 7. Close
   - Card: [cards/07-close.md](cards/07-close.md)
-  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6
+  - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5, 6, 8, 9
   - Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-5), this slice
+
+- [ ] 8. The chief's seat on its mound, and the hide runners
+  - Card: [cards/08-seat.md](cards/08-seat.md)
+  - Type: agent · Size: M · Depends: 5
+  - Held: allowed by the lead: `generators/room_layouts.py`, `generators/room_features.py`, `generators/mesh/features.py` (a seat's stand)
+  - Owns: those, `packs/painted_props/` (delivered whole by the pipeline), `generators/decor/`, `docs/acceptance/LOOKS.md`, their tests; the corpus and pins, re-recorded
+
+- [ ] 9. Look: the chief's seat
+  - Card: [cards/09-look.md](cards/09-look.md)
+  - Type: human · Size: S · Depends: 8

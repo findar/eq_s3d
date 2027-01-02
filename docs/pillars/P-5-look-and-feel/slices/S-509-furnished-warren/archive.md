@@ -14,6 +14,8 @@
 4. Task 4: a decorated build reads `painted_props`, `made_props`, then the fixture pack. For each kind a room asks for, and each set in turn, the models that mount there, suit the room's condition, fit and match its looks are pooled; the earlier pack wins among them, so a later pack still fills what an earlier one cannot (a ruined piece, a bone look, a smaller one).
 5. Task 5: the warren has its own set and layer. In a warren only, a line mixes the models of its kind for stores and debris, a hide runner is taken before a cloth one in raw rock, and a throne takes a seat only as wide as itself (else it stands on the floor).
 6. Task 5: a warren's rooms hold about 6 to 7 pieces at Normal; the layer takes rubble and stores down to stay near stock's band.
+- The dark sides of walls and pieces facing away from every lamp stay as dark as they are: the owner chose it (2027-01-01).
+- In raw rock a throne has no stand, the warren's least of all: a block on a mound reads as two seats, one on the other (2027-01-01).
 
 ## Follow-ups
 

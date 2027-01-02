@@ -550,7 +550,7 @@ the slice's archive ([`AGENTS.md`](AGENTS.md#what-to-work-on)).
 | 506 | [third look](docs/pillars/P-5-look-and-feel/slices/S-506-third-look/tasks.md) | P-5 | done 2026-12-30 |
 | 507 | [fourth look](docs/pillars/P-5-look-and-feel/slices/S-507-fourth-look/tasks.md) | P-5 | done 2026-12-30 |
 | 508 | [fifth look](docs/pillars/P-5-look-and-feel/slices/S-508-fifth-look/tasks.md) | P-5 | done 2026-12-31 |
-| 509 | [furnished warren](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md) | P-5 | waiting on the user's look |
+| 509 | [furnished warren](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md) | P-5 | in flight |
 | 510 | [short stairs](docs/pillars/P-2-traversable/slices/S-510-short-stairs/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
