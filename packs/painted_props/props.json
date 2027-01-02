@@ -1,7 +1,7 @@
 {
  "files": {
   ".gitattributes": "705fd4d6451a31d3",
-  "SOURCE.md": "c87b5cd019d5047d",
+  "SOURCE.md": "0388672ad777f2d7",
   "models/banner_bracket.bin": "7a8140dd08ca3a85",
   "models/banner_bracket.gltf": "71699ffc04b13ade",
   "models/banner_point.bin": "1fb0a10551ae2166",
@@ -228,6 +228,11 @@
   "models/pictures/warren_chest_logend.png": "bd004471264c14fe",
   "models/pictures/warren_rug_rush.png": "a69d775995868ea2",
   "models/pictures/warren_rug_thong.png": "004e919b72be42d3",
+  "models/pictures/warren_runner_backbone.png": "167888ed08ed46bd",
+  "models/pictures/warren_runner_broad.png": "a3b4f5cfa6373888",
+  "models/pictures/warren_runner_painted.png": "fdc21895a5e2341c",
+  "models/pictures/warren_runner_patches.png": "b169df98ff122ba3",
+  "models/pictures/warren_runner_tufted.png": "feff29d428f1e317",
   "models/pictures/wax.png": "89cb4076b85d8f58",
   "models/pictures/wicker.png": "ac95422551ed3c39",
   "models/pictures/wicker_rim.png": "5179f649f3f1209b",
@@ -459,6 +464,16 @@
   "models/warren_hide_pelts.gltf": "4b6b81de086905b6",
   "models/warren_hide_pole.bin": "5cf4596e83eca05f",
   "models/warren_hide_pole.gltf": "f5f0bd2a4c61359a",
+  "models/warren_hide_runner_backbone.bin": "da72534510ac905e",
+  "models/warren_hide_runner_backbone.gltf": "30d1c57a82135ece",
+  "models/warren_hide_runner_broad.bin": "928f3f049e1d6025",
+  "models/warren_hide_runner_broad.gltf": "51291e067df60a8d",
+  "models/warren_hide_runner_painted.bin": "1248a043ff950d0c",
+  "models/warren_hide_runner_painted.gltf": "875b761134c78565",
+  "models/warren_hide_runner_patches.bin": "f23c0937f5719ef6",
+  "models/warren_hide_runner_patches.gltf": "14bda8b25aa338bc",
+  "models/warren_hide_runner_tufted.bin": "72ea63240f1e46e5",
+  "models/warren_hide_runner_tufted.gltf": "fcd80fba8481502d",
   "models/warren_rug_hide.bin": "312306aa2d7040de",
   "models/warren_rug_hide.gltf": "008b44cf05e41a90",
   "models/warren_rug_patched.bin": "87df462320b32abe",
@@ -529,7 +544,7 @@
   "models/warren_totem_skulls.gltf": "6940f190b9e35645",
   "models/warren_totem_stump.bin": "72f97bc005068fda",
   "models/warren_totem_stump.gltf": "d9eaf78c2dba4ff1",
-  "pack.toml": "918419e4869763cc"
+  "pack.toml": "c33e0dded8bac321"
  },
  "from": "procedural-asset-pipeline",
  "props": {
@@ -4062,6 +4077,101 @@
     "triangles_most": 150
    },
    "model": "9d5732908dc77ab8"
+  },
+  "warren_hide_runner_backbone": {
+   "accepted": "2027-01-01",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     0.04,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "37df86d259bf9c82"
+  },
+  "warren_hide_runner_broad": {
+   "accepted": "2027-01-01",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     0.031,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "4d29509dc0be6b0c"
+  },
+  "warren_hide_runner_painted": {
+   "accepted": "2027-01-01",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     0.04,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "d5fd672a1f75c159"
+  },
+  "warren_hide_runner_patches": {
+   "accepted": "2027-01-01",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     0.031,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "e1dc34cabb23cd89"
+  },
+  "warren_hide_runner_tufted": {
+   "accepted": "2027-01-01",
+   "asked": {
+    "condition": null,
+    "indoors": true,
+    "kind": "rug",
+    "looks": [],
+    "mount": "floor",
+    "set": "warren",
+    "size_m": [
+     1.22,
+     0.04,
+     1.22
+    ],
+    "solid": null,
+    "triangles_most": 50
+   },
+   "model": "1a9eb93c72c82080"
   },
   "warren_rug_hide": {
    "accepted": "2026-12-30",

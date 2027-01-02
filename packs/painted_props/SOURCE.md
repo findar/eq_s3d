@@ -5,11 +5,11 @@ piece is changed in the pipeline, accepted there by the owner, and the pack is d
 
 | | |
 |---|---|
-| What | 217 models of the sets `neutral`, `warren`, and the 93 pictures they share |
+| What | 222 models of the sets `neutral`, `warren`, and the 98 pictures they share |
 | Author | Andrew Hodge |
 | Licence | PolyForm Noncommercial 1.0.0 |
-| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `e05de0a`: shapes written as text and built by its own code; pictures drawn by code, or painted plain by Stable Diffusion XL base 1.0 on the owner's machine and finished by code |
-| Accepted | 2026-12-29 to 2026-12-31, by the owner, from the pipeline's contact sheets |
+| Made with | [procedural-asset-pipeline](https://github.com/findar/procedural-asset-pipeline) at `3cfbe00`: shapes written as text and built by its own code; pictures drawn by code, or painted plain by Stable Diffusion XL base 1.0 on the owner's machine and finished by code |
+| Accepted | 2026-12-29 to 2027-01-01, by the owner, from the pipeline's contact sheets |
 
 No art of EverQuest or of anyone else is in it. [`props.json`](props.json) says which accepted model each one is.
 The words, seeds and settings of every painted picture are in the pipeline, in the `made.json` beside each piece.
@@ -200,6 +200,11 @@ The words, seeds and settings of every painted picture are in the pipeline, in t
 | `warren_hide_pegged` | a great hide pegged spread out on the wall with bone pegs, a horned skull over it (wall) | 2026-12-30 | bone_warm, hide_raw, skullwrap_classic |
 | `warren_hide_pelts` | three small pelts hung by the tail from a pole on two propped forked sticks (stands) | 2026-12-30 | bark, hide_raw, lashing, pelt_grey |
 | `warren_hide_pole` | a hide thrown over a pole on two crossed pairs of sticks (stands) | 2026-12-30 | bark, branch_end, hide_dark, lashing |
+| `warren_hide_runner_backbone` | a dark ridge of fur down the middle, pale scraped hide laced to it on both sides | 2027-01-01 | bed_fur_dark, warren_runner_backbone |
+| `warren_hide_runner_broad` | two broad hides sewn along one crooked seam off the middle with thick thongs | 2027-01-01 | warren_rug_thong, warren_runner_broad |
+| `warren_hide_runner_painted` | a hide daubed with rust-red goblin hands, zigzag and finger dabs, trodden down the middle | 2027-01-01 | bone_warm, warren_runner_painted |
+| `warren_hide_runner_patches` | two staggered rows of smaller skins, browns and a pale one, sewn round | 2027-01-01 | warren_rug_thong, warren_runner_patches |
+| `warren_hide_runner_tufted` | scraped hide with a torn border of fur tufts, bone pegs along the long edges | 2027-01-01 | bone_warm, warren_runner_tufted |
 | `warren_rug_hide` | one whole scraped hide pegged out with bone pegs | 2026-12-30 | bone_warm, hide_raw |
 | `warren_rug_patched` | a stolen patterned rug, one corner patched with sewn hide | 2026-12-30 | fringe, rug_a, sack_hide, wrap |
 | `warren_rug_rush` | a mat of woven rushes, its long sides bound, loose ends at both short ones | 2026-12-30 | lashing, warren_rug_rush |
@@ -322,6 +327,11 @@ The words, seeds and settings of every painted picture are in the pipeline, in t
 | `warren_chest_logend` | code (surfaces.py and flats.py) |
 | `warren_rug_rush` | code (surfaces.py and flats.py) |
 | `warren_rug_thong` | code (surfaces.py and flats.py) |
+| `warren_runner_backbone` | code (surfaces.py and flats.py) |
+| `warren_runner_broad` | code (surfaces.py and flats.py) |
+| `warren_runner_painted` | code (surfaces.py and flats.py) |
+| `warren_runner_patches` | code (surfaces.py and flats.py) |
+| `warren_runner_tufted` | code (surfaces.py and flats.py) |
 | `wax` | ComfyUI, then code (surfaces.py) |
 | `wicker` | code (surfaces.py and flats.py) |
 | `wicker_rim` | code (surfaces.py and flats.py) |
