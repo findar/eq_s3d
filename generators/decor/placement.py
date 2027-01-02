@@ -3317,16 +3317,22 @@ class _Placer:
             spots = [s for s in spots if self._wholly_on(allow, s, sz)] or spots
         return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
 
-    def _on_swell(self, poi: dict, sz: Size, facing) -> Optional[Tuple[float, float, float]]:
-        """The middle and top of the swell of the floor ``poi`` names (raw rock's platform, which
-        has no steps), where a throne of size ``sz`` stands whole on it, else None. Its floor is
-        taken: no other Prop stands in the seat."""
+    def _swell(self, poi: dict) -> Optional[int]:
+        """The number of the swell of the floor ``poi`` names (raw rock's platform, which has no
+        steps), or None."""
         fi = poi.get("feature")
         if not (isinstance(fi, int) and 0 <= fi < len(self.ctx.features)):
             return None
         swell = self.ctx.features[fi]
-        if swell.get("kind") != "dais" or swell.get("steps_side"):
+        return fi if swell.get("kind") == "dais" and not swell.get("steps_side") else None
+
+    def _on_swell(self, poi: dict, sz: Size, facing) -> Optional[Tuple[float, float, float]]:
+        """The middle and top of the swell ``poi`` names, where a throne of size ``sz`` stands
+        whole on it, else None. Its floor is taken: no other Prop stands in the seat."""
+        fi = self._swell(poi)
+        if fi is None:
             return None
+        swell = self.ctx.features[fi]
         x, y = _middle_of(swell["plan"])
         cells = self.room.rect_cells(x, y, facing(x, y), sz.w, sz.d)
         if cells is None or not self.room.feature_masks[fi][cells].all():
@@ -3378,7 +3384,7 @@ class _Placer:
         fires = self._court_fires(k, throne, way, line)
         if self._court_banners(k, throne, way, fires, line):
             self.chooser.taken.add("banner")
-        if self._court_runner(k, throne, way, line):
+        if self._court_runner(k, throne, way, line, self._swell(poi) is not None):
             self.chooser.taken.add("rug")
         self.rng = self.chooser.rng = shared
 
@@ -3499,10 +3505,12 @@ class _Placer:
             pair.append(got)
         return pair
 
-    def _court_runner(self, k: int, throne: Prop, way: Tuple[float, float], line: Line) -> List[Prop]:
+    def _court_runner(self, k: int, throne: Prop, way: Tuple[float, float], line: Line,
+                      at_foot: bool = False) -> List[Prop]:
         """A runner on the throne's middle line from the foot of what it stands on toward the
         door's end of the room, in lengths laid end to end on flat floor: the longest run of them,
-        the widest that lies (nearly) as long as any."""
+        or on a swell of the floor (``at_foot``) the run that begins at its foot, so it leads to
+        the seat; the widest that lies (nearly) as long as any."""
         model = self.chooser.runner(self.ctx.style in RAW_ROCK_STYLES)
         if model is None:
             return []
@@ -3511,7 +3519,7 @@ class _Placer:
         runs = []
         for share in COURT_RUNNER_WIDTHS:
             sz = rescaled(stock, stock.scale * wide * share / stock.wide)
-            run = self._runner_run(sz, throne, way)
+            run = self._runner_run(sz, throne, way, at_foot)
             runs.append((len(run) * sz.deep, sz, run))
         longest = max(length for length, _, _ in runs)
         if not longest:
@@ -3524,9 +3532,11 @@ class _Placer:
             laid.append(self._prop(model, sz, x, y, z, yaw, "floor", False, "dressing", line, "centre", poi=k))
         return laid
 
-    def _runner_run(self, sz: Size, throne: Prop, way: Tuple[float, float]) -> List[tuple]:
+    def _runner_run(self, sz: Size, throne: Prop, way: Tuple[float, float],
+                    first: bool = False) -> List[tuple]:
         """The longest run of lengths of a runner of size ``sz`` on the line from the throne toward
-        the way in: (x, y, z, cells) each, from the throne's end."""
+        the way in, or the ``first`` one from the throne: (x, y, z, cells) each, from the throne's
+        end."""
         ax, ay = way
         yaw = math.atan2(ay, ax) - sz.front
         far = float(np.hypot(self.room.gx - throne.x, self.room.gy - throne.y).max())
@@ -3539,6 +3549,8 @@ class _Placer:
             if laid is not None:
                 run.append((x, y) + laid)
                 t += sz.deep
+            elif run and first:
+                break
             else:
                 run = []
                 t += 1.0

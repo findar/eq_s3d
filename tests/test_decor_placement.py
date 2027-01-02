@@ -520,6 +520,25 @@ def test_a_throne_on_a_dais_with_no_plinth_stays_on_its_top():
     assert got.x == pytest.approx(30.0) and 30.0 < got.y < 40.0
 
 
+@pytest.mark.parametrize("steps, near", (("", True), ("S", False)))
+def test_a_swells_runner_begins_at_its_foot(steps, near):
+    """S-509-Req-5: a column stands across the way from the seat. On a swell of the floor the
+    runner is the short run that begins at it; before a built platform, the longest one."""
+    from dataclasses import replace
+    throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
+    rug = _model("x.runner", "rug", "floor", NEUTRAL)
+    cat = Catalogue(models={m.key: m for m in (throne, rug)}, kinds=dict(KINDS), sets=(NEUTRAL,))
+    seat = {"kind": "dais", "height": 2.0, "steps_side": steps,
+            "plan": [[20.0, 80.0], [40.0, 80.0], [40.0, 96.0], [20.0, 96.0]]}
+    column = {"kind": "pillar", "height": 0.0, "steps_side": "",
+              "plan": [[26.0, 44.0], [34.0, 44.0], [34.0, 48.0], [26.0, 48.0]]}
+    c = box_room(d=100.0, h=40.0, room_type="throne", kind="deep", features=[seat, column],
+                 pois=[{"purpose": "boss", "name": "", "x": 30.0, "y": 80.0, "z": 2.0, "feature": 0}])
+    d = place(c, load_decor(), cat, "normal")
+    ys = [p.y for p in d.props if p.key == "x.runner"]
+    assert ys and (min(ys) > 48.0) == near and (max(ys) < 44.0) != near, ys
+
+
 def test_a_bosss_flanking_lights_are_its_rooms_floor_lights(rules, fixture):
     """S-365-Req-3 (the user's look at 349.3: "we have too many braziers in room4"): fortress seed
     2's throne room stood its boss's two flanking braziers and a row of two more from its type's
@@ -1873,12 +1892,13 @@ def test_the_warren_layer_asks_for_each_of_its_own_kinds():
     assert {"basket", "cage", "tiki", "trophy"} <= asked
 
 
-@pytest.mark.parametrize("theme, half, perched", (("warren", 3.0, False), ("warren", 8.0, True),
-                                                   ("temple", 3.0, True)))
-def test_a_warrens_throne_wants_a_seat_as_wide_as_itself(theme, half, perched):
-    """A boulder narrower than the throne leaves it on the floor; another theme's stands as it did."""
-    plinth = {"kind": "plinth", "height": 8.0, "steps_side": "",
-              "plan": [[30.0 - half, 40.0 - half], [30.0 + half, 40.0 - half],
-                       [30.0 + half, 40.0 + half], [30.0 - half, 40.0 + half]]}
-    got, _c = _throne_in([plinth], poi=(30.0, 24.0, 0.0), race_height=9.0, theme=theme)
-    assert (got.z > 4.0) == perched
+@pytest.mark.parametrize("theme", ("warren", "temple"))
+def test_a_throne_of_raw_rock_stands_in_the_middle_of_its_swell(theme):
+    """S-509-Req-5: the swell its boss's POI names (a platform with no steps) is the seat: the
+    throne stands on the middle of its top, not at the back of it."""
+    swell = {"kind": "dais", "height": 5.0, "steps_side": "",
+             "plan": [[20.0, 30.0], [40.0, 30.0], [40.0, 50.0], [20.0, 50.0]]}
+    got, _c = _throne_in([swell], poi_feature=0, poi=(30.0, 24.0, 0.0), race_height=9.0, theme=theme)
+    assert (got.x, got.y) == pytest.approx((30.0, 40.0)) and got.z == pytest.approx(5.0, abs=0.1)
+
+

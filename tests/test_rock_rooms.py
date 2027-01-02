@@ -1,5 +1,5 @@
 """A room whose walls are raw rock, earth or ice is never shaped as a mason's room (S-505-Req-1),
-holds no cut block but a throne's (S-507-Req-1) and, where large, no wide bare stretch
+holds no cut block (S-507-Req-1; a throne's seat is a swell of its floor, S-509-Req-5) and, where large, no wide bare stretch
 (S-507-Req-2). A room of the mine's or the cave's own rock is large from 4,000 square units,
 and none of those stands empty (S-508-Req-4).
 
@@ -95,12 +95,27 @@ def test_a_rock_room_holds_no_block_and_no_wide_bare_stretch(theme):
         spec = _spec(theme, seed)
         for room in (r for r in spec.rooms if _is_natural(r.wall_material)):
             where = f"{theme} seed {seed} {room.id} {room.semantic_type}"
-            if room.semantic_type != "throne":
-                assert not [f for f in room.features if f.kind == PLINTH], where
+            assert not [f for f in room.features if f.kind == PLINTH], where
             floor, widest = _widest_empty_circle(spec, room)
             large = 4000 if raw_rock_repeat(room.wall_material) else 6000
             if floor > large and room_layouts.NO_ROOM_TO_HOLD not in spec.layout["rooms"][room.id]["dropped"]:
                 assert widest <= 60.0, f"{where}: {widest:.0f} u bare on {floor:.0f} u2"
+
+
+@pytest.mark.parametrize("race", ("", "goblin", "kobold"))
+def test_a_rock_thrones_seat_is_a_swell_of_its_floor(race):
+    """S-509-Req-5: the ruler's POI names a swell (a platform with no steps) whose top has room for
+    the seat, and stands before the seat."""
+    for seed in (1, 2, 5, 6):
+        spec = _spec("warren", seed, **({"dungeon_race": race} if race else {}))
+        room = next(r for r in spec.rooms if r.semantic_type == "throne")
+        where = f"{race or 'no race'} seed {seed} {room.id}"
+        assert _is_natural(room.wall_material), where
+        boss = next(p for p in room.pois if p.purpose == "boss")
+        under = room.features[boss.feature]
+        assert under.kind == DAIS and not under.steps_side, where
+        across = body_height(room_race(spec, room)) + room_layouts.SEAT_ACROSS_OVER
+        assert min(np.ptp(np.array(under.plan), axis=0)) >= across - 0.01, where
 
 
 def _holds_nothing(spec, room) -> bool:

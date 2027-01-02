@@ -1689,22 +1689,35 @@ def _way_to_door(grid: RoomGrid, at: Tuple[float, float]) -> Tuple[float, float]
     return (0.0, math.copysign(1.0, dy))
 
 
+def _way_is_open(grid: RoomGrid, middle: Tuple[float, float], pillars: Sequence) -> bool:
+    """Whether no column of ``pillars`` (plans) stands on the straight way from a seat at
+    ``middle`` to the nearest door, where the runner lies."""
+    way = np.array(_way_to_door(grid, middle))
+    doors = [(grid.xs[i], grid.ys[j]) for i, j in grid.door_cells]
+    far = max((float(np.dot(np.subtract(d, middle), way)) for d in doors), default=0.0)
+    lane = _near_line(grid, np.array(middle), np.array(middle) + way * far, (grid.h + SEAT_ACROSS_OVER) / 2)
+    return not any((lane & _cells_in(grid, plan)).any() for plan in pillars)
+
+
 def _seat_swell(grid: RoomGrid, placed: Placed, at: Tuple[float, float], doors: Sequence,
                 holes: Sequence) -> Optional[Feature]:
     """A swell of the floor for a seat, its top's middle at ``at`` or as near as one stands whole:
     on the floor, every face walkable, its foot clear of every doorway, of every cut and of the
     tops of the other mounds, and no floor shut off behind it. As high as a platform rises, else
-    as a low room's does."""
+    as a low room's does. A spot whose way to the door no column stands on is taken before one
+    nearer."""
     room = grid.room
     across = grid.h + SEAT_ACROSS_OVER
     steps = [k * SEAT_STEP for k in range(-int(SEAT_SEARCH // SEAT_STEP), int(SEAT_SEARCH // SEAT_STEP) + 1)]
     shifts = sorted(((dx, dy) for dx in steps for dy in steps), key=lambda d: (math.hypot(*d), d))
     others = [f for f in placed.features if f.kind == DAIS]
     o = room.outline
-    for rise in (DAIS_RISE_H, DAIS_LOW_H):
+    pillars = [f.plan for f in placed.features if f.kind == PILLAR]
+    for open_way, rise in ((True, DAIS_RISE_H), (True, DAIS_LOW_H), (False, DAIS_RISE_H), (False, DAIS_LOW_H)):
         for dx, dy in shifts:
             square = _seat_square((at[0] + dx, at[1] + dy), across)
-            if not mound.top_in_room(room, square):
+            if not mound.top_in_room(room, square) or \
+                    (open_way and not _way_is_open(grid, (at[0] + dx, at[1] + dy), pillars)):
                 continue
             box = (square[0][0], square[0][1], square[2][0], square[2][1])
             lift = _over(room, o.lift if o is not None else (), box)
