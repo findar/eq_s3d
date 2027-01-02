@@ -16,6 +16,7 @@
 6. Task 5: a warren's rooms hold about 6 to 7 pieces at Normal; the layer takes rubble and stores down to stay near stock's band.
 - The dark sides of walls and pieces facing away from every lamp stay as dark as they are: the owner chose it (2027-01-01).
 - In raw rock a throne has no stand, the warren's least of all: a block on a mound reads as two seats, one on the other (2027-01-01).
+7. Task 8: in raw rock a throne stands on a swell of the floor with no block, the ruler before it. The floor under the seat counts as taken for the roof rule, as the block did. A hide runner's pieces stay level, so beside a swell it begins at the swell's foot.
 
 ## Follow-ups
 

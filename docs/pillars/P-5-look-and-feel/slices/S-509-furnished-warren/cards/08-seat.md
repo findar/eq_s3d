@@ -17,3 +17,5 @@ Index entry: [`tasks.md`](../tasks.md) task 8.
 - The seat stays at a real throne's size for its race, with its two fires and two banners, and no light of its own.
 
 ## Result
+
+✔ 4107fb58 · 889 passed (gate); full: lead batch. A runner's pieces stay level, so beside a swell it starts at the swell's foot, or farther off where something stands in the way or the floor rises all along.

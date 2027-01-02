@@ -579,7 +579,7 @@ def test_wall_props_hang_on_a_wall_clear_of_doors_at_stock_height(decorated, han
 def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
     """Task 13 finding 3 (a box below the world): a floor Prop's bottom (``z - below``) stands
     just over the lowest floor under its plan, never under it; a stacked Prop's on the top of
-    what it stands on, and a throne's on its plinth's."""
+    what it stands on, and a throne's on its plinth's, or on the top of the swell of floor it stands on."""
     from generators.decor.placement import LIFT
     n = stacked = 0
     for c, d, _ in decorated + hand:
@@ -592,8 +592,9 @@ def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
                 low = min(c.floor[i, j] for i, j in _footprint(c, p, origin=False))
                 assert p.z - p.below == pytest.approx(low + LIFT, abs=1e-6), (c.id, p)
             elif p.mount == "raised" and p.kind == "throne":
-                # A throne on its room's plinth (S-426 task 6): on that plinth's top.
-                tops = [c.box[2] + f["height"] for f in c.features if f["kind"] == "plinth"]
+                # A throne on its room's plinth (S-426 task 6): on that plinth's top; in raw rock
+                # on a swell's (S-509-Req-5).
+                tops = [c.box[2] + f["height"] for f in c.features if f["kind"] in ("plinth", "dais")]
                 assert any(p.z - p.below == pytest.approx(top + LIFT, abs=1e-6) for top in tops), (c.id, p)
             elif p.mount == "raised":
                 stacked += 1
