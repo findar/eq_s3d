@@ -11,7 +11,8 @@ the walk of a level in the RoF2 client, which the owner set aside on 2026-12-31:
 ## In flight
 | Step | State | Left to do |
 |---|---|---|
-| [510](docs/pillars/P-2-traversable/slices/S-510-short-stairs/tasks.md), shorter stairs | task 1 with one worker (`agent/stairs`) | GitHub's whole run on its branch BEFORE the merge; then the look |
+| [510](docs/pillars/P-2-traversable/slices/S-510-short-stairs/tasks.md), shorter stairs | built on `agent/stairs`; task 4 mends faults there, task 5 finds new seeds (`agent/stairseeds`) | task 6 records once after the seat lands; GitHub's whole run on the branch BEFORE the merge; then the look |
+| [511](docs/pillars/P-1-web-app/slices/S-511-decoration-gallery/tasks.md), the decorations page | opened, asked for by the owner | task 1 starts when a worker is free |
 | [509](docs/pillars/P-5-look-and-feel/slices/S-509-furnished-warren/tasks.md), a furnished warren | tasks 1 to 6 done; 8 (the seat on its mound, hide runners) with one worker (`agent/seat`) | the seat's look (9), then the close. The other themes come next. Step 510 moves every stacked zone's rooms: the look comes first |
 | Phase 5 of [the re-architecture](docs/REARCHITECTURE.md) | paused before its step 5; it holds the five paths in `AGENTS.md` | opens once the owner says the gap's work is over |
 | [424](docs/pillars/P-5-look-and-feel/slices/S-424-liquid-test-zone/tasks.md), liquids as rules and a liquid test zone | ready | task 1 |
